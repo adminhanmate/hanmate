@@ -13,3 +13,11 @@ git remote set-url origin https://github.com/adminhanmate/hanmate.git
 git config --global --list
 git remote -v
 ```
+3. Kiểm tra trạng thái git 
+- Hiện tại trạng thái git được kết nối với tài khoản chính với vai trò cộng tác viên.
+4. Update lên git 
+```
+git add .
+git commit -m "Mô tả nội dung thay đổi"
+git push
+```
