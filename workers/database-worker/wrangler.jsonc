@@ -1,0 +1,13 @@
+{
+    "name": "hanmate-database-worker",
+    "main": "src/index.ts",
+    "compatibility_date": "2026-10-19",
+    "d1_databases": [
+        {
+            "binding": "DB",
+            "database_name": "hanmate-db",
+            "database_id": "866f1d09-78eb-4849-939d-2afcaa145b31",
+            "migrations_dir": "migrations"
+        }
+    ]
+}
