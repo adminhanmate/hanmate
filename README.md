@@ -5,6 +5,8 @@
 > Nguyên tắc: không chứa secret thật; không commit file `.env` có giá trị thực tế lên Git.
 
 ---
+**Update** : sẽ được cập nhật tại thư mục doc/update
+---
 
 ## 1. Tổng quan dự án
 

@@ -1,0 +1,4 @@
+When replacing the existing backend directory with this package, the following temporary source file from the previous version is intentionally removed:
+- src/main/java/com/example/backend/config/UserDetailsConfig.java
+
+The replacement package does not contain generated target/ files. Rebuild the project after replacing the directory.
