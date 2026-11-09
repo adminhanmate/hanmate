@@ -447,7 +447,7 @@ export default {
       const newTokenId = crypto.randomUUID();
 
       if (!isValidTokenHash(oldTokenHash) || !isValidTokenHash(newTokenHash)
-          || oldTokenHash === newTokenHash || !isValidExpiry(newExpiresAt)) {
+        || oldTokenHash === newTokenHash || !isValidExpiry(newExpiresAt)) {
         return json({ success: false, message: "Invalid refresh request" }, 400);
       }
 
@@ -481,7 +481,7 @@ export default {
 
         const isExpired = (value: unknown) => typeof value !== "string" || !Number.isFinite(new Date(value).getTime()) || new Date(value).getTime() <= Date.now();
         if (record.token_revoked_at || record.session_revoked_at || isExpired(record.token_expires_at)
-            || isExpired(record.session_expires_at)) {
+          || isExpired(record.session_expires_at)) {
           return json({ success: false, code: "SESSION_EXPIRED", message: "Session is expired or revoked" }, 401);
         }
         if (record.status !== "ACTIVE" || record.deleted_at !== null) {
@@ -490,37 +490,105 @@ export default {
         }
 
         const batchResults = await env.DB.batch([
+          // Bước 1: Đánh dấu token cũ đã sử dụng.
+          // Chưa gán replaced_by vì token mới chưa tồn tại.
           env.DB.prepare(`
             UPDATE refresh_tokens
-            SET used_at = CURRENT_TIMESTAMP, replaced_by = ?
-            WHERE id = ? AND used_at IS NULL AND revoked_at IS NULL
+            SET used_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+              AND used_at IS NULL
+              AND revoked_at IS NULL
               AND julianday(expires_at) > julianday('now')
-          `).bind(newTokenId, record.token_id),
+          `).bind(record.token_id),
+
+          // Bước 2: Tạo token mới.
+          // Chỉ tạo nếu token cũ đã được sử dụng và chưa có token thay thế.
           env.DB.prepare(`
             INSERT INTO refresh_tokens (id, session_id, token_hash, expires_at)
             SELECT ?, session_id, ?, ?
             FROM refresh_tokens
-            WHERE id = ? AND used_at IS NOT NULL
-              AND replaced_by = ? AND revoked_at IS NULL
-          `).bind(newTokenId, newTokenHash, newExpiresAt, record.token_id, newTokenId),
+            WHERE id = ?
+              AND used_at IS NOT NULL
+              AND replaced_by IS NULL
+              AND revoked_at IS NULL
+          `).bind(
+            newTokenId,
+            newTokenHash,
+            newExpiresAt,
+            record.token_id
+          ),
+
+          // Bước 3: Liên kết token cũ với token mới.
+          env.DB.prepare(`
+            UPDATE refresh_tokens
+            SET replaced_by = ?
+            WHERE id = ?
+              AND used_at IS NOT NULL
+              AND replaced_by IS NULL
+              AND revoked_at IS NULL
+              AND EXISTS (
+                SELECT 1
+                FROM refresh_tokens
+                WHERE id = ?
+                  AND session_id = refresh_tokens.session_id
+              )
+          `).bind(
+            newTokenId,
+            record.token_id,
+            newTokenId
+          ),
+
+          // Bước 4: Cập nhật thời hạn phiên đăng nhập.
           env.DB.prepare(`
             UPDATE user_sessions
-            SET last_used_at = CURRENT_TIMESTAMP, expires_at = ?
-            WHERE id = ? AND revoked_at IS NULL
+            SET last_used_at = CURRENT_TIMESTAMP,
+                expires_at = ?
+            WHERE id = ?
+              AND revoked_at IS NULL
               AND EXISTS (
-                SELECT 1 FROM refresh_tokens
-                WHERE id = ? AND replaced_by = ?
+                SELECT 1
+                FROM refresh_tokens old_token
+                INNER JOIN refresh_tokens new_token
+                  ON new_token.id = old_token.replaced_by
+                WHERE old_token.id = ?
+                  AND new_token.id = ?
+                  AND old_token.session_id = user_sessions.id
+                  AND new_token.session_id = user_sessions.id
               )
-          `).bind(newExpiresAt, sessionId, record.token_id, newTokenId),
+          `).bind(
+            newExpiresAt,
+            sessionId,
+            record.token_id,
+            newTokenId
+          ),
         ]);
 
-        const changed = (result: D1Result) => Number(result.meta?.changes ?? 0);
-        if (changed(batchResults[0]) !== 1 || changed(batchResults[1]) !== 1) {
-          // A concurrent request may have consumed this token first. Revoke the session
-          // rather than allowing two refresh-token branches to remain valid.
+        const changed = (result: D1Result) =>
+          Number(result.meta?.changes ?? 0);
+
+        if (
+          changed(batchResults[0]) !== 1 ||
+          changed(batchResults[1]) !== 1 ||
+          changed(batchResults[2]) !== 1 ||
+          changed(batchResults[3]) !== 1
+        ) {
+          // Có thao tác không thành công hoặc phát hiện refresh đồng thời.
           await revokeSession(env, sessionId, "refresh_token_reuse");
-          return json({ success: false, code: "REFRESH_TOKEN_REUSE", message: "Refresh token was already used" }, 401);
+
+          return json({
+            success: false,
+            code: "REFRESH_TOKEN_REUSE",
+            message: "Refresh token was already used"
+          }, 401);
         }
+
+        // const changed = (result: D1Result) => Number(result.meta?.changes ?? 0);
+        // if (changed(batchResults[0]) !== 1 || changed(batchResults[1]) !== 1) {
+        //   // A concurrent request may have consumed this token first. Revoke the session
+        //   // rather than allowing two refresh-token branches to remain valid.
+        //   await revokeSession(env, sessionId, "refresh_token_reuse");
+        //   return json({ success: false, code: "REFRESH_TOKEN_REUSE", message: "Refresh token was already used" }, 401);
+        // }
 
         const user = await getSessionUser(env, String(record.user_id));
         if (!user) {
