@@ -5,10 +5,10 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
-import java.util.Arrays;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -17,8 +17,13 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.*;
-
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClientResponseException;
 
 import com.example.backend.database.DatabaseWorkerClient;
@@ -51,7 +56,9 @@ public class AuthController {
         this.databaseWorkerClient = databaseWorkerClient;
         this.passwordEncoder = passwordEncoder;
         this.allowedOrigins = Arrays.stream(origins.split(","))
-                .map(String::trim).filter(value -> !value.isEmpty()).toList();
+                .map(value -> value.trim())
+                .filter(value -> !value.isEmpty())
+                .toList();
         this.cookieSecure = cookieSecure;
     }
 
@@ -59,7 +66,9 @@ public class AuthController {
     public ResponseEntity<?> login(
             @RequestBody LoginRequest request,
             HttpServletRequest servletRequest) {
-        if (!isTrustedBrowserRequest(servletRequest)) return forbiddenOrigin();
+        if (!isTrustedBrowserRequest(servletRequest)) {
+            return forbiddenOrigin();
+        }
         if (request == null || request.email() == null || request.password() == null
                 || request.email().isBlank() || request.password().isBlank()
                 || request.email().length() > 254
@@ -69,7 +78,9 @@ public class AuthController {
         }
 
         Map<String, Object> user = databaseWorkerClient.findUserByEmail(request.email().trim());
-        if (user == null) return unauthorized();
+        if (user == null) {
+            return unauthorized();
+        }
 
         if (!"ACTIVE".equals(stringValue(user.get("status")))) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
@@ -110,7 +121,9 @@ public class AuthController {
         }
 
         String sessionId = stringValue(session.get("sessionId"));
-        if (sessionId == null) throw new IllegalStateException("Worker did not return a session ID");
+        if (sessionId == null) {
+            throw new IllegalStateException("Worker did not return a session ID");
+        }
         String accessToken = jwtService.generateToken(userId, email, roles, sessionId);
 
         return ResponseEntity.ok()
@@ -125,10 +138,14 @@ public class AuthController {
 
     @PostMapping("/refresh")
     public ResponseEntity<?> refresh(HttpServletRequest request) {
-        if (!isTrustedBrowserRequest(request)) return forbiddenOrigin();
+        if (!isTrustedBrowserRequest(request)) {
+            return forbiddenOrigin();
+        }
         String currentToken = readRefreshCookie(request);
-        if (currentToken == null) return clearCookie(ResponseEntity.status(401).body(Map.of(
-                "success", false, "code", "INVALID_REFRESH_TOKEN", "message", "Phiên đăng nhập không hợp lệ")));
+        if (currentToken == null) {
+            return clearCookie(ResponseEntity.status(401).body(Map.of(
+                    "success", false, "code", "INVALID_REFRESH_TOKEN", "message", "Phiên đăng nhập không hợp lệ")));
+        }
 
         String newRefreshToken = newRefreshToken();
         String expiresAt = Instant.now().plus(REFRESH_TTL).toString();
@@ -171,22 +188,30 @@ public class AuthController {
 
     @PostMapping("/logout")
     public ResponseEntity<?> logout(HttpServletRequest request) {
-        if (!isTrustedBrowserRequest(request)) return forbiddenOrigin();
+        if (!isTrustedBrowserRequest(request)) {
+            return forbiddenOrigin();
+        }
         String token = readRefreshCookie(request);
-        if (token != null) databaseWorkerClient.revokeSession(sha256(token));
+        if (token != null) {
+            databaseWorkerClient.revokeSession(sha256(token));
+        }
         return clearCookie(ResponseEntity.ok().body(Map.of("success", true)));
     }
 
     @PostMapping("/logout-all")
     public ResponseEntity<?> logoutAll(Authentication authentication, HttpServletRequest request) {
-        if (!isTrustedBrowserRequest(request)) return forbiddenOrigin();
+        if (!isTrustedBrowserRequest(request)) {
+            return forbiddenOrigin();
+        }
         databaseWorkerClient.revokeAllSessions(authentication.getName());
         return clearCookie(ResponseEntity.ok().body(Map.of("success", true)));
     }
 
     @GetMapping("/sessions")
     public ResponseEntity<?> sessions(Authentication authentication, HttpServletRequest request) {
-        if (!isTrustedBrowserRequest(request)) return forbiddenOrigin();
+        if (!isTrustedBrowserRequest(request)) {
+            return forbiddenOrigin();
+        }
         return ResponseEntity.ok(databaseWorkerClient.listSessions(authentication.getName()));
     }
 
@@ -195,7 +220,9 @@ public class AuthController {
             @PathVariable String sessionId,
             Authentication authentication,
             HttpServletRequest request) {
-        if (!isTrustedBrowserRequest(request)) return forbiddenOrigin();
+        if (!isTrustedBrowserRequest(request)) {
+            return forbiddenOrigin();
+        }
         Object currentSessionId = request.getAttribute("hanmate.sessionId");
         if (sessionId.equals(currentSessionId)) {
             return ResponseEntity.badRequest().body(Map.of(
@@ -238,10 +265,14 @@ public class AuthController {
 
     private static String readRefreshCookie(HttpServletRequest request) {
         Cookie[] cookies = request.getCookies();
-        if (cookies == null) return null;
+        if (cookies == null) {
+            return null;
+        }
         for (Cookie cookie : cookies) {
             if (REFRESH_COOKIE.equals(cookie.getName()) && !cookie.getValue().isBlank()
-                    && cookie.getValue().length() <= 256) return cookie.getValue();
+                    && cookie.getValue().length() <= 256) {
+                return cookie.getValue();
+            }
         }
         return null;
     }
@@ -257,14 +288,16 @@ public class AuthController {
             byte[] digest = MessageDigest.getInstance("SHA-256")
                     .digest(value.getBytes(StandardCharsets.UTF_8));
             return java.util.HexFormat.of().formatHex(digest);
-        } catch (Exception exception) {
+        } catch (java.security.NoSuchAlgorithmException exception) {
             throw new IllegalStateException("SHA-256 is unavailable", exception);
         }
     }
 
     private static String deviceInfo(HttpServletRequest request) {
         String agent = request.getHeader("User-Agent");
-        if (agent == null) return "Unknown device";
+        if (agent == null) {
+            return "Unknown device";
+        }
         return agent.substring(0, Math.min(agent.length(), 255));
     }
 
@@ -276,7 +309,9 @@ public class AuthController {
     }
 
     private static Map<String, Object> asMap(Object value) {
-        if (!(value instanceof Map<?, ?> map)) return null;
+        if (!(value instanceof Map<?, ?> map)) {
+            return null;
+        }
         @SuppressWarnings("unchecked")
         Map<String, Object> result = (Map<String, Object>) map;
         return result;
@@ -297,13 +332,19 @@ public class AuthController {
     }
 
     private static boolean isTrue(Object value) {
-        if (value instanceof Boolean booleanValue) return booleanValue;
-        if (value instanceof Number number) return number.intValue() == 1;
+        if (value instanceof Boolean booleanValue) {
+            return booleanValue;
+        }
+        if (value instanceof Number number) {
+            return number.intValue() == 1;
+        }
         return "1".equals(String.valueOf(value)) || "true".equalsIgnoreCase(String.valueOf(value));
     }
 
     private static List<String> stringList(Object value) {
-        if (!(value instanceof List<?> list)) return List.of();
+        if (!(value instanceof List<?> list)) {
+            return List.of();
+        }
         return list.stream().filter(String.class::isInstance).map(String.class::cast).toList();
     }
 
