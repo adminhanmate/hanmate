@@ -1,0 +1,28 @@
+/* Footer dùng chung cho các layout public. */
+.app-footer {
+  width: 100%;
+  border-top: 1px solid var(--border-color);
+  background: var(--body-color);
+  color: var(--text-muted);
+  transition: background-color .25s ease, border-color .25s ease;
+}
+
+.app-footer__inner {
+  width: min(var(--main-width), 100%);
+  min-height: 72px;
+  margin: 0 auto;
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 1.3rem;
+}
+
+@media (max-width: 600px) {
+  .app-footer__inner {
+    padding: 16px 18px;
+    flex-direction: column;
+    text-align: center;
+  }
+}

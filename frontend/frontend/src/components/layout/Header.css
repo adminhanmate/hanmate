@@ -1,0 +1,223 @@
+/* Header public: layout + hiệu ứng scroll */
+.landing-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+
+  width: 100%;
+  height: var(--header-height);
+
+  transform: translate3d(0, 0, 0);
+
+  background: color-mix(in srgb,
+      var(--body-color) 90%,
+      transparent);
+
+  border-bottom: 1px solid var(--border-color);
+
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  /* Hiệu ứng trượt mượt */
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+
+  /* Giúp trình duyệt tối ưu animation */
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Khi cuộn xuống */
+.landing-header.header-hidden {
+  transform: translate3d(0, -100%, 0);
+}
+
+.landing-header__inner {
+  width: min(var(--main-width), 100%);
+  height: 100%;
+  margin: 0 auto;
+
+  padding: 0 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 24px;
+}
+
+/* Thương hiệu */
+.landing-brand {
+  flex-shrink: 0;
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: 8px;
+  /* color: #000; */
+  color: var(--danger);
+
+  font-size: 2.4rem;
+  line-height: 1;
+  font-weight: 700;
+
+  text-decoration: none;
+
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.landing-brand:hover {
+  text-decoration: none;
+}
+
+.landing-brand__logo {
+  width: 40px;
+  height: 40px;
+
+  border-radius: 60%;
+
+  object-fit: cover;
+}
+
+.landing-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Menu */
+.menu {
+  display: none;
+}
+
+.menu .btn {
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 5px;
+  padding: 8px;
+
+  cursor: pointer;
+}
+
+.menu .btn span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+
+  transition:
+    transform 0.25s ease,
+    opacity 0.2s ease;
+}
+
+/* Khi mở → dấu X */
+
+.menu .btn.menu-open span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.menu .btn.menu-open span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu .btn.menu-open span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* tablet / mobile */
+@media (max-width: 700px) {
+  .landing-header__inner {
+    padding: 0 16px;
+    gap: 12px;
+  }
+
+  .landing-actions {
+    gap: 6px;
+  }
+
+  .landing-actions .btn,
+  .landing-actions .language-switcher,
+  .landing-actions .theme-toggle {
+    padding: 7px 10px;
+  }
+}
+
+/* điện thoại nhỏ */
+@media (max-width: 480px) {
+  .landing-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 70px;
+    width: 100%;
+  }
+
+  .landing-header__inner {
+    flex-wrap: wrap;
+
+    padding: 0 14px;
+
+    row-gap: 8px;
+
+    align-items: center;
+  }
+
+  .landing-brand {
+    font-size: 1.45rem;
+  }
+
+  .landing-brand__logo {
+    width: 36px;
+    height: 36px;
+  }
+
+  .landing-brand__name {
+    display: none;
+  }
+
+  .menu {
+    display: block;
+  }
+
+  .landing-actions {
+    display: none;
+  }
+
+  .landing-actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .landing-actions .btn,
+  .landing-actions .language-switcher,
+  .landing-actions .theme-toggle {
+    flex: 0 0 auto;
+
+    white-space: nowrap;
+  }
+}
+
+/* Giảm chuyển động */
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-header {
+    transition: none;
+  }
+
+  .landing-brand {
+    transition: none;
+  }
+}

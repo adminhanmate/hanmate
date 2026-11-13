@@ -5,12 +5,16 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Locale;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -45,13 +49,19 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final List<String> allowedOrigins;
     private final boolean cookieSecure;
+    private final ObjectProvider<JavaMailSender> mailSenderProvider;
+    private final String mailFrom;
+    private final String otpPepper;
 
     public AuthController(
             JwtService jwtService,
             DatabaseWorkerClient databaseWorkerClient,
             PasswordEncoder passwordEncoder,
             @Value("${security.auth.allowed-origins:http://localhost:5174}") String origins,
-            @Value("${security.auth.cookie-secure:false}") boolean cookieSecure) {
+            @Value("${security.auth.cookie-secure:false}") boolean cookieSecure,
+            ObjectProvider<JavaMailSender> mailSenderProvider,
+            @Value("${spring.mail.username:}") String mailFrom,
+            @Value("${OTP_PEPPER:}") String otpPepper) {
         this.jwtService = jwtService;
         this.databaseWorkerClient = databaseWorkerClient;
         this.passwordEncoder = passwordEncoder;
@@ -60,6 +70,98 @@ public class AuthController {
                 .filter(value -> !value.isEmpty())
                 .toList();
         this.cookieSecure = cookieSecure;
+        this.mailSenderProvider = mailSenderProvider;
+        this.mailFrom = mailFrom;
+        this.otpPepper = otpPepper;
+    }
+
+    @PostMapping("/register/request-otp")
+    public ResponseEntity<?> requestRegistrationOtp(@RequestBody RegisterOtpRequest request, HttpServletRequest servletRequest) {
+        if (!isTrustedBrowserRequest(servletRequest)) return forbiddenOrigin();
+        if (request == null || request.fullName() == null || request.fullName().isBlank() || request.fullName().trim().length() > 150
+                || !validEmail(request.email()) || request.password() == null || request.password().length() < 8 || request.password().length() > 72) {
+            return badRequest("Thông tin đăng ký không hợp lệ (mật khẩu tối thiểu 8 ký tự)");
+        }
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        if (databaseWorkerClient.findUserByEmail(email) != null) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("success", false, "message", "Email đã được đăng ký"));
+        }
+        String otp = newOtp();
+        databaseWorkerClient.requestOtp(Map.of("email", email, "purpose", "REGISTER", "codeHash", otpHash(email, "REGISTER", otp),
+                "expiresAt", Instant.now().plus(Duration.ofMinutes(5)).toString(), "fullName", request.fullName().trim(),
+                "passwordHash", passwordEncoder.encode(request.password())));
+        sendOtp(email, otp, "xác minh đăng ký HanMate");
+        return ResponseEntity.ok(Map.of("success", true, "message", "Mã OTP đã được gửi tới email của bạn"));
+    }
+
+    @PostMapping("/register/verify-otp")
+    public ResponseEntity<?> verifyRegistrationOtp(@RequestBody OtpRequest request, HttpServletRequest servletRequest) {
+        if (!isTrustedBrowserRequest(servletRequest)) return forbiddenOrigin();
+        if (request == null || !validEmail(request.email()) || !validOtp(request.otp())) return badRequest("Email hoặc OTP không hợp lệ");
+        databaseWorkerClient.verifyOtp(Map.of("email", request.email().trim().toLowerCase(Locale.ROOT), "purpose", "REGISTER",
+                "codeHash", otpHash(request.email().trim().toLowerCase(Locale.ROOT), "REGISTER", request.otp())));
+        return ResponseEntity.ok(Map.of("success", true, "message", "Xác minh email thành công. Bạn có thể đăng nhập."));
+    }
+
+    @PostMapping("/forgot-password/request-otp")
+    public ResponseEntity<?> requestPasswordOtp(@RequestBody EmailRequest request, HttpServletRequest servletRequest) {
+        if (!isTrustedBrowserRequest(servletRequest)) return forbiddenOrigin();
+        if (request == null || !validEmail(request.email())) return badRequest("Email không hợp lệ");
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        Map<String, Object> user = databaseWorkerClient.findUserByEmail(email);
+        // Không tiết lộ email nào đã đăng ký.
+        if (user != null && "ACTIVE".equals(stringValue(user.get("status")))) {
+            String otp = newOtp();
+            databaseWorkerClient.requestOtp(Map.of("email", email, "purpose", "PASSWORD_RESET", "codeHash", otpHash(email, "PASSWORD_RESET", otp),
+                    "expiresAt", Instant.now().plus(Duration.ofMinutes(5)).toString()));
+            sendOtp(email, otp, "khôi phục mật khẩu HanMate");
+        }
+        return ResponseEntity.ok(Map.of("success", true, "message", "Nếu email tồn tại, mã OTP sẽ được gửi tới hộp thư của bạn"));
+    }
+
+    @PostMapping("/forgot-password/verify-otp")
+    public ResponseEntity<?> verifyPasswordOtp(@RequestBody OtpRequest request, HttpServletRequest servletRequest) {
+        if (!isTrustedBrowserRequest(servletRequest)) return forbiddenOrigin();
+        if (request == null || !validEmail(request.email()) || !validOtp(request.otp())) return badRequest("Email hoặc OTP không hợp lệ");
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        String resetToken = newRefreshToken();
+        databaseWorkerClient.verifyOtp(Map.of("email", email, "purpose", "PASSWORD_RESET", "codeHash", otpHash(email, "PASSWORD_RESET", request.otp()),
+                "resetTokenHash", sha256(resetToken), "resetExpiresAt", Instant.now().plus(Duration.ofMinutes(10)).toString()));
+        return ResponseEntity.ok(Map.of("success", true, "resetToken", resetToken));
+    }
+
+    @PostMapping("/forgot-password/reset")
+    public ResponseEntity<?> resetPassword(@RequestBody ResetPasswordRequest request, HttpServletRequest servletRequest) {
+        if (!isTrustedBrowserRequest(servletRequest)) return forbiddenOrigin();
+        if (request == null || request.token() == null || request.token().length() > 256
+                || request.newPassword() == null || request.newPassword().length() < 8 || request.newPassword().length() > 72) {
+            return badRequest("Mật khẩu mới không hợp lệ (tối thiểu 8 ký tự)");
+        }
+        databaseWorkerClient.resetPassword(Map.of("tokenHash", sha256(request.token()), "passwordHash", passwordEncoder.encode(request.newPassword())));
+        return ResponseEntity.ok(Map.of("success", true, "message", "Đặt lại mật khẩu thành công"));
+    }
+
+    private static boolean validEmail(String email) {
+        return email != null && email.length() <= 254 && email.trim().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+    }
+    private static boolean validOtp(String otp) { return otp != null && otp.matches("^[0-9]{6}$"); }
+    private static String newOtp() { return String.format(Locale.ROOT, "%06d", SECURE_RANDOM.nextInt(1_000_000)); }
+    private String otpHash(String email, String purpose, String otp) {
+        if (otpPepper == null || otpPepper.length() < 32) throw new IllegalStateException("OTP_PEPPER must be configured with at least 32 characters");
+        return sha256(otpPepper + ":" + email + ":" + purpose + ":" + otp);
+    }
+    private void sendOtp(String email, String otp, String purpose) {
+        JavaMailSender sender = mailSenderProvider.getIfAvailable();
+        if (sender == null || mailFrom == null || mailFrom.isBlank()) throw new IllegalStateException("Gmail SMTP is not configured");
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(mailFrom);
+        message.setTo(email);
+        message.setSubject("Mã OTP " + purpose);
+        message.setText("Mã OTP HanMate của bạn là: " + otp + "\n\nMã có hiệu lực trong 5 phút và chỉ sử dụng được một lần. Nếu bạn không thực hiện yêu cầu này, hãy bỏ qua email.");
+        sender.send(message);
+    }
+    private ResponseEntity<Map<String, Object>> badRequest(String message) {
+        return ResponseEntity.badRequest().body(Map.of("success", false, "message", message));
     }
 
     @PostMapping("/login")
@@ -283,7 +385,7 @@ public class AuthController {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
-    private static String sha256(String value) {
+    private static String sha256(String value) {    
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256")
                     .digest(value.getBytes(StandardCharsets.UTF_8));
@@ -349,4 +451,8 @@ public class AuthController {
     }
 
     public record LoginRequest(String email, String password) {}
+    public record RegisterOtpRequest(String fullName, String email, String password) {}
+    public record EmailRequest(String email) {}
+    public record OtpRequest(String email, String otp) {}
+    public record ResetPasswordRequest(String token, String newPassword) {}
 }

@@ -37,6 +37,12 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/api/v1/auth/login",
+                                "/api/v1/auth/google",
+                                "/api/v1/auth/register/request-otp",
+                                "/api/v1/auth/register/verify-otp",
+                                "/api/v1/auth/forgot-password/request-otp",
+                                "/api/v1/auth/forgot-password/verify-otp",
+                                "/api/v1/auth/forgot-password/reset",
                                 "/api/v1/auth/refresh",
                                 "/api/v1/auth/logout",
                                 "/api/v1/test/public",

@@ -1,0 +1,11 @@
+/* Style riêng cho trang TEACHER.
+ * Style component dùng chung nằm ở styles/main.css.
+ * Thêm/sửa giao diện của teacher chủ yếu tại file này.
+ */
+.teacher-page {
+  width: 100%;
+}
+
+.teacher-page .dashboard-inner {
+  width: 100%;
+}

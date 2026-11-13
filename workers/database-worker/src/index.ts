@@ -1,3 +1,5 @@
+import { handleProfileAndCourseRoutes } from "./courses";
+
 interface Env extends Cloudflare.Env {
   API_SECRET: string;
 }
@@ -392,6 +394,202 @@ export default {
     }
 
 
+    // Request an email OTP. Only the trusted Spring Boot backend can call this route.
+    if (url.pathname === "/api/v1/internal/auth/otp/request" && request.method === "POST") {
+      const body = await readJsonObject(request);
+      if (!body) return json({ success: false, message: "Invalid JSON body or content type" }, 400);
+
+      const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+      const purpose = body.purpose;
+      const codeHash = body.codeHash;
+      const expiresAt = body.expiresAt;
+      if (!isValidEmail(email) || (purpose !== "REGISTER" && purpose !== "PASSWORD_RESET")
+        || !isValidTokenHash(codeHash) || !isValidExpiry(expiresAt)) {
+        return json({ success: false, message: "Invalid OTP request" }, 400);
+      }
+
+      const fullName = purpose === "REGISTER" && typeof body.fullName === "string"
+        ? body.fullName.trim() : null;
+      const passwordHash = purpose === "REGISTER" && typeof body.passwordHash === "string"
+        ? body.passwordHash : null;
+      if (purpose === "REGISTER" && (!fullName || fullName.length > 150
+        || !passwordHash || !/^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/.test(passwordHash))) {
+        return json({ success: false, message: "Invalid registration data" }, 400);
+      }
+
+      try {
+        if (purpose === "REGISTER") {
+          const existing = await env.DB.prepare(`
+            SELECT id FROM users WHERE email = ? COLLATE NOCASE LIMIT 1
+          `).bind(email).first<{ id: string }>();
+          if (existing) return json({ success: false, message: "Email is already in use" }, 409);
+        } else {
+          const user = await env.DB.prepare(`
+            SELECT id FROM users WHERE email = ? COLLATE NOCASE
+              AND status = 'ACTIVE' AND deleted_at IS NULL LIMIT 1
+          `).bind(email).first<{ id: string }>();
+          if (!user) return json({ success: true });
+        }
+
+        const recent = await env.DB.prepare(`
+          SELECT created_at FROM auth_otps
+          WHERE email = ? AND purpose = ?
+            AND created_at > datetime('now', '-60 seconds')
+          LIMIT 1
+        `).bind(email, purpose).first<{ created_at: string }>();
+        if (recent) return json({ success: false, message: "Please wait before requesting another OTP" }, 429);
+
+        await env.DB.prepare(`
+          INSERT INTO auth_otps (email, purpose, code_hash, full_name, password_hash, expires_at, attempts)
+          VALUES (?, ?, ?, ?, ?, ?, 0)
+          ON CONFLICT(email, purpose) DO UPDATE SET
+            code_hash = excluded.code_hash,
+            full_name = excluded.full_name,
+            password_hash = excluded.password_hash,
+            expires_at = excluded.expires_at,
+            attempts = 0,
+            created_at = CURRENT_TIMESTAMP
+        `).bind(email, purpose, codeHash, fullName, passwordHash, expiresAt).run();
+        return json({ success: true });
+      } catch {
+        return json({ success: false, message: "Unable to create OTP request" }, 500);
+      }
+    }
+
+    // Verify OTP. Registration creates the STUDENT account only after successful verification.
+    if (url.pathname === "/api/v1/internal/auth/otp/verify" && request.method === "POST") {
+      const body = await readJsonObject(request);
+      if (!body) return json({ success: false, message: "Invalid JSON body or content type" }, 400);
+      const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+      const purpose = body.purpose;
+      const codeHash = body.codeHash;
+      if (!isValidEmail(email) || (purpose !== "REGISTER" && purpose !== "PASSWORD_RESET")
+        || !isValidTokenHash(codeHash)) {
+        return json({ success: false, message: "Invalid OTP verification request" }, 400);
+      }
+
+      try {
+        const otp = await env.DB.prepare(`
+          SELECT email, purpose, code_hash, full_name, password_hash, expires_at, attempts
+          FROM auth_otps WHERE email = ? AND purpose = ? LIMIT 1
+        `).bind(email, purpose).first<Record<string, unknown>>();
+        if (!otp || typeof otp.expires_at !== "string"
+          || new Date(otp.expires_at).getTime() <= Date.now()) {
+          await env.DB.prepare(`DELETE FROM auth_otps WHERE email = ? AND purpose = ?`)
+            .bind(email, purpose).run();
+          return json({ success: false, message: "OTP is invalid or expired" }, 400);
+        }
+
+        const supplied = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(codeHash)));
+        const stored = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(otp.code_hash))));
+        let difference = 0;
+        for (let i = 0; i < supplied.length; i += 1) difference |= supplied[i] ^ stored[i];
+        if (difference !== 0) {
+          const attempts = Number(otp.attempts ?? 0);
+          if (attempts >= 4) {
+            await env.DB.prepare(`DELETE FROM auth_otps WHERE email = ? AND purpose = ?`)
+              .bind(email, purpose).run();
+          } else {
+            await env.DB.prepare(`UPDATE auth_otps SET attempts = attempts + 1 WHERE email = ? AND purpose = ?`)
+              .bind(email, purpose).run();
+          }
+          return json({ success: false, message: "OTP is invalid or expired" }, 400);
+        }
+
+        if (purpose === "REGISTER") {
+          const fullName = typeof otp.full_name === "string" ? otp.full_name : "";
+          const passwordHash = typeof otp.password_hash === "string" ? otp.password_hash : "";
+          if (!fullName || !/^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/.test(passwordHash)) {
+            return json({ success: false, message: "Registration data is unavailable" }, 400);
+          }
+          const studentRole = await env.DB.prepare(`SELECT id FROM roles WHERE name = 'STUDENT' LIMIT 1`)
+            .first<{ id: string }>();
+          if (!studentRole) return json({ success: false, message: "Student role is not configured" }, 500);
+          const userId = crypto.randomUUID();
+          const results = await env.DB.batch([
+            env.DB.prepare(`
+              INSERT INTO users (id, email, password_hash, full_name, email_verified, status)
+              SELECT ?, ?, ?, ?, 1, 'ACTIVE'
+              WHERE EXISTS (
+                SELECT 1 FROM auth_otps WHERE email = ? AND purpose = 'REGISTER'
+                  AND code_hash = ? AND attempts < 5 AND julianday(expires_at) > julianday('now')
+              )
+            `).bind(userId, email, passwordHash, fullName, email, codeHash),
+            env.DB.prepare(`
+              INSERT INTO user_roles (user_id, role_id)
+              SELECT ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE id = ?)
+            `).bind(userId, studentRole.id, userId),
+            env.DB.prepare(`DELETE FROM auth_otps WHERE email = ? AND purpose = 'REGISTER' AND code_hash = ?`)
+              .bind(email, codeHash),
+          ]);
+          if (Number(results[0].meta?.changes ?? 0) !== 1) {
+            return json({ success: false, message: "OTP is invalid or already used" }, 400);
+          }
+          return json({ success: true, message: "Email verified and account created" }, 201);
+        }
+
+        const resetTokenHash = body.resetTokenHash;
+        const resetExpiresAt = body.resetExpiresAt;
+        if (!isValidTokenHash(resetTokenHash) || !isValidExpiry(resetExpiresAt)) {
+          return json({ success: false, message: "Invalid password reset token data" }, 400);
+        }
+        const resetResults = await env.DB.batch([
+          env.DB.prepare(`
+            INSERT INTO password_reset_tokens (token_hash, user_id, expires_at)
+            SELECT ?, id, ? FROM users
+            WHERE email = ? COLLATE NOCASE AND status = 'ACTIVE' AND deleted_at IS NULL
+              AND EXISTS (SELECT 1 FROM auth_otps WHERE email = ? AND purpose = 'PASSWORD_RESET'
+                AND code_hash = ? AND attempts < 5 AND julianday(expires_at) > julianday('now'))
+          `).bind(resetTokenHash, resetExpiresAt, email, email, codeHash),
+          env.DB.prepare(`DELETE FROM auth_otps WHERE email = ? AND purpose = 'PASSWORD_RESET' AND code_hash = ?`)
+            .bind(email, codeHash),
+        ]);
+        if (Number(resetResults[0].meta?.changes ?? 0) !== 1) {
+          return json({ success: false, message: "OTP is invalid or account is unavailable" }, 400);
+        }
+        return json({ success: true });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "";
+        if (/UNIQUE constraint failed/i.test(message)) {
+          return json({ success: false, message: "Account or reset token already exists" }, 409);
+        }
+        return json({ success: false, message: "Unable to verify OTP" }, 500);
+      }
+    }
+
+    // Complete password reset with a short-lived, one-time token hash.
+    if (url.pathname === "/api/v1/internal/auth/password/reset" && request.method === "POST") {
+      const body = await readJsonObject(request);
+      if (!body || !isValidTokenHash(body.tokenHash)
+        || typeof body.passwordHash !== "string"
+        || !/^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/.test(body.passwordHash)) {
+        return json({ success: false, message: "Invalid password reset request" }, 400);
+      }
+      try {
+        const results = await env.DB.batch([
+          env.DB.prepare(`
+            UPDATE password_reset_tokens SET used_at = CURRENT_TIMESTAMP
+            WHERE token_hash = ? AND used_at IS NULL AND julianday(expires_at) > julianday('now')
+          `).bind(body.tokenHash),
+          env.DB.prepare(`
+            UPDATE users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = (SELECT user_id FROM password_reset_tokens WHERE token_hash = ? AND used_at IS NOT NULL)
+              AND changes() = 1 AND status = 'ACTIVE' AND deleted_at IS NULL
+          `).bind(body.passwordHash, body.tokenHash),
+        ]);
+        if (Number(results[0].meta?.changes ?? 0) !== 1 || Number(results[1].meta?.changes ?? 0) !== 1) {
+          return json({ success: false, message: "Reset token is invalid, expired, or already used" }, 400);
+        }
+        const resetUser = await env.DB.prepare(`
+          SELECT user_id FROM password_reset_tokens WHERE token_hash = ? LIMIT 1
+        `).bind(body.tokenHash).first<{ user_id: string }>();
+        if (resetUser) await revokeUserSessions(env, resetUser.user_id, "password_reset");
+        return json({ success: true });
+      } catch {
+        return json({ success: false, message: "Unable to reset password" }, 500);
+      }
+    }
+
     // Create a new login session and its first refresh token atomically.
     if (url.pathname === "/api/v1/internal/sessions" && request.method === "POST") {
       const body = await readJsonObject(request);
@@ -691,6 +889,10 @@ export default {
         return json({ success: false, message: "Unable to revoke session" }, 500);
       }
     }
+
+    // Profile, credential, course and lesson routes.
+    const extraResponse = await handleProfileAndCourseRoutes(request, url, env);
+    if (extraResponse) return extraResponse;
 
     return json({ success: false, message: "API endpoint not found" }, 404);
   },

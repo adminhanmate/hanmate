@@ -1,0 +1,19 @@
+.auth-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+}
+
+
+.auth-loading {
+  min-height: 100svh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  box-sizing: border-box;
+  color: var(--text-color, #222);
+  background: var(--body-color, #fff);
+  font-size: 16px;
+}

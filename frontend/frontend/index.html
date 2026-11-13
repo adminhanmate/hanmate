@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+
+  <link rel="icon" type="image/png" href="/logo.jpg" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- ĐẶT THEME TRƯỚC KHI REACT CHẠY -->
+  <script>
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('hsk-theme');
+
+        const theme =
+          savedTheme === 'light' || savedTheme === 'dark'
+            ? savedTheme
+            : (
+              window.matchMedia &&
+                window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark'
+            );
+
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+
+  <!-- Tô nền đúng theme ngay từ khung hình đầu tiên, trước khi CSS
+       (base.css/main.css, nạp qua JS module nên không chặn render)
+       kịp tải xong. Tránh lóe trắng khi hard-reload (Ctrl+Shift+R). -->
+  <style>
+    html[data-theme='dark'] {
+      background-color: #0b1120;
+    }
+
+    html[data-theme='light'] {
+      background-color: #f3f7fc;
+    }
+  </style>
+
+  <title>HanMate | Cùng nhau học tiếng Trung</title>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="module" src="/src/app/main.jsx"></script>
+</body>
+
+</html>
