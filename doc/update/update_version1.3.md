@@ -476,7 +476,8 @@ các bảng phục vụ lớp học, thành viên lớp và quan hệ bạn bè/
 -   Có `frontend/Dockerfile`.
 -   Có `docker-compose.yml` với hai dịch vụ `backend` và `frontend`.
 -   Compose hiện ánh xạ Backend `8081:8080`, Frontend `5174:5173`.
--   Backend image build bằng Maven và chạy bằng Java 21 JRE.
+-   Backend image build bằng Maven và chạy bằng Java 21 JRE tại thời điểm phiên bản 1.3.
+-   Runtime Backend hiện tại đã được nâng lên Java 25 LTS.
 -   Frontend image dùng Node 22 Alpine và chạy Vite dev server.
 -   Compose hiện chưa khai báo volume mount.
 

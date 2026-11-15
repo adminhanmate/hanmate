@@ -2,7 +2,7 @@
 
 ## 1. Thành phần
 - Frontend: React + Vite, build bằng Docker và phục vụ qua Nginx.
-- Backend: Java 21 + Spring Boot.
+- Backend: Java 25 LTS + Spring Boot.
 - Database: Cloudflare D1 thông qua Database Worker.
 - Local: D1 chạy local bên trong container Worker; dữ liệu được giữ trong Docker volume `hanmate-worker-state`.
 - Gói source Worker nhận được hiện chỉ có Database Worker; chưa có source Media Worker/R2.

@@ -26,7 +26,7 @@ Tạo file `backend/Dockerfile`:
 
 ``` dockerfile
 # Giai đoạn 1: Build ứng dụng Spring Boot
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.9-eclipse-temurin-25 AS build
 
 WORKDIR /app
 
@@ -40,7 +40,7 @@ RUN chmod +x mvnw
 RUN ./mvnw clean package -DskipTests
 
 # Giai đoạn 2: Chạy ứng dụng
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 
 WORKDIR /app
 
@@ -56,12 +56,12 @@ ENTRYPOINT ["java", "-jar", "app.jar"]
 
 ### Giải thích
 
--   `maven:3.9-eclipse-temurin-21`: môi trường Maven và Java 21 để biên
+-   `maven:3.9-eclipse-temurin-25`: môi trường Maven và Java 25 để biên
     dịch mã nguồn.
 -   `COPY . .`: sao chép mã nguồn Backend vào image.
 -   `./mvnw clean package -DskipTests`: biên dịch dự án và tạo file JAR,
     tạm bỏ qua kiểm thử.
--   `eclipse-temurin:21-jre`: image Java Runtime để chạy ứng dụng sau
+-   `eclipse-temurin:25-jre`: image Java Runtime để chạy ứng dụng sau
     khi build.
 -   `COPY --from=build`: lấy file JAR từ giai đoạn build sang giai đoạn
     chạy.

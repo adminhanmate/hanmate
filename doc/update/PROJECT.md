@@ -33,7 +33,7 @@ Không xây dựng bảng payment/subscription/AI trong schema giai đoạn 1. K
 | Thành phần | Công nghệ |
 |---|---|
 | Frontend | ReactJS + Vite |
-| Backend | Java 21 + Spring Boot, chạy trên Render |
+| Backend | Java 25 LTS + Spring Boot, chạy trên Render |
 | Database | Cloudflare D1 (SQLite-compatible), truy cập qua Database Worker |
 | API | REST, JSON, `/api/v1` |
 | Authentication | Spring Security + JWT |
@@ -77,7 +77,7 @@ Browser
 React + Vite (Cloudflare Pages)
   | HTTPS / REST / JSON
   v
-Spring Boot (Java 21, Render)
+Spring Boot (Java 25 LTS, Render)
   |                         \
   | HTTPS + service secret   \ HTTPS + service secret
   v                           v
@@ -1098,7 +1098,7 @@ Không cấu hình PostgreSQL, JDBC URL hoặc Hibernate `ddl-auto=update` cho D
 
 ### 12.2 Backend đã kết nối thành công
 
-- Backend: Spring Boot 4.1.2, Java 21.
+- Backend: Spring Boot 4.1.2, Java 25 LTS.
 - Backend chạy bằng Docker Compose trên Windows/PowerShell; không dùng `mvn spring-boot:run` làm workflow chính.
 - `DatabaseWorkerConfig` tạo `RestClient` với `DATABASE_WORKER_URL` và `DATABASE_WORKER_SECRET`.
 - `DatabaseWorkerClient` gọi `GET /api/v1/health`.
