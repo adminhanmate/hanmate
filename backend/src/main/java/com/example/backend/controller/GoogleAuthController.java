@@ -52,7 +52,7 @@ public class GoogleAuthController {
         this.databaseWorkerClient = databaseWorkerClient;
         this.googleTokenVerifier = googleTokenVerifier;
         this.allowedOrigins = Arrays.stream(origins.split(","))
-                .map(String::trim)
+                .map(origin -> origin == null ? "" : origin.trim())
                 .filter(origin -> !origin.isEmpty())
                 .toList();
         this.cookieSecure = cookieSecure;
@@ -203,7 +203,7 @@ public class GoogleAuthController {
     }
 
     private static boolean isTrue(Object value) {
-        return value instanceof Boolean bool ? bool
+        return value instanceof Boolean ? Boolean.TRUE.equals(value)
                 : value instanceof Number number ? number.intValue() == 1
                 : "1".equals(String.valueOf(value)) || "true".equalsIgnoreCase(String.valueOf(value));
     }
