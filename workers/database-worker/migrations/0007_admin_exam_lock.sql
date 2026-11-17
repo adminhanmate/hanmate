@@ -1,0 +1,3 @@
+ALTER TABLE users
+ADD COLUMN exam_locked INTEGER NOT NULL DEFAULT 0
+CHECK (exam_locked IN (0, 1));

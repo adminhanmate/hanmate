@@ -108,6 +108,17 @@ public class CourseController {
                 isAdmin(authentication)));
     }
 
+    @GetMapping("/api/teacher/courses/{courseId}/lessons/{lessonId}/materials")
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    public ResponseEntity<?> getTeacherLessonMaterials(
+            @PathVariable String courseId,
+            @PathVariable String lessonId,
+            Authentication authentication) {
+        return ResponseEntity.ok(databaseWorkerClient.listLessonMaterials(
+                courseId, lessonId, isAdmin(authentication) ? null : authentication.getName(),
+                isAdmin(authentication)));
+    }
+
     @PostMapping("/api/teacher/courses/{courseId}/lessons")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<?> createLesson(

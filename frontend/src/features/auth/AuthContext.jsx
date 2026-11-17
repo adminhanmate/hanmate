@@ -32,6 +32,7 @@ export function AuthProvider({ children }) {
             role: data.role,
             examLocked: data.examLocked,
             authProvider: data.authProvider,
+            passwordChangeRequired: data.passwordChangeRequired,
             lastLoginAt: data.lastLoginAt,
             lastSeenAt: data.lastSeenAt,
           });
@@ -66,14 +67,14 @@ export function AuthProvider({ children }) {
 
   async function login({ email, password, rememberMe }) {
     const data = await loginApi({ email, password, rememberMe });
-    setUser({ id: data.id, fullName: data.fullName, email: data.email, role: data.role, examLocked: data.examLocked, authProvider: data.authProvider, lastLoginAt: data.lastLoginAt, lastSeenAt: data.lastSeenAt });
+    setUser({ id: data.id, fullName: data.fullName, email: data.email, role: data.role, examLocked: data.examLocked, authProvider: data.authProvider, passwordChangeRequired: data.passwordChangeRequired, lastLoginAt: data.lastLoginAt, lastSeenAt: data.lastSeenAt });
     setAccessToken(data.accessToken);
     return data;
   }
 
   async function loginWithGoogle(googleIdToken) {
     const data = await googleLoginApi(googleIdToken);
-    setUser({ id: data.id, fullName: data.fullName, email: data.email, role: data.role, examLocked: data.examLocked, authProvider: data.authProvider, lastLoginAt: data.lastLoginAt, lastSeenAt: data.lastSeenAt });
+    setUser({ id: data.id, fullName: data.fullName, email: data.email, role: data.role, examLocked: data.examLocked, authProvider: data.authProvider, passwordChangeRequired: data.passwordChangeRequired, lastLoginAt: data.lastLoginAt, lastSeenAt: data.lastSeenAt });
     setAccessToken(data.accessToken);
     return data;
   }

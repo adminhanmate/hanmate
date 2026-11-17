@@ -1,16 +1,45 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext';
 import { getCourseDetailApi } from '../courses.api';
 
 export default function UserCourseDetailPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { courseId } = useParams();
   const { user, accessToken, logout } = useAuth();
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [sortBy, setSortBy] = useState('course');
+
+  const sortedLessons = useMemo(() => {
+    const lessons = course?.lessons;
+    if (!Array.isArray(lessons)) return [];
+
+    const comparePosition = (first, second) =>
+      (Number(first.position) || 0) - (Number(second.position) || 0);
+
+    if (sortBy === 'course') return [...lessons];
+
+    if (sortBy === 'title-asc' || sortBy === 'title-desc') {
+      const direction = sortBy === 'title-asc' ? 1 : -1;
+      return [...lessons].sort((first, second) => (
+        direction * (first.title || '').localeCompare(
+          second.title || '',
+          i18n.language,
+          { numeric: true, sensitivity: 'base' }
+        )
+      ));
+    }
+
+    const direction = sortBy === 'newest' ? -1 : 1;
+    return [...lessons].sort((first, second) => {
+      const firstDate = Date.parse(first.created_at || '') || 0;
+      const secondDate = Date.parse(second.created_at || '') || 0;
+      return direction * (firstDate - secondDate) || comparePosition(first, second);
+    });
+  }, [course?.lessons, i18n.language, sortBy]);
 
   useEffect(() => {
     (async () => {
@@ -48,13 +77,36 @@ export default function UserCourseDetailPage() {
           {course.lessons.length === 0 ? (
             <p className="empty-state">{t('dashboard.courseDetail.noLessons')}</p>
           ) : (
-            <div className="lesson-list">
-              {course.lessons.map((l) => (
-                <div key={l.id} className="lesson-list-item">
-                  <Link to={`/user/courses/${course.id}/lessons/${l.id}`}>{l.title}</Link>
-                </div>
-              ))}
-            </div>
+            <>
+              <div className="lesson-sort-toolbar">
+                <span className="lesson-sort-count">
+                  {t('dashboard.user.lessonCount', { count: course.lessons.length })}
+                </span>
+                <label className="lesson-sort-control" htmlFor="user-course-lesson-sort">
+                  <span>{t('dashboard.courseDetail.sortLessons')}</span>
+                  <select
+                    id="user-course-lesson-sort"
+                    value={sortBy}
+                    onChange={(event) => setSortBy(event.target.value)}
+                  >
+                    <option value="course">{t('dashboard.courseDetail.courseOrder')}</option>
+                    <option value="title-asc">{t('dashboard.courseDetail.titleAscending')}</option>
+                    <option value="title-desc">{t('dashboard.courseDetail.titleDescending')}</option>
+                    <option value="newest">{t('dashboard.courseDetail.newestFirst')}</option>
+                    <option value="oldest">{t('dashboard.courseDetail.oldestFirst')}</option>
+                  </select>
+                </label>
+              </div>
+              <div className="lesson-list">
+                {sortedLessons.map((lesson) => (
+                  <div key={lesson.id} className="lesson-list-item">
+                    <Link to={`/user/courses/${course.id}/lessons/${lesson.id}`}>
+                      {lesson.title}
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            </>
           )}
         </div>
       )}

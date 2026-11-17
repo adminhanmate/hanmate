@@ -1,4 +1,6 @@
 import { handleProfileAndCourseRoutes } from "./courses";
+import { handleAdminRoutes } from "./admin";
+import { hasUserExamLockColumn } from "./database-schema";
 
 interface Env extends Cloudflare.Env {
   API_SECRET: string;
@@ -62,12 +64,20 @@ async function readJsonObject(request: Request): Promise<Record<string, unknown>
 }
 
 async function getPublicUser(env: Env, userId: string): Promise<Record<string, unknown> | null> {
+  const examLockAvailable = await hasUserExamLockColumn(env.DB);
   const user = await env.DB.prepare(`
     SELECT
       id,
       email,
       full_name,
       avatar_key,
+      password_change_required AS passwordChangeRequired,
+      ${examLockAvailable ? "exam_locked" : "0"} AS examLocked,
+      CASE
+        WHEN google_id IS NOT NULL AND password_hash IS NOT NULL THEN 'BOTH'
+        WHEN google_id IS NOT NULL THEN 'GOOGLE'
+        ELSE 'LOCAL'
+      END AS authProvider,
       email_verified,
       status,
       locked_at,
@@ -214,6 +224,9 @@ export default {
       const googleId = typeof body.google_id === "string" ? body.google_id.trim() : null;
       const avatarKey = typeof body.avatar_key === "string" ? body.avatar_key.trim() : null;
       const emailVerified = body.email_verified === undefined ? false : body.email_verified;
+      const passwordChangeRequired = body.password_change_required === undefined
+        ? false
+        : body.password_change_required;
       const userId = typeof body.id === "string" && body.id.trim()
         ? body.id.trim()
         : crypto.randomUUID();
@@ -241,6 +254,10 @@ export default {
       }
       if (typeof emailVerified !== "boolean") {
         return json({ success: false, message: "email_verified must be a boolean" }, 400);
+      }
+      if (typeof passwordChangeRequired !== "boolean"
+        || (passwordChangeRequired && (!googleId || passwordHash === null || !emailVerified))) {
+        return json({ success: false, message: "Invalid initial password settings" }, 400);
       }
 
       const roles = body.roles === undefined ? ["STUDENT"] : body.roles;
@@ -276,8 +293,9 @@ export default {
         const statements = [
           env.DB.prepare(`
             INSERT INTO users (
-              id, email, password_hash, google_id, full_name, avatar_key, email_verified, status
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, 'ACTIVE')
+              id, email, password_hash, google_id, full_name, avatar_key, email_verified,
+              password_change_required, status
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE')
           `).bind(
             userId,
             email,
@@ -286,6 +304,7 @@ export default {
             fullName,
             avatarKey || null,
             emailVerified ? 1 : 0,
+            passwordChangeRequired ? 1 : 0,
           ),
           ...roleResult.results.map((role) => env.DB.prepare(`
             INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)
@@ -353,15 +372,16 @@ export default {
             google_id,
             full_name,
             avatar_key,
+            password_change_required,
             email_verified,
             status,
             locked_at,
             lock_reason,
             created_at,
-            updated_at
+            updated_at,
+            deleted_at
           FROM users
           WHERE email = ? COLLATE NOCASE
-            AND deleted_at IS NULL
           LIMIT 1
         `).bind(email).first<Record<string, unknown>>();
 
@@ -393,6 +413,46 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/v1/internal/auth/account/reactivate-google" && request.method === "POST") {
+      const body = await readJsonObject(request);
+      if (!body) return json({ success: false, message: "Invalid JSON body or content type" }, 400);
+      const userId = body.userId;
+      const googleId = body.googleId;
+      if (!isValidId(userId) || typeof googleId !== "string" || !googleId.trim() || googleId.length > 255) {
+        return json({ success: false, message: "Invalid account reactivation request" }, 400);
+      }
+
+      try {
+        const result = await env.DB.prepare(`
+          UPDATE users
+          SET status = 'ACTIVE',
+              locked_at = NULL,
+              lock_reason = NULL,
+              deleted_at = NULL,
+              google_id = COALESCE(google_id, ?),
+              email_verified = 1,
+              updated_at = CURRENT_TIMESTAMP
+          WHERE id = ?
+            AND (deleted_at IS NOT NULL OR (deleted_at IS NULL AND status = 'ACTIVE'))
+            AND (google_id IS NULL OR google_id = ?)
+        `).bind(googleId, userId, googleId).run();
+        if (Number(result.meta?.changes ?? 0) !== 1) {
+          return json({ success: false, message: "Account cannot be restored or Google identity does not match" }, 409);
+        }
+
+        const user = await getPublicUser(env, userId);
+        if (!user) return json({ success: false, message: "Account not found" }, 404);
+        return json({ success: true, user });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "";
+        if (/UNIQUE constraint failed/i.test(message)) {
+          return json({ success: false, message: "Google account is already linked to another account" }, 409);
+        }
+        console.error("Unable to reactivate Google account", error);
+        return json({ success: false, message: "Unable to reactivate account" }, 500);
+      }
+    }
+
 
     // Request an email OTP. Only the trusted Spring Boot backend can call this route.
     if (url.pathname === "/api/v1/internal/auth/otp/request" && request.method === "POST") {
@@ -420,7 +480,8 @@ export default {
       try {
         if (purpose === "REGISTER") {
           const existing = await env.DB.prepare(`
-            SELECT id FROM users WHERE email = ? COLLATE NOCASE LIMIT 1
+            SELECT id FROM users
+            WHERE email = ? COLLATE NOCASE AND deleted_at IS NULL LIMIT 1
           `).bind(email).first<{ id: string }>();
           if (existing) return json({ success: false, message: "Email is already in use" }, 409);
         } else {
@@ -502,6 +563,46 @@ export default {
           if (!fullName || !/^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/.test(passwordHash)) {
             return json({ success: false, message: "Registration data is unavailable" }, 400);
           }
+          const existingUser = await env.DB.prepare(`
+            SELECT id, deleted_at FROM users
+            WHERE email = ? COLLATE NOCASE LIMIT 1
+          `).bind(email).first<{ id: string; deleted_at: string | null }>();
+          if (existingUser && existingUser.deleted_at === null) {
+            return json({ success: false, message: "Email is already in use" }, 409);
+          }
+          if (existingUser) {
+            const results = await env.DB.batch([
+              env.DB.prepare(`
+                UPDATE users
+                SET password_hash = ?,
+                    full_name = ?,
+                    email_verified = 1,
+                    password_change_required = 0,
+                    status = 'ACTIVE',
+                    locked_at = NULL,
+                    lock_reason = NULL,
+                    deleted_at = NULL,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = ? AND deleted_at IS NOT NULL
+                  AND EXISTS (
+                    SELECT 1 FROM auth_otps WHERE email = ? AND purpose = 'REGISTER'
+                      AND code_hash = ? AND attempts < 5 AND julianday(expires_at) > julianday('now')
+                  )
+              `).bind(passwordHash, fullName, existingUser.id, email, codeHash),
+              env.DB.prepare(`
+                DELETE FROM auth_otps
+                WHERE email = ? AND purpose = 'REGISTER' AND code_hash = ?
+                  AND EXISTS (
+                    SELECT 1 FROM users WHERE id = ? AND status = 'ACTIVE' AND deleted_at IS NULL
+                  )
+              `).bind(email, codeHash, existingUser.id),
+            ]);
+            if (Number(results[0].meta?.changes ?? 0) !== 1) {
+              return json({ success: false, message: "OTP is invalid, already used, or account is unavailable" }, 400);
+            }
+            return json({ success: true, message: "Email verified and account restored" }, 200);
+          }
+
           const studentRole = await env.DB.prepare(`SELECT id FROM roles WHERE name = 'STUDENT' LIMIT 1`)
             .first<{ id: string }>();
           if (!studentRole) return json({ success: false, message: "Student role is not configured" }, 500);
@@ -514,7 +615,10 @@ export default {
                 SELECT 1 FROM auth_otps WHERE email = ? AND purpose = 'REGISTER'
                   AND code_hash = ? AND attempts < 5 AND julianday(expires_at) > julianday('now')
               )
-            `).bind(userId, email, passwordHash, fullName, email, codeHash),
+                AND NOT EXISTS (
+                  SELECT 1 FROM users WHERE email = ? COLLATE NOCASE
+                )
+            `).bind(userId, email, passwordHash, fullName, email, codeHash, email),
             env.DB.prepare(`
               INSERT INTO user_roles (user_id, role_id)
               SELECT ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE id = ?)
@@ -523,6 +627,12 @@ export default {
               .bind(email, codeHash),
           ]);
           if (Number(results[0].meta?.changes ?? 0) !== 1) {
+            const conflictingUser = await env.DB.prepare(`
+              SELECT id FROM users WHERE email = ? COLLATE NOCASE LIMIT 1
+            `).bind(email).first();
+            if (conflictingUser) {
+              return json({ success: false, message: "Email is already in use" }, 409);
+            }
             return json({ success: false, message: "OTP is invalid or already used" }, 400);
           }
           return json({ success: true, message: "Email verified and account created" }, 201);
@@ -572,7 +682,8 @@ export default {
             WHERE token_hash = ? AND used_at IS NULL AND julianday(expires_at) > julianday('now')
           `).bind(body.tokenHash),
           env.DB.prepare(`
-            UPDATE users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP
+            UPDATE users
+            SET password_hash = ?, password_change_required = 0, updated_at = CURRENT_TIMESTAMP
             WHERE id = (SELECT user_id FROM password_reset_tokens WHERE token_hash = ? AND used_at IS NOT NULL)
               AND changes() = 1 AND status = 'ACTIVE' AND deleted_at IS NULL
           `).bind(body.passwordHash, body.tokenHash),
@@ -587,6 +698,38 @@ export default {
         return json({ success: true });
       } catch {
         return json({ success: false, message: "Unable to reset password" }, 500);
+      }
+    }
+
+    if (url.pathname === "/api/v1/internal/auth/password/setup-token" && request.method === "POST") {
+      const body = await readJsonObject(request);
+      if (!body || !isValidId(body.userId) || !isValidTokenHash(body.tokenHash)
+        || !isValidExpiry(body.expiresAt)) {
+        return json({ success: false, message: "Invalid password setup token request" }, 400);
+      }
+      try {
+        const results = await env.DB.batch([
+          env.DB.prepare(`
+            DELETE FROM password_reset_tokens
+            WHERE user_id = ? AND used_at IS NULL
+          `).bind(body.userId),
+          env.DB.prepare(`
+            INSERT INTO password_reset_tokens (token_hash, user_id, expires_at)
+            SELECT ?, id, ? FROM users
+            WHERE id = ? AND status = 'ACTIVE' AND deleted_at IS NULL
+              AND google_id IS NOT NULL AND password_change_required = 1
+          `).bind(body.tokenHash, body.expiresAt, body.userId),
+        ]);
+        if (Number(results[1].meta?.changes ?? 0) !== 1) {
+          return json({ success: false, message: "Temporary password is no longer active" }, 409);
+        }
+        return json({ success: true });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "";
+        if (/UNIQUE constraint failed/i.test(message)) {
+          return json({ success: false, message: "Password setup token already exists" }, 409);
+        }
+        return json({ success: false, message: "Unable to create password setup token" }, 500);
       }
     }
 
@@ -631,6 +774,38 @@ export default {
           return json({ success: false, message: "Refresh token already exists" }, 409);
         }
         return json({ success: false, message: "Unable to create login session" }, 500);
+      }
+    }
+
+    if (url.pathname === "/api/v1/internal/sessions/heartbeat" && request.method === "POST") {
+      const body = await readJsonObject(request);
+      if (!body || !isValidId(body.userId) || !isValidId(body.sessionId)) {
+        return json({ success: false, message: "Invalid session heartbeat request" }, 400);
+      }
+
+      try {
+        const result = await env.DB.prepare(`
+          UPDATE user_sessions
+          SET last_used_at = CURRENT_TIMESTAMP
+          WHERE id = ?
+            AND user_id = ?
+            AND revoked_at IS NULL
+            AND julianday(expires_at) > julianday('now')
+            AND EXISTS (
+              SELECT 1 FROM users
+              WHERE users.id = user_sessions.user_id
+                AND users.status = 'ACTIVE'
+                AND users.deleted_at IS NULL
+            )
+        `).bind(body.sessionId, body.userId).run();
+
+        return json({
+          success: true,
+          updated: Number(result.meta?.changes ?? 0) === 1,
+        });
+      } catch (error) {
+        console.error("Unable to record session activity", error);
+        return json({ success: false, message: "Unable to record session activity" }, 500);
       }
     }
 
@@ -893,6 +1068,9 @@ export default {
     // Profile, credential, course and lesson routes.
     const extraResponse = await handleProfileAndCourseRoutes(request, url, env);
     if (extraResponse) return extraResponse;
+
+    const adminResponse = await handleAdminRoutes(request, url, env);
+    if (adminResponse) return adminResponse;
 
     return json({ success: false, message: "API endpoint not found" }, 404);
   },

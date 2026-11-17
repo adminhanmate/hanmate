@@ -1,23 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Roboto:wght@400;500;600;700&display=swap');
-
 :root {
-  --main-width: 1200px;
-
-  --header-height: 70px;
-}
-
-/* Ở màn hình rất nhỏ, Header (logo + ngôn ngữ + giao diện + đăng nhập) xuống
-   2 hàng (xem Header.css) nên cần tăng --header-height tương ứng để nội
-   dung trang landing không bị header che mất. */
-@media (max-width: 480px) {
-  :root {
-    --header-height: 118px;
-  }
-}
-
-:root {
-  --main-width: 1200px;
-  --header-height: 70px;
+  --main-width: 1280px;
+  --header-height: 72px;
 
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -123,7 +106,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: "Roboto", sans-serif;
+  font-family: Roboto, "Segoe UI", "Microsoft YaHei", sans-serif;
   font-size: 1.6rem;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -154,7 +137,7 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: "Be Vietnam Pro", "Inter", sans-serif;
+  font-family: "Be Vietnam Pro", Inter, "Segoe UI", "Microsoft YaHei", sans-serif;
   font-weight: 700;
   color: var(--text-color);
   margin: 0 0 8px;

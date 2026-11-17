@@ -1,23 +1,12 @@
-import { Link } from 'react-router-dom';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../../features/auth/AuthContext';
-import ThemeToggle from '../common/ThemeToggle';
-import LanguageSwitcher from '../common/LanguageSwitcher';
+import DashboardSecurityLink from './DashboardSecurityLink';
 
 export default function DashboardHeader({
-  navItems = [],
   securityMode = false,
   onBack,
-  onLogout,
   brandSubtitle,
 }) {
   const { t } = useTranslation();
-  const { user } = useAuth();
-
-  const initials = useMemo(() => (
-    user?.fullName?.trim()?.split(/\s+/).slice(-2).map((x) => x[0]).join('').toUpperCase() || 'U'
-  ), [user?.fullName]);
 
   return (
     <header className={`dashboard-topbar ${securityMode ? 'security-topbar' : ''}`}>
@@ -35,23 +24,11 @@ export default function DashboardHeader({
         </div>
       )}
 
-      <div className="dashboard-topbar-actions">
-        <LanguageSwitcher />
-        <ThemeToggle />
-
-        {!securityMode && (
-          <Link
-            to="/security"
-            className="dashboard-profile-button"
-            title={t('profile.security')}
-            aria-label={t('profile.security')}
-          >
-            <span className="dashboard-profile-avatar">{initials}</span>
-            <span className="dashboard-profile-label">{t('profile.security')}</span>
-          </Link>
-        )}
-
-      </div>
+      {!securityMode && (
+        <div className="dashboard-topbar-actions">
+          <DashboardSecurityLink className="dashboard-profile-button-desktop" />
+        </div>
+      )}
     </header>
   );
 }

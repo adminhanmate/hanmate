@@ -804,16 +804,16 @@ Các giá trị thời hạn là mặc định đề xuất, có thể điều c
 Luồng khuyến nghị:
 1. Frontend chuyển người dùng sang Google OAuth 2.0 / OpenID Connect.
 2. Backend xác minh ID token/access token với Google theo chuẩn, kiểm tra issuer, audience, chữ ký, expiry và email verification.
-3. Nếu email đã liên kết với tài khoản hiện có, xử lý liên kết tài khoản theo quy trình an toàn; không tự động gộp tài khoản chỉ dựa vào email chưa xác minh.
-4. Nếu là người dùng mới, tạo tài khoản bằng Google subject (`sub`) và email đã xác minh; không yêu cầu mật khẩu nội bộ để đăng nhập Google.
-5. Gửi email thông báo tài khoản đã được tạo/đăng nhập bằng Google.
+3. Nếu email đã thuộc tài khoản HanMate có email xác minh, liên kết Google subject (`sub`) với tài khoản đó; một Google subject không thể liên kết với nhiều tài khoản.
+4. Với tài khoản Google mới hoặc tài khoản Google cũ chưa có mật khẩu, tạo mật khẩu ngẫu nhiên 24 ký tự, gửi tới email đã được Google xác minh và chỉ lưu hash BCrypt.
+5. Mật khẩu gửi email là tạm thời. Lần đầu đăng nhập bằng mật khẩu đó phải đặt mật khẩu mới qua token dùng một lần, có hạn 10 phút; đăng nhập Google vẫn hoạt động.
 
-**Điều chỉnh quan trọng đối với yêu cầu “tạo mật khẩu ngẫu nhiên rồi gửi qua email”:** không nên gửi mật khẩu rõ (kể cả mật khẩu ngẫu nhiên) qua email. Email không phải kênh an toàn để phân phối mật khẩu; đồng thời người dùng Google không cần mật khẩu nội bộ. Nếu người dùng muốn đặt mật khẩu để đăng nhập bằng email, gửi một liên kết thiết lập mật khẩu dùng một lần, có thời hạn ngắn, lưu token dạng hash và không gửi mật khẩu.
+Gửi mật khẩu rõ qua email có rủi ro nếu hộp thư bị truy cập trái phép. Vì vậy mật khẩu khởi tạo phải ngẫu nhiên, chỉ lưu dạng hash và bị buộc đổi ngay trong lần đăng nhập bằng mật khẩu đầu tiên.
 
 Đổi/quên mật khẩu:
 - Người dùng đang đăng nhập có thể đổi mật khẩu sau khi xác minh mật khẩu hiện tại hoặc xác thực lại.
 - Nếu quên mật khẩu, gửi link đặt lại dùng một lần qua email.
-- Nếu tài khoản chỉ đăng nhập Google và chưa có mật khẩu nội bộ, dùng luồng “Tạo mật khẩu” gửi link thiết lập một lần.
+- Sau khi đặt lại mật khẩu bằng token, xóa trạng thái bắt buộc đổi mật khẩu và thu hồi các phiên hiện có.
 - Sau khi đổi/reset mật khẩu, đề xuất thu hồi các refresh token/phiên khác và gửi email thông báo.
 
 ### 8.3 Password
@@ -1150,7 +1150,7 @@ React SPA có giới hạn SEO so với SSR; nếu SEO là mục tiêu quan tr�
 - Backend tự chấm điểm.
 - Refresh token bị thu hồi không thể dùng lại.
 - Một phiên đăng nhập không thể tồn tại quá 7 ngày kể từ thời điểm đăng nhập.
-- Đăng nhập Google xác minh danh tính qua OAuth/OIDC; không gửi mật khẩu rõ qua email.
+- Đăng nhập Google xác minh danh tính qua OAuth/OIDC. Tài khoản Google mới nhận mật khẩu tạm qua email đã xác minh; mật khẩu chỉ lưu dạng hash và phải đổi ở lần đăng nhập bằng mật khẩu đầu tiên.
 - Tiến độ không vượt 100% và được tính nhất quán.
 - Dữ liệu lịch sử không bị xóa ngoài ý muốn.
 
@@ -1260,7 +1260,7 @@ Các cập nhật đã được đưa vào bản thiết kế:
 3. Teacher có thể tạo và quản lý lớp; có danh sách học viên và theo dõi tiến độ trong phạm vi lớp.
 4. Thời hạn tuyệt đối tối đa của một phiên đăng nhập là 7 ngày.
 5. Bổ sung quản lý hồ sơ, ảnh, tên, email, mật khẩu, xóa tài khoản và bạn bè cho các role.
-6. Bổ sung đăng nhập Google; không gửi mật khẩu ngẫu nhiên dạng rõ qua email. Người dùng có thể thiết lập mật khẩu bằng link dùng một lần nếu muốn đăng nhập email/mật khẩu.
+6. Bổ sung đăng nhập Google; tài khoản Google mới nhận mật khẩu tạm qua email đã xác minh, chỉ lưu hash và phải đổi ở lần đăng nhập mật khẩu đầu tiên.
 7. Bổ sung chức năng khóa/mở khóa tài khoản người dùng và khóa/mở khóa bài thi (quiz).
 
 ## 20. Trạng thái tài liệu

@@ -13,12 +13,6 @@
   transition: background-color .25s ease;
 }
 
-.auth-loading {
-  color: var(--text-color);
-  font-size: 1.5rem;
-  opacity: .75;
-}
-
 .auth-form {
   width: 100%;
   max-width: 420px;
@@ -308,12 +302,19 @@
 
 .user-content {
   flex: 1;
+  min-width: 0;
   max-width: var(--main-width);
-  padding: 0 40px;
+  padding: 10px 12px;
+  box-sizing: border-box;
 }
 
 .dashboard-topbar {
   max-width: var(--main-width);
+  width: 100%;
+  height: var(--header-height);
+  min-height: var(--header-height);
+  padding: 10px 12px;
+  box-sizing: border-box;
   display: flex;
   justify-content: flex-end;
   margin-bottom: 14px;
@@ -330,6 +331,10 @@
   color: var(--text-color);
   text-decoration: none;
   transition: transform .18s ease, background-color .18s ease, border-color .18s ease;
+}
+
+.dashboard-profile-button-mobile {
+  display: none;
 }
 
 .dashboard-profile-button:hover {
@@ -358,16 +363,17 @@
 /* ---------- Dashboard chung (Admin / Teacher / User) ---------- */
 
 .dashboard {
-  padding: 40px 44px 60px;
-  max-width: 1200px;
+  padding: 10px 12px;
+  max-width: var(--main-width);
   margin: 0 auto;
   width: 100%;
+  box-sizing: border-box;
 }
 
 /* Dùng khi dashboard được đặt bên trong <DashboardShell> (đã có sẵn
    padding từ .user-content) - chỉ căn giữa + giới hạn bề rộng. */
 .dashboard-inner {
-  max-width: 1200px;
+  max-width: var(--main-width);
   margin: 0 auto;
   width: 100%;
 }
@@ -376,6 +382,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: var(--header-height);
   gap: 16px;
   margin-bottom: 24px;
   flex-wrap: wrap;
@@ -383,6 +390,7 @@
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   padding: 20px 24px;
+  box-sizing: border-box;
   transition: background-color .25s ease, border-color .25s ease;
 }
 
@@ -732,6 +740,44 @@
   gap: 10px;
 }
 
+.lesson-sort-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.lesson-sort-count {
+  color: var(--text-muted);
+  font-size: 1.3rem;
+}
+
+.lesson-sort-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 1.3rem;
+}
+
+.lesson-sort-control select {
+  min-height: 42px;
+  max-width: 100%;
+  padding: 8px 34px 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--body-color);
+  color: var(--text-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lesson-sort-control select:focus-visible {
+  outline: 3px solid rgba(var(--primary-rgb), .25);
+  outline-offset: 2px;
+}
+
 .lesson-list-item {
   display: flex;
   align-items: center;
@@ -761,10 +807,6 @@
 /* ---------- Responsive ---------- */
 
 @media (max-width: 900px) {
-  .dashboard-profile-label {
-    display: none;
-  }
-
   .user-shell {
     flex-direction: column;
   }
@@ -799,7 +841,7 @@
 
   .user-content,
   .dashboard {
-    padding: 24px 18px 40px;
+    padding: 10px 12px;
   }
 }
 
@@ -854,7 +896,7 @@
 
   .user-content,
   .dashboard {
-    padding: 18px 14px 32px;
+    padding: 10px 12px;
   }
 
   .dashboard-header {
@@ -889,6 +931,20 @@
     padding: 12px 14px;
   }
 
+  .lesson-sort-toolbar,
+  .lesson-sort-control {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .lesson-sort-toolbar {
+    gap: 8px;
+  }
+
+  .lesson-sort-control select {
+    width: 100%;
+  }
+
   .form-actions {
     flex-wrap: wrap;
   }
@@ -907,6 +963,20 @@
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
+  }
+
+  .user-shell:not(.security-shell) > .user-content > .dashboard-topbar {
+    display: none;
+  }
+
+  .dashboard-profile-button-desktop {
+    display: none;
+  }
+
+  .dashboard-profile-button-mobile {
+    display: inline-flex;
+    flex: 0 0 auto;
+    margin-left: auto;
   }
 
   .user-sidebar::-webkit-scrollbar {
@@ -1338,7 +1408,7 @@ a {
     top: 0;
     z-index: 100;
     width: 100%;
-    min-height: 64px;
+    min-height: var(--header-height);
     height: auto;
     padding: 10px 12px;
     overflow-x: auto;
@@ -1396,7 +1466,7 @@ a {
 
   .user-content {
     width: 100%;
-    padding: 18px 20px 40px;
+    padding: 10px 12px;
   }
 
   .dashboard-inner,
@@ -1406,16 +1476,14 @@ a {
   }
 
   .dashboard-topbar {
-    min-height: 44px;
+    height: auto;
+    min-height: var(--header-height);
+    padding: 10px 12px;
     margin-bottom: 12px;
   }
 
   .dashboard-topbar-actions {
     flex-wrap: wrap;
-  }
-
-  .dashboard-profile-label {
-    display: none;
   }
 
   .dashboard-header {
@@ -1494,7 +1562,7 @@ a {
   }
 
   .user-content {
-    padding: 14px 12px 32px;
+    padding: 10px 12px;
   }
 
   .dashboard-topbar {
@@ -1575,13 +1643,21 @@ a {
     font-size: 1.35rem;
   }
 
+  .dashboard-profile-button-mobile {
+    padding: 5px;
+  }
+
+  .dashboard-profile-button-mobile .dashboard-profile-label {
+    display: none;
+  }
+
   .user-sidebar-footer .btn {
     font-size: 1.25rem;
     padding-inline: 10px;
   }
 
   .user-content {
-    padding-inline: 10px;
+    padding-inline: 12px;
   }
 
   .dashboard-topbar-actions .language-switcher-wrap .language-switcher {

@@ -65,11 +65,11 @@
 
 /* header */
 .mobile-menu__header {
-    height: 70px;
+    height: var(--header-height);
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 0 20px;
+    padding: 10px 12px;
 
     border-bottom:
         1px solid var(--border-color);

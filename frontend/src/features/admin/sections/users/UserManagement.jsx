@@ -8,13 +8,16 @@ import {
 const AUTH_PROVIDERS = {
   LOCAL: 'authLocal',
   GOOGLE: 'authGoogle',
+  BOTH: 'authBoth',
 };
 
 const ROLES = ['USER', 'TEACHER', 'ADMIN'];
 
 export default function UserManagement({
   user,
+  stats,
   filteredUsers,
+  users,
   loadingList,
   error,
   keyword,
@@ -33,7 +36,9 @@ export default function UserManagement({
     <section className="admin-users-section">
       <div className="admin-page-heading compact">
         <div>
-          <span className="admin-eyebrow">ACCOUNT MANAGEMENT</span>
+          <span className="admin-eyebrow">
+            {t('dashboard.admin.accountsEyebrow')}
+          </span>
           <h1>{t('dashboard.admin.manageUsers')}</h1>
           <p>
             {t('dashboard.admin.accountsInList', {
@@ -46,12 +51,38 @@ export default function UserManagement({
           type="button"
           className="admin-refresh"
           onClick={refreshUsers}
+          aria-label={t('dashboard.admin.refresh')}
         >
-          ↻ {t('dashboard.admin.refresh')}
+          <span aria-hidden="true">↻</span>
+          {t('dashboard.admin.refresh')}
         </button>
       </div>
 
-      {error && <div className="admin-error">{error}</div>}
+      {(!error || users.length > 0) && !roleFilter && !keyword.trim() && (
+        <div className="admin-stat-grid admin-users-stats">
+          {[
+            { label: t('dashboard.admin.totalUsers'), value: stats.total, icon: '👥' },
+            { label: t('dashboard.admin.online'), value: stats.online, icon: '●' },
+            { label: t('dashboard.admin.teacherRole'), value: stats.teachers, icon: '◈' },
+            { label: t('dashboard.admin.locked'), value: stats.locked, icon: '🔒' },
+          ].map((stat) => (
+            <div className="admin-stat-card" key={stat.label}>
+              <span className="admin-stat-icon" aria-hidden="true">{stat.icon}</span>
+              <div>
+                <small>{stat.label}</small>
+                <strong>{stat.value}</strong>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {error && (
+        <div className="admin-error" role="alert">
+          <span className="admin-error-icon" aria-hidden="true">!</span>
+          <span>{error}</span>
+        </div>
+      )}
 
       <div className="admin-toolbar">
         <label className="admin-search">
@@ -84,13 +115,27 @@ export default function UserManagement({
 
       <div className="admin-table-card">
         {loadingList ? (
-          <p className="empty-state">
+          <div className="empty-state is-loading" role="status">
+            <span className="empty-state-icon" aria-hidden="true">◌</span>
             {t('dashboard.admin.loading')}
-          </p>
+          </div>
+        ) : error && users.length === 0 ? (
+          <div className="empty-state is-error">
+            <span className="empty-state-icon" aria-hidden="true">!</span>
+            <strong>{t('dashboard.admin.loadFailed')}</strong>
+            <button type="button" className="table-action" onClick={refreshUsers}>
+              {t('dashboard.admin.tryAgain')}
+            </button>
+          </div>
         ) : filteredUsers.length === 0 ? (
-          <p className="empty-state">
-            {t('dashboard.admin.empty')}
-          </p>
+          <div className="empty-state">
+            <span className="empty-state-icon" aria-hidden="true">⌕</span>
+            <strong>
+              {users.length === 0
+                ? t('dashboard.admin.noUsers')
+                : t('dashboard.admin.empty')}
+            </strong>
+          </div>
         ) : (
           <div className="admin-table-scroll">
             <table className="admin-users-table">
@@ -186,16 +231,18 @@ export default function UserManagement({
                       </td>
 
                       <td>
-                        {isCurrentUser ? (
+                        {isCurrentUser || item.role === 'ADMIN' ? (
                           <span
                             className={`role-badge role-${item.role.toLowerCase()}`}
                           >
-                            {item.role} 🔒
+                            {item.role}
+                            <span aria-label={t('dashboard.admin.protectedAccount')}> 🔒</span>
                           </span>
                         ) : (
                           <select
                             className="role-select"
                             value={item.role}
+                            disabled={!isManageable}
                             onChange={(event) =>
                               handleRoleChange(
                                 item.id,
@@ -252,7 +299,14 @@ export default function UserManagement({
                             {t('dashboard.admin.delete')}
                           </button>
 
-                          {item.role === 'USER' && (
+                          {item.role === 'USER' && item.examLockAvailable === false ? (
+                            <span
+                              className="exam-lock-unavailable"
+                              title={t('dashboard.admin.examLockUnavailable')}
+                            >
+                              {t('dashboard.admin.examLockUnavailable')}
+                            </span>
+                          ) : item.role === 'USER' ? (
                             <button
                               type="button"
                               className={`table-action ${
@@ -260,6 +314,7 @@ export default function UserManagement({
                                   ? 'primary'
                                   : 'warning'
                               }`}
+                              disabled={!isManageable}
                               onClick={() =>
                                 handleToggleExamLock(item)
                               }
@@ -268,7 +323,7 @@ export default function UserManagement({
                                 ? t('dashboard.admin.openExam')
                                 : t('dashboard.admin.lockExam')}
                             </button>
-                          )}
+                          ) : null}
                         </div>
                       </td>
                     </tr>

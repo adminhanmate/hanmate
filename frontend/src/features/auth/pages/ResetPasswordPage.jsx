@@ -8,6 +8,7 @@ export default function ResetPassword() {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token') || '';
+  const isTemporaryPassword = searchParams.get('reason') === 'temporary';
   const navigate = useNavigate();
 
   const [newPassword, setNewPassword] = useState('');
@@ -54,6 +55,7 @@ export default function ResetPassword() {
     <form className="auth-form" onSubmit={handleSubmit}>
       <h2>{t('auth.resetPassword.title')}</h2>
 
+      {isTemporaryPassword && <p>{t('auth.resetPassword.temporaryPassword')}</p>}
       {error && <p className="auth-error">{error}</p>}
       {!token && <p className="auth-error">{t('auth.resetPassword.noTokenFound')}</p>}
 

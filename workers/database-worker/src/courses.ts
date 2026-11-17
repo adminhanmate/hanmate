@@ -83,7 +83,7 @@ export async function handleProfileAndCourseRoutes(
 
   try {
     // ---------- profile / credentials ----------
-    const userMatch = path.match(/^\/api\/v1\/internal\/users\/([^/]+)\/(profile|credentials|password)$/);
+    const userMatch = path.match(/^\/api\/v1\/internal\/users\/([^/]+)\/(profile|credentials|password|google-id)$/);
     if (userMatch) {
       const userId = decodeId(userMatch[1]);
       if (!userId) return json({ success: false, message: "Invalid user ID" }, 400);
@@ -134,16 +134,58 @@ export async function handleProfileAndCourseRoutes(
         const body = await readBody(request, SMALL_BODY_LIMIT);
         if (!body) return json({ success: false, message: "Invalid JSON body or content type" }, 400);
         const hash = body.passwordHash;
-        if (typeof hash !== "string" || hash.length < 20 || hash.length > 100 || !hash.startsWith("$2")) {
+        const passwordChangeRequired = body.passwordChangeRequired === undefined
+          ? false
+          : body.passwordChangeRequired;
+        if (typeof passwordChangeRequired !== "boolean" || (hash === null && passwordChangeRequired)) {
+          return json({ success: false, message: "Invalid password settings" }, 400);
+        }
+        if (hash !== null && (typeof hash !== "string" || hash.length < 20 || hash.length > 100 || !hash.startsWith("$2"))) {
           return json({ success: false, message: "Invalid password hash" }, 400);
         }
+        if (hash === null) {
+          const result = await env.DB.prepare(`
+            UPDATE users SET password_hash = NULL, password_change_required = 0, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ? AND deleted_at IS NULL AND status = 'ACTIVE' AND google_id IS NOT NULL
+          `).bind(userId).run();
+          if (!result.meta.changes) return json({ success: false, message: "Google user not found" }, 404);
+          return json({ success: true });
+        }
         const result = await env.DB.prepare(`
-          UPDATE users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP
+          UPDATE users
+          SET password_hash = ?, password_change_required = ?, updated_at = CURRENT_TIMESTAMP
           WHERE id = ? AND deleted_at IS NULL AND status = 'ACTIVE'
-        `).bind(hash, userId).run();
-        if (!result.meta.changes) return json({ success: false, message: "User not found" }, 404);
+            AND (? = 0 OR google_id IS NOT NULL)
+        `).bind(hash, passwordChangeRequired ? 1 : 0, userId, passwordChangeRequired ? 1 : 0).run();
+        if (!result.meta.changes) return json({ success: false, message: "User not found or ineligible" }, 404);
         return json({ success: true });
       }
+
+      if (kind === "google-id" && method === "POST") {
+        const body = await readBody(request, SMALL_BODY_LIMIT);
+        if (!body) return json({ success: false, message: "Invalid JSON body or content type" }, 400);
+        const googleId = typeof body.googleId === "string" ? body.googleId.trim() : "";
+        if (!googleId || googleId.length > 255) {
+          return json({ success: false, message: "Invalid Google ID" }, 400);
+        }
+        try {
+          const result = await env.DB.prepare(`
+            UPDATE users SET google_id = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ? AND deleted_at IS NULL AND status = 'ACTIVE'
+              AND (google_id IS NULL OR google_id = ?)
+          `).bind(googleId, userId, googleId).run();
+          if (!result.meta.changes) {
+            return json({ success: false, message: "Google ID is already linked to another account" }, 409);
+          }
+          return json({ success: true });
+        } catch (error) {
+          if (error instanceof Error && /UNIQUE constraint failed/i.test(error.message)) {
+            return json({ success: false, message: "Google ID is already linked to another account" }, 409);
+          }
+          throw error;
+        }
+      }
+
       return null;
     }
 
@@ -178,6 +220,35 @@ export async function handleProfileAndCourseRoutes(
       `).bind(id, body.ownerId, body.title.trim(), body.description ?? null).run();
       const course = await env.DB.prepare("SELECT * FROM courses WHERE id = ?").bind(id).first<Row>();
       return json({ success: true, course: { ...course, lessons: [] } }, 201);
+    }
+
+    // ---------- lesson materials ----------
+    const materialsMatch = path.match(
+      /^\/api\/v1\/internal\/courses\/([^/]+)\/lessons\/([^/]+)\/materials$/,
+    );
+    if (materialsMatch && method === "GET") {
+      const courseId = decodeId(materialsMatch[1]);
+      const lessonId = decodeId(materialsMatch[2]);
+      const scope = scopeFromQuery(url);
+      if (!courseId || !lessonId) return json({ success: false, message: "Invalid identifier" }, 400);
+      if (!scope) return json({ success: false, message: "Invalid access scope" }, 400);
+      if (!(await findCourse(env, courseId, scope))) {
+        return json({ success: false, message: "Course not found" }, 404);
+      }
+      const lesson = await env.DB.prepare(
+        "SELECT id FROM lessons WHERE id = ? AND course_id = ? LIMIT 1",
+      ).bind(lessonId, courseId).first<Row>();
+      if (!lesson) return json({ success: false, message: "Lesson not found" }, 404);
+
+      const result = await env.DB.prepare(`
+        SELECT id, lesson_id AS lessonId, skill_type AS skillType, title, description,
+               file_type AS fileType, file_url AS fileUrl, file_format AS fileFormat,
+               file_size_bytes AS fileSizeBytes, created_at AS createdAt
+        FROM lesson_materials
+        WHERE lesson_id = ?
+        ORDER BY created_at DESC, id
+      `).bind(lessonId).all<Row>();
+      return json({ success: true, materials: result.results });
     }
 
     // ---------- lessons ----------

@@ -13,7 +13,7 @@ import DashboardShell from '../../layouts/DashboardShell';
  */
 export default function UserPreviewPage({ embedded = false }) {
   const { t } = useTranslation();
-  const { user, accessToken, logout } = useAuth();
+  const { user, accessToken } = useAuth();
   const location = useLocation();
   const [activeTab, setActiveTab] = useState('lessons');
   const [courses, setCourses] = useState([]);
@@ -138,7 +138,6 @@ export default function UserPreviewPage({ embedded = false }) {
     <DashboardShell
       brandSubtitle={t('common.nav.userPreview')}
       navItems={navItems.map((item) => ({ ...item, active: location.pathname === item.to }))}
-      onLogout={logout}
     >
       {content}
     </DashboardShell>

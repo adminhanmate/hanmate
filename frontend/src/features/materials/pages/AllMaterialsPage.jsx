@@ -56,7 +56,7 @@ function MaterialPreview({ material, accessToken }) {
 
 export default function AllMaterialsPage() {
   const { t, i18n } = useTranslation();
-  const { user, accessToken, logout } = useAuth();
+  const { user, accessToken } = useAuth();
   const location = useLocation();
 
   const [materials, setMaterials] = useState([]);
@@ -118,7 +118,6 @@ export default function AllMaterialsPage() {
     <DashboardShell
       brandSubtitle={user?.role === 'ADMIN' ? t('dashboard.admin.brandSubtitle') : t('dashboard.teacher.brandSubtitle')}
       navItems={navItemsForRole(user?.role, location.pathname)}
-      onLogout={logout}
     >
       <div className="dashboard-header">
         <div>

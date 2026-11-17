@@ -55,7 +55,7 @@ export default function ExamPage() {
   const backPath = user?.role === 'TEACHER' ? '/teacher' : '/user';
 
   return (
-    <div className="dashboard" style={{ maxWidth: 720 }}>
+    <div className="dashboard">
       <div className="dashboard-header">
         <div>
           <h2>{t('dashboard.exam.title')}</h2>

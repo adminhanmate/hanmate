@@ -33,6 +33,10 @@ public class DatabaseWorkerClient {
     public Map<String, Object> createUser(Map<String, ?> body) { return post("/api/v1/users", body); }
     public Map<String, Object> requestOtp(Map<String, ?> body) { return post("/api/v1/internal/auth/otp/request", body); }
     public Map<String, Object> verifyOtp(Map<String, ?> body) { return post("/api/v1/internal/auth/otp/verify", body); }
+    public Map<String, Object> reactivateGoogleAccount(String userId, String googleId) {
+        return post("/api/v1/internal/auth/account/reactivate-google",
+                Map.of("userId", userId, "googleId", googleId));
+    }
     public Map<String, Object> resetPassword(Map<String, ?> body) { return post("/api/v1/internal/auth/password/reset", body); }
 
     public Map<String, Object> getProfile(String userId) {
@@ -51,6 +55,68 @@ public class DatabaseWorkerClient {
     public void updatePasswordHash(String userId, String passwordHash) {
         post("/api/v1/internal/users/{userId}/password",
                 Map.of("passwordHash", passwordHash), userId);
+    }
+
+    public void setTemporaryPasswordHash(String userId, String passwordHash) {
+        post("/api/v1/internal/users/{userId}/password",
+                Map.of("passwordHash", passwordHash, "passwordChangeRequired", true), userId);
+    }
+
+    public void clearPasswordHash(String userId) {
+        Map<String, Object> body = new java.util.HashMap<>();
+        body.put("passwordHash", null);
+        post("/api/v1/internal/users/{userId}/password", body, userId);
+    }
+
+    public void createPasswordSetupToken(String userId, String tokenHash, String expiresAt) {
+        post("/api/v1/internal/auth/password/setup-token",
+                Map.of("userId", userId, "tokenHash", tokenHash, "expiresAt", expiresAt));
+    }
+
+    public void linkGoogleId(String userId, String googleId) {
+        post("/api/v1/internal/users/{userId}/google-id",
+                Map.of("googleId", googleId), userId);
+    }
+
+    public List<Map<String, Object>> listAdminUsers(String role, String keyword) {
+        Map<String, Object> response = get(
+                "/api/v1/internal/admin/users?role={role}&keyword={keyword}",
+                role == null ? "" : role, keyword == null ? "" : keyword);
+        return mapList(response.get("users"));
+    }
+
+    public List<Map<String, Object>> listTeacherStudents(String keyword) {
+        return listAdminUsers("USER", keyword).stream()
+                .map(user -> {
+                    Map<String, Object> student = new java.util.LinkedHashMap<>();
+                    student.put("id", user.get("id"));
+                    student.put("fullName", user.get("fullName"));
+                    student.put("email", user.get("email"));
+                    student.put("enabled", user.get("enabled"));
+                    student.put("lastLoginAt", user.get("lastLoginAt"));
+                    student.put("lastSeenAt", user.get("lastSeenAt"));
+                    return student;
+                })
+                .toList();
+    }
+
+    public void updateAdminUserRole(String userId, String actorId, String role) {
+        put("/api/v1/internal/admin/users/{userId}/role",
+                Map.of("actorId", actorId, "role", role), userId);
+    }
+
+    public void setAdminUserStatus(String userId, String actorId, boolean enabled) {
+        patch("/api/v1/internal/admin/users/{userId}/status",
+                Map.of("actorId", actorId, "enabled", enabled), userId);
+    }
+
+    public void setAdminUserExamLock(String userId, String actorId, boolean examLocked) {
+        patch("/api/v1/internal/admin/users/{userId}/exam-lock",
+                Map.of("actorId", actorId, "examLocked", examLocked), userId);
+    }
+
+    public void deleteAdminUser(String userId, String actorId) {
+        delete("/api/v1/internal/admin/users/{userId}?actorId={actorId}", userId, actorId);
     }
 
     public List<Map<String, Object>> listCourses(String ownerId, boolean all) {
@@ -98,6 +164,14 @@ public class DatabaseWorkerClient {
         return mapValue(response.get("lesson"));
     }
 
+    public List<Map<String, Object>> listLessonMaterials(
+            String courseId, String lessonId, String ownerId, boolean all) {
+        Map<String, Object> response = get(
+                "/api/v1/internal/courses/{courseId}/lessons/{lessonId}/materials?all={all}&ownerId={ownerId}",
+                courseId, lessonId, all, ownerId == null ? "" : ownerId);
+        return mapList(response.get("materials"));
+    }
+
     public Map<String, Object> createLesson(
             String courseId, String ownerId, boolean all, String title, String content) {
         Map<String, Object> body = new java.util.HashMap<>();
@@ -132,6 +206,12 @@ public class DatabaseWorkerClient {
     public Map<String, Object> rotateRefreshToken(String oldTokenHash, String newTokenHash, String expiresAt) {
         return post("/api/v1/internal/sessions/refresh", Map.of("tokenHash", oldTokenHash, "newTokenHash", newTokenHash, "expiresAt", expiresAt));
     }
+    public boolean recordSessionActivity(String userId, String sessionId) {
+        Map<String, Object> response = post(
+                "/api/v1/internal/sessions/heartbeat",
+                Map.of("userId", userId, "sessionId", sessionId));
+        return Boolean.TRUE.equals(response.get("updated"));
+    }
     public void revokeSession(String tokenHash) { post("/api/v1/internal/sessions/revoke", Map.of("tokenHash", tokenHash)); }
     public void revokeAllSessions(String userId) { post("/api/v1/internal/sessions/revoke-all", Map.of("userId", userId)); }
     public Map<String, Object> listSessions(String userId) {
@@ -150,6 +230,10 @@ public class DatabaseWorkerClient {
 
     private Map<String, Object> put(String path, Map<String, ?> body, Object... uriVariables) {
         return requireSuccess(restClient.put().uri(path, uriVariables).body(body).retrieve().body(MAP_TYPE));
+    }
+
+    private Map<String, Object> patch(String path, Map<String, ?> body, Object... uriVariables) {
+        return requireSuccess(restClient.patch().uri(path, uriVariables).body(body).retrieve().body(MAP_TYPE));
     }
 
     private void delete(String path, Object... uriVariables) {

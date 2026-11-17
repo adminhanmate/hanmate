@@ -192,12 +192,12 @@
 }
 
 .admin-overview {
-  padding: 10px;
+  padding: 0;
 }
 
 .admin-overview,
 .admin-users-section {
-  max-width: 1440px;
+  max-width: var(--main-width);
   margin: 0 auto;
 }
 
@@ -493,7 +493,7 @@
   border: 1px solid var(--border-color);
   background: var(--body-color);
   border-radius: 10px;
-  padding: 0 12px;
+  padding: 10px 12px;
 }
 
 .admin-search span {
@@ -1023,7 +1023,7 @@
     position: static;
     width: 100%;
     flex: 0 0 auto;
-    padding: 10px 12px;
+    padding: 0 12px;
     border-right: 0;
     border-bottom: 1px solid var(--border-color);
     box-shadow: none;
@@ -1280,32 +1280,31 @@
 /* ADMIN HEADER */
 .admin-header {
   width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  height: var(--header-height);
+  min-height: var(--header-height);
+  box-sizing: border-box;
+  background: var(--admin-header-bg, var(--background-color, #fff));
+  border-bottom: 1px solid var(--admin-header-border, var(--border-color));
 }
 
 /* Nội dung header nằm giữa màn hình */
 .box-admin {
-  position: fixed;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-
-  z-index: 1000;
-
+  position: relative;
   width: min(var(--main-width), 100%);
+  height: 100%;
   min-height: var(--header-height);
+  margin: 0 auto;
 
   display: flex;
   align-items: center;
 
-  padding: 0 20px;
+  padding: 0 12px;
   box-sizing: border-box;
 
-  background: var(--admin-header-bg, #ffffff);
-  border-bottom: 1px solid var(--admin-header-border, #e8edf3);
-
-  box-shadow:
-    0 1px 0 rgba(15, 23, 42, 0.02),
-    0 8px 24px rgba(15, 23, 42, 0.04);
+  background: transparent;
 
   transition:
     background-color 0.25s ease,
@@ -1313,9 +1312,17 @@
     box-shadow 0.25s ease;
 }
 
-/* Header is fixed, so the page content must start below it. */
+/* Keep the admin columns aligned to the same 1280px grid as the header. */
 .admin-body {
-  margin: 0;
+  width: min(var(--main-width), 100%);
+  margin: 0 auto;
+  justify-content: flex-start;
+  box-sizing: border-box;
+}
+
+.admin-content {
+  flex: 1 1 0;
+  max-width: none;
 }
 
 /* main nav */
@@ -1776,5 +1783,220 @@
 
   .admin-main-nav-label {
     font-size: 12px;
+  }
+}
+
+.admin-content {
+  padding: 10px 12px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 760px) {
+  .admin-header {
+    height: calc(var(--header-height) + 47px);
+    min-height: calc(var(--header-height) + 47px);
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  .box-admin {
+    height: auto;
+    min-height: var(--header-height);
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .admin-body {
+    margin-top: 0;
+    min-height: calc(100vh - var(--header-height) - 47px);
+  }
+}
+
+@media (max-width: 520px) {
+  .admin-sub-sidebar {
+    top: calc(var(--header-height) + 47px);
+  }
+}
+
+.admin-users-section {
+  width: 100%;
+  padding-bottom: 24px;
+}
+
+.admin-users-section .admin-page-heading.compact {
+  margin-bottom: 16px;
+  padding: clamp(18px, 2.4vw, 28px);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--body-color);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .04);
+}
+
+.admin-users-section .admin-page-heading h1 {
+  font-size: clamp(2.4rem, 3vw, 3.2rem);
+}
+
+.admin-users-section .admin-page-heading p {
+  font-size: 1.4rem;
+  line-height: 1.5;
+}
+
+.admin-users-section .admin-eyebrow {
+  color: #248ed8;
+  opacity: .9;
+}
+
+.admin-users-stats {
+  margin-bottom: 16px;
+}
+
+.admin-users-section .admin-stat-card {
+  min-width: 0;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .025);
+}
+
+.admin-users-section .admin-refresh {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-color: rgba(36, 142, 216, .28);
+  color: #248ed8;
+  font-size: 1.35rem;
+  transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.admin-users-section .admin-refresh:hover {
+  background: rgba(77, 171, 247, .09);
+  border-color: rgba(36, 142, 216, .5);
+}
+
+.admin-users-section .admin-refresh:active {
+  transform: translateY(1px);
+}
+
+.admin-users-section .admin-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 15px;
+  border: 1px solid rgba(210, 65, 65, .2);
+  border-left: 3px solid var(--danger);
+  border-radius: 10px;
+  line-height: 1.5;
+}
+
+.admin-error-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  display: grid;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.admin-users-section .admin-toolbar {
+  align-items: stretch;
+  margin: 0 0 12px;
+}
+
+.admin-users-section .admin-search,
+.admin-users-section .admin-toolbar select {
+  min-height: 46px;
+  border-radius: 11px;
+}
+
+.admin-users-section .admin-search:focus-within,
+.admin-users-section .admin-toolbar select:focus-visible,
+.admin-users-section .role-select:focus-visible,
+.admin-users-section .table-action:focus-visible,
+.admin-users-section .admin-refresh:focus-visible {
+  outline: 3px solid rgba(77, 171, 247, .25);
+  outline-offset: 2px;
+}
+
+.admin-users-section .admin-table-card {
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .035);
+}
+
+.admin-users-section .admin-users-table th {
+  background: rgba(127, 127, 127, .045);
+  color: var(--text-color);
+  opacity: .62;
+}
+
+.admin-users-section .admin-users-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-users-section .role-select:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+.exam-lock-unavailable {
+  display: inline-block;
+  max-width: 150px;
+  color: var(--danger);
+  font-size: 1.1rem;
+  line-height: 1.35;
+}
+
+.admin-users-section .empty-state {
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 11px;
+  padding: 28px 20px;
+  color: var(--text-color);
+  opacity: .72;
+}
+
+.admin-users-section .empty-state strong {
+  font-size: 1.45rem;
+  font-weight: 650;
+}
+
+.admin-users-section .empty-state-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(77, 171, 247, .1);
+  color: #248ed8;
+  font-size: 2rem;
+}
+
+.admin-users-section .empty-state.is-loading .empty-state-icon {
+  animation: admin-user-loading 1.1s linear infinite;
+}
+
+.admin-users-section .empty-state.is-error .empty-state-icon {
+  background: rgba(210, 65, 65, .1);
+  color: var(--danger);
+  font-weight: 800;
+}
+
+@keyframes admin-user-loading {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 600px) {
+  .admin-users-section .admin-page-heading.compact {
+    padding: 18px 15px;
+  }
+
+  .admin-users-section .admin-refresh {
+    align-self: stretch;
   }
 }

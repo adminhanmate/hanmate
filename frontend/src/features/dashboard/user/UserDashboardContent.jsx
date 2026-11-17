@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ArrowUpRight, BookOpen, ClipboardCheck, Layers } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { getCoursesApi } from '../../courses/courses.api';
 
@@ -10,9 +11,10 @@ import { getCoursesApi } from '../../courses/courses.api';
  * API endpoints are intentionally unchanged.
  */
 export default function UserDashboardContent({ activeTab = 'lessons' }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, accessToken } = useAuth();
   const [courses, setCourses] = useState([]);
+  const [courseSort, setCourseSort] = useState('ascending');
   const [loadingCourses, setLoadingCourses] = useState(true);
   const [error, setError] = useState('');
 
@@ -34,11 +36,35 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
   const activeLabel = t(
     activeTab === 'exam' ? 'dashboard.user.navExam' : 'dashboard.user.navLessons'
   );
+  const totalLessons = courses.reduce(
+    (total, course) => total + (Number(course.lessonCount) || 0),
+    0
+  );
+  const sortedCourses = useMemo(() => {
+    if (courseSort === 'current') return [...courses];
+
+    return [...courses].sort((first, second) => {
+      const firstHsk = String(first.title || '').match(/\bHSK\s*(\d+)/i);
+      const secondHsk = String(second.title || '').match(/\bHSK\s*(\d+)/i);
+      const firstLevel = firstHsk ? Number(firstHsk[1]) : null;
+      const secondLevel = secondHsk ? Number(secondHsk[1]) : null;
+      const comparison = firstLevel !== null && secondLevel !== null && firstLevel !== secondLevel
+        ? firstLevel - secondLevel
+        : (first.title || '').localeCompare(
+          second.title || '',
+          i18n.language,
+          { numeric: true, sensitivity: 'base' }
+        );
+
+      return courseSort === 'ascending' ? comparison : -comparison;
+    });
+  }, [courseSort, courses, i18n.language]);
 
   return (
     <>
-      <div className="dashboard-header">
-        <div>
+      <div className="dashboard-header user-dashboard-header">
+        <div className="user-dashboard-header-copy">
+          <span className="user-dashboard-eyebrow">{t('dashboard.user.brandSubtitle')}</span>
           <h2>{activeLabel}</h2>
           <p className="dashboard-subtitle">
             {t('dashboard.user.greeting', { name: user.fullName })}
@@ -50,51 +76,112 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
       {error && <p className="auth-error">{error}</p>}
 
       {activeTab === 'lessons' && (
-        <>
-          <p style={{ opacity: 0.8, marginBottom: 16 }}>
-            {t('dashboard.user.lessonsHint')}
-          </p>
-          {loadingCourses ? (
-            <p className="empty-state">{t('dashboard.user.loadingCourses')}</p>
-          ) : courses.length === 0 ? (
-            <p className="empty-state">{t('dashboard.user.noCourses')}</p>
-          ) : (
-            <div className="course-grid">
-              {courses.map((course) => (
-                <Link
-                  key={course.id}
-                  to={`/user/courses/${course.id}`}
-                  className="course-card-link dashboard-card"
-                >
-                  <h4>{course.title}</h4>
-                  <p>
-                    {t('dashboard.user.lessonCount', { count: course.lessonCount })}
-                    {course.description ? ` · ${course.description}` : ''}
-                  </p>
-                </Link>
-              ))}
+        <section className="user-dashboard-section" aria-labelledby="user-courses-title">
+          <div className="user-dashboard-section-heading">
+            <div>
+              <h3 id="user-courses-title">{t('dashboard.user.myCourses')}</h3>
+              <p>{t('dashboard.user.lessonsHint')}</p>
             </div>
+            {!loadingCourses && !error && (
+              <div
+                className="user-dashboard-summary"
+                role="group"
+                aria-label={t('dashboard.user.myCourses')}
+              >
+                <div className="user-dashboard-stat">
+                  <span className="user-dashboard-stat-icon"><Layers aria-hidden="true" size={18} /></span>
+                  <span className="user-dashboard-stat-copy">
+                    <strong>{courses.length}</strong>
+                    <span>{t('dashboard.user.courseSummary')}</span>
+                  </span>
+                </div>
+                <div className="user-dashboard-stat">
+                  <span className="user-dashboard-stat-icon"><BookOpen aria-hidden="true" size={18} /></span>
+                  <span className="user-dashboard-stat-copy">
+                    <strong>{totalLessons}</strong>
+                    <span>{t('dashboard.user.lessonSummary')}</span>
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {loadingCourses ? (
+            <div className="user-dashboard-empty" role="status">
+              <BookOpen aria-hidden="true" size={24} />
+              <p>{t('dashboard.user.loadingCourses')}</p>
+            </div>
+          ) : courses.length === 0 ? (
+            <div className="user-dashboard-empty">
+              <BookOpen aria-hidden="true" size={24} />
+              <p>{t('dashboard.user.noCourses')}</p>
+            </div>
+          ) : (
+            <>
+              {courses.length > 1 && (
+                <div className="user-course-sort-toolbar">
+                  <label className="user-course-sort-control" htmlFor="user-course-sort">
+                    <span>{t('dashboard.user.sortCourses')}</span>
+                    <select
+                      id="user-course-sort"
+                      value={courseSort}
+                      onChange={(event) => setCourseSort(event.target.value)}
+                    >
+                      <option value="ascending">{t('dashboard.user.hskAscending')}</option>
+                      <option value="descending">{t('dashboard.user.hskDescending')}</option>
+                      <option value="current">{t('dashboard.user.currentCourseOrder')}</option>
+                    </select>
+                  </label>
+                </div>
+              )}
+              <div className="course-grid user-course-grid">
+                {sortedCourses.map((course, index) => (
+                  <Link
+                    key={course.id}
+                    to={`/user/courses/${course.id}`}
+                    className="course-card-link dashboard-card"
+                  >
+                    <span className="user-course-card-top">
+                      <span className="user-course-card-index">
+                        <BookOpen aria-hidden="true" size={18} />
+                        <span>{String(index + 1).padStart(2, '0')}</span>
+                      </span>
+                      <ArrowUpRight aria-hidden="true" size={20} />
+                    </span>
+                    <h4 className="user-course-card-title">{course.title}</h4>
+                    {course.description && (
+                      <p className="user-course-card-description">{course.description}</p>
+                    )}
+                    <span className="user-course-card-footer">
+                      <span>{t('dashboard.user.lessonCount', { count: course.lessonCount })}</span>
+                      <span>{t('dashboard.user.navLessons')}</span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </>
           )}
-        </>
+        </section>
       )}
 
       {activeTab === 'exam' && (
-        <div className="dashboard-card" style={{ padding: 20 }}>
+        <section className="dashboard-card user-exam-panel" aria-labelledby="user-exam-title">
+          <span className="user-exam-icon"><ClipboardCheck aria-hidden="true" size={24} /></span>
+          <div className="user-exam-copy">
+            <h3 id="user-exam-title">{activeLabel}</h3>
+            <p>{t('dashboard.user.examHint')}</p>
+          </div>
           {user.examLocked ? (
-            <p className="auth-error" style={{ marginBottom: 0 }}>
+            <p className="auth-error user-exam-notice">
               {t('dashboard.user.examLockedNotice')}
             </p>
           ) : (
-            <>
-              <p style={{ opacity: 0.8, marginBottom: 16 }}>
-                {t('dashboard.user.examHint')}
-              </p>
-              <Link to="/user/exam" className="btn btn-primary">
-                {t('dashboard.user.goToExam')}
-              </Link>
-            </>
+            <Link to="/user/exam" className="btn btn-primary user-exam-action">
+              {t('dashboard.user.goToExam')}
+              <ArrowUpRight aria-hidden="true" size={17} />
+            </Link>
           )}
-        </div>
+        </section>
       )}
     </>
   );

@@ -8,6 +8,8 @@ import { getHomePathForRole } from '../../app/routing/roleHome';
 import DashboardShell from '../../layouts/DashboardShell';
 import './SecurityPage.css';
 import PasswordInput from '../../components/common/PasswordInput';
+import LanguageSwitcher from '../../components/common/LanguageSwitcher';
+import ThemeToggle from '../../components/common/ThemeToggle';
 
 const ONLINE_THRESHOLD_MS = 10 * 60 * 1000;
 
@@ -131,7 +133,7 @@ export default function SecurityPage() {
   async function handleChangePassword(event) {
     event.preventDefault();
     setPwError(''); setPwSuccess('');
-    if (pwForm.newPassword.length < 6) return setPwError(t('security.passwordMin'));
+    if (pwForm.newPassword.length < 8) return setPwError(t('security.passwordMin'));
     if (pwForm.newPassword !== pwForm.confirmPassword) return setPwError(t('security.passwordMismatch'));
     if (pwForm.currentPassword === pwForm.newPassword) return setPwError(t('security.passwordSame'));
     setPwSubmitting(true);
@@ -139,6 +141,7 @@ export default function SecurityPage() {
       await changePasswordApi(accessToken, pwForm.currentPassword, pwForm.newPassword);
       setPwSuccess(t('security.passwordChanged'));
       setPwForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      updateUser({ passwordChangeRequired: false });
     } catch (error) {
       setPwError(error.message || t('security.passwordChangeFailed'));
     } finally { setPwSubmitting(false); }
@@ -156,7 +159,6 @@ export default function SecurityPage() {
         onBack={handleBack}
         brandSubtitle={t(`dashboard.${roleKey}.brandSubtitle`)}
         navItems={navItems}
-        onLogout={handleLogout}
       >
         <div className="security-header-card">
           <div className="security-icon">🔐</div>
@@ -181,6 +183,24 @@ export default function SecurityPage() {
                   <p>{t('security.accountSettingsDescription')}</p>
                 </div>
               </div>
+
+              <section className="security-preferences" aria-labelledby="security-preferences-title">
+                <h3 id="security-preferences-title">{t('security.preferencesTitle')}</h3>
+                <div className="security-preference-row">
+                  <div className="security-preference-copy">
+                    <strong>{t('security.languageTitle')}</strong>
+                    <small>{t('security.languageDescription')}</small>
+                  </div>
+                  <LanguageSwitcher className="security-preference-control" />
+                </div>
+                <div className="security-preference-row">
+                  <div className="security-preference-copy">
+                    <strong>{t('security.themeTitle')}</strong>
+                    <small>{t('security.themeDescription')}</small>
+                  </div>
+                  <ThemeToggle className="security-preference-control" />
+                </div>
+              </section>
 
               <div className="security-option-list">
                 <button type="button" className="security-option" onClick={() => setActiveSection('fullName')}>
@@ -223,8 +243,8 @@ export default function SecurityPage() {
             {user.authProvider === 'GOOGLE' ? <div className="security-google-note">{t('security.googleNote')}</div> : (
               <form onSubmit={handleChangePassword} className="security-form">
                 <label>{t('security.currentPassword')}<PasswordInput autoComplete="current-password" value={pwForm.currentPassword} onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })} minLength={6} required /></label>
-                <label>{t('security.newPassword')}<PasswordInput autoComplete="new-password" value={pwForm.newPassword} onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })} minLength={6} required /></label>
-                <label>{t('security.confirmPassword')}<PasswordInput autoComplete="new-password" value={pwForm.confirmPassword} onChange={(e) => setPwForm({ ...pwForm, confirmPassword: e.target.value })} minLength={6} required /></label>
+                <label>{t('security.newPassword')}<PasswordInput autoComplete="new-password" value={pwForm.newPassword} onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })} minLength={8} required /></label>
+                <label>{t('security.confirmPassword')}<PasswordInput autoComplete="new-password" value={pwForm.confirmPassword} onChange={(e) => setPwForm({ ...pwForm, confirmPassword: e.target.value })} minLength={8} required /></label>
                 {pwError && <p className="security-error">{pwError}</p>}
                 {pwSuccess && <p className="security-success">✓ {pwSuccess}</p>}
                 <button type="submit" className="btn btn-primary" disabled={pwSubmitting}>{pwSubmitting ? t('security.saving') : t('security.changePassword')}</button>

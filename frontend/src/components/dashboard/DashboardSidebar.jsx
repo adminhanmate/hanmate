@@ -1,26 +1,17 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import DashboardSecurityLink from './DashboardSecurityLink';
 
-export default function DashboardSidebar({ brandSubtitle, navItems = [], onLogout, securityMode = false, onBack }) {
+export default function DashboardSidebar({ brandSubtitle, navItems = [] }) {
   const { t } = useTranslation();
 
   return (
     <aside className="user-sidebar">
-      <div className={`user-sidebar-brand ${securityMode ? 'security-sidebar-brand' : ''}`}>
-        {securityMode ? (
-          <button type="button" className="security-back-button" onClick={onBack}>
-            <span aria-hidden="true">←</span>
-            <span>{t('security.back')}</span>
-          </button>
-        ) : (
-          <>
-            {/* <span className="user-sidebar-logo">漢</span> */}
-            <div>
-              <strong>{t('header.appName')}</strong>
-              <p className="user-sidebar-sub">{brandSubtitle}</p>
-            </div>
-          </>
-        )}
+      <div className="user-sidebar-brand">
+        <div>
+          <strong>{t('header.appName')}</strong>
+          <p className="user-sidebar-sub">{brandSubtitle}</p>
+        </div>
       </div>
 
       <nav className="user-nav" aria-label={t('header.menu')}>
@@ -37,11 +28,7 @@ export default function DashboardSidebar({ brandSubtitle, navItems = [], onLogou
         ))}
       </nav>
 
-      <div className="user-sidebar-footer">
-        <button type="button" className="btn" onClick={onLogout} style={{ width: '100%' }}>
-          {t('dashboard.logout')}
-        </button>
-      </div>
+      <DashboardSecurityLink className="dashboard-profile-button-mobile" />
     </aside>
   );
 }

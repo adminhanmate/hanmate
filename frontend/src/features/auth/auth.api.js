@@ -62,7 +62,7 @@ export async function refreshApi() {
 }
 
 export async function googleLoginApi(idToken) {
-  return post('/google', { idToken });
+  return normalizeAuthResponse(await post('/google', { idToken }));
 }
 
 export async function forgotPasswordApi(email) {

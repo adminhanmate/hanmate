@@ -1,14 +1,12 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import ThemeToggle from '../../../components/common/ThemeToggle';
-import LanguageSwitcher from '../../../components/common/LanguageSwitcher';
 import { useAuth } from '../../auth/AuthContext';
 import { ADMIN_MAIN_NAV } from '../config/adminNavigation';
 
 export default function AdminHeader({ activeSection, onSelectSection }) {
   const { t } = useTranslation();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   const initials = useMemo(() => {
@@ -69,17 +67,6 @@ export default function AdminHeader({ activeSection, onSelectSection }) {
             );
           })}
         </nav>
-
-
-        <div className="admin-header-actions">
-          <div className="admin-header-tool">
-            <LanguageSwitcher />
-          </div>
-
-          <div className="admin-header-tool">
-            <ThemeToggle />
-          </div>
-        </div>
       </div>
     </header>
   );

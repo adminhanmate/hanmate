@@ -66,7 +66,7 @@ export default function UserLessonReadPage() {
   const materials = lesson?.materials || [];
 
   return (
-    <div className="dashboard" style={{ maxWidth: 720 }}>
+    <div className="dashboard">
       <p className="breadcrumb">
         <Link to={`/user/courses/${courseId}`}>
           {t('dashboard.lessonRead.backTo', {

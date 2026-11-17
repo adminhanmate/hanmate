@@ -1,0 +1,85 @@
+package com.example.backend.controller;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
+import com.example.backend.database.DatabaseWorkerClient;
+import com.example.backend.security.GoogleTokenVerifier;
+import com.example.backend.security.JwtService;
+
+@ExtendWith(MockitoExtension.class)
+class AuthControllerSessionHeartbeatTest {
+
+    @Mock
+    private JwtService jwtService;
+    @Mock
+    private GoogleTokenVerifier googleTokenVerifier;
+    @Mock
+    private DatabaseWorkerClient databaseWorkerClient;
+    @Mock
+    private ObjectProvider<JavaMailSender> mailSenderProvider;
+    @Mock
+    private Authentication authentication;
+
+    private AuthController controller;
+
+    @BeforeEach
+    void setUp() {
+        controller = new AuthController(
+                jwtService,
+                googleTokenVerifier,
+                databaseWorkerClient,
+                new BCryptPasswordEncoder(),
+                "http://localhost:5174",
+                false,
+                mailSenderProvider,
+                "noreply@example.com",
+                "test-pepper-with-at-least-thirty-two-characters");
+    }
+
+    @Test
+    void recordsActivityForTheAuthenticatedSession() {
+        MockHttpServletRequest request = trustedRequest();
+        request.setAttribute("hanmate.sessionId", "current-session");
+        when(authentication.getName()).thenReturn("user-id");
+        when(databaseWorkerClient.recordSessionActivity("user-id", "current-session")).thenReturn(true);
+
+        ResponseEntity<?> response = controller.heartbeat(authentication, request);
+
+        assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
+        verify(databaseWorkerClient).recordSessionActivity("user-id", "current-session");
+    }
+
+    @Test
+    void rejectsHeartbeatForAnInactiveSession() {
+        MockHttpServletRequest request = trustedRequest();
+        request.setAttribute("hanmate.sessionId", "inactive-session");
+        when(authentication.getName()).thenReturn("user-id");
+        when(databaseWorkerClient.recordSessionActivity("user-id", "inactive-session")).thenReturn(false);
+
+        ResponseEntity<?> response = controller.heartbeat(authentication, request);
+
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+    }
+
+    private MockHttpServletRequest trustedRequest() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("Origin", "http://localhost:5174");
+        request.addHeader("X-Requested-With", "HanMate");
+        return request;
+    }
+}

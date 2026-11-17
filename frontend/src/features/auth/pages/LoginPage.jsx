@@ -44,6 +44,10 @@ export default function Login({ onSwitch }) {
       // Đăng nhập xong -> chuyển tới đúng trang theo role (user/teacher/admin)
       navigate(getHomePathForRole(data.role), { replace: true });
     } catch (err) {
+      if (err.code === 'PASSWORD_CHANGE_REQUIRED' && err.resetToken) {
+        navigate(`/reset-password?token=${encodeURIComponent(err.resetToken)}&reason=temporary`, { replace: true });
+        return;
+      }
       setError(err.message);
     } finally {
       setSubmitting(false);

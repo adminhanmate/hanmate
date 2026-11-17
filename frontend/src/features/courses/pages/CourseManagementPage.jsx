@@ -60,7 +60,7 @@ function formatFileSize(bytes) {
 
 export default function CourseManagementPage({ embedded = false }) {
   const { t } = useTranslation();
-  const { user, accessToken, logout } = useAuth();
+  const { user, accessToken } = useAuth();
   const location = useLocation();
 
   function navItemsForRole(role, pathname) {
@@ -908,7 +908,6 @@ export default function CourseManagementPage({ embedded = false }) {
     <DashboardShell
       brandSubtitle={user.role === 'ADMIN' ? t('dashboard.admin.brandSubtitle') : t('dashboard.teacher.brandSubtitle')}
       navItems={navItemsForRole(user.role, location.pathname)}
-      onLogout={logout}
     >
       {content}
     </DashboardShell>

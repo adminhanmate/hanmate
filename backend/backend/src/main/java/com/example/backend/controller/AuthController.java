@@ -45,6 +45,8 @@ public class AuthController {
     private static final String REFRESH_COOKIE = "hanmate_refresh";
     private static final Duration REFRESH_TTL = Duration.ofDays(7);
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static final String INITIAL_PASSWORD_ALPHABET =
+            "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
 
     private final JwtService jwtService;
     private final GoogleTokenVerifier googleTokenVerifier;
@@ -88,13 +90,29 @@ public class AuthController {
             return badRequest("Thông tin đăng ký không hợp lệ (mật khẩu tối thiểu 8 ký tự)");
         }
         String email = request.email().trim().toLowerCase(Locale.ROOT);
-        if (databaseWorkerClient.findUserByEmail(email) != null) {
+        Map<String, Object> existingUser = databaseWorkerClient.findUserByEmail(email);
+        if (existingUser != null && !isSoftDeleted(existingUser)) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("success", false, "message", "Email đã được đăng ký"));
         }
         String otp = newOtp();
-        databaseWorkerClient.requestOtp(Map.of("email", email, "purpose", "REGISTER", "codeHash", otpHash(email, "REGISTER", otp),
-                "expiresAt", Instant.now().plus(Duration.ofMinutes(5)).toString(), "fullName", request.fullName().trim(),
-                "passwordHash", passwordEncoder.encode(request.password())));
+        try {
+            databaseWorkerClient.requestOtp(Map.of("email", email, "purpose", "REGISTER", "codeHash", otpHash(email, "REGISTER", otp),
+                    "expiresAt", Instant.now().plus(Duration.ofMinutes(5)).toString(), "fullName", request.fullName().trim(),
+                    "passwordHash", passwordEncoder.encode(request.password())));
+        } catch (RestClientResponseException exception) {
+            int status = exception.getStatusCode().value();
+            if (status == HttpStatus.CONFLICT.value()) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                        "success", false,
+                        "message", "Email đã được đăng ký"));
+            }
+            if (status == HttpStatus.TOO_MANY_REQUESTS.value()) {
+                return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of(
+                        "success", false,
+                        "message", "Vui lòng đợi 60 giây trước khi yêu cầu mã xác minh mới"));
+            }
+            throw exception;
+        }
         sendOtp(email, otp, "xác minh đăng ký HanMate");
         return ResponseEntity.ok(Map.of("success", true, "message", "Mã OTP đã được gửi tới email của bạn"));
     }
@@ -103,8 +121,20 @@ public class AuthController {
     public ResponseEntity<?> verifyRegistrationOtp(@RequestBody OtpRequest request, HttpServletRequest servletRequest) {
         if (!isTrustedBrowserRequest(servletRequest)) return forbiddenOrigin();
         if (request == null || !validEmail(request.email()) || !validOtp(request.otp())) return badRequest("Email hoặc OTP không hợp lệ");
-        databaseWorkerClient.verifyOtp(Map.of("email", request.email().trim().toLowerCase(Locale.ROOT), "purpose", "REGISTER",
-                "codeHash", otpHash(request.email().trim().toLowerCase(Locale.ROOT), "REGISTER", request.otp())));
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        try {
+            databaseWorkerClient.verifyOtp(Map.of("email", email, "purpose", "REGISTER",
+                    "codeHash", otpHash(email, "REGISTER", request.otp())));
+        } catch (RestClientResponseException exception) {
+            if (exception.getStatusCode().value() == HttpStatus.CONFLICT.value()) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                        "success", false, "message", "Email đã được đăng ký"));
+            }
+            if (exception.getStatusCode().value() == HttpStatus.BAD_REQUEST.value()) {
+                return badRequest("Mã OTP không hợp lệ hoặc đã hết hạn");
+            }
+            throw exception;
+        }
         return ResponseEntity.ok(Map.of("success", true, "message", "Xác minh email thành công. Bạn có thể đăng nhập."));
     }
 
@@ -165,6 +195,30 @@ public class AuthController {
         message.setText("Mã OTP HanMate của bạn là: " + otp + "\n\nMã có hiệu lực trong 5 phút và chỉ sử dụng được một lần. Nếu bạn không thực hiện yêu cầu này, hãy bỏ qua email.");
         sender.send(message);
     }
+    private void sendInitialPassword(String email, String password) {
+        JavaMailSender sender = mailSenderProvider.getIfAvailable();
+        if (sender == null || mailFrom == null || mailFrom.isBlank()) {
+            throw new IllegalStateException("Gmail SMTP is not configured");
+        }
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(mailFrom);
+        message.setTo(email);
+        message.setSubject("Mật khẩu tạm thời HanMate");
+        message.setText("Tài khoản HanMate của bạn đã được tạo bằng Google.\n\n"
+                + "Mật khẩu tạm thời: " + password + "\n\n"
+                + "Bạn có thể đăng nhập bằng Google hoặc email và mật khẩu này. "
+                + "Lần đầu đăng nhập bằng mật khẩu, bạn sẽ cần đặt mật khẩu mới. Không chia sẻ email này.");
+        sender.send(message);
+    }
+
+    private static String newInitialPassword() {
+        StringBuilder password = new StringBuilder(24);
+        for (int i = 0; i < 24; i++) {
+            password.append(INITIAL_PASSWORD_ALPHABET.charAt(
+                    SECURE_RANDOM.nextInt(INITIAL_PASSWORD_ALPHABET.length())));
+        }
+        return password.toString();
+    }
     private ResponseEntity<Map<String, Object>> badRequest(String message) {
         return ResponseEntity.badRequest().body(Map.of("success", false, "message", message));
     }
@@ -189,7 +243,7 @@ public class AuthController {
             return unauthorized();
         }
 
-        if (!"ACTIVE".equals(stringValue(user.get("status")))) {
+        if (!"ACTIVE".equals(stringValue(user.get("status"))) || isSoftDeleted(user)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
                     "success", false, "message", "Tài khoản đã bị khóa hoặc không hoạt động"));
         }
@@ -208,6 +262,19 @@ public class AuthController {
         List<String> roles = stringList(user.get("roles"));
         if (userId == null || email == null || roles.isEmpty()) {
             throw new IllegalStateException("User record is missing required authentication data");
+        }
+
+        if (isPasswordChangeRequired(user)) {
+            String setupToken = newRefreshToken();
+            databaseWorkerClient.createPasswordSetupToken(
+                    userId,
+                    sha256(setupToken),
+                    Instant.now().plus(Duration.ofMinutes(10)).toString());
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
+                    "success", false,
+                    "code", "PASSWORD_CHANGE_REQUIRED",
+                    "resetToken", setupToken,
+                    "message", "Mật khẩu tạm thời cần được đổi trước khi tiếp tục."));
         }
 
         String refreshToken = newRefreshToken();
@@ -240,7 +307,8 @@ public class AuthController {
                         "accessToken", accessToken,
                         "tokenType", "Bearer",
                         "expiresIn", 900,
-                        "user", publicUser(userId, email, user.get("full_name"), roles)));
+                        "user", publicUser(userId, email, user.get("full_name"), roles,
+                                authProvider(user), false, isExamLocked(user))));
     }
 
 
@@ -267,11 +335,15 @@ public class AuthController {
         }
 
         Map<String, Object> user = databaseWorkerClient.findUserByEmail(identity.email());
+        String generatedPassword = null;
         if (user == null) {
+            generatedPassword = newInitialPassword();
             Map<String, Object> newUser = new java.util.LinkedHashMap<>();
             newUser.put("id", java.util.UUID.randomUUID().toString());
             newUser.put("email", identity.email());
             newUser.put("google_id", identity.subject());
+            newUser.put("password_hash", passwordEncoder.encode(generatedPassword));
+            newUser.put("password_change_required", true);
             newUser.put("full_name", identity.fullName());
             newUser.put("email_verified", true);
             newUser.put("roles", List.of("STUDENT"));
@@ -282,9 +354,25 @@ public class AuthController {
                 // A concurrent registration may have created this email first.
                 if (exception.getStatusCode().value() == 409) {
                     user = databaseWorkerClient.findUserByEmail(identity.email());
+                    generatedPassword = null;
                 } else {
                     throw exception;
                 }
+            }
+        }
+
+        if (user != null && isSoftDeleted(user)) {
+            String userId = stringValue(user.get("id"));
+            String existingGoogleId = stringValue(user.get("google_id"));
+            if (userId == null || (existingGoogleId != null && !identity.subject().equals(existingGoogleId))) {
+                return googleAccountLinkConflict();
+            }
+            try {
+                databaseWorkerClient.reactivateGoogleAccount(userId, identity.subject());
+                user = databaseWorkerClient.findUserByEmail(identity.email());
+            } catch (RestClientResponseException exception) {
+                if (exception.getStatusCode().value() != HttpStatus.CONFLICT.value()) throw exception;
+                return googleAccountLinkConflict();
             }
         }
 
@@ -292,7 +380,7 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
                     "success", false, "message", "Không thể tạo hoặc tìm tài khoản Google"));
         }
-        if (!"ACTIVE".equals(stringValue(user.get("status")))) {
+        if (!"ACTIVE".equals(stringValue(user.get("status"))) || isSoftDeleted(user)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
                     "success", false, "message", "Tài khoản đã bị khóa hoặc không hoạt động"));
         }
@@ -300,18 +388,51 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
                     "success", false, "message", "Email của tài khoản chưa được xác minh"));
         }
-        if (!identity.subject().equals(stringValue(user.get("google_id")))) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
-                    "success", false,
-                    "code", "GOOGLE_ACCOUNT_LINK_REQUIRED",
-                    "message", "Email này đã được sử dụng cho một tài khoản HanMate khác. Hãy đăng nhập bằng phương thức hiện tại của tài khoản đó."));
-        }
-
         String userId = stringValue(user.get("id"));
         String email = stringValue(user.get("email"));
         List<String> roles = stringList(user.get("roles"));
         if (userId == null || email == null || roles.isEmpty()) {
             throw new IllegalStateException("User record is missing required authentication data");
+        }
+        boolean passwordChangeRequired = generatedPassword != null || isPasswordChangeRequired(user);
+
+        String googleId = stringValue(user.get("google_id"));
+        if (googleId == null) {
+            try {
+                databaseWorkerClient.linkGoogleId(userId, identity.subject());
+                googleId = identity.subject();
+            } catch (RestClientResponseException exception) {
+                if (exception.getStatusCode().value() != 409) throw exception;
+                return googleAccountLinkConflict();
+            }
+        }
+        if (!identity.subject().equals(googleId)) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                    "success", false,
+                    "code", "GOOGLE_ACCOUNT_LINK_REQUIRED",
+                    "message", "Tài khoản Google này đã được liên kết với một tài khoản HanMate khác."));
+        }
+
+        if (generatedPassword == null && stringValue(user.get("password_hash")) == null) {
+            generatedPassword = newInitialPassword();
+            databaseWorkerClient.setTemporaryPasswordHash(userId, passwordEncoder.encode(generatedPassword));
+            passwordChangeRequired = true;
+        }
+        if (generatedPassword != null) {
+            try {
+                sendInitialPassword(email, generatedPassword);
+            } catch (RuntimeException mailFailure) {
+                try {
+                    databaseWorkerClient.clearPasswordHash(userId);
+                } catch (RuntimeException cleanupFailure) {
+                    mailFailure.addSuppressed(cleanupFailure);
+                    throw new IllegalStateException(
+                            "Unable to deliver the generated password or clear its stored hash", mailFailure);
+                }
+                return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
+                        "success", false,
+                        "message", "Không thể gửi mật khẩu qua email. Hãy thử đăng nhập Google lại."));
+            }
         }
 
         String refreshToken = newRefreshToken();
@@ -342,7 +463,8 @@ public class AuthController {
                         "accessToken", accessToken,
                         "tokenType", "Bearer",
                         "expiresIn", 900,
-                        "user", publicUser(userId, email, user.get("full_name"), roles)));
+                        "user", publicUser(userId, email, user.get("full_name"), roles,
+                                "BOTH", passwordChangeRequired, isExamLocked(user))));
     }
 
     @PostMapping("/refresh")
@@ -382,7 +504,9 @@ public class AuthController {
                             "accessToken", accessToken,
                             "tokenType", "Bearer",
                             "expiresIn", 900,
-                            "user", publicUser(userId, email, user.get("full_name"), roles)));
+                            "user", publicUser(userId, email, user.get("full_name"), roles,
+                                    authProvider(user), isPasswordChangeRequired(user),
+                                    isExamLocked(user))));
         } catch (RestClientResponseException exception) {
             int status = exception.getStatusCode().value();
             if (status == 401 || status == 403) {
@@ -414,6 +538,22 @@ public class AuthController {
         }
         databaseWorkerClient.revokeAllSessions(authentication.getName());
         return clearCookie(ResponseEntity.ok().body(Map.of("success", true)));
+    }
+
+    @PostMapping("/heartbeat")
+    public ResponseEntity<?> heartbeat(Authentication authentication, HttpServletRequest request) {
+        if (!isTrustedBrowserRequest(request)) {
+            return forbiddenOrigin();
+        }
+
+        Object currentSessionId = request.getAttribute("hanmate.sessionId");
+        if (!(currentSessionId instanceof String sessionId) || sessionId.isBlank()
+                || !databaseWorkerClient.recordSessionActivity(authentication.getName(), sessionId)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
+                    "success", false,
+                    "message", "Phiên đăng nhập không hợp lệ"));
+        }
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/sessions")
@@ -511,10 +651,46 @@ public class AuthController {
     }
 
     private static Map<String, Object> publicUser(
-            String id, String email, Object fullName, List<String> roles) {
+            String id, String email, Object fullName, List<String> roles,
+            String authProvider, boolean passwordChangeRequired, boolean examLocked) {
         return Map.of("id", id, "email", email,
                 "fullName", fullName == null ? "" : String.valueOf(fullName),
-                "roles", roles);
+                "roles", roles,
+                "authProvider", authProvider,
+                "passwordChangeRequired", passwordChangeRequired,
+                "examLocked", examLocked);
+    }
+
+    private static boolean isExamLocked(Map<String, Object> user) {
+        Object value = user.get("examLocked");
+        return Boolean.TRUE.equals(value) || value instanceof Number number && number.intValue() != 0;
+    }
+
+    private static String authProvider(Map<String, Object> user) {
+        String provider = stringValue(user.get("authProvider"));
+        if (provider != null) return provider;
+        boolean hasGoogle = stringValue(user.get("google_id")) != null;
+        boolean hasPassword = stringValue(user.get("password_hash")) != null;
+        if (hasGoogle && hasPassword) return "BOTH";
+        return hasGoogle ? "GOOGLE" : "LOCAL";
+    }
+
+    private static boolean isPasswordChangeRequired(Map<String, Object> user) {
+        Object value = user.get("passwordChangeRequired");
+        if (value == null) value = user.get("password_change_required");
+        return isTrue(value);
+    }
+
+    private static boolean isSoftDeleted(Map<String, Object> user) {
+        Object deletedAt = user.get("deleted_at");
+        return deletedAt != null && !String.valueOf(deletedAt).isBlank();
+    }
+
+    private ResponseEntity<Map<String, Object>> googleAccountLinkConflict() {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                "success", false,
+                "code", "GOOGLE_ACCOUNT_LINK_REQUIRED",
+                "message", "Tài khoản Google này đã được liên kết với một tài khoản HanMate khác."));
     }
 
     private static Map<String, Object> asMap(Object value) {

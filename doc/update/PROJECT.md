@@ -265,7 +265,8 @@ Quy tắc quan trọng:
 - Quên mật khẩu / đặt lại mật khẩu qua email.
 - Đổi mật khẩu.
 - Xác minh email bắt buộc trước lần đăng nhập đầu tiên bằng email/mật khẩu.
-- Đăng nhập Google chỉ dành cho email đã có tài khoản trong HanMate; không tự tạo tài khoản mới bằng Google.
+- Đăng nhập Google liên kết với tài khoản hiện có cùng email đã xác minh hoặc tạo tài khoản mới khi email Google đã được xác minh.
+- Tài khoản Google mới nhận mật khẩu tạm qua email; mật khẩu chỉ lưu dạng BCrypt hash và phải đổi ở lần đăng nhập bằng mật khẩu đầu tiên.
 - Người dùng có thể tự thêm role TEACHER, không cần ADMIN phê duyệt.
 - ADMIN có thể khóa/mở khóa tài khoản STUDENT và TEACHER. Tài khoản LOCKED bị từ chối đăng nhập ngay khi nhấn nút đăng nhập; thông báo phải có lý do khóa và thông tin liên hệ ADMIN.
 - Chỉ ADMIN được mở khóa.
@@ -821,16 +822,16 @@ Các giá trị thời hạn là mặc định đề xuất, có thể điều c
 Luồng khuyến nghị:
 1. Frontend chuyển người dùng sang Google OAuth 2.0 / OpenID Connect.
 2. Backend xác minh ID token/access token với Google theo chuẩn, kiểm tra issuer, audience, chữ ký, expiry và email verification.
-3. Nếu email đã liên kết với tài khoản hiện có, xử lý liên kết tài khoản theo quy trình an toàn; không tự động gộp tài khoản chỉ dựa vào email chưa xác minh.
-4. Nếu là người dùng mới, tạo tài khoản bằng Google subject (`sub`) và email đã xác minh; không yêu cầu mật khẩu nội bộ để đăng nhập Google.
-5. Gửi email thông báo tài khoản đã được tạo/đăng nhập bằng Google.
+3. Nếu email đã thuộc tài khoản HanMate có email xác minh, liên kết Google subject (`sub`) với tài khoản đó; một Google subject không thể liên kết với nhiều tài khoản.
+4. Với tài khoản Google mới hoặc tài khoản Google cũ chưa có mật khẩu, tạo mật khẩu ngẫu nhiên 24 ký tự, gửi tới email đã được Google xác minh và chỉ lưu hash BCrypt.
+5. Mật khẩu gửi email là tạm thời. Lần đầu đăng nhập bằng mật khẩu đó phải đặt mật khẩu mới qua token dùng một lần, có hạn 10 phút; đăng nhập Google vẫn hoạt động.
 
-**Điều chỉnh quan trọng đối với yêu cầu “tạo mật khẩu ngẫu nhiên rồi gửi qua email”:** không nên gửi mật khẩu rõ (kể cả mật khẩu ngẫu nhiên) qua email. Email không phải kênh an toàn để phân phối mật khẩu; đồng thời người dùng Google không cần mật khẩu nội bộ. Nếu người dùng muốn đặt mật khẩu để đăng nhập bằng email, gửi một liên kết thiết lập mật khẩu dùng một lần, có thời hạn ngắn, lưu token dạng hash và không gửi mật khẩu.
+Gửi mật khẩu rõ qua email có rủi ro nếu hộp thư bị truy cập trái phép. Vì vậy mật khẩu khởi tạo phải ngẫu nhiên, chỉ lưu dạng hash và bị buộc đổi ngay trong lần đăng nhập bằng mật khẩu đầu tiên.
 
 Đổi/quên mật khẩu:
 - Người dùng đang đăng nhập có thể đổi mật khẩu sau khi xác minh mật khẩu hiện tại hoặc xác thực lại.
 - Nếu quên mật khẩu, gửi link đặt lại dùng một lần qua email.
-- Nếu tài khoản chỉ đăng nhập Google và chưa có mật khẩu nội bộ, dùng luồng “Tạo mật khẩu” gửi link thiết lập một lần.
+- Sau khi đặt lại mật khẩu bằng token, xóa trạng thái bắt buộc đổi mật khẩu và thu hồi các phiên hiện có.
 - Sau khi đổi/reset mật khẩu, đề xuất thu hồi các refresh token/phiên khác và gửi email thông báo.
 
 ### 8.3 Password
@@ -1050,8 +1051,8 @@ Không cấu hình PostgreSQL, JDBC URL hoặc Hibernate `ddl-auto=update` cho D
 
 - Đăng ký bằng email tạo tài khoản `STUDENT`.
 - Phải xác minh email trước khi được đăng nhập.
-- Google Login chỉ được dùng với email đã tồn tại trong HanMate; không tự động tạo tài khoản mới từ một Google email chưa có trong hệ thống.
-- Việc liên kết Google identity phải xác minh email Google và kiểm tra an toàn trước khi gắn `google_id` vào tài khoản hiện có.
+- Google Login xác minh email Google trước khi liên kết `google_id` với tài khoản hiện hữu cùng email; nếu chưa có tài khoản thì tạo tài khoản mới.
+- Tài khoản Google mới hoặc tài khoản Google cũ chưa có mật khẩu nhận mật khẩu tạm ngẫu nhiên qua email đã xác minh. Lần đăng nhập bằng mật khẩu đầu tiên bắt buộc đổi mật khẩu qua token dùng một lần, hạn 10 phút.
 
 ### 11.4 Nâng cấp TEACHER
 
@@ -1093,6 +1094,7 @@ Không cấu hình PostgreSQL, JDBC URL hoặc Hibernate `ddl-auto=update` cho D
 - Database Worker xác thực request Backend bằng `Authorization: Bearer <API_SECRET>`.
 - Worker có endpoint public `GET /api/health`, endpoint authenticated `GET /api/v1/health` và endpoint authenticated `POST /api/v1/users/lookup-by-email`.
 - Migration `0001_initial_schema.sql` đã được áp dụng lên D1.
+- Migration `0006_google_password_auth.sql` bổ sung cờ bắt buộc đổi mật khẩu; cần áp dụng lên D1 đích trước khi triển khai Worker/backend mới.
 - Các bảng đã tạo gồm `users`, `roles`, `user_roles` và các bảng hệ thống D1.
 - D1 schema hiện tại của `users` gồm các trường `id`, `email`, `password_hash`, `google_id`, `full_name`, `avatar_key`, `email_verified`, `status`, `locked_at`, `lock_reason`, `created_at`, `updated_at`, `deleted_at`.
 

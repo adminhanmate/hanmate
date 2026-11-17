@@ -1,13 +1,12 @@
 import { Navigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../features/auth/AuthContext';
+import SessionRestoreLoader from '../../features/auth/components/SessionRestoreLoader';
 
 export default function RoleRoute({ allowedRoles, children }) {
-  const { t } = useTranslation();
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <p className="auth-loading">{t('auth.checkingSession')}</p>;
+    return <SessionRestoreLoader />;
   }
 
   // Chưa đăng nhập -> đá về trang login

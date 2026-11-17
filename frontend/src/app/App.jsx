@@ -1,5 +1,4 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
 import { AuthProvider, useAuth } from '../features/auth/AuthContext'
 import { getHomePathForRole } from './routing/roleHome'
 import RoleRoute from './routing/RoleRoute'
@@ -20,15 +19,15 @@ import TeacherPage from '../pages/teacher/TeacherPage'
 import AdminPage from '../pages/admin/AdminPage'
 import Unauthorized from '../pages/errors/Unauthorized'
 import SecurityPage from '../pages/security/SecurityPage'
+import SessionRestoreLoader from '../features/auth/components/SessionRestoreLoader'
 import './App.css'
 
 // Trang "/" : đá người dùng tới đúng nơi tùy trạng thái đăng nhập
 function HomeRedirect() {
-  const { t } = useTranslation()
   const { user, loading } = useAuth()
 
   if (loading) {
-    return <p className="auth-loading">{t('auth.checkingSession')}</p>
+    return <SessionRestoreLoader />
   }
 
   if (user) {
