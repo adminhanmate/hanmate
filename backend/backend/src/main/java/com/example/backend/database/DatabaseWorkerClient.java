@@ -126,6 +126,13 @@ public class DatabaseWorkerClient {
         return mapList(response.get("courses"));
     }
 
+    public List<Map<String, Object>> listAllMaterials(String ownerId, boolean all) {
+        Map<String, Object> response = get(
+                "/api/v1/internal/materials?all={all}&ownerId={ownerId}",
+                all, ownerId == null ? "" : ownerId);
+        return mapList(response.get("materials"));
+    }
+
     public Map<String, Object> getCourse(String courseId, String ownerId, boolean all) {
         Map<String, Object> response = get(
                 "/api/v1/internal/courses/{courseId}?all={all}&ownerId={ownerId}",

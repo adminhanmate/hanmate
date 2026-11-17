@@ -169,6 +169,11 @@ select {
   color-scheme: inherit;
 }
 
+select option {
+  background-color: var(--body-color);
+  color: var(--text-color);
+}
+
 /* thanh cuộn tối giản, đồng bộ tông màu xanh dương */
 ::-webkit-scrollbar {
   width: 10px;

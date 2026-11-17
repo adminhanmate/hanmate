@@ -30,6 +30,34 @@ class CourseControllerTest {
     private CourseController controller;
 
     @Test
+    void listsAllMaterialsForAdminAcrossCourseOwnership() {
+        List<Map<String, Object>> materials = List.of(Map.of("id", "material-1"));
+        when(databaseWorkerClient.listAllMaterials(null, true)).thenReturn(materials);
+        Authentication admin = new UsernamePasswordAuthenticationToken(
+                "admin-1", "", List.of(new SimpleGrantedAuthority("ROLE_ADMIN")));
+
+        ResponseEntity<?> response = controller.getAllTeacherMaterials(admin);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(materials, response.getBody());
+        verify(databaseWorkerClient).listAllMaterials(null, true);
+    }
+
+    @Test
+    void listsAllMaterialsWithinTeacherOwnership() {
+        List<Map<String, Object>> materials = List.of();
+        when(databaseWorkerClient.listAllMaterials("teacher-1", false)).thenReturn(materials);
+        Authentication teacher = new UsernamePasswordAuthenticationToken(
+                "teacher-1", "", List.of(new SimpleGrantedAuthority("ROLE_TEACHER")));
+
+        ResponseEntity<?> response = controller.getAllTeacherMaterials(teacher);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(materials, response.getBody());
+        verify(databaseWorkerClient).listAllMaterials("teacher-1", false);
+    }
+
+    @Test
     void listsLessonMaterialsForAdminAcrossCourseOwnership() {
         List<Map<String, Object>> materials = List.of(Map.of("id", "material-1"));
         when(databaseWorkerClient.listLessonMaterials("course-1", "lesson-1", null, true))

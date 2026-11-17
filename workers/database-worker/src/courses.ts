@@ -190,6 +190,30 @@ export async function handleProfileAndCourseRoutes(
     }
 
     // ---------- courses ----------
+    if (path === "/api/v1/internal/materials" && method === "GET") {
+      const scope = scopeFromQuery(url);
+      if (!scope) return json({ success: false, message: "Invalid access scope" }, 400);
+
+      const base = `
+        SELECT m.id, l.course_id AS courseId, m.lesson_id AS lessonId,
+               m.skill_type AS skillType, m.title, m.description,
+               m.file_type AS fileType, m.file_url AS fileUrl,
+               m.file_format AS fileFormat, m.file_size_bytes AS fileSizeBytes,
+               strftime('%Y-%m-%dT%H:%M:%fZ', m.created_at) AS createdAt,
+               c.title AS courseTitle, l.title AS lessonTitle,
+               u.full_name AS createdByName
+        FROM lesson_materials m
+        INNER JOIN lessons l ON l.id = m.lesson_id
+        INNER JOIN courses c ON c.id = l.course_id
+        LEFT JOIN users u ON u.id = m.created_by`;
+      const stmt = scope.all
+        ? env.DB.prepare(`${base} ORDER BY m.created_at DESC, m.id LIMIT 1000`)
+        : env.DB.prepare(`${base} WHERE c.owner_id = ? ORDER BY m.created_at DESC, m.id LIMIT 1000`)
+            .bind(scope.ownerId);
+      const result = await stmt.all<Row>();
+      return json({ success: true, materials: result.results });
+    }
+
     if (path === "/api/v1/internal/courses" && method === "GET") {
       const scope = scopeFromQuery(url);
       if (!scope) return json({ success: false, message: "Invalid access scope" }, 400);
