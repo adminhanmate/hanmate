@@ -153,12 +153,12 @@ export async function handleAdminRoutes(
             ELSE 'USER'
           END AS role,
           (
-            SELECT MAX(s.created_at)
+            SELECT strftime('%Y-%m-%dT%H:%M:%fZ', MAX(s.created_at))
             FROM user_sessions s
             WHERE s.user_id = u.id
           ) AS lastLoginAt,
           (
-            SELECT MAX(s.last_used_at)
+            SELECT strftime('%Y-%m-%dT%H:%M:%fZ', MAX(s.last_used_at))
             FROM user_sessions s
             WHERE s.user_id = u.id
               AND s.revoked_at IS NULL

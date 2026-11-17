@@ -7,15 +7,10 @@ import {
   setUserStatusApi,
   updateUserRoleApi,
 } from '../admin.api';
-
-const ONLINE_THRESHOLD_MS = 10 * 60 * 1000;
+import { isRecentlyOnline, parsePresenceTimestamp } from '../../auth/presence';
 
 export function isUserOnline(user) {
-  return Boolean(
-    user?.enabled &&
-      user?.lastSeenAt &&
-      Date.now() - new Date(user.lastSeenAt).getTime() <= ONLINE_THRESHOLD_MS
-  );
+  return Boolean(user?.enabled && isRecentlyOnline(user?.lastSeenAt));
 }
 
 export function formatDateTime(value, language) {
@@ -25,11 +20,12 @@ export function formatDateTime(value, language) {
 }
 
 export function formatOfflineDuration(value, t) {
-  if (!value) return '—';
+  const timestamp = parsePresenceTimestamp(value);
+  if (timestamp === null) return '—';
 
   const minutes = Math.max(
     0,
-    Math.floor((Date.now() - new Date(value).getTime()) / 60000)
+    Math.floor((Date.now() - timestamp) / 60000)
   );
 
   if (minutes < 1) return t('dashboard.teacher.justOffline');

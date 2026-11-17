@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext';
+import { isRecentlyOnline, parsePresenceTimestamp } from '../../auth/presence';
 import { getStudentsApi } from '../../teaching/students/students.api';
 
-const ONLINE_THRESHOLD_MS = 10 * 60 * 1000;
-
 function isStudentOnline(student) {
-  return student.enabled && student.lastSeenAt &&
-    (Date.now() - new Date(student.lastSeenAt).getTime() <= ONLINE_THRESHOLD_MS);
+  return Boolean(student.enabled && isRecentlyOnline(student.lastSeenAt));
 }
 
 function formatDateTime(value, language) {
@@ -15,8 +13,9 @@ function formatDateTime(value, language) {
 }
 
 function formatOfflineDuration(value, t) {
-  if (!value) return '—';
-  const minutes = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 60000));
+  const timestamp = parsePresenceTimestamp(value);
+  if (timestamp === null) return '—';
+  const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
   if (minutes < 1) return t('dashboard.teacher.justOffline');
   if (minutes < 60) return `${minutes} ${t('dashboard.teacher.minutes')}`;
   const hours = Math.floor(minutes / 60);

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../features/auth/AuthContext';
+import { isRecentlyOnline, parsePresenceTimestamp } from '../../features/auth/presence';
 import { changePasswordApi, changeFullNameApi, deleteAccountApi } from '../../features/auth/auth.api';
 import LoginActivity from './LoginActivity';
 import { getHomePathForRole } from '../../app/routing/roleHome';
@@ -11,23 +12,25 @@ import PasswordInput from '../../components/common/PasswordInput';
 import LanguageSwitcher from '../../components/common/LanguageSwitcher';
 import ThemeToggle from '../../components/common/ThemeToggle';
 
-const ONLINE_THRESHOLD_MS = 10 * 60 * 1000;
-
 function formatDateTime(value, language) {
-  if (!value) return '—';
+  const timestamp = parsePresenceTimestamp(value);
+  if (timestamp === null) return '—';
   const locale = language === 'zh' ? 'zh-CN' : language === 'en' ? 'en-US' : 'vi-VN';
-  return new Date(value).toLocaleString(locale);
+  return new Date(timestamp).toLocaleString(locale);
 }
 
-function getOnlineState(lastSeenAt, labels) {
-  if (!lastSeenAt) return { online: false, label: labels.unknown };
-  const diff = Date.now() - new Date(lastSeenAt).getTime();
-  return { online: diff <= ONLINE_THRESHOLD_MS, label: diff <= ONLINE_THRESHOLD_MS ? labels.online : labels.offline };
+function getOnlineState(lastSeenAt, labels, now) {
+  if (parsePresenceTimestamp(lastSeenAt) === null) {
+    return { online: false, label: labels.unknown };
+  }
+  const online = isRecentlyOnline(lastSeenAt, now);
+  return { online, label: online ? labels.online : labels.offline };
 }
 
 function formatOfflineDuration(value, t) {
-  if (!value) return '—';
-  const minutes = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 60000));
+  const timestamp = parsePresenceTimestamp(value);
+  if (timestamp === null) return '—';
+  const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
   if (minutes < 1) return t('security.justOffline');
   if (minutes < 60) return t('security.minutes', { count: minutes });
   const hours = Math.floor(minutes / 60);
@@ -64,7 +67,7 @@ export default function SecurityPage() {
 
   const status = useMemo(() => getOnlineState(user?.lastSeenAt, {
     online: t('security.online'), offline: t('security.offline'), unknown: t('security.unknown')
-  }), [user?.lastSeenAt, clock, i18n.language, t]);
+  }, clock), [user?.lastSeenAt, clock, t]);
 
   if (!user) return null;
 
