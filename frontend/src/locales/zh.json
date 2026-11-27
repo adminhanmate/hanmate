@@ -575,6 +575,7 @@
     "deleteConfirm": "确定要删除账号吗？此操作无法撤销。",
     "deleting": "正在删除...",
     "deleteFailed": "无法删除账号。",
+    "googleDeleteReauthHint": "请使用此 Google 账号重新验证以确认删除账号。",
     "googleDeleteUnavailable": "Google 账号需要先通过 Google 重新验证才能删除。该验证流程目前尚未启用。",
     "loginHistoryTitle": "登录历史",
     "loginHistoryDescription": "查看用于登录此账号的设备和浏览器。",

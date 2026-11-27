@@ -15,6 +15,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.ArgumentMatchers.eq;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -267,15 +269,21 @@ class AuthControllerGoogleLoginTest {
         user.put("roles", List.of("STUDENT"));
         when(databaseWorkerClient.findUserByEmail(IDENTITY.email())).thenReturn(user);
 
+        Instant beforeLogin = Instant.now();
         ResponseEntity<?> response = controller.login(
                 new AuthController.LoginRequest(IDENTITY.email(), temporaryPassword), trustedRequest());
+        Instant afterLogin = Instant.now();
 
         assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
         Map<?, ?> body = (Map<?, ?>) response.getBody();
         assertEquals("PASSWORD_CHANGE_REQUIRED", body.get("code"));
         assertNotNull(body.get("resetToken"));
+        ArgumentCaptor<String> expiresAtCaptor = ArgumentCaptor.forClass(String.class);
         verify(databaseWorkerClient).createPasswordSetupToken(
-                eq("temporary-user"), anyString(), anyString());
+                eq("temporary-user"), anyString(), expiresAtCaptor.capture());
+        Instant expiresAt = Instant.parse(expiresAtCaptor.getValue());
+        assertFalse(expiresAt.isBefore(beforeLogin.plus(Duration.ofMinutes(30))));
+        assertFalse(expiresAt.isAfter(afterLogin.plus(Duration.ofMinutes(30))));
         verify(databaseWorkerClient, never()).createSession(
                 anyString(), anyString(), anyString(), anyString());
     }

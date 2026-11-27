@@ -105,10 +105,10 @@ export async function changePasswordApi(accessToken, currentPassword, newPasswor
   return handleResponse(res);
 }
 
-export async function deleteAccountApi(accessToken, currentPassword) {
+export async function deleteAccountApi(accessToken, credentials) {
   const res = await fetch(`${BASE_URL}/delete-account`, {
     method: 'POST', headers: { ...JSON_HEADERS, Authorization: `Bearer ${accessToken}` },
-    credentials: 'include', body: JSON.stringify({ currentPassword }),
+    credentials: 'include', body: JSON.stringify(credentials),
   });
   if (res.status === 204) return null;
   return handleResponse(res);

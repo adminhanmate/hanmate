@@ -1,6 +1,8 @@
 package com.example.backend.controller;
 
+import java.io.IOException;
 import java.util.Map;
+import java.security.GeneralSecurityException;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.backend.database.DatabaseWorkerClient;
+import com.example.backend.security.GoogleTokenVerifier;
+import com.example.backend.security.GoogleTokenVerifier.GoogleIdentity;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -20,10 +24,15 @@ public class ProfileController {
 
     private final DatabaseWorkerClient databaseWorkerClient;
     private final PasswordEncoder passwordEncoder;
+    private final GoogleTokenVerifier googleTokenVerifier;
 
-    public ProfileController(DatabaseWorkerClient databaseWorkerClient, PasswordEncoder passwordEncoder) {
+    public ProfileController(
+            DatabaseWorkerClient databaseWorkerClient,
+            PasswordEncoder passwordEncoder,
+            GoogleTokenVerifier googleTokenVerifier) {
         this.databaseWorkerClient = databaseWorkerClient;
         this.passwordEncoder = passwordEncoder;
+        this.googleTokenVerifier = googleTokenVerifier;
     }
 
     @GetMapping("/me")
@@ -73,6 +82,45 @@ public class ProfileController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping("/delete-account")
+    public ResponseEntity<?> deleteAccount(
+            @RequestBody DeleteAccountRequest request,
+            Authentication authentication) {
+        if (request == null
+                || (request.currentPassword() != null && request.currentPassword().length() > 72)
+                || (request.googleIdToken() != null && request.googleIdToken().length() > 10_000)) {
+            return badRequest("Thông tin xác thực không hợp lệ");
+        }
+
+        String userId = authentication.getName();
+        boolean authenticated = false;
+        String passwordHash = databaseWorkerClient.getPasswordHash(userId);
+        if (request.currentPassword() != null && !request.currentPassword().isBlank()
+                && passwordHash != null
+                && passwordEncoder.matches(request.currentPassword(), passwordHash)) {
+            authenticated = true;
+        }
+
+        String googleId = databaseWorkerClient.getGoogleId(userId);
+        if (!authenticated && googleId != null
+                && request.googleIdToken() != null && !request.googleIdToken().isBlank()) {
+            try {
+                GoogleIdentity identity = googleTokenVerifier.verifyRecentCredential(request.googleIdToken());
+                authenticated = identity != null && googleId.equals(identity.subject());
+            } catch (GeneralSecurityException | IOException exception) {
+                authenticated = false;
+            }
+        }
+
+        if (!authenticated) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("success", false, "message", "Xác thực tài khoản không thành công"));
+        }
+
+        databaseWorkerClient.deleteAccount(userId);
+        return ResponseEntity.noContent().build();
+    }
+
     private ResponseEntity<Map<String, Object>> badRequest(String message) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Map.of("success", false, "message", message));
@@ -80,4 +128,5 @@ public class ProfileController {
 
     public record ChangeFullNameRequest(String fullName) {}
     public record ChangePasswordRequest(String currentPassword, String newPassword) {}
+    public record DeleteAccountRequest(String currentPassword, String googleIdToken) {}
 }

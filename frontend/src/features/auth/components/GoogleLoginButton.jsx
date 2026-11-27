@@ -2,11 +2,12 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+let googleInitialized = false;
+let activeCallbacks = null;
 
-export default function GoogleLoginButton({ onSuccess, onError }) {
+export default function GoogleLoginButton({ onSuccess, onError, text = 'continue_with' }) {
   const { t } = useTranslation();
   const buttonRef = useRef(null);
-  const isInitializedRef = useRef(false); // Flag chặn initialize nhiều lần
 
   const onSuccessRef = useRef(onSuccess);
   const onErrorRef = useRef(onError);
@@ -20,37 +21,42 @@ export default function GoogleLoginButton({ onSuccess, onError }) {
 
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID) return;
+    const callbacks = { onSuccessRef, onErrorRef, tRef };
+    activeCallbacks = callbacks;
 
     function renderGoogleButton() {
       if (!window.google?.accounts?.id || !buttonRef.current) return;
 
-      // Chỉ initialize 1 lần duy nhất trong cả lifecycle
-      if (!isInitializedRef.current) {
+      if (!googleInitialized) {
         window.google.accounts.id.initialize({
           client_id: GOOGLE_CLIENT_ID,
           callback: (response) => {
+            const currentCallbacks = activeCallbacks;
+            if (!currentCallbacks) return;
             if (response?.credential) {
-              onSuccessRef.current?.(response.credential);
+              currentCallbacks.onSuccessRef.current?.(response.credential);
             } else {
-              onErrorRef.current?.(tRef.current('auth.google.error'));
+              currentCallbacks.onErrorRef.current?.(currentCallbacks.tRef.current('auth.google.error'));
             }
           },
         });
-        isInitializedRef.current = true;
+        googleInitialized = true;
       }
 
-      // Render lại giao diện nút vào DOM node
       buttonRef.current.innerHTML = '';
       window.google.accounts.id.renderButton(buttonRef.current, {
         theme: 'outline',
         size: 'large',
         width: 320,
-        text: 'continue_with',
+        text,
       });
     }
 
     if (window.google?.accounts?.id) {
       renderGoogleButton();
+      return () => {
+        if (activeCallbacks === callbacks) activeCallbacks = null;
+      };
     } else {
       const interval = setInterval(() => {
         if (window.google?.accounts?.id) {
@@ -58,9 +64,12 @@ export default function GoogleLoginButton({ onSuccess, onError }) {
           renderGoogleButton();
         }
       }, 100);
-      return () => clearInterval(interval);
+      return () => {
+        clearInterval(interval);
+        if (activeCallbacks === callbacks) activeCallbacks = null;
+      };
     }
-  }, []);
+  }, [text]);
 
   if (!GOOGLE_CLIENT_ID) return null;
 

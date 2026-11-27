@@ -575,7 +575,7 @@
     "deleteConfirm": "Bạn chắc chắn muốn xóa tài khoản? Hành động này không thể hoàn tác.",
     "deleting": "Đang xóa...",
     "deleteFailed": "Không thể xóa tài khoản.",
-    "googleDeleteUnavailable": "Tài khoản Google cần xác thực lại với Google trước khi có thể xóa. Luồng này chưa được bật trên hệ thống.",
+    "googleDeleteReauthHint": "Xác thực lại bằng đúng tài khoản Google này để xác nhận xóa tài khoản.",
     "loginHistoryTitle": "Lịch sử đăng nhập",
     "loginHistoryDescription": "Các thiết bị và trình duyệt đã dùng để đăng nhập vào tài khoản của bạn.",
     "currentDevice": "Thiết bị hiện tại",

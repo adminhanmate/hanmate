@@ -89,6 +89,11 @@ export function AuthProvider({ children }) {
     }
   }
 
+  function clearLocalSession() {
+    setUser(null);
+    setAccessToken(null);
+  }
+
   // Heartbeat mỗi 5 phút để backend biết người dùng còn hoạt động.
   // Admin/Teacher kiểm tra danh sách mỗi 10 phút; nếu lastSeen quá 10 phút
   // thì tài khoản được xem là offline.
@@ -119,6 +124,7 @@ export function AuthProvider({ children }) {
         login,
         loginWithGoogle,
         logout,
+        clearLocalSession,
         sessionNotice,
         clearSessionNotice,
         updateUser: (patch) => setUser((current) => current ? { ...current, ...patch } : current),

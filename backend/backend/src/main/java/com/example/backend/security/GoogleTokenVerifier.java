@@ -2,6 +2,7 @@ package com.example.backend.security;
 
 import java.io.IOException;
 import java.security.GeneralSecurityException;
+import java.time.Instant;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -27,13 +28,29 @@ public class GoogleTokenVerifier {
     }
 
     public GoogleIdentity verify(String credential) throws GeneralSecurityException, IOException {
+        GoogleIdToken token = verifyToken(credential);
+        return token == null ? null : identityFrom(token);
+    }
+
+    public GoogleIdentity verifyRecentCredential(String credential)
+            throws GeneralSecurityException, IOException {
+        GoogleIdToken token = verifyToken(credential);
+        if (token == null) return null;
+
+        Long issuedAt = token.getPayload().getIssuedAtTimeSeconds();
+        long now = Instant.now().getEpochSecond();
+        if (issuedAt == null || issuedAt > now || now - issuedAt > 300) return null;
+        return identityFrom(token);
+    }
+
+    private GoogleIdToken verifyToken(String credential) throws GeneralSecurityException, IOException {
         if (clientId.isBlank() || credential == null || credential.isBlank() || credential.length() > 10_000) {
             return null;
         }
+        return verifier.verify(credential);
+    }
 
-        GoogleIdToken token = verifier.verify(credential);
-        if (token == null) return null;
-
+    private static GoogleIdentity identityFrom(GoogleIdToken token) {
         GoogleIdToken.Payload payload = token.getPayload();
         String subject = payload.getSubject();
         String email = payload.getEmail();

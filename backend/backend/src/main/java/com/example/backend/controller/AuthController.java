@@ -269,7 +269,7 @@ public class AuthController {
             databaseWorkerClient.createPasswordSetupToken(
                     userId,
                     sha256(setupToken),
-                    Instant.now().plus(Duration.ofMinutes(10)).toString());
+                    Instant.now().plus(Duration.ofMinutes(30)).toString());
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
                     "success", false,
                     "code", "PASSWORD_CHANGE_REQUIRED",

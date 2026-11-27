@@ -83,7 +83,7 @@ export async function handleProfileAndCourseRoutes(
 
   try {
     // ---------- profile / credentials ----------
-    const userMatch = path.match(/^\/api\/v1\/internal\/users\/([^/]+)\/(profile|credentials|password|google-id)$/);
+    const userMatch = path.match(/^\/api\/v1\/internal\/users\/([^/]+)\/(profile|credentials|password|google-id|delete)$/);
     if (userMatch) {
       const userId = decodeId(userMatch[1]);
       if (!userId) return json({ success: false, message: "Invalid user ID" }, 400);
@@ -123,11 +123,51 @@ export async function handleProfileAndCourseRoutes(
 
       if (kind === "credentials" && method === "GET") {
         const row = await env.DB.prepare(`
-          SELECT password_hash FROM users
+          SELECT password_hash, google_id FROM users
           WHERE id = ? AND deleted_at IS NULL AND status = 'ACTIVE' LIMIT 1
-        `).bind(userId).first<{ password_hash: string | null }>();
+        `).bind(userId).first<{ password_hash: string | null; google_id: string | null }>();
         if (!row) return json({ success: false, message: "User not found" }, 404);
-        return json({ success: true, passwordHash: row.password_hash ?? null });
+        return json({
+          success: true,
+          passwordHash: row.password_hash ?? null,
+          googleId: row.google_id ?? null,
+        });
+      }
+
+      if (kind === "delete" && method === "POST") {
+        try {
+          const results = await env.DB.batch([
+            env.DB.prepare(`
+              UPDATE users
+              SET status = 'LOCKED',
+                  locked_at = CURRENT_TIMESTAMP,
+                  lock_reason = 'Deleted by user',
+                  deleted_at = CURRENT_TIMESTAMP,
+                  updated_at = CURRENT_TIMESTAMP
+              WHERE id = ? AND status = 'ACTIVE' AND deleted_at IS NULL
+            `).bind(userId),
+            env.DB.prepare(`
+              UPDATE user_sessions
+              SET revoked_at = COALESCE(revoked_at, CURRENT_TIMESTAMP),
+                  revoke_reason = COALESCE(revoke_reason, 'account_deleted')
+              WHERE user_id = ? AND revoked_at IS NULL
+            `).bind(userId),
+            env.DB.prepare(`
+              UPDATE refresh_tokens
+              SET revoked_at = COALESCE(revoked_at, CURRENT_TIMESTAMP)
+              WHERE used_at IS NULL AND session_id IN (
+                SELECT id FROM user_sessions WHERE user_id = ?
+              )
+            `).bind(userId),
+          ]);
+          if (Number(results[0].meta?.changes ?? 0) !== 1) {
+            return json({ success: false, message: "User not found or already deleted" }, 404);
+          }
+          return json({ success: true });
+        } catch (error) {
+          console.error("Unable to delete user account", error);
+          return json({ success: false, message: "Unable to delete user account" }, 500);
+        }
       }
 
       if (kind === "password" && method === "POST") {

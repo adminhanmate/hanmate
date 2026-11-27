@@ -575,7 +575,7 @@
     "deleteConfirm": "Are you sure you want to delete your account? This action cannot be undone.",
     "deleting": "Deleting...",
     "deleteFailed": "Unable to delete the account.",
-    "googleDeleteUnavailable": "Google accounts require Google re-authentication before deletion. That flow is not enabled yet.",
+    "googleDeleteReauthHint": "Re-authenticate with this Google account to confirm account deletion.",
     "loginHistoryTitle": "Login history",
     "loginHistoryDescription": "Devices and browsers that have been used to sign in to your account.",
     "currentDevice": "Current device",

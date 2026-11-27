@@ -9,10 +9,14 @@ import org.springframework.web.client.RestClient;
 
 @Component
 public class DatabaseWorkerClient {
-    private static final ParameterizedTypeReference<Map<String, Object>> MAP_TYPE = new ParameterizedTypeReference<>() {};
+
+    private static final ParameterizedTypeReference<Map<String, Object>> MAP_TYPE = new ParameterizedTypeReference<>() {
+    };
     private final RestClient restClient;
 
-    public DatabaseWorkerClient(RestClient databaseWorkerRestClient) { this.restClient = databaseWorkerRestClient; }
+    public DatabaseWorkerClient(RestClient databaseWorkerRestClient) {
+        this.restClient = databaseWorkerRestClient;
+    }
 
     public Map<String, Object> checkConnection() {
         return restClient.get().uri("/api/v1/health").retrieve().body(MAP_TYPE);
@@ -21,23 +25,41 @@ public class DatabaseWorkerClient {
     public Map<String, Object> findUserByEmail(String email) {
         Map<String, Object> response = restClient.post().uri("/api/v1/users/lookup-by-email")
                 .body(Map.of("email", email)).retrieve().body(MAP_TYPE);
-        if (response == null || !Boolean.TRUE.equals(response.get("success")))
+        if (response == null || !Boolean.TRUE.equals(response.get("success"))) {
             throw new IllegalStateException("Database Worker returned an invalid response");
+        }
         Object user = response.get("user");
-        if (user == null) return null;
-        if (!(user instanceof Map<?, ?> map)) throw new IllegalStateException("Database Worker returned an invalid user");
-        @SuppressWarnings("unchecked") Map<String, Object> result = (Map<String, Object>) map;
+        if (user == null) {
+            return null;
+        }
+        if (!(user instanceof Map<?, ?> map)) {
+            throw new IllegalStateException("Database Worker returned an invalid user");
+        }
+        @SuppressWarnings("unchecked")
+        Map<String, Object> result = (Map<String, Object>) map;
         return result;
     }
 
-    public Map<String, Object> createUser(Map<String, ?> body) { return post("/api/v1/users", body); }
-    public Map<String, Object> requestOtp(Map<String, ?> body) { return post("/api/v1/internal/auth/otp/request", body); }
-    public Map<String, Object> verifyOtp(Map<String, ?> body) { return post("/api/v1/internal/auth/otp/verify", body); }
+    public Map<String, Object> createUser(Map<String, ?> body) {
+        return post("/api/v1/users", body);
+    }
+
+    public Map<String, Object> requestOtp(Map<String, ?> body) {
+        return post("/api/v1/internal/auth/otp/request", body);
+    }
+
+    public Map<String, Object> verifyOtp(Map<String, ?> body) {
+        return post("/api/v1/internal/auth/otp/verify", body);
+    }
+
     public Map<String, Object> reactivateGoogleAccount(String userId, String googleId) {
         return post("/api/v1/internal/auth/account/reactivate-google",
                 Map.of("userId", userId, "googleId", googleId));
     }
-    public Map<String, Object> resetPassword(Map<String, ?> body) { return post("/api/v1/internal/auth/password/reset", body); }
+
+    public Map<String, Object> resetPassword(Map<String, ?> body) {
+        return post("/api/v1/internal/auth/password/reset", body);
+    }
 
     public Map<String, Object> getProfile(String userId) {
         return mapValue(get("/api/v1/internal/users/{userId}/profile", userId).get("profile"));
@@ -50,6 +72,15 @@ public class DatabaseWorkerClient {
     public String getPasswordHash(String userId) {
         Object value = get("/api/v1/internal/users/{userId}/credentials", userId).get("passwordHash");
         return value instanceof String hash ? hash : null;
+    }
+
+    public String getGoogleId(String userId) {
+        Object value = get("/api/v1/internal/users/{userId}/credentials", userId).get("googleId");
+        return value instanceof String googleId ? googleId : null;
+    }
+
+    public void deleteAccount(String userId) {
+        post("/api/v1/internal/users/{userId}/delete", Map.of(), userId);
     }
 
     public void updatePasswordHash(String userId, String passwordHash) {
@@ -210,23 +241,34 @@ public class DatabaseWorkerClient {
         return post("/api/v1/internal/sessions", Map.of("userId", userId, "deviceInfo", deviceInfo == null ? "" : deviceInfo,
                 "tokenHash", tokenHash, "expiresAt", expiresAt));
     }
+
     public Map<String, Object> rotateRefreshToken(String oldTokenHash, String newTokenHash, String expiresAt) {
         return post("/api/v1/internal/sessions/refresh", Map.of("tokenHash", oldTokenHash, "newTokenHash", newTokenHash, "expiresAt", expiresAt));
     }
+
     public boolean recordSessionActivity(String userId, String sessionId) {
         Map<String, Object> response = post(
                 "/api/v1/internal/sessions/heartbeat",
                 Map.of("userId", userId, "sessionId", sessionId));
         return Boolean.TRUE.equals(response.get("updated"));
     }
-    public void revokeSession(String tokenHash) { post("/api/v1/internal/sessions/revoke", Map.of("tokenHash", tokenHash)); }
-    public void revokeAllSessions(String userId) { post("/api/v1/internal/sessions/revoke-all", Map.of("userId", userId)); }
+
+    public void revokeSession(String tokenHash) {
+        post("/api/v1/internal/sessions/revoke", Map.of("tokenHash", tokenHash));
+    }
+
+    public void revokeAllSessions(String userId) {
+        post("/api/v1/internal/sessions/revoke-all", Map.of("userId", userId));
+    }
+
     public Map<String, Object> listSessions(String userId) {
         return restClient.get().uri("/api/v1/internal/users/{userId}/sessions", userId).retrieve().body(MAP_TYPE);
     }
+
     public void revokeSession(String userId, String sessionId) {
         restClient.post().uri("/api/v1/internal/users/{userId}/sessions/{sessionId}/revoke", userId, sessionId).retrieve().toBodilessEntity();
     }
+
     private Map<String, Object> get(String path, Object... uriVariables) {
         return requireSuccess(restClient.get().uri(path, uriVariables).retrieve().body(MAP_TYPE));
     }

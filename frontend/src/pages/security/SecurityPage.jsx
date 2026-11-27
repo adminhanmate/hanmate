@@ -11,6 +11,7 @@ import './SecurityPage.css';
 import PasswordInput from '../../components/common/PasswordInput';
 import LanguageSwitcher from '../../components/common/LanguageSwitcher';
 import ThemeToggle from '../../components/common/ThemeToggle';
+import GoogleLoginButton from '../../features/auth/components/GoogleLoginButton';
 
 function formatDateTime(value, language) {
   const timestamp = parsePresenceTimestamp(value);
@@ -43,7 +44,7 @@ function formatOfflineDuration(value, t) {
 
 export default function SecurityPage() {
   const { t, i18n } = useTranslation();
-  const { user, accessToken, logout, updateUser } = useAuth();
+  const { user, accessToken, logout, clearLocalSession, updateUser } = useAuth();
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState('account');
   const [fullName, setFullName] = useState(user?.fullName || '');
@@ -73,6 +74,8 @@ export default function SecurityPage() {
 
   const homePath = getHomePathForRole(user.role);
   const roleKey = user.role === 'ADMIN' ? 'admin' : user.role === 'TEACHER' ? 'teacher' : 'user';
+  const hasGoogle = user.authProvider === 'GOOGLE' || user.authProvider === 'BOTH';
+  const hasPassword = user.authProvider === 'LOCAL' || user.authProvider === 'BOTH';
   const navItems = [
     { key: 'account', label: t('security.accountSettings'), icon: '⚙', onClick: () => setActiveSection('account'), active: activeSection === 'account' },
     { key: 'activity', label: t('security.activityTitle'), icon: '🕘', onClick: () => setActiveSection('activity'), active: activeSection === 'activity' },
@@ -108,23 +111,25 @@ export default function SecurityPage() {
     event.preventDefault();
     setDeleteError('');
 
-    if (user.authProvider !== 'LOCAL') {
-      setDeleteError(t('security.googleDeleteUnavailable'));
-      return;
-    }
-
-    if (!deletePassword) {
+    if (!hasPassword || !deletePassword) {
       setDeleteError(t('security.deletePasswordRequired'));
       return;
     }
 
-    const confirmed = window.confirm(t('security.deleteConfirm'));
-    if (!confirmed) return;
+    await completeAccountDeletion({ currentPassword: deletePassword });
+  }
 
+  async function handleGoogleAccountDelete(idToken) {
+    setDeleteError('');
+    await completeAccountDeletion({ googleIdToken: idToken });
+  }
+
+  async function completeAccountDeletion(credentials) {
+    if (deleteSubmitting || !window.confirm(t('security.deleteConfirm'))) return;
     setDeleteSubmitting(true);
     try {
-      await deleteAccountApi(accessToken, deletePassword);
-      await logout();
+      await deleteAccountApi(accessToken, credentials);
+      clearLocalSession();
       navigate('/', { replace: true });
     } catch (error) {
       setDeleteError(error.message || t('security.deleteFailed'));
@@ -261,9 +266,14 @@ export default function SecurityPage() {
             <div className="security-danger-box">
               <strong>{t('security.deleteWarningTitle')}</strong>
               <p>{t('security.deleteWarning')}</p>
-              {user.authProvider === 'GOOGLE' ? (
-                <p className="security-google-note">{t('security.googleDeleteUnavailable')}</p>
-              ) : (
+              {hasGoogle && (
+                <div className="security-form">
+                  <p className="security-google-note">{t('security.googleDeleteReauthHint')}</p>
+                  <GoogleLoginButton onSuccess={handleGoogleAccountDelete} onError={setDeleteError} />
+                  {deleteError && <p className="security-error">{deleteError}</p>}
+                </div>
+              )}
+              {hasPassword && (
                 <form onSubmit={handleDeleteAccount} className="security-form">
                   <label>
                     {t('security.deletePasswordLabel')}
@@ -282,6 +292,7 @@ export default function SecurityPage() {
                   <small>{t('security.deletePasswordHint')}</small>
                 </form>
               )}
+              {deleteSubmitting && <p className="security-google-note">{t('security.deleting')}</p>}
             </div>
           </section>
         ) : (
