@@ -359,6 +359,45 @@
   margin: 0 auto 18px;
 }
 
+.security-avatar-control {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.security-avatar-preview {
+  position: relative;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(var(--primary-rgb), .35);
+  border-radius: 50%;
+  background: rgba(var(--primary-rgb), .14);
+  color: var(--primary-strong);
+  font-weight: 750;
+}
+
+.security-avatar-preview img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.security-avatar-input {
+  display: none;
+}
+
+.security-avatar-button {
+  white-space: nowrap;
+}
+
 .security-option-list {
   display: grid;
   gap: 10px;
@@ -623,6 +662,7 @@
 
 .security-shell .user-content {
   width: 100%;
+  padding-top: 0;
   box-sizing: border-box;
 }
 

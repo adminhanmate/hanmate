@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../features/auth/AuthContext';
 import { getCoursesApi as getTeacherCoursesApi } from '../../features/teaching/courses/courses.api';
+import DataLoader from '../../components/common/DataLoader';
 import DashboardShell from '../../layouts/DashboardShell';
 
 /**
@@ -31,6 +32,7 @@ export default function UserPreviewPage({ embedded = false }) {
   ];
 
   useEffect(() => {
+    if (!accessToken) return undefined;
     let cancelled = false;
     async function loadCourses() {
       setLoading(true);
@@ -77,7 +79,7 @@ export default function UserPreviewPage({ embedded = false }) {
             <p className="preview-hint">{t('dashboard.user.lessonsHint')}</p>
             {error && <p className="auth-error">{error}</p>}
             {loading ? (
-              <p className="empty-state">{t('dashboard.user.loadingCourses')}</p>
+              <DataLoader label={t('dashboard.user.loadingCourses')} />
             ) : courses.length === 0 ? (
               <div className="dashboard-card preview-empty">
                 <span>📚</span>

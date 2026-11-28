@@ -307,7 +307,7 @@ public class AuthController {
                         "accessToken", accessToken,
                         "tokenType", "Bearer",
                         "expiresIn", 900,
-                        "user", publicUser(userId, email, user.get("full_name"), roles,
+                        "user", publicUser(userId, email, user.get("full_name"), user.get("avatar_key"), roles,
                                 authProvider(user), false, isExamLocked(user))));
     }
 
@@ -379,6 +379,11 @@ public class AuthController {
         if (user == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
                     "success", false, "message", "Không thể tạo hoặc tìm tài khoản Google"));
+        }
+        String existingAvatar = stringValue(user.get("avatar_key"));
+        if (identity.picture() != null && (existingAvatar == null || existingAvatar.startsWith("https://"))) {
+            String storedAvatarKey = databaseWorkerClient.updateAvatar(stringValue(user.get("id")), identity.picture());
+            if (storedAvatarKey != null) user.put("avatar_key", storedAvatarKey);
         }
         if (!"ACTIVE".equals(stringValue(user.get("status"))) || isSoftDeleted(user)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
@@ -463,7 +468,7 @@ public class AuthController {
                         "accessToken", accessToken,
                         "tokenType", "Bearer",
                         "expiresIn", 900,
-                        "user", publicUser(userId, email, user.get("full_name"), roles,
+                        "user", publicUser(userId, email, user.get("full_name"), user.get("avatar_key"), roles,
                                 "BOTH", passwordChangeRequired, isExamLocked(user))));
     }
 
@@ -504,7 +509,7 @@ public class AuthController {
                             "accessToken", accessToken,
                             "tokenType", "Bearer",
                             "expiresIn", 900,
-                            "user", publicUser(userId, email, user.get("full_name"), roles,
+                            "user", publicUser(userId, email, user.get("full_name"), user.get("avatar_key"), roles,
                                     authProvider(user), isPasswordChangeRequired(user),
                                     isExamLocked(user))));
         } catch (RestClientResponseException exception) {
@@ -651,10 +656,15 @@ public class AuthController {
     }
 
     private static Map<String, Object> publicUser(
-            String id, String email, Object fullName, List<String> roles,
+            String id, String email, Object fullName, Object avatarKey, List<String> roles,
             String authProvider, boolean passwordChangeRequired, boolean examLocked) {
+        String avatar = avatarKey == null ? "" : String.valueOf(avatarKey);
+        if (avatar.startsWith("avatars/")) {
+            avatar = "/api/v1/auth/avatar/" + id + "?v=" + java.net.URLEncoder.encode(avatar, java.nio.charset.StandardCharsets.UTF_8);
+        }
         return Map.of("id", id, "email", email,
                 "fullName", fullName == null ? "" : String.valueOf(fullName),
+                "avatarUrl", avatar,
                 "roles", roles,
                 "authProvider", authProvider,
                 "passwordChangeRequired", passwordChangeRequired,

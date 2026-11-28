@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.List;
 
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -67,6 +68,20 @@ public class DatabaseWorkerClient {
 
     public void updateProfile(String userId, String fullName) {
         post("/api/v1/internal/users/{userId}/profile", Map.of("fullName", fullName), userId);
+    }
+
+    public String updateAvatar(String userId, String avatarKey) {
+        Map<String, Object> body = new java.util.HashMap<>();
+        body.put("avatarKey", avatarKey);
+        Object storedKey = post("/api/v1/internal/users/{userId}/profile/avatar", body, userId).get("avatarKey");
+        return storedKey instanceof String value ? value : null;
+    }
+
+    public ResponseEntity<byte[]> getAvatar(String userId) {
+        return restClient.get()
+                .uri("/api/v1/avatars/{userId}", userId)
+                .retrieve()
+                .toEntity(byte[].class);
     }
 
     public String getPasswordHash(String userId) {

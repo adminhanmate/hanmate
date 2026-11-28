@@ -1,18 +1,35 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import DashboardSecurityLink from './DashboardSecurityLink';
+import { useAuth } from '../../features/auth/AuthContext';
 
-export default function DashboardSidebar({ brandSubtitle, navItems = [] }) {
+export default function DashboardSidebar({ navItems = [] }) {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const displayName = user?.username
+    || user?.loginName
+    || user?.fullName
+    || user?.email?.split('@')[0]
+    || t('header.appName');
+  const avatarUrl = user?.avatarUrl || user?.photoURL || user?.picture || user?.avatar;
+  const initials = displayName.trim().split(/\s+/).slice(-2).map((part) => part[0]).join('').toUpperCase();
 
   return (
-    <aside className="user-sidebar">
-      <div className="user-sidebar-brand">
+    <div className="user-sidebar">
+      <Link
+        to="/security"
+        className="user-sidebar-brand user-account-brand"
+        title={t('profile.security')}
+        aria-label={`${displayName} — ${t('profile.security')}`}
+      >
+        <span className="user-account-avatar" aria-hidden="true">
+          <span>{initials || 'U'}</span>
+          {avatarUrl && <img src={avatarUrl} alt="" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.hidden = true; }} />}
+        </span>
         <div>
-          <strong>{t('header.appName')}</strong>
-          <p className="user-sidebar-sub">{brandSubtitle}</p>
+          <strong title={displayName}>{displayName}</strong>
+          <p className="user-sidebar-sub">{t('profile.security')}</p>
         </div>
-      </div>
+      </Link>
 
       <nav className="user-nav" aria-label={t('header.menu')}>
         {navItems.map((item) => item.to ? (
@@ -28,7 +45,6 @@ export default function DashboardSidebar({ brandSubtitle, navItems = [] }) {
         ))}
       </nav>
 
-      <DashboardSecurityLink className="dashboard-profile-button-mobile" />
-    </aside>
+    </div>
   );
 }

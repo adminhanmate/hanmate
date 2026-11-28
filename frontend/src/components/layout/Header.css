@@ -1,4 +1,4 @@
-/* Header public: layout + hiệu ứng scroll */
+/* Public header remains fixed and visible while the page scrolls. */
 .landing-header {
   position: fixed;
   inset: 0 0 auto;
@@ -27,11 +27,6 @@
   will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-}
-
-/* Khi cuộn xuống */
-.landing-header.header-hidden {
-  transform: translate3d(0, -100%, 0);
 }
 
 .landing-header__inner {

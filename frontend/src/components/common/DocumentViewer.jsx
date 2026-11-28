@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import DataLoader from './DataLoader';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL;
 
@@ -92,7 +93,7 @@ export default function DocumentViewer({ material, accessToken, height = 680 }) 
         className="document-viewer-frame"
         style={{ height: `min(${height}px, 75vh)`, minHeight: 420 }}
       >
-        {loading && <div className="document-viewer-state">{t('common.loadingDocument')}</div>}
+        {loading && <DataLoader className="document-viewer-state" label={t('common.loadingDocument')} />}
         {!loading && error && (
           <div className="document-viewer-state document-viewer-error">
             <p>{error}</p>

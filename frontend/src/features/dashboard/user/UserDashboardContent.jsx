@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, BookOpen, ClipboardCheck, Layers } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { getCoursesApi } from '../../courses/courses.api';
+import DataLoader from '../../../components/common/DataLoader';
 
 /**
  * User dashboard content.
@@ -19,6 +20,7 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (!accessToken) return;
     (async () => {
       setLoadingCourses(true);
       setError('');
@@ -107,10 +109,7 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
           </div>
 
           {loadingCourses ? (
-            <div className="user-dashboard-empty" role="status">
-              <BookOpen aria-hidden="true" size={24} />
-              <p>{t('dashboard.user.loadingCourses')}</p>
-            </div>
+            <DataLoader label={t('dashboard.user.loadingCourses')} />
           ) : courses.length === 0 ? (
             <div className="user-dashboard-empty">
               <BookOpen aria-hidden="true" size={24} />

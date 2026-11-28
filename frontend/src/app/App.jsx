@@ -1,32 +1,35 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from '../features/auth/AuthContext'
 import { getHomePathForRole } from './routing/roleHome'
 import RoleRoute from './routing/RoleRoute'
-import AuthLayout from '../components/layout/AuthLayout'
-import Landing from '../pages/landing/Landing'
-import Login from '../features/auth/pages/LoginPage'
-import Register from '../features/auth/pages/RegisterPage'
-import ForgotPassword from '../features/auth/pages/ForgotPasswordPage'
-import ResetPassword from '../features/auth/pages/ResetPasswordPage'
-import UserPage from '../pages/user/UserPage'
-import UserPreviewPage from '../pages/user/UserPreviewPage'
-import ExamPage from '../features/exams/pages/ExamPage'
-import UserCourseDetailPage from '../features/courses/pages/UserCourseDetailPage'
-import UserLessonReadPage from '../features/lessons/pages/UserLessonReadPage'
-import CourseManagementPage from '../features/courses/pages/CourseManagementPage'
-import AllMaterialsPage from '../features/materials/pages/AllMaterialsPage'
-import TeacherPage from '../pages/teacher/TeacherPage'
-import AdminPage from '../pages/admin/AdminPage'
-import Unauthorized from '../pages/errors/Unauthorized'
-import SecurityPage from '../pages/security/SecurityPage'
 import SessionRestoreLoader from '../features/auth/components/SessionRestoreLoader'
 import './App.css'
+
+// Keep the entry bundle small; load page code only when a route is opened.
+const AuthLayout = lazy(() => import('../components/layout/AuthLayout'))
+const Landing = lazy(() => import('../pages/landing/Landing'))
+const Login = lazy(() => import('../features/auth/pages/LoginPage'))
+const Register = lazy(() => import('../features/auth/pages/RegisterPage'))
+const ForgotPassword = lazy(() => import('../features/auth/pages/ForgotPasswordPage'))
+const ResetPassword = lazy(() => import('../features/auth/pages/ResetPasswordPage'))
+const UserPage = lazy(() => import('../pages/user/UserPage'))
+const UserPreviewPage = lazy(() => import('../pages/user/UserPreviewPage'))
+const ExamPage = lazy(() => import('../features/exams/pages/ExamPage'))
+const UserCourseDetailPage = lazy(() => import('../features/courses/pages/UserCourseDetailPage'))
+const UserLessonReadPage = lazy(() => import('../features/lessons/pages/UserLessonReadPage'))
+const CourseManagementPage = lazy(() => import('../features/courses/pages/CourseManagementPage'))
+const AllMaterialsPage = lazy(() => import('../features/materials/pages/AllMaterialsPage'))
+const TeacherPage = lazy(() => import('../pages/teacher/TeacherPage'))
+const AdminPage = lazy(() => import('../pages/admin/AdminPage'))
+const Unauthorized = lazy(() => import('../pages/errors/Unauthorized'))
+const SecurityPage = lazy(() => import('../pages/security/SecurityPage'))
 
 // Trang "/" : đá người dùng tới đúng nơi tùy trạng thái đăng nhập
 function HomeRedirect() {
   const { user, loading } = useAuth()
 
-  if (loading) {
+  if (loading && !user) {
     return <SessionRestoreLoader />
   }
 
@@ -39,12 +42,13 @@ function HomeRedirect() {
 
 function AppRoutes() {
   return (
-    <Routes>
-      <Route path="/" element={<HomeRedirect />} />
-      <Route path="/login" element={<AuthLayout><Login /></AuthLayout>} />
-      <Route path="/register" element={<AuthLayout><Register /></AuthLayout>} />
-      <Route path="/forgot-password" element={<AuthLayout><ForgotPassword /></AuthLayout>} />
-      <Route path="/reset-password" element={<AuthLayout><ResetPassword /></AuthLayout>} />
+    <Suspense fallback={<SessionRestoreLoader />}>
+      <Routes>
+        <Route path="/" element={<HomeRedirect />} />
+        <Route path="/login" element={<AuthLayout><Login /></AuthLayout>} />
+        <Route path="/register" element={<AuthLayout><Register /></AuthLayout>} />
+        <Route path="/forgot-password" element={<AuthLayout><ForgotPassword /></AuthLayout>} />
+        <Route path="/reset-password" element={<AuthLayout><ResetPassword /></AuthLayout>} />
 
       <Route
         path="/security"
@@ -133,9 +137,10 @@ function AppRoutes() {
         }
       />
 
-      <Route path="/unauthorized" element={<Unauthorized />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="/unauthorized" element={<Unauthorized />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   )
 }
 

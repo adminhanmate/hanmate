@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext';
 import { getCourseDetailApi } from '../courses.api';
+import DataLoader from '../../../components/common/DataLoader';
 
 export default function UserCourseDetailPage() {
   const { t, i18n } = useTranslation();
@@ -42,6 +43,7 @@ export default function UserCourseDetailPage() {
   }, [course?.lessons, i18n.language, sortBy]);
 
   useEffect(() => {
+    if (!accessToken) return;
     (async () => {
       setLoading(true);
       setError('');
@@ -64,13 +66,15 @@ export default function UserCourseDetailPage() {
 
       <div className="dashboard-header">
         <div>
-          <h2>{loading ? t('dashboard.courseDetail.loading') : course?.title}</h2>
+          <h2>{loading ? '' : course?.title}</h2>
           {course?.description && <p className="dashboard-subtitle">{course.description}</p>}
         </div>
         <span className="role-chip">{user.role}</span>
       </div>
 
       {error && <p className="auth-error">{error}</p>}
+
+      {loading && <DataLoader label={t('dashboard.courseDetail.loading')} />}
 
       {!loading && course && (
         <div className="dashboard-card" style={{ padding: 20 }}>

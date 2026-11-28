@@ -9,7 +9,7 @@ export default function DashboardHeader({
   const { t } = useTranslation();
 
   return (
-    <header className={`dashboard-topbar ${securityMode ? 'security-topbar' : ''}`}>
+    <header className={securityMode ? 'dashboard-topbar security-topbar' : 'dashboard-app-actions'}>
       {securityMode && (
         <div className="security-topbar-left">
           <button type="button" className="security-header-back" onClick={onBack}>

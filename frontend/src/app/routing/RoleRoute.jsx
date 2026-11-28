@@ -5,7 +5,10 @@ import SessionRestoreLoader from '../../features/auth/components/SessionRestoreL
 export default function RoleRoute({ allowedRoles, children }) {
   const { user, loading } = useAuth();
 
-  if (loading) {
+  // On a reload, show the existing app frame from the session identity snapshot
+  // while the server validates the refresh cookie. Protected API calls still wait
+  // until AuthProvider supplies a fresh access token.
+  if (loading && !user) {
     return <SessionRestoreLoader />;
   }
 

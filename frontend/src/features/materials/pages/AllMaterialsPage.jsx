@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext';
 import { getAllMaterialsApi } from '../../teaching/materials/materials.api';
+import DataLoader from '../../../components/common/DataLoader';
 import DashboardShell from '../../../layouts/DashboardShell';
 import DocumentViewer from '../../../components/common/DocumentViewer';
 
@@ -81,6 +82,7 @@ export default function AllMaterialsPage() {
   }
 
   async function loadMaterials() {
+    if (!accessToken) return;
     setLoading(true);
     setError('');
     try {
@@ -96,7 +98,7 @@ export default function AllMaterialsPage() {
   useEffect(() => {
     loadMaterials();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [accessToken]);
 
   const filtered = useMemo(() => {
     const kw = keyword.trim().toLowerCase();
@@ -154,7 +156,12 @@ export default function AllMaterialsPage() {
           ))}
         </select>
         <button type="button" className="btn" onClick={loadMaterials} disabled={loading}>
-          {loading ? t('dashboard.allMaterials.loading') : t('dashboard.allMaterials.reload')}
+          {loading ? (
+            <>
+              <span className="loader loader--compact" aria-hidden="true" />
+              <span className="sr-only">{t('dashboard.allMaterials.loading')}</span>
+            </>
+          ) : t('dashboard.allMaterials.reload')}
         </button>
       </div>
 
@@ -169,7 +176,7 @@ export default function AllMaterialsPage() {
       )}
 
       {loading ? (
-        <p className="empty-state">{t('dashboard.allMaterials.loadingList')}</p>
+        <DataLoader label={t('dashboard.allMaterials.loadingList')} />
       ) : materials.length === 0 ? (
         <p className="empty-state">{t('dashboard.allMaterials.emptyAll')}</p>
       ) : filtered.length === 0 ? (

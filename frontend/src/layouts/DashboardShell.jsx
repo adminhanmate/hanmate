@@ -19,13 +19,15 @@ export default function DashboardShell({ brandSubtitle, navItems = [], children,
 
   return (
     <div className="user-shell">
-      <DashboardSidebar
-        brandSubtitle={brandSubtitle}
-        navItems={navItems}
-      />
+      <header className="dashboard-app-header">
+        <div className="dashboard-app-header-inner">
+          <DashboardSidebar
+            navItems={navItems}
+          />
+        </div>
+      </header>
 
       <div className="user-content">
-        <DashboardHeader />
         <div className="dashboard-inner">{children}</div>
       </div>
     </div>

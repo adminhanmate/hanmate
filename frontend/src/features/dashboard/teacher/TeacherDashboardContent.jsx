@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext';
 import { isRecentlyOnline, parsePresenceTimestamp } from '../../auth/presence';
 import { getStudentsApi } from '../../teaching/students/students.api';
+import DataLoader from '../../../components/common/DataLoader';
 
 function isStudentOnline(student) {
   return Boolean(student.enabled && isRecentlyOnline(student.lastSeenAt));
@@ -38,9 +39,11 @@ export default function TeacherDashboardContent() {
   const [error, setError] = useState('');
   const [loadingList, setLoadingList] = useState(true);
   const [keyword, setKeyword] = useState('');
+  const previousKeyword = useRef(keyword);
 
-  async function loadStudents(searchKeyword) {
-    setLoadingList(true);
+  const loadStudents = useCallback(async (searchKeyword, { silent = false } = {}) => {
+    if (!accessToken) return;
+    if (!silent) setLoadingList(true);
     setError('');
     try {
       const data = await getStudentsApi(accessToken, searchKeyword);
@@ -48,26 +51,32 @@ export default function TeacherDashboardContent() {
     } catch (err) {
       setError(err.message);
     } finally {
-      setLoadingList(false);
+      if (!silent) setLoadingList(false);
     }
-  }
+  }, [accessToken]);
 
   useEffect(() => {
-    loadStudents('');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (!accessToken) return;
+    loadStudents(keyword);
+  }, [accessToken, loadStudents]);
 
   useEffect(() => {
+    const changed = previousKeyword.current !== keyword;
+    previousKeyword.current = keyword;
+    if (!accessToken || !changed) return undefined;
     const timer = setTimeout(() => loadStudents(keyword), 300);
     return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [keyword]);
+  }, [accessToken, keyword, loadStudents]);
 
   useEffect(() => {
-    const timer = setInterval(() => loadStudents(keyword), 10 * 60 * 1000);
+    if (!accessToken) return undefined;
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadStudents(keyword, { silent: true });
+      }
+    }, 10 * 60 * 1000);
     return () => clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [keyword]);
+  }, [accessToken, keyword, loadStudents]);
 
   return (
     <>
@@ -94,7 +103,7 @@ export default function TeacherDashboardContent() {
 
       <div className="dashboard-card">
         {loadingList ? (
-          <p className="empty-state">{t('dashboard.teacher.loading')}</p>
+          <DataLoader label={t('dashboard.teacher.loading')} />
         ) : students.length === 0 ? (
           <p className="empty-state">{t('dashboard.teacher.empty')}</p>
         ) : (

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext';
 import { getLessonDetailApi } from '../lessons.api';
 import DocumentViewer from '../../../components/common/DocumentViewer';
+import DataLoader from '../../../components/common/DataLoader';
 
 // 4 kỹ năng - phải khớp với enum SkillType bên backend.
 const SKILL_ORDER = ['LISTENING', 'SPEAKING', 'READING', 'WRITING'];
@@ -49,6 +50,7 @@ export default function UserLessonReadPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (!accessToken) return;
     (async () => {
       setLoading(true);
       setError('');
@@ -77,12 +79,14 @@ export default function UserLessonReadPage() {
 
       <div className="dashboard-header">
         <div>
-          <h2>{loading ? t('dashboard.lessonRead.loading') : lesson?.title}</h2>
+          <h2>{loading ? '' : lesson?.title}</h2>
         </div>
         <span className="role-chip">{user.role}</span>
       </div>
 
       {error && <p className="auth-error">{error}</p>}
+
+      {loading && <DataLoader label={t('dashboard.lessonRead.loading')} />}
 
       {!loading && lesson && (
         <>

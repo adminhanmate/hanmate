@@ -867,7 +867,7 @@
 }
 
 .admin-page {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .admin-header,
@@ -1463,6 +1463,7 @@
 /* Avatar */
 
 .admin-avatar {
+  position: relative;
   width: 38px;
   height: 38px;
 
@@ -1471,6 +1472,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 
   border-radius: 50%;
 
@@ -1485,6 +1487,15 @@
 
   box-shadow:
     0 4px 12px rgba(34, 139, 230, 0.22);
+}
+
+.admin-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
 }
 
 
@@ -1998,5 +2009,513 @@
 
   .admin-users-section .admin-refresh {
     align-self: stretch;
+  }
+}
+
+/* Admin overview charts */
+.admin-overview {
+  --admin-chart-blue: #4d9fff;
+  --admin-chart-violet: #a58bff;
+  --admin-chart-teal: #32c7a1;
+  --admin-chart-amber: #f4b84b;
+  --admin-chart-muted: var(--border-strong);
+}
+
+.admin-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+@keyframes admin-chart-panel-enter {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes admin-donut-data-enter {
+  from { stroke-dasharray: 0 var(--donut-circumference); }
+  to { stroke-dasharray: var(--donut-dash) var(--donut-gap); }
+}
+
+@keyframes admin-chart-bar-enter {
+  from { width: 0; opacity: .55; }
+  to { width: var(--bar-width); opacity: 1; }
+}
+
+/* Chart effects are armed after the data has painted once. */
+.chart-motion.is-ready .admin-donut,
+.chart-motion.is-ready .admin-status-charts {
+  animation: chart-motion-enter 560ms cubic-bezier(.16, 1, .3, 1) both;
+  transform-origin: center;
+}
+
+@keyframes chart-motion-enter {
+  from { opacity: 0; transform: translateY(8px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.chart-motion.is-ready .admin-chart-panel {
+  animation: admin-chart-panel-enter 520ms var(--ease-enter) both;
+}
+
+.chart-motion.is-ready .admin-chart-panel:nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.admin-chart-panel {
+  min-width: 0;
+  min-height: 270px;
+}
+
+.admin-role-chart-content {
+  min-height: 205px;
+  padding: 20px 24px;
+  display: grid;
+  grid-template-columns: minmax(135px, .8fr) minmax(150px, 1fr);
+  align-items: center;
+  gap: 18px;
+}
+
+.admin-donut-wrap {
+  width: min(100%, 190px);
+  margin-inline: auto;
+}
+
+.admin-donut {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.admin-donut-track,
+.admin-donut-segment {
+  fill: none;
+  stroke-width: 14;
+}
+
+.admin-donut-track {
+  stroke: var(--surface-2);
+}
+
+.admin-donut-segment {
+  stroke-linecap: butt;
+  stroke-dasharray: 0 var(--donut-circumference);
+  stroke-dashoffset: var(--donut-offset);
+}
+
+.chart-motion.is-ready .admin-donut-segment {
+  animation: admin-donut-data-enter 680ms var(--ease-enter) both;
+  animation-delay: calc(220ms + var(--chart-order, 0) * 100ms);
+}
+
+.admin-donut-total,
+.admin-donut-caption {
+  fill: var(--text-color);
+  text-anchor: middle;
+}
+
+.admin-donut-total {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.admin-donut-caption {
+  fill: var(--text-muted);
+  font-size: 6px;
+}
+
+.admin-chart-legend,
+.admin-chart-row-label {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-chart-legend {
+  display: grid;
+  gap: 13px;
+}
+
+.chart-motion.is-ready .admin-chart-legend li {
+  animation: admin-chart-panel-enter 420ms var(--ease-enter) both;
+  animation-delay: calc(var(--chart-order, 0) * 80ms + 180ms);
+}
+
+.admin-chart-legend li,
+.admin-chart-row-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-size: 1.25rem;
+}
+
+.admin-chart-legend li > span:nth-child(2),
+.admin-chart-row-label > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-muted);
+}
+
+.admin-chart-legend strong,
+.admin-chart-row-label strong {
+  color: var(--text-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-chart-dot {
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--chart-color);
+}
+
+.admin-status-charts {
+  padding: 19px 22px 17px;
+}
+
+.admin-status-charts h3 {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.admin-status-charts h3:not(:first-child) {
+  margin-top: 23px;
+}
+
+.admin-chart-breakdown {
+  display: grid;
+  gap: 11px;
+}
+
+.admin-chart-row-label {
+  margin-bottom: 6px;
+}
+
+.admin-chart-track {
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.admin-chart-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: var(--chart-color);
+}
+
+.chart-motion.is-ready .admin-chart-fill {
+  animation: admin-chart-bar-enter 680ms var(--ease-enter) both;
+  animation-delay: calc(var(--chart-order, 0) * 100ms + 220ms);
+}
+
+.admin-chart-note,
+.admin-chart-empty {
+  color: var(--text-muted);
+  font-size: 1.15rem;
+}
+
+.admin-chart-note {
+  margin-top: 17px;
+}
+
+.admin-chart-empty {
+  min-height: 205px;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  text-align: center;
+}
+
+.admin-chart-error {
+  gap: 10px;
+  align-content: center;
+  justify-items: center;
+  color: var(--danger);
+}
+
+.admin-chart-error button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--text-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .admin-chart-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-role-chart-content {
+    grid-template-columns: minmax(130px, .65fr) minmax(170px, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .admin-role-chart-content {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 18px;
+  }
+
+  .admin-donut-wrap {
+    width: 150px;
+  }
+
+  .admin-chart-legend {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-status-charts {
+    padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Admin chart motion is explicitly requested: preserve its one-shot data reveal. */
+  .chart-motion.is-ready .admin-chart-panel {
+    animation-duration: 520ms !important;
+  }
+
+  .chart-motion.is-ready .admin-donut,
+  .chart-motion.is-ready .admin-status-charts {
+    animation-duration: 560ms !important;
+  }
+
+  .chart-motion.is-ready .admin-donut-segment {
+    animation-duration: 460ms !important;
+    stroke-dasharray: 0 var(--donut-circumference);
+    stroke-dashoffset: var(--donut-offset);
+  }
+
+  .chart-motion.is-ready .admin-chart-legend li {
+    animation-duration: 420ms !important;
+  }
+
+  .chart-motion.is-ready .admin-chart-fill {
+    animation-duration: 680ms !important;
+    width: 0;
+  }
+
+  .admin-chart-panel,
+  .admin-donut-segment,
+  .admin-chart-legend li,
+  .admin-chart-fill {
+    transition: none;
+  }
+}
+
+/* Consistent system typography and aligned user summary cards. */
+.admin-page {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", Arial, sans-serif;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+
+.admin-page button,
+.admin-page input,
+.admin-page select,
+.admin-page textarea {
+  font-family: inherit;
+  letter-spacing: normal;
+}
+
+.admin-main-nav-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+
+.admin-main-nav-item span {
+  margin-right: 0;
+}
+
+.admin-main-nav-icon {
+  flex: 0 0 22px;
+  color: currentColor;
+}
+
+.admin-users-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 14px;
+}
+
+.admin-users-stats .admin-stat-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  min-height: 94px;
+  padding: 17px;
+  border: 1px solid var(--border-color);
+  border-radius: 15px;
+  background: var(--body-color);
+  box-shadow: 0 5px 18px var(--shadow-color);
+  color: var(--text-color);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--ease-standard),
+    background-color var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-fast) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard);
+}
+
+.admin-users-stats .admin-stat-card:hover {
+  border-color: rgba(var(--primary-rgb), .55);
+  transform: translateY(-2px);
+}
+
+.admin-users-stats .admin-stat-card.is-selected {
+  border-color: var(--primary);
+  background: rgba(var(--primary-rgb), .09);
+  box-shadow: 0 0 0 2px rgba(var(--primary-rgb), .16),
+    0 8px 22px var(--shadow-color);
+}
+
+.admin-users-stats .admin-stat-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: rgba(var(--primary-rgb), .12);
+  color: var(--primary);
+}
+
+.admin-users-stats .admin-stat-card:nth-child(2) .admin-stat-icon {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.admin-users-stats .admin-stat-card:nth-child(3) .admin-stat-icon {
+  background: var(--teacher-bg);
+  color: var(--teacher);
+}
+
+.admin-users-stats .admin-stat-card:nth-child(4) .admin-stat-icon {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.admin-users-stats .admin-stat-card > div {
+  min-width: 0;
+}
+
+.admin-users-stats .admin-stat-card small {
+  min-height: 2.6em;
+  display: flex;
+  align-items: flex-end;
+  color: var(--text-muted);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.admin-users-stats .admin-stat-card strong {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-color);
+  font-size: 2.5rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.admin-sub-sidebar-title-icon,
+.admin-sub-item-icon {
+  flex: 0 0 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary);
+}
+
+.admin-sub-item {
+  gap: 11px;
+}
+
+.admin-api-status-dot,
+.status-pill::before {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  display: inline-block;
+  border-radius: 50%;
+  background: var(--success);
+  vertical-align: middle;
+}
+
+.admin-api-status-dot {
+  margin-right: 5px;
+  box-shadow: 0 0 0 3px var(--success-bg);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-pill::before {
+  content: "";
+}
+
+.status-pill.disabled::before {
+  background: var(--text-muted);
+}
+
+.admin-users-section .admin-refresh {
+  min-width: 126px;
+  padding-inline: 15px;
+  border-radius: 11px;
+  font-weight: 650;
+}
+
+@media (max-width: 900px) {
+  .admin-users-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .admin-users-stats {
+    gap: 10px;
+  }
+
+  .admin-users-stats .admin-stat-card {
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 10px;
+    min-height: 84px;
+    padding: 12px;
+  }
+
+  .admin-users-stats .admin-stat-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .admin-users-stats .admin-stat-card small {
+    font-size: 1.15rem;
+  }
+
+  .admin-users-stats .admin-stat-card strong {
+    font-size: 2.2rem;
   }
 }

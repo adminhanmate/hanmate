@@ -1,14 +1,115 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isUserOnline } from '../../hooks/useAdminUsers';
+import DataLoader from '../../../../components/common/DataLoader';
 
 export default function AdminOverview({
   user,
   users,
   stats,
   loadingList,
+  error,
+  onRefresh,
   onNavigate,
 }) {
   const { t } = useTranslation();
+  const chartMotionRef = useRef(null);
+  const roleSegments = [
+    { key: 'USER', label: t('common.roles.USER'), value: users.filter((item) => item.role === 'USER').length, color: 'var(--admin-chart-blue)' },
+    { key: 'TEACHER', label: t('common.roles.TEACHER'), value: users.filter((item) => item.role === 'TEACHER').length, color: 'var(--admin-chart-violet)' },
+    { key: 'ADMIN', label: t('common.roles.ADMIN'), value: users.filter((item) => item.role === 'ADMIN').length, color: 'var(--admin-chart-teal)' },
+  ];
+  const chartTotal = roleSegments.reduce((sum, item) => sum + item.value, 0);
+  const circumference = 2 * Math.PI * 43;
+  let roleOffset = 0;
+  const statusSegments = [
+    {
+      key: 'online',
+      label: t('dashboard.admin.online'),
+      value: stats.online,
+      color: 'var(--admin-chart-teal)',
+    },
+    {
+      key: 'offline',
+      label: t('dashboard.admin.offline'),
+      value: Math.max(0, stats.total - stats.online),
+      color: 'var(--admin-chart-muted)',
+    },
+  ];
+  const accountSegments = [
+    {
+      key: 'active',
+      label: t('dashboard.admin.activeStatus'),
+      value: Math.max(0, stats.total - stats.locked),
+      color: 'var(--admin-chart-blue)',
+    },
+    {
+      key: 'locked',
+      label: t('dashboard.admin.locked'),
+      value: stats.locked,
+      color: 'var(--admin-chart-amber)',
+    },
+  ];
+  const chartAnimationKey = [
+    ...roleSegments.map((segment) => segment.value),
+    ...statusSegments.map((segment) => segment.value),
+    ...accountSegments.map((segment) => segment.value),
+  ].join(':');
+
+  useEffect(() => {
+    const chartRoot = chartMotionRef.current;
+    if (!chartRoot || chartTotal === 0) return undefined;
+
+    chartRoot.classList.remove('is-ready');
+    let firstFrame;
+    let readyFrame;
+
+    firstFrame = requestAnimationFrame(() => {
+      readyFrame = requestAnimationFrame(() => {
+        chartRoot.classList.add('is-ready');
+      });
+    });
+
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      if (readyFrame) cancelAnimationFrame(readyFrame);
+      chartRoot.classList.remove('is-ready');
+    };
+  }, [chartAnimationKey, chartTotal]);
+
+  function renderBreakdown(segments, total) {
+    return (
+      <div className="admin-chart-breakdown">
+        {segments.map((segment, index) => {
+          const percent = total ? Math.round((segment.value / total) * 100) : 0;
+
+          return (
+            <div className="admin-chart-row" key={segment.key}>
+              <div className="admin-chart-row-label">
+                <span className="admin-chart-dot" style={{ '--chart-color': segment.color }} />
+                <span>{segment.label}</span>
+                <strong>{segment.value}</strong>
+              </div>
+              <div
+                className="admin-chart-track"
+                role="img"
+                aria-label={`${segment.label}: ${segment.value} (${percent}%)`}
+              >
+                <span
+                  className="admin-chart-fill"
+                  style={{
+                    '--bar-width': `${percent}%`,
+                    '--chart-color': segment.color,
+                    '--chart-order': index,
+                  }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <section className="admin-overview">
@@ -82,6 +183,103 @@ export default function AdminOverview({
         </button>
       </div>
 
+      <div ref={chartMotionRef} className="admin-chart-grid chart-motion" aria-busy={loadingList}>
+        <section className="admin-panel admin-chart-panel">
+          <div className="admin-panel-heading">
+            <div>
+              <h2>{t('dashboard.admin.chartRolesTitle')}</h2>
+              <p>{t('dashboard.admin.chartRolesSubtitle')}</p>
+            </div>
+          </div>
+
+          {error && !users.length ? (
+            <div className="admin-chart-empty admin-chart-error" role="alert">
+              <span>{t('dashboard.admin.loadFailed')}</span>
+              <button type="button" onClick={onRefresh}>{t('dashboard.admin.tryAgain')}</button>
+            </div>
+          ) : loadingList && !users.length ? (
+            <DataLoader className="admin-chart-empty" label={t('dashboard.admin.loadingData')} />
+          ) : chartTotal === 0 ? (
+            <p className="admin-chart-empty">{t('dashboard.admin.chartEmpty')}</p>
+          ) : (
+            <div className="admin-role-chart-content">
+              <div className="admin-donut-wrap">
+                <svg className="admin-donut" viewBox="0 0 120 120" role="img" aria-label={t('dashboard.admin.chartRolesTitle')}>
+                  <circle className="admin-donut-track" cx="60" cy="60" r="43" />
+                  <g transform="rotate(-90 60 60)">
+                    {roleSegments.map((segment, index) => {
+                      if (segment.value <= 0) return null;
+
+                      const fraction = segment.value / chartTotal;
+                      const dash = fraction * circumference;
+                      const offset = roleOffset;
+                      roleOffset += dash;
+
+                      return (
+                        <circle
+                          className="admin-donut-segment"
+                          key={segment.key}
+                          cx="60"
+                          cy="60"
+                          r="43"
+                          stroke={segment.color}
+                          style={{
+                            '--donut-circumference': circumference,
+                            '--donut-dash': dash,
+                            '--donut-gap': circumference - dash,
+                            '--donut-offset': -offset,
+                            '--chart-order': index,
+                          }}
+                        />
+                      );
+                    })}
+                  </g>
+                  <text className="admin-donut-total" x="60" y="57">{chartTotal}</text>
+                  <text className="admin-donut-caption" x="60" y="73">{t('dashboard.admin.totalUsers')}</text>
+                </svg>
+              </div>
+              <ul className="admin-chart-legend">
+                {roleSegments.map((segment) => (
+                  <li key={segment.key}>
+                    <span className="admin-chart-dot" style={{ '--chart-color': segment.color }} />
+                    <span>{segment.label}</span>
+                    <strong>{segment.value}</strong>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+
+        <section className="admin-panel admin-chart-panel">
+          <div className="admin-panel-heading">
+            <div>
+              <h2>{t('dashboard.admin.chartStatusTitle')}</h2>
+              <p>{t('dashboard.admin.chartStatusSubtitle')}</p>
+            </div>
+          </div>
+
+          {error && !users.length ? (
+            <div className="admin-chart-empty admin-chart-error" role="alert">
+              <span>{t('dashboard.admin.loadFailed')}</span>
+              <button type="button" onClick={onRefresh}>{t('dashboard.admin.tryAgain')}</button>
+            </div>
+          ) : loadingList && !users.length ? (
+            <DataLoader className="admin-chart-empty" label={t('dashboard.admin.loadingData')} />
+          ) : stats.total === 0 ? (
+            <p className="admin-chart-empty">{t('dashboard.admin.chartEmpty')}</p>
+          ) : (
+            <div className="admin-status-charts">
+              <h3>{t('dashboard.admin.chartPresence')}</h3>
+              {renderBreakdown(statusSegments, stats.total)}
+              <h3>{t('dashboard.admin.chartAccounts')}</h3>
+              {renderBreakdown(accountSegments, stats.total)}
+              <p className="admin-chart-note">{t('dashboard.admin.chartSnapshotNote')}</p>
+            </div>
+          )}
+        </section>
+      </div>
+
       <div className="admin-overview-grid">
         <section className="admin-panel">
           <div className="admin-panel-heading">
@@ -133,9 +331,7 @@ export default function AdminOverview({
             )}
 
             {loadingList && (
-              <p className="empty-state">
-                {t('dashboard.admin.loadingData')}
-              </p>
+              <DataLoader compact label={t('dashboard.admin.loadingData')} />
             )}
           </div>
         </section>

@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../features/auth/AuthContext';
 import { isRecentlyOnline, parsePresenceTimestamp } from '../../features/auth/presence';
-import { changePasswordApi, changeFullNameApi, deleteAccountApi } from '../../features/auth/auth.api';
+import { changePasswordApi, changeFullNameApi, changeAvatarApi, deleteAccountApi } from '../../features/auth/auth.api';
 import LoginActivity from './LoginActivity';
 import { getHomePathForRole } from '../../app/routing/roleHome';
 import DashboardShell from '../../layouts/DashboardShell';
@@ -51,6 +51,10 @@ export default function SecurityPage() {
   const [fullNameSubmitting, setFullNameSubmitting] = useState(false);
   const [fullNameError, setFullNameError] = useState('');
   const [fullNameSuccess, setFullNameSuccess] = useState('');
+  const [avatarSubmitting, setAvatarSubmitting] = useState(false);
+  const [avatarError, setAvatarError] = useState('');
+  const [avatarSuccess, setAvatarSuccess] = useState('');
+  const avatarInputRef = useRef(null);
   const [pwForm, setPwForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [pwSubmitting, setPwSubmitting] = useState(false);
   const [pwError, setPwError] = useState('');
@@ -105,6 +109,46 @@ export default function SecurityPage() {
     } catch (error) {
       setFullNameError(error.message || t('security.fullNameChangeFailed'));
     } finally { setFullNameSubmitting(false); }
+  }
+
+  async function handleAvatarChange(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    setAvatarError('');
+    setAvatarSuccess('');
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setAvatarError(t('security.avatarInvalid'));
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setAvatarError(t('security.avatarTooLarge'));
+      return;
+    }
+
+    setAvatarSubmitting(true);
+    try {
+      const bitmap = await createImageBitmap(file);
+      const side = Math.min(bitmap.width, bitmap.height);
+      const sourceX = (bitmap.width - side) / 2;
+      const sourceY = (bitmap.height - side) / 2;
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error(t('security.avatarSaveFailed'));
+      context.drawImage(bitmap, sourceX, sourceY, side, side, 0, 0, 256, 256);
+      bitmap.close();
+      const avatarKey = canvas.toDataURL('image/webp', 0.82);
+      if (avatarKey.length > 350_000) throw new Error(t('security.avatarSaveFailed'));
+      await changeAvatarApi(accessToken, avatarKey);
+      updateUser({ avatarUrl: `/api/v1/auth/avatar/${encodeURIComponent(user.id)}?v=${Date.now()}` });
+      setAvatarSuccess(t('security.avatarSaved'));
+    } catch (error) {
+      setAvatarError(error.message || t('security.avatarSaveFailed'));
+    } finally {
+      setAvatarSubmitting(false);
+    }
   }
 
   async function handleDeleteAccount(event) {
@@ -194,6 +238,24 @@ export default function SecurityPage() {
 
               <section className="security-preferences" aria-labelledby="security-preferences-title">
                 <h3 id="security-preferences-title">{t('security.preferencesTitle')}</h3>
+                <div className="security-preference-row security-avatar-row">
+                  <div className="security-preference-copy">
+                    <strong>{t('security.avatarTitle')}</strong>
+                    <small>{t('security.avatarDescription')}</small>
+                  </div>
+                  <div className="security-avatar-control">
+                    <span className="security-avatar-preview">
+                      <span>{user.fullName?.trim()?.split(/\s+/).slice(-2).map((part) => part[0]).join('').toUpperCase() || 'U'}</span>
+                      {user.avatarUrl && <img src={user.avatarUrl} alt="" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.hidden = true; }} />}
+                    </span>
+                    <input ref={avatarInputRef} className="security-avatar-input" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleAvatarChange} />
+                    <button type="button" className="btn security-avatar-button" onClick={() => avatarInputRef.current?.click()} disabled={avatarSubmitting}>
+                      {avatarSubmitting ? t('security.saving') : t('security.avatarChange')}
+                    </button>
+                  </div>
+                </div>
+                {avatarError && <p className="security-error" role="alert">{avatarError}</p>}
+                {avatarSuccess && <p className="security-success" role="status">{avatarSuccess}</p>}
                 <div className="security-preference-row">
                   <div className="security-preference-copy">
                     <strong>{t('security.languageTitle')}</strong>

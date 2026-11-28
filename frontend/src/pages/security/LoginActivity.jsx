@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { loginSessionsApi, revokeLoginSessionApi, revokeOtherLoginSessionsApi } from '../../features/auth/auth.api';
+import DataLoader from '../../components/common/DataLoader';
 import './LoginActivity.css';
 
 function formatDateTime(value, language) {
@@ -92,7 +93,7 @@ export default function LoginActivity({ accessToken, onCurrentSessionRevoked }) 
       {error && <div className="login-activity-error">{error}</div>}
 
       {loading ? (
-        <div className="login-activity-empty">{t('security.loading')}</div>
+        <DataLoader className="login-activity-empty" label={t('security.loading')} />
       ) : sessions.length === 0 ? (
         <div className="login-activity-empty">{t('security.noLoginHistory')}</div>
       ) : (

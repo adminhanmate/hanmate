@@ -45,6 +45,7 @@ public class SecurityConfig {
                                 "/api/v1/auth/forgot-password/reset",
                                 "/api/v1/auth/refresh",
                                 "/api/v1/auth/logout",
+                                "/api/v1/auth/avatar/**",
                                 "/api/v1/test/public",
                                 "/api/v1/health",
                                 "/error"

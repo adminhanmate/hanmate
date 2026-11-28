@@ -5,11 +5,14 @@ import java.util.Map;
 import java.security.GeneralSecurityException;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -55,6 +58,37 @@ public class ProfileController {
 
         databaseWorkerClient.updateProfile(authentication.getName(), fullName);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/avatar")
+    public ResponseEntity<?> changeAvatar(
+            @RequestBody ChangeAvatarRequest request,
+            Authentication authentication) {
+        if (request == null || request.avatarKey() == null
+                || request.avatarKey().length() > 350_000
+                || !request.avatarKey().matches("^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$")) {
+            return badRequest("Ảnh đại diện không hợp lệ");
+        }
+        if (databaseWorkerClient.updateAvatar(authentication.getName(), request.avatarKey()) == null) {
+            return ResponseEntity.internalServerError().body(Map.of("success", false, "message", "Không lưu được ảnh đại diện"));
+        }
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/avatar/{userId}")
+    public ResponseEntity<byte[]> getAvatar(@PathVariable String userId) {
+        if (userId == null || !userId.matches("[A-Za-z0-9_-]{1,128}")) {
+            return ResponseEntity.notFound().build();
+        }
+        ResponseEntity<byte[]> avatar = databaseWorkerClient.getAvatar(userId);
+        if (!avatar.getStatusCode().is2xxSuccessful() || avatar.getBody() == null) {
+            return ResponseEntity.notFound().build();
+        }
+        MediaType contentType = avatar.getHeaders().getContentType();
+        return ResponseEntity.ok()
+                .contentType(contentType == null ? MediaType.parseMediaType("image/webp") : contentType)
+                .cacheControl(CacheControl.maxAge(java.time.Duration.ofDays(365)).cachePublic().immutable())
+                .body(avatar.getBody());
     }
 
     @PostMapping("/change-password")
@@ -127,6 +161,7 @@ public class ProfileController {
     }
 
     public record ChangeFullNameRequest(String fullName) {}
+    public record ChangeAvatarRequest(String avatarKey) {}
     public record ChangePasswordRequest(String currentPassword, String newPassword) {}
     public record DeleteAccountRequest(String currentPassword, String googleIdToken) {}
 }

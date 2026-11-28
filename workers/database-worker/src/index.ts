@@ -1,9 +1,11 @@
 import { handleProfileAndCourseRoutes } from "./courses";
 import { handleAdminRoutes } from "./admin";
 import { hasUserExamLockColumn } from "./database-schema";
+import { migrateLegacyAvatar } from "./avatars";
 
 interface Env extends Cloudflare.Env {
   API_SECRET: string;
+  AVATARS: R2Bucket;
 }
 
 function json(data: unknown, status = 200): Response {
@@ -92,6 +94,11 @@ async function getPublicUser(env: Env, userId: string): Promise<Record<string, u
 
   if (!user) return null;
 
+  if (typeof user.avatar_key === "string" && user.avatar_key.startsWith("data:image/")) {
+    const migratedKey = await migrateLegacyAvatar(env, userId, user.avatar_key);
+    if (migratedKey) user.avatar_key = migratedKey;
+  }
+
   const roles = await env.DB.prepare(`
     SELECT r.name
     FROM roles r
@@ -105,7 +112,6 @@ async function getPublicUser(env: Env, userId: string): Promise<Record<string, u
     roles: roles.results.map((role) => role.name),
   };
 }
-
 
 function isValidId(value: unknown): value is string {
   return typeof value === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(value);
@@ -180,6 +186,32 @@ export default {
           { success: false, message: "Database connection failed" },
           500,
         );
+      }
+    }
+
+    const avatarMatch = url.pathname.match(/^\/api\/v1\/avatars\/([A-Za-z0-9_-]{1,128})$/);
+    if (avatarMatch && request.method === "GET") {
+      const userId = avatarMatch[1];
+      try {
+        const user = await env.DB.prepare(`
+          SELECT avatar_key FROM users WHERE id = ? AND deleted_at IS NULL LIMIT 1
+        `).bind(userId).first<{ avatar_key: string | null }>();
+        if (typeof user?.avatar_key === "string" && user.avatar_key.startsWith("data:image/")) {
+          const migratedKey = await migrateLegacyAvatar(env, userId, user.avatar_key);
+          if (migratedKey) user.avatar_key = migratedKey;
+        }
+        if (!user?.avatar_key?.startsWith(`avatars/${userId}/`)) {
+          return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+        }
+        const object = await env.AVATARS.get(user.avatar_key);
+        if (!object) return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+        const headers = new Headers();
+        object.writeHttpMetadata(headers);
+        headers.set("Cache-Control", "public, max-age=31536000, immutable");
+        headers.set("X-Content-Type-Options", "nosniff");
+        return new Response(object.body, { headers });
+      } catch {
+        return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
       }
     }
 
@@ -387,6 +419,11 @@ export default {
 
         if (!user) {
           return json({ success: true, user: null });
+        }
+
+        if (typeof user.avatar_key === "string" && user.avatar_key.startsWith("data:image/")) {
+          const migratedKey = await migrateLegacyAvatar(env, String(user.id), user.avatar_key);
+          if (migratedKey) user.avatar_key = migratedKey;
         }
 
         const userId = String(user.id);

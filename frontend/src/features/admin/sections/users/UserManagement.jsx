@@ -1,9 +1,11 @@
 import { useTranslation } from 'react-i18next';
+import { CircleDot, GraduationCap, LockKeyhole, RefreshCw, Search, UsersRound } from 'lucide-react';
 import {
   formatDateTime,
   formatOfflineDuration,
   isUserOnline,
 } from '../../hooks/useAdminUsers';
+import DataLoader from '../../../../components/common/DataLoader';
 
 const AUTH_PROVIDERS = {
   LOCAL: 'authLocal',
@@ -15,6 +17,8 @@ const ROLES = ['USER', 'TEACHER', 'ADMIN'];
 
 export default function UserManagement({
   user,
+  activeUserTab,
+  onSelectUserTab,
   stats,
   filteredUsers,
   users,
@@ -52,27 +56,39 @@ export default function UserManagement({
           className="admin-refresh"
           onClick={refreshUsers}
           aria-label={t('dashboard.admin.refresh')}
+          aria-busy={loadingList}
+          disabled={loadingList}
         >
-          <span aria-hidden="true">↻</span>
-          {t('dashboard.admin.refresh')}
+          {loadingList && users.length > 0 ? (
+            <span className="loader loader--compact" aria-hidden="true" />
+          ) : (
+            <RefreshCw size={15} aria-hidden="true" />
+          )}
+          <span>{t('dashboard.admin.refresh')}</span>
         </button>
       </div>
 
       {(!error || users.length > 0) && !roleFilter && !keyword.trim() && (
         <div className="admin-stat-grid admin-users-stats">
           {[
-            { label: t('dashboard.admin.totalUsers'), value: stats.total, icon: '👥' },
-            { label: t('dashboard.admin.online'), value: stats.online, icon: '●' },
-            { label: t('dashboard.admin.teacherRole'), value: stats.teachers, icon: '◈' },
-            { label: t('dashboard.admin.locked'), value: stats.locked, icon: '🔒' },
+            { tab: 'all', label: t('dashboard.admin.totalUsers'), value: stats.total, Icon: UsersRound },
+            { tab: 'online', label: t('dashboard.admin.online'), value: stats.online, Icon: CircleDot },
+            { tab: 'teacher', label: t('dashboard.admin.teacherRole'), value: stats.teachers, Icon: GraduationCap },
+            { tab: 'locked', label: t('dashboard.admin.locked'), value: stats.locked, Icon: LockKeyhole },
           ].map((stat) => (
-            <div className="admin-stat-card" key={stat.label}>
-              <span className="admin-stat-icon" aria-hidden="true">{stat.icon}</span>
+            <button
+              type="button"
+              className={`admin-stat-card ${activeUserTab === stat.tab ? 'is-selected' : ''}`}
+              key={stat.tab}
+              onClick={() => onSelectUserTab(stat.tab)}
+              aria-pressed={activeUserTab === stat.tab}
+            >
+              <span className="admin-stat-icon" aria-hidden="true"><stat.Icon size={20} strokeWidth={2.1} /></span>
               <div>
                 <small>{stat.label}</small>
                 <strong>{stat.value}</strong>
               </div>
-            </div>
+            </button>
           ))}
         </div>
       )}
@@ -86,7 +102,7 @@ export default function UserManagement({
 
       <div className="admin-toolbar">
         <label className="admin-search">
-          <span>⌕</span>
+          <Search size={17} aria-hidden="true" />
 
           <input
             type="search"
@@ -114,11 +130,8 @@ export default function UserManagement({
       </div>
 
       <div className="admin-table-card">
-        {loadingList ? (
-          <div className="empty-state is-loading" role="status">
-            <span className="empty-state-icon" aria-hidden="true">◌</span>
-            {t('dashboard.admin.loading')}
-          </div>
+        {loadingList && users.length === 0 ? (
+          <DataLoader label={t('dashboard.admin.loading')} />
         ) : error && users.length === 0 ? (
           <div className="empty-state is-error">
             <span className="empty-state-icon" aria-hidden="true">!</span>
@@ -129,7 +142,7 @@ export default function UserManagement({
           </div>
         ) : filteredUsers.length === 0 ? (
           <div className="empty-state">
-            <span className="empty-state-icon" aria-hidden="true">⌕</span>
+            <span className="empty-state-icon" aria-hidden="true"><Search size={20} /></span>
             <strong>
               {users.length === 0
                 ? t('dashboard.admin.noUsers')
@@ -211,12 +224,8 @@ export default function UserManagement({
                           }`}
                         >
                           {online
-                            ? `● ${t(
-                                'dashboard.admin.onlineStatus'
-                              )}`
-                            : `○ ${t(
-                                'dashboard.admin.offlineStatus'
-                              )}`}
+                            ? t('dashboard.admin.onlineStatus')
+                            : t('dashboard.admin.offlineStatus')}
                         </span>
 
                         <span
@@ -236,7 +245,7 @@ export default function UserManagement({
                             className={`role-badge role-${item.role.toLowerCase()}`}
                           >
                             {item.role}
-                            <span aria-label={t('dashboard.admin.protectedAccount')}> 🔒</span>
+                            <LockKeyhole size={13} aria-label={t('dashboard.admin.protectedAccount')} />
                           </span>
                         ) : (
                           <select

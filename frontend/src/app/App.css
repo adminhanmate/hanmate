@@ -1,124 +1,88 @@
 .session-restore {
-  width: min(100%, 1440px);
+  display: grid;
   min-height: 100vh;
   min-height: 100dvh;
-  margin: 0 auto;
-  padding: 0 12px 24px;
+  place-items: center;
   color: var(--text-color);
 }
 
-.session-restore__topbar {
-  height: 72px;
+.data-loader {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 12px;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.session-restore__layout {
-  display: grid;
-  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
-  gap: 24px;
-  padding-top: 24px;
-}
-
-.session-restore__sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 22px 14px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  background: var(--body-color);
-}
-
-.session-restore__content {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.session-restore__cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 6px;
-}
-
-.session-restore__bar {
-  display: block;
-  border-radius: var(--radius-md);
-  background: linear-gradient(
-    100deg,
-    var(--surface-2) 20%,
-    var(--border-color) 45%,
-    var(--surface-2) 70%
-  );
-  background-size: 200% 100%;
-  animation: session-restore-shimmer 1.5s ease-in-out infinite;
-}
-
-.session-restore__bar--brand {
-  width: 140px;
-  height: 24px;
-}
-
-.session-restore__bar--action {
-  width: 190px;
-  height: 42px;
-  border-radius: 999px;
-}
-
-.session-restore__bar--nav {
+  min-height: 132px;
   width: 100%;
-  height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
 }
 
-.session-restore__bar--heading {
-  width: min(340px, 70%);
-  height: 52px;
+.data-loader--compact {
+  min-height: 0;
+  padding: 8px 0;
+  justify-content: flex-start;
 }
 
-.session-restore__bar--description {
-  width: min(520px, 85%);
-  height: 24px;
+.data-loader.document-viewer-state {
+  display: grid;
 }
 
-.session-restore__bar--card {
-  min-height: 180px;
-  border: 1px solid var(--border-color);
-  background-color: var(--body-color);
+/* Shared rotating-dot indicator for session and data loading. */
+.loader {
+  position: relative;
+  display: block;
+  width: 30px;
+  height: 30px;
+  color: #25b09b;
+  animation: l27 1s infinite steps(8);
 }
 
-@keyframes session-restore-shimmer {
-  to {
-    background-position: -200% 0;
-  }
+.loader::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow:
+    11px 0 0 0,
+    7.775px 7.775px 0 .5px,
+    0 11px 0 1px,
+    -7.775px 7.775px 0 1.5px,
+    -11px 0 0 2px,
+    -7.775px -7.775px 0 2.5px,
+    0 -11px 0 3px;
+  transform: translate(-50%, -50%);
 }
 
-@media (max-width: 700px) {
-  .session-restore__layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-  }
+.loader--compact {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin: 0;
+}
 
-  .session-restore__sidebar {
-    display: none;
-  }
+.loader--compact::before {
+  box-shadow:
+    5px 0 0 0,
+    3.535px 3.535px 0 .5px,
+    0 5px 0 1px,
+    -3.535px 3.535px 0 1.5px,
+    -5px 0 0 2px,
+    -3.535px -3.535px 0 2.5px,
+    0 -5px 0 3px;
+}
 
-  .session-restore__cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .session-restore__bar--card {
-    min-height: 150px;
-  }
+@keyframes l27 {
+  100% { transform: rotate(1turn); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .session-restore__bar {
-    animation: none;
+  .loader {
+    /* Keep the requested loading cue visible even when system motion is reduced. */
+    animation-name: l27 !important;
+    animation-duration: 1s !important;
+    animation-timing-function: steps(8) !important;
+    animation-iteration-count: infinite !important;
   }
 }

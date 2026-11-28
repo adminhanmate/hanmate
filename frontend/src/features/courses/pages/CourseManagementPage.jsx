@@ -22,6 +22,7 @@ import {
 } from '../../teaching/materials/materials.api';
 import DashboardShell from '../../../layouts/DashboardShell';
 import DocumentViewer from '../../../components/common/DocumentViewer';
+import DataLoader from '../../../components/common/DataLoader';
 
 const EMPTY_COURSE_FORM = { title: '', description: '' };
 const EMPTY_LESSON_FORM = { title: '', content: '' };
@@ -128,6 +129,7 @@ export default function CourseManagementPage({ embedded = false }) {
     !!materialForm?.file && !!selectedFileMaxBytes && materialForm.file.size > selectedFileMaxBytes;
 
   async function loadCourses() {
+    if (!accessToken) return;
     setLoadingCourses(true);
     setError('');
     try {
@@ -143,20 +145,21 @@ export default function CourseManagementPage({ embedded = false }) {
   useEffect(() => {
     loadCourses();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [accessToken]);
 
   // Khi được điều hướng tới từ trang "Tất cả tài liệu" (AllMaterialsPage) với
   // state { openCourseId }, tự động mở đúng khóa học đó thay vì luôn dừng ở
   // danh sách - giúp giáo viên bấm vào 1 tài liệu là tới thẳng nơi quản lý nó.
   useEffect(() => {
     const openCourseId = location.state?.openCourseId;
-    if (openCourseId) {
+    if (openCourseId && accessToken) {
       openCourseDetail(openCourseId);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.state]);
+  }, [location.state, accessToken]);
 
   async function openCourseDetail(courseId) {
+    if (!accessToken) return;
     setError('');
     setLoadingCourseDetail(true);
     setView('course');
@@ -456,7 +459,7 @@ export default function CourseManagementPage({ embedded = false }) {
 
           <div className="dashboard-card">
             {loadingCourses ? (
-              <p className="empty-state">{t('dashboard.courseManagement.loadingCourses')}</p>
+              <DataLoader label={t('dashboard.courseManagement.loadingCourses')} />
             ) : courses.length === 0 ? (
               <p className="empty-state">{t('dashboard.courseManagement.noCourses')}</p>
             ) : (
@@ -511,7 +514,7 @@ export default function CourseManagementPage({ embedded = false }) {
           </p>
 
           {loadingCourseDetail || !activeCourse ? (
-            <p className="empty-state">{t('dashboard.courseDetail.loading')}</p>
+            <DataLoader label={t('dashboard.courseDetail.loading')} />
           ) : (
             <>
               <div className="dashboard-header" style={{ marginBottom: 12 }}>
@@ -721,7 +724,7 @@ export default function CourseManagementPage({ embedded = false }) {
 
                             <div style={{ marginTop: 16 }}>
                               {loadingMaterials ? (
-                                <p className="empty-state">{t('dashboard.courseManagement.loadingMaterials')}</p>
+                                <DataLoader label={t('dashboard.courseManagement.loadingMaterials')} />
                               ) : materials.length === 0 ? (
                                 <p className="empty-state">{t('dashboard.courseManagement.noMaterials')}</p>
                               ) : (

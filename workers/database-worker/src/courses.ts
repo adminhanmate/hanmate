@@ -1,7 +1,9 @@
 // Profile, credential, course and lesson routes used by the Spring Boot backend.
 // Called from index.ts after the shared-secret check, so every route here is trusted-backend only.
 
-type Db = { DB: D1Database };
+import { migrateLegacyAvatar } from "./avatars";
+
+type Db = { DB: D1Database; AVATARS: R2Bucket };
 type Row = Record<string, unknown>;
 
 const SMALL_BODY_LIMIT = 16_384;
@@ -83,11 +85,64 @@ export async function handleProfileAndCourseRoutes(
 
   try {
     // ---------- profile / credentials ----------
-    const userMatch = path.match(/^\/api\/v1\/internal\/users\/([^/]+)\/(profile|credentials|password|google-id|delete)$/);
+    const userMatch = path.match(/^\/api\/v1\/internal\/users\/([^/]+)\/(profile(?:\/avatar)?|credentials|password|google-id|delete)$/);
     if (userMatch) {
       const userId = decodeId(userMatch[1]);
       if (!userId) return json({ success: false, message: "Invalid user ID" }, 400);
       const kind = userMatch[2];
+
+      if (kind === "profile/avatar" && method === "POST") {
+        const body = await readBody(request, LARGE_BODY_LIMIT);
+        if (!body) return json({ success: false, message: "Invalid avatar body" }, 400);
+        const avatarKey = typeof body.avatarKey === "string" ? body.avatarKey : "";
+        const imageMatch = avatarKey.match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
+        const isGoogleImage = avatarKey.length <= 2048
+          && /^https:\/\/[^/]+\.googleusercontent\.com\//i.test(avatarKey);
+        if ((!imageMatch || avatarKey.length > 350_000) && !isGoogleImage) {
+          return json({ success: false, message: "Invalid avatar image" }, 400);
+        }
+
+        let imageBytes: Uint8Array;
+        let contentType: string;
+        if (imageMatch) {
+          const binary = atob(imageMatch[2]);
+          imageBytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+          contentType = `image/${imageMatch[1]}`;
+        } else {
+          const response = await fetch(avatarKey);
+          contentType = response.headers.get("Content-Type")?.split(";")[0].toLowerCase() ?? "";
+          if (!response.ok || !["image/jpeg", "image/png", "image/webp"].includes(contentType)) {
+            return json({ success: false, message: "Google avatar could not be downloaded" }, 400);
+          }
+          const declaredSize = Number(response.headers.get("Content-Length") ?? "0");
+          if (declaredSize > 5 * 1024 * 1024) return json({ success: false, message: "Avatar is too large" }, 413);
+          imageBytes = new Uint8Array(await response.arrayBuffer());
+          if (imageBytes.byteLength > 5 * 1024 * 1024) return json({ success: false, message: "Avatar is too large" }, 413);
+        }
+
+        const extension = contentType === "image/jpeg" ? "jpg" : contentType.slice(6);
+        const newKey = `avatars/${userId}/${crypto.randomUUID()}.${extension}`;
+        const existing = await env.DB.prepare(`
+          SELECT avatar_key FROM users WHERE id = ? AND deleted_at IS NULL LIMIT 1
+        `).bind(userId).first<{ avatar_key: string | null }>();
+        if (!existing) return json({ success: false, message: "User not found" }, 404);
+
+        await env.AVATARS.put(newKey, imageBytes, {
+          httpMetadata: { contentType, cacheControl: "public, max-age=31536000, immutable" },
+        });
+        const result = await env.DB.prepare(`
+          UPDATE users SET avatar_key = ?, updated_at = CURRENT_TIMESTAMP
+          WHERE id = ? AND deleted_at IS NULL
+        `).bind(newKey, userId).run();
+        if (!result.meta.changes) {
+          await env.AVATARS.delete(newKey);
+          return json({ success: false, message: "User not found" }, 404);
+        }
+        if (existing.avatar_key?.startsWith(`avatars/${userId}/`)) {
+          await env.AVATARS.delete(existing.avatar_key).catch(() => undefined);
+        }
+        return json({ success: true, avatarKey: newKey });
+      }
 
       if (kind === "profile" && method === "GET") {
         const user = await env.DB.prepare(`

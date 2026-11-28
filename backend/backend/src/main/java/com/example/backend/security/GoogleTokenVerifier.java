@@ -56,6 +56,7 @@ public class GoogleTokenVerifier {
         String email = payload.getEmail();
         Boolean emailVerified = payload.getEmailVerified();
         Object nameValue = payload.get("name");
+        Object pictureValue = payload.get("picture");
 
         if (subject == null || subject.isBlank() || subject.length() > 255
                 || email == null || email.isBlank() || email.length() > 254
@@ -67,8 +68,26 @@ public class GoogleTokenVerifier {
         if (name.isBlank()) name = email.substring(0, email.indexOf('@'));
         if (name.length() > 150) name = name.substring(0, 150);
 
-        return new GoogleIdentity(subject, email.trim().toLowerCase(java.util.Locale.ROOT), name);
+        String picture = pictureValue instanceof String value && isGooglePicture(value) ? value : null;
+        return new GoogleIdentity(subject, email.trim().toLowerCase(java.util.Locale.ROOT), name, picture);
     }
 
-    public record GoogleIdentity(String subject, String email, String fullName) {}
+    private static boolean isGooglePicture(String value) {
+        try {
+            java.net.URI uri = java.net.URI.create(value);
+            String host = uri.getHost();
+            return "https".equalsIgnoreCase(uri.getScheme()) && host != null
+                    && (host.equalsIgnoreCase("googleusercontent.com")
+                    || host.toLowerCase(java.util.Locale.ROOT).endsWith(".googleusercontent.com"))
+                    && value.length() <= 2048;
+        } catch (IllegalArgumentException exception) {
+            return false;
+        }
+    }
+
+    public record GoogleIdentity(String subject, String email, String fullName, String picture) {
+        public GoogleIdentity(String subject, String email, String fullName) {
+            this(subject, email, fullName, null);
+        }
+    }
 }

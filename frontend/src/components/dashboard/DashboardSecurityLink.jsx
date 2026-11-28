@@ -18,7 +18,10 @@ export default function DashboardSecurityLink({ className = '' }) {
       title={t('profile.security')}
       aria-label={t('profile.security')}
     >
-      <span className="dashboard-profile-avatar">{initials}</span>
+      <span className="dashboard-profile-avatar">
+        {initials}
+        {user?.avatarUrl && <img src={user.avatarUrl} alt="" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.hidden = true; }} />}
+      </span>
       <span className="dashboard-profile-label">{t('profile.security')}</span>
     </Link>
   );

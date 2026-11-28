@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext';
 import { getExamApi, submitExamApi } from '../exams.api';
+import DataLoader from '../../../components/common/DataLoader';
 
 export default function ExamPage() {
   const { t } = useTranslation();
@@ -15,6 +16,7 @@ export default function ExamPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (!accessToken) return;
     (async () => {
       setLoading(true);
       setError('');
@@ -67,7 +69,7 @@ export default function ExamPage() {
       {error && <p className="auth-error">{error}</p>}
 
       {loading ? (
-        <p className="empty-state">{t('dashboard.exam.loading')}</p>
+        <DataLoader label={t('dashboard.exam.loading')} />
       ) : !exam ? null : result ? (
         <div className="dashboard-card" style={{ padding: 24 }}>
           <h3 style={{ marginTop: 0 }}>{t('dashboard.exam.resultTitle')}</h3>

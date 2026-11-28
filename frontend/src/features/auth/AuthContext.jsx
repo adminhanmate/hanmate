@@ -9,14 +9,35 @@ import {
 } from './auth.api';
 
 const AuthContext = createContext(null);
+const SESSION_USER_KEY = 'hanmate-session-user';
+
+function readCachedUser() {
+  try {
+    const cached = sessionStorage.getItem(SESSION_USER_KEY);
+    return cached ? JSON.parse(cached) : null;
+  } catch {
+    return null;
+  }
+}
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+  // Keep the non-sensitive identity snapshot for the first paint after reload.
+  // The refresh cookie remains the only source of authentication authority.
+  const [user, setUser] = useState(readCachedUser);
   const [accessToken, setAccessToken] = useState(null);
   const [loading, setLoading] = useState(true); // đang kiểm tra phiên đăng nhập cũ (refresh)
   // Thông báo hiển thị 1 lần ở trang login - dùng khi phiên bị buộc kết
   // thúc do tài khoản bị khóa (không phải do người dùng chủ động logout).
   const [sessionNotice, setSessionNotice] = useState('');
+
+  useEffect(() => {
+    try {
+      if (user) sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(user));
+      else sessionStorage.removeItem(SESSION_USER_KEY);
+    } catch {
+      // Storage can be unavailable in private browsing; session restore still works.
+    }
+  }, [user]);
 
   // Khi tải lại trang, thử dùng refreshToken (cookie httpOnly) để khôi phục phiên
   useEffect(() => {
@@ -29,6 +50,7 @@ export function AuthProvider({ children }) {
             id: data.id,
             fullName: data.fullName,
             email: data.email,
+            avatarUrl: data.avatarUrl,
             role: data.role,
             examLocked: data.examLocked,
             authProvider: data.authProvider,
@@ -67,14 +89,14 @@ export function AuthProvider({ children }) {
 
   async function login({ email, password, rememberMe }) {
     const data = await loginApi({ email, password, rememberMe });
-    setUser({ id: data.id, fullName: data.fullName, email: data.email, role: data.role, examLocked: data.examLocked, authProvider: data.authProvider, passwordChangeRequired: data.passwordChangeRequired, lastLoginAt: data.lastLoginAt, lastSeenAt: data.lastSeenAt });
+    setUser({ id: data.id, fullName: data.fullName, email: data.email, avatarUrl: data.avatarUrl, role: data.role, examLocked: data.examLocked, authProvider: data.authProvider, passwordChangeRequired: data.passwordChangeRequired, lastLoginAt: data.lastLoginAt, lastSeenAt: data.lastSeenAt });
     setAccessToken(data.accessToken);
     return data;
   }
 
   async function loginWithGoogle(googleIdToken) {
     const data = await googleLoginApi(googleIdToken);
-    setUser({ id: data.id, fullName: data.fullName, email: data.email, role: data.role, examLocked: data.examLocked, authProvider: data.authProvider, passwordChangeRequired: data.passwordChangeRequired, lastLoginAt: data.lastLoginAt, lastSeenAt: data.lastSeenAt });
+    setUser({ id: data.id, fullName: data.fullName, email: data.email, avatarUrl: data.avatarUrl, role: data.role, examLocked: data.examLocked, authProvider: data.authProvider, passwordChangeRequired: data.passwordChangeRequired, lastLoginAt: data.lastLoginAt, lastSeenAt: data.lastSeenAt });
     setAccessToken(data.accessToken);
     return data;
   }

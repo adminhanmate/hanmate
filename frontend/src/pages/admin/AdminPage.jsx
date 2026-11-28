@@ -1,25 +1,46 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../features/auth/AuthContext';
 import AdminHeader from '../../features/admin/components/AdminHeader';
-import AdminSidebar from '../../features/admin/components/AdminSidebar';
 import AdminLayout from '../../features/admin/components/AdminLayout';
-import AdminOverview from '../../features/admin/sections/overview/AdminOverview';
-import UserManagement from '../../features/admin/sections/users/UserManagement';
-import AdminCourses from '../../features/admin/sections/courses/AdminCourses';
-import AdminUserPreview from '../../features/admin/sections/preview/AdminUserPreview';
 import useAdminUsers from '../../features/admin/hooks/useAdminUsers';
+import DataLoader from '../../components/common/DataLoader';
 import '../../features/admin/styles/AdminPage.css';
+
+const AdminOverview = lazy(() => import('../../features/admin/sections/overview/AdminOverview'));
+const UserManagement = lazy(() => import('../../features/admin/sections/users/UserManagement'));
+const AdminCourses = lazy(() => import('../../features/admin/sections/courses/AdminCourses'));
+const AdminUserPreview = lazy(() => import('../../features/admin/sections/preview/AdminUserPreview'));
 
 /**
  * Route entry for the Admin area.
  * Business modules stay under features/admin.
  */
 export default function AdminPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user, accessToken } = useAuth();
-  const [activeSection, setActiveSection] = useState('overview');
-  const [activeUserTab, setActiveUserTab] = useState('all');
+  const sections = ['overview', 'users', 'courses', 'preview'];
+  const requestedSection = searchParams.get('section');
+  const activeSection = sections.includes(requestedSection) ? requestedSection : 'overview';
+  const tabs = ['all', 'online', 'offline', 'user', 'teacher', 'locked'];
+  const requestedTab = searchParams.get('tab');
+  const activeUserTab = tabs.includes(requestedTab) ? requestedTab : 'all';
+
+  function selectAdminContent(section, userTab = 'all') {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      if (section === 'overview') next.delete('section');
+      else next.set('section', section);
+
+      if (section === 'users' && userTab !== 'all') next.set('tab', userTab);
+      else next.delete('tab');
+
+      return next;
+    });
+  }
 
   const adminUsers = useAdminUsers({ accessToken, activeSection, activeUserTab });
 
@@ -28,17 +49,22 @@ export default function AdminPage() {
       navigate('/security');
       return;
     }
-    setActiveSection(section);
-    if (section === 'users') setActiveUserTab('all');
+    selectAdminContent(section);
   }
 
   function navigateFromOverview(section, userTab = 'all') {
-    setActiveSection(section);
-    if (section === 'users') setActiveUserTab(userTab);
+    selectAdminContent(section, userTab);
   }
 
   const content = {
-    users: <UserManagement user={user} {...adminUsers} />,
+    users: (
+      <UserManagement
+        user={user}
+        activeUserTab={activeUserTab}
+        onSelectUserTab={(tab) => selectAdminContent('users', tab)}
+        {...adminUsers}
+      />
+    ),
     courses: <AdminCourses />,
     preview: <AdminUserPreview />,
     overview: (
@@ -47,6 +73,8 @@ export default function AdminPage() {
         users={adminUsers.users}
         stats={adminUsers.stats}
         loadingList={adminUsers.loadingList}
+        error={adminUsers.error}
+        onRefresh={adminUsers.refreshUsers}
         onNavigate={navigateFromOverview}
       />
     ),
@@ -54,13 +82,11 @@ export default function AdminPage() {
 
   return (
     <AdminLayout
-      activeSection={activeSection}
       header={<AdminHeader activeSection={activeSection} onSelectSection={selectSection} />}
-      sidebar={activeSection === 'users'
-        ? <AdminSidebar activeUserTab={activeUserTab} onSelectUserTab={setActiveUserTab} />
-        : null}
     >
-      {content}
+      <Suspense fallback={<DataLoader label={t('dashboard.admin.loadingData')} />}>
+        {content}
+      </Suspense>
     </AdminLayout>
   );
 }

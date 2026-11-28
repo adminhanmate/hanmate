@@ -1,14 +1,11 @@
 export default function AdminLayout({
-  activeSection,
   header,
   sidebar,
   children,
 }) {
   return (
     <div
-      className={`admin-page ${
-        activeSection !== 'overview' ? 'has-admin-sidebar' : ''
-      }`}
+      className={`admin-page ${sidebar ? 'has-admin-sidebar' : ''}`}
     >
       {header}
 

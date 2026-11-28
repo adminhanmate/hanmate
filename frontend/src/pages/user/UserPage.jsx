@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import DashboardShell from '../../layouts/DashboardShell';
 import { USER_DASHBOARD_NAV } from '../../components/dashboard/dashboard.config';
@@ -7,13 +7,23 @@ import './UserPage.css';
 
 export default function UserPage() {
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState('lessons');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab') === 'exam' ? 'exam' : 'lessons';
+
+  function selectTab(tab) {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      if (tab === 'lessons') next.delete('tab');
+      else next.set('tab', tab);
+      return next;
+    });
+  }
 
   const navItems = USER_DASHBOARD_NAV.map((item) => ({
     ...item,
     label: t(item.labelKey),
     active: activeTab === item.key,
-    onClick: () => setActiveTab(item.key),
+    onClick: () => selectTab(item.key),
   }));
 
   return (

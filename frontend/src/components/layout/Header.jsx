@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ThemeToggle from '../common/ThemeToggle';
@@ -14,52 +14,7 @@ export default function Header({ onLoginClick }) {
   const { user, loading, logout } = useAuth();
   const navigate = useNavigate();
 
-  const [isHidden, setIsHidden] = useState(false);
-  const lastScrollY = useRef(0);
-  const ticking = useRef(false);
-
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  useEffect(() => {
-    lastScrollY.current = window.scrollY;
-
-    const updateHeader = () => {
-      const currentY = window.scrollY;
-      const previousY = lastScrollY.current;
-      const difference = currentY - previousY;
-
-      // Luôn hiện ở đầu trang
-      if (currentY <= 10) {
-        setIsHidden(false);
-      }
-      // Cuộn xuống đủ xa → ẩn
-      else if (difference > 6) {
-        setIsHidden(true);
-      }
-      // Cuộn lên đủ xa → hiện
-      else if (difference < -6) {
-        setIsHidden(false);
-      }
-
-      lastScrollY.current = currentY;
-      ticking.current = false;
-    };
-
-    const handleScroll = () => {
-      if (!ticking.current) {
-        window.requestAnimationFrame(updateHeader);
-        ticking.current = true;
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, {
-      passive: true,
-    });
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
 
   async function handleLogout() {
     try {
@@ -86,10 +41,7 @@ export default function Header({ onLoginClick }) {
 
   return (
     <>
-      <header
-        className={`landing-header ${isHidden ? 'header-hidden' : ''
-          }`}
-      >
+      <header className="landing-header">
         <div className="landing-header__inner">
 
           {/* LOGO */}

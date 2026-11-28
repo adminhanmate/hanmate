@@ -65,8 +65,8 @@ export default function useAdminUsers({
   const [roleFilter, setRoleFilter] = useState('');
 
   const loadUsers = useCallback(
-    async (filters = {}) => {
-      setLoadingList(true);
+    async (filters = {}, { silent = false } = {}) => {
+      if (!silent) setLoadingList(true);
       setError('');
 
       try {
@@ -75,7 +75,7 @@ export default function useAdminUsers({
       } catch (err) {
         setError(err?.message || t('dashboard.admin.loading'));
       } finally {
-        setLoadingList(false);
+        if (!silent) setLoadingList(false);
       }
     },
     [accessToken, t]
@@ -89,9 +89,9 @@ export default function useAdminUsers({
   }, [loadUsers, roleFilter, keyword]);
 
   useEffect(() => {
-    if (!accessToken) return;
+    if (!accessToken || activeSection !== 'overview') return;
     loadUsers({});
-  }, [accessToken, loadUsers]);
+  }, [accessToken, activeSection, loadUsers]);
 
   useEffect(() => {
     if (!accessToken || activeSection !== 'users') return;
@@ -110,14 +110,16 @@ export default function useAdminUsers({
     if (!accessToken) return;
 
     const timer = setInterval(() => {
-      loadUsers({
-        role: roleFilter,
-        keyword,
-      });
+      if (document.visibilityState === 'visible') {
+        loadUsers(
+          activeSection === 'users' ? { role: roleFilter, keyword } : {},
+          { silent: true }
+        );
+      }
     }, 10 * 60 * 1000);
 
     return () => clearInterval(timer);
-  }, [accessToken, keyword, roleFilter, loadUsers]);
+  }, [accessToken, activeSection, keyword, roleFilter, loadUsers]);
 
   const filteredUsers = useMemo(() => {
     if (activeSection !== 'users') return users;

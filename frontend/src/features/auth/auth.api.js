@@ -96,6 +96,17 @@ export async function changeFullNameApi(accessToken, fullName) {
   return handleResponse(res);
 }
 
+export async function changeAvatarApi(accessToken, avatarKey) {
+  const res = await fetch(`${BASE_URL}/avatar`, {
+    method: 'POST',
+    headers: { ...JSON_HEADERS, Authorization: `Bearer ${accessToken}` },
+    credentials: 'include',
+    body: JSON.stringify({ avatarKey }),
+  });
+  if (res.status === 204) return null;
+  return handleResponse(res);
+}
+
 export async function changePasswordApi(accessToken, currentPassword, newPassword) {
   const res = await fetch(`${BASE_URL}/change-password`, {
     method: 'POST', headers: { ...JSON_HEADERS, Authorization: `Bearer ${accessToken}` },
