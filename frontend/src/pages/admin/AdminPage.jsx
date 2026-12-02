@@ -60,6 +60,7 @@ export default function AdminPage() {
     users: (
       <UserManagement
         user={user}
+        accessToken={accessToken}
         activeUserTab={activeUserTab}
         onSelectUserTab={(tab) => selectAdminContent('users', tab)}
         {...adminUsers}
@@ -73,6 +74,10 @@ export default function AdminPage() {
         users={adminUsers.users}
         stats={adminUsers.stats}
         loadingList={adminUsers.loadingList}
+        sessionSummary={adminUsers.sessionSummary}
+        loadingSessionSummary={adminUsers.loadingSessionSummary}
+        sessionSummaryError={adminUsers.sessionSummaryError}
+        onRefreshSessionSummary={adminUsers.refreshSessionSummary}
         error={adminUsers.error}
         onRefresh={adminUsers.refreshUsers}
         onNavigate={navigateFromOverview}

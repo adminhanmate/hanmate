@@ -283,13 +283,11 @@ public class AuthController {
         Map<String, Object> session;
         try {
             session = databaseWorkerClient.createSession(
-                    userId, deviceInfo(servletRequest), refreshHash, expiresAt);
+                    userId, deviceInfo(servletRequest), clientIpAddress(servletRequest), "LOCAL",
+                    refreshHash, expiresAt);
         } catch (RestClientResponseException exception) {
             if (exception.getStatusCode().value() == 409) {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
-                        "success", false,
-                        "code", "MAX_ACTIVE_SESSIONS",
-                        "message", "Tài khoản đã đạt giới hạn 3 thiết bị. Vui lòng đăng xuất một thiết bị trước."));
+                return sessionConflict(exception);
             }
             throw exception;
         }
@@ -444,14 +442,12 @@ public class AuthController {
         Map<String, Object> session;
         try {
             session = databaseWorkerClient.createSession(
-                    userId, deviceInfo(servletRequest), sha256(refreshToken),
+                    userId, deviceInfo(servletRequest), clientIpAddress(servletRequest), "GOOGLE",
+                    sha256(refreshToken),
                     Instant.now().plus(REFRESH_TTL).toString());
         } catch (RestClientResponseException exception) {
             if (exception.getStatusCode().value() == 409) {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
-                        "success", false,
-                        "code", "MAX_ACTIVE_SESSIONS",
-                        "message", "Tài khoản đã đạt giới hạn 3 thiết bị. Vui lòng đăng xuất một thiết bị trước."));
+                return sessionConflict(exception);
             }
             throw exception;
         }
@@ -566,7 +562,9 @@ public class AuthController {
         if (!isTrustedBrowserRequest(request)) {
             return forbiddenOrigin();
         }
-        return ResponseEntity.ok(databaseWorkerClient.listSessions(authentication.getName()));
+        Object currentSessionId = request.getAttribute("hanmate.sessionId");
+        return ResponseEntity.ok(databaseWorkerClient.listSessions(
+                authentication.getName(), currentSessionId instanceof String id ? id : null));
     }
 
     @DeleteMapping("/sessions/{sessionId}")
@@ -653,6 +651,29 @@ public class AuthController {
             return "Unknown device";
         }
         return agent.substring(0, Math.min(agent.length(), 255));
+    }
+
+    private static String clientIpAddress(HttpServletRequest request) {
+        String value = request.getHeader("X-Real-IP");
+        if (value == null || value.isBlank()) {
+            value = request.getRemoteAddr();
+        }
+        value = value == null ? "" : value.trim();
+        return value.matches("(?i)^[0-9a-f:.]{1,45}$") ? value : null;
+    }
+
+    private static ResponseEntity<?> sessionConflict(RestClientResponseException exception) {
+        String workerMessage = exception.getResponseBodyAsString();
+        if (workerMessage.contains("EXAM_IN_PROGRESS")) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                    "success", false,
+                    "code", "EXAM_IN_PROGRESS",
+                    "message", "Tài khoản đang làm bài thi trên thiết bị khác. Hãy nộp bài hoặc liên hệ giảng viên để kết thúc bài thi."));
+        }
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                "success", false,
+                "code", "MAX_ACTIVE_SESSIONS",
+                "message", "Tài khoản đã đạt giới hạn 3 thiết bị. Vui lòng đăng xuất một thiết bị trước."));
     }
 
     private static Map<String, Object> publicUser(

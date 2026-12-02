@@ -131,6 +131,10 @@ public class DatabaseWorkerClient {
         return mapList(response.get("users"));
     }
 
+    public Map<String, Object> getAdminSessionSummary() {
+        return get("/api/v1/internal/admin/session-summary");
+    }
+
     public List<Map<String, Object>> listTeacherStudents(String keyword) {
         return listAdminUsers("USER", keyword).stream()
                 .map(user -> {
@@ -252,9 +256,21 @@ public class DatabaseWorkerClient {
                 courseId, lessonId, all, ownerId == null ? "" : ownerId);
     }
 
-    public Map<String, Object> createSession(String userId, String deviceInfo, String tokenHash, String expiresAt) {
-        return post("/api/v1/internal/sessions", Map.of("userId", userId, "deviceInfo", deviceInfo == null ? "" : deviceInfo,
-                "tokenHash", tokenHash, "expiresAt", expiresAt));
+    public Map<String, Object> createSession(
+            String userId,
+            String deviceInfo,
+            String ipAddress,
+            String loginProvider,
+            String tokenHash,
+            String expiresAt) {
+        Map<String, Object> body = new java.util.HashMap<>();
+        body.put("userId", userId);
+        body.put("deviceInfo", deviceInfo == null ? "" : deviceInfo);
+        body.put("ipAddress", ipAddress);
+        body.put("loginProvider", loginProvider);
+        body.put("tokenHash", tokenHash);
+        body.put("expiresAt", expiresAt);
+        return post("/api/v1/internal/sessions", body);
     }
 
     public Map<String, Object> rotateRefreshToken(String oldTokenHash, String newTokenHash, String expiresAt) {
@@ -277,11 +293,70 @@ public class DatabaseWorkerClient {
     }
 
     public Map<String, Object> listSessions(String userId) {
-        return restClient.get().uri("/api/v1/internal/users/{userId}/sessions", userId).retrieve().body(MAP_TYPE);
+        return fetchSessions(userId, false);
+    }
+
+    public Map<String, Object> listSessions(String userId, String currentSessionId) {
+        return mapSessions(listSessions(userId), currentSessionId);
+    }
+
+    public Map<String, Object> listStudentSessions(String userId) {
+        return mapSessions(fetchSessions(userId, true), null);
+    }
+
+    private Map<String, Object> fetchSessions(String userId, boolean studentOnly) {
+        return restClient.get()
+                .uri("/api/v1/internal/users/{userId}/sessions?studentOnly={studentOnly}", userId, studentOnly)
+                .retrieve().body(MAP_TYPE);
+    }
+
+    private static Map<String, Object> mapSessions(Map<String, Object> response, String currentSessionId) {
+        List<Map<String, Object>> sessions = mapList(response.get("sessions")).stream()
+                .map(session -> {
+                    Map<String, Object> mapped = new java.util.HashMap<>();
+                    mapped.put("id", session.get("id"));
+                    mapped.put("deviceInfo", session.get("device_info"));
+                    mapped.put("ipAddress", session.get("ip_address"));
+                    mapped.put("loginProvider", session.get("login_provider"));
+                    mapped.put("loginAt", session.get("created_at"));
+                    mapped.put("lastActiveAt", session.get("last_used_at"));
+                    mapped.put("expiresAt", session.get("expires_at"));
+                    mapped.put("revoked", session.get("revoked_at") != null);
+                    mapped.put("active", numberValue(session.get("active")) != 0);
+                    mapped.put("revokedAt", session.get("revoked_at"));
+                    mapped.put("revokeReason", session.get("revoke_reason"));
+                    mapped.put("current", currentSessionId != null && currentSessionId.equals(session.get("id")));
+                    mapped.put("examInProgress", numberValue(session.get("exam_in_progress")) != 0);
+                    return mapped;
+                })
+                .toList();
+        return Map.of("success", true, "sessions", sessions);
     }
 
     public void revokeSession(String userId, String sessionId) {
         restClient.post().uri("/api/v1/internal/users/{userId}/sessions/{sessionId}/revoke", userId, sessionId).retrieve().toBodilessEntity();
+    }
+
+    public void revokeStudentSession(String userId, String sessionId) {
+        restClient.post().uri(
+                "/api/v1/internal/users/{userId}/sessions/{sessionId}/revoke?studentOnly=true",
+                userId,
+                sessionId).retrieve().toBodilessEntity();
+    }
+
+    public Map<String, Object> startExamAttempt(String userId, String sessionId, String attemptId) {
+        return post("/api/v1/internal/exams/start",
+                Map.of("userId", userId, "sessionId", sessionId, "attemptId", attemptId));
+    }
+
+    public void submitExamAttempt(String userId, String sessionId, String attemptId, double score) {
+        post("/api/v1/internal/exams/{attemptId}/submit",
+                Map.of("userId", userId, "sessionId", sessionId, "score", score), attemptId);
+    }
+
+    public Map<String, Object> endExamAttempt(String userId, String endedBy) {
+        return post("/api/v1/internal/users/{userId}/exam/end",
+                Map.of("endedBy", endedBy), userId);
     }
 
     private Map<String, Object> get(String path, Object... uriVariables) {
@@ -325,5 +400,9 @@ public class DatabaseWorkerClient {
             throw new IllegalStateException("Database Worker returned an invalid list");
         }
         return list.stream().map(DatabaseWorkerClient::mapValue).toList();
+    }
+
+    private static int numberValue(Object value) {
+        return value instanceof Number number ? number.intValue() : 0;
     }
 }

@@ -9,6 +9,10 @@ export function getAllUsersApi(accessToken, filters = {}) {
   return authFetch(`/admin/users${query ? `?${query}` : ''}`, accessToken);
 }
 
+export function getAdminSessionSummaryApi(accessToken) {
+  return authFetch('/admin/users/session-summary', accessToken);
+}
+
 export function updateUserRoleApi(accessToken, userId, role) {
   return authFetch(`/admin/users/${userId}/role`, accessToken, {
     method: 'PUT',

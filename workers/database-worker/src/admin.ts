@@ -163,7 +163,19 @@ export async function handleAdminRoutes(
             WHERE s.user_id = u.id
               AND s.revoked_at IS NULL
               AND julianday(s.expires_at) > julianday('now')
-          ) AS lastSeenAt
+          ) AS lastSeenAt,
+          (
+            SELECT COUNT(*)
+            FROM user_sessions s
+            WHERE s.user_id = u.id
+              AND s.revoked_at IS NULL
+              AND julianday(s.expires_at) > julianday('now')
+          ) AS activeSessionCount,
+          CASE WHEN EXISTS (
+            SELECT 1
+            FROM exam_attempts ea
+            WHERE ea.user_id = u.id AND ea.ended_at IS NULL
+          ) THEN 1 ELSE 0 END AS examInProgress
         FROM users u
         WHERE ${conditions.join(" AND ")}
         ORDER BY u.created_at DESC

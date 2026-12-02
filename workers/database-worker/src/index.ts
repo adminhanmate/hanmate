@@ -779,8 +779,14 @@ export default {
       const tokenHash = body.tokenHash;
       const expiresAt = body.expiresAt;
       const deviceInfo = typeof body.deviceInfo === "string" ? body.deviceInfo.trim().slice(0, 255) : null;
+      const ipAddress = typeof body.ipAddress === "string" && /^[0-9a-fA-F:.]{1,45}$/.test(body.ipAddress)
+        ? body.ipAddress
+        : null;
+      const loginProvider = body.loginProvider === "GOOGLE" || body.loginProvider === "LOCAL"
+        ? body.loginProvider
+        : null;
 
-      if (!isValidId(userId) || !isValidTokenHash(tokenHash) || !isValidExpiry(expiresAt)) {
+      if (!isValidId(userId) || !isValidTokenHash(tokenHash) || !isValidExpiry(expiresAt) || !loginProvider) {
         return json({ success: false, message: "Invalid session data" }, 400);
       }
 
@@ -792,9 +798,9 @@ export default {
         const refreshTokenId = crypto.randomUUID();
         await env.DB.batch([
           env.DB.prepare(`
-            INSERT INTO user_sessions (id, user_id, device_info, expires_at)
-            VALUES (?, ?, ?, ?)
-          `).bind(sessionId, userId, deviceInfo, expiresAt),
+            INSERT INTO user_sessions (id, user_id, device_info, ip_address, login_provider, expires_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+          `).bind(sessionId, userId, deviceInfo, ipAddress, loginProvider, expiresAt),
           env.DB.prepare(`
             INSERT INTO refresh_tokens (id, session_id, token_hash, expires_at)
             VALUES (?, ?, ?, ?)
@@ -806,6 +812,9 @@ export default {
         const message = error instanceof Error ? error.message : "";
         if (message.includes("MAX_ACTIVE_SESSIONS")) {
           return json({ success: false, code: "MAX_ACTIVE_SESSIONS", message: "Maximum 3 active devices allowed" }, 409);
+        }
+        if (message.includes("EXAM_IN_PROGRESS")) {
+          return json({ success: false, code: "EXAM_IN_PROGRESS", message: "Login is blocked while an exam attempt is active" }, 409);
         }
         if (/UNIQUE constraint failed/i.test(message)) {
           return json({ success: false, message: "Refresh token already exists" }, 409);
@@ -1055,6 +1064,200 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/v1/internal/exams/start" && request.method === "POST") {
+      const body = await readJsonObject(request);
+      if (!body || !isValidId(body.userId) || !isValidId(body.sessionId) || !isValidId(body.attemptId)) {
+        return json({ success: false, message: "Invalid exam start request" }, 400);
+      }
+
+      try {
+        const user = await getSessionUser(env, body.userId);
+        if (!user || !Array.isArray(user.roles) || !user.roles.includes("STUDENT")) {
+          return json({ success: false, code: "EXAM_ACCESS_DENIED", message: "Student exam access is required" }, 403);
+        }
+        if (Number(user.examLocked ?? 0) !== 0) {
+          return json({ success: false, code: "EXAM_ACCESS_LOCKED", message: "Exam access is locked" }, 403);
+        }
+
+        const validSession = await env.DB.prepare(`
+          SELECT id
+          FROM user_sessions
+          WHERE id = ? AND user_id = ? AND revoked_at IS NULL
+            AND julianday(expires_at) > julianday('now')
+        `).bind(body.sessionId, body.userId).first<{ id: string }>();
+        if (!validSession) {
+          return json({ success: false, code: "SESSION_INVALID", message: "Login session is no longer active" }, 401);
+        }
+
+        const activeAttempt = await env.DB.prepare(`
+          SELECT id, session_id, started_at
+          FROM exam_attempts
+          WHERE user_id = ? AND ended_at IS NULL
+          LIMIT 1
+        `).bind(body.userId).first<{ id: string; session_id: string; started_at: string }>();
+        if (activeAttempt) {
+          if (activeAttempt.session_id !== body.sessionId) {
+            return json({ success: false, code: "EXAM_IN_PROGRESS", message: "An exam is active on another device" }, 409);
+          }
+          return json({ success: true, attemptId: activeAttempt.id, startedAt: activeAttempt.started_at, resumed: true });
+        }
+
+        const activeSessions = await env.DB.prepare(`
+          SELECT COUNT(*) AS count
+          FROM user_sessions
+          WHERE user_id = ? AND revoked_at IS NULL
+            AND julianday(expires_at) > julianday('now')
+        `).bind(body.userId).first<{ count: number }>();
+        if (Number(activeSessions?.count ?? 0) !== 1) {
+          return json({ success: false, code: "MULTIPLE_ACTIVE_SESSIONS", message: "Only one active device is allowed to start the exam" }, 409);
+        }
+
+        try {
+          await env.DB.batch([
+            env.DB.prepare(`
+              INSERT INTO exam_attempts (id, user_id, session_id)
+              SELECT ?, ?, ?
+              WHERE EXISTS (
+                SELECT 1 FROM user_sessions
+                WHERE id = ? AND user_id = ? AND revoked_at IS NULL
+                  AND julianday(expires_at) > julianday('now')
+              )
+              AND (
+                SELECT COUNT(*) FROM user_sessions
+                WHERE user_id = ? AND revoked_at IS NULL
+                  AND julianday(expires_at) > julianday('now')
+              ) = 1
+              ON CONFLICT DO NOTHING
+            `).bind(body.attemptId, body.userId, body.sessionId, body.sessionId, body.userId, body.userId),
+          ]);
+        } catch (error) {
+          const message = error instanceof Error ? error.message : "";
+          if (!/UNIQUE constraint failed/i.test(message)) throw error;
+        }
+
+        const createdAttempt = await env.DB.prepare(`
+          SELECT id, session_id, started_at
+          FROM exam_attempts
+          WHERE user_id = ? AND ended_at IS NULL
+          LIMIT 1
+        `).bind(body.userId).first<{ id: string; session_id: string; started_at: string }>();
+        if (!createdAttempt) {
+          return json({ success: false, code: "MULTIPLE_ACTIVE_SESSIONS", message: "Only one active device is allowed to start the exam" }, 409);
+        }
+        if (createdAttempt.session_id !== body.sessionId) {
+          return json({ success: false, code: "EXAM_IN_PROGRESS", message: "An exam is active on another device" }, 409);
+        }
+        return json({
+          success: true,
+          attemptId: createdAttempt.id,
+          startedAt: createdAttempt.started_at,
+          resumed: createdAttempt.id !== body.attemptId,
+        });
+      } catch (error) {
+        console.error("Unable to start exam attempt", error);
+        return json({ success: false, message: "Unable to start exam attempt" }, 500);
+      }
+    }
+
+    const examSubmitMatch = url.pathname.match(/^\/api\/v1\/internal\/exams\/([^/]+)\/submit$/);
+    if (examSubmitMatch && request.method === "POST") {
+      let attemptId: string;
+      try { attemptId = decodeURIComponent(examSubmitMatch[1]); }
+      catch { return json({ success: false, message: "Invalid attempt ID" }, 400); }
+      const body = await readJsonObject(request);
+      if (!body || !isValidId(attemptId) || !isValidId(body.userId) || !isValidId(body.sessionId)
+        || typeof body.score !== "number" || !Number.isFinite(body.score) || body.score < 0 || body.score > 10) {
+        return json({ success: false, message: "Invalid exam submission" }, 400);
+      }
+      try {
+        const result = await env.DB.prepare(`
+          UPDATE exam_attempts
+          SET ended_at = CURRENT_TIMESTAMP, end_reason = 'SUBMITTED', score = ?
+          WHERE id = ? AND user_id = ? AND session_id = ? AND ended_at IS NULL
+            AND EXISTS (
+              SELECT 1
+              FROM user_sessions s
+              INNER JOIN users u ON u.id = s.user_id
+              WHERE s.id = exam_attempts.session_id
+                AND s.user_id = exam_attempts.user_id
+                AND s.revoked_at IS NULL
+                AND julianday(s.expires_at) > julianday('now')
+                AND u.status = 'ACTIVE'
+                AND u.deleted_at IS NULL
+            )
+        `).bind(body.score, attemptId, body.userId, body.sessionId).run();
+        if (Number(result.meta?.changes ?? 0) !== 1) {
+          return json({ success: false, code: "EXAM_ATTEMPT_INVALID", message: "Exam attempt is not active on this device" }, 409);
+        }
+        return json({ success: true });
+      } catch (error) {
+        console.error("Unable to submit exam attempt", error);
+        return json({ success: false, message: "Unable to submit exam attempt" }, 500);
+      }
+    }
+
+    const examEndMatch = url.pathname.match(/^\/api\/v1\/internal\/users\/([^/]+)\/exam\/end$/);
+    if (examEndMatch && request.method === "POST") {
+      let userId: string;
+      try { userId = decodeURIComponent(examEndMatch[1]); }
+      catch { return json({ success: false, message: "Invalid user ID" }, 400); }
+      const body = await readJsonObject(request);
+      if (!isValidId(userId) || !body || !isValidId(body.endedBy)) {
+        return json({ success: false, message: "Invalid exam end request" }, 400);
+      }
+      try {
+        const user = await getPublicUser(env, userId);
+        if (!user || !Array.isArray(user.roles) || !user.roles.includes("STUDENT")) {
+          return json({ success: false, message: "Student account was not found" }, 404);
+        }
+        const result = await env.DB.prepare(`
+          UPDATE exam_attempts
+          SET ended_at = CURRENT_TIMESTAMP, ended_by = ?, end_reason = 'TEACHER_ENDED'
+          WHERE user_id = ? AND ended_at IS NULL
+        `).bind(body.endedBy, userId).run();
+        return json({ success: true, ended: Number(result.meta?.changes ?? 0) === 1 });
+      } catch (error) {
+        console.error("Unable to end exam attempt", error);
+        return json({ success: false, message: "Unable to end exam attempt" }, 500);
+      }
+    }
+
+    if (url.pathname === "/api/v1/internal/admin/session-summary" && request.method === "GET") {
+      try {
+        const summary = await env.DB.prepare(`
+          SELECT
+            (
+              SELECT COUNT(*)
+              FROM user_sessions s
+              INNER JOIN users u ON u.id = s.user_id
+              INNER JOIN user_roles ur ON ur.user_id = u.id
+              INNER JOIN roles r ON r.id = ur.role_id
+              WHERE r.name = 'STUDENT'
+                AND u.status = 'ACTIVE'
+                AND u.deleted_at IS NULL
+                AND s.revoked_at IS NULL
+                AND julianday(s.expires_at) > julianday('now')
+            ) AS activeSessions,
+            (
+              SELECT COUNT(*)
+              FROM exam_attempts ea
+              INNER JOIN users u ON u.id = ea.user_id
+              INNER JOIN user_roles ur ON ur.user_id = u.id
+              INNER JOIN roles r ON r.id = ur.role_id
+              WHERE r.name = 'STUDENT'
+                AND u.status = 'ACTIVE'
+                AND u.deleted_at IS NULL
+                AND ea.ended_at IS NULL
+            ) AS activeExams
+        `).first<{ activeSessions: number; activeExams: number }>();
+        if (!summary) throw new Error("Session summary query returned no result");
+        return json({ success: true, ...summary });
+      } catch (error) {
+        console.error("Unable to load admin session summary", error);
+        return json({ success: false, message: "Unable to load session summary" }, 500);
+      }
+    }
+
     // List sessions for a user. Authorization/ownership is enforced by Spring Boot.
     const sessionsMatch = url.pathname.match(/^\/api\/v1\/internal\/users\/([^/]+)\/sessions$/);
     if (sessionsMatch && request.method === "GET") {
@@ -1063,11 +1266,23 @@ export default {
       catch { return json({ success: false, message: "Invalid user ID" }, 400); }
       if (!isValidId(userId)) return json({ success: false, message: "Invalid user ID" }, 400);
       try {
+        if (url.searchParams.get("studentOnly") === "true") {
+          const user = await getPublicUser(env, userId);
+          if (!user || !Array.isArray(user.roles) || !user.roles.includes("STUDENT")) {
+            return json({ success: false, message: "Student account was not found" }, 404);
+          }
+        }
         const result = await env.DB.prepare(`
-          SELECT id, device_info, created_at, last_used_at, expires_at, revoked_at, revoke_reason
-          FROM user_sessions
-          WHERE user_id = ?
-          ORDER BY created_at DESC
+          SELECT s.id, s.device_info, s.ip_address, s.login_provider,
+            s.created_at, s.last_used_at, s.expires_at, s.revoked_at, s.revoke_reason,
+            CASE WHEN s.revoked_at IS NULL
+              AND julianday(s.expires_at) > julianday('now') THEN 1 ELSE 0 END AS active,
+            CASE WHEN ea.id IS NULL THEN 0 ELSE 1 END AS exam_in_progress
+          FROM user_sessions s
+          LEFT JOIN exam_attempts ea
+            ON ea.user_id = s.user_id AND ea.session_id = s.id AND ea.ended_at IS NULL
+          WHERE s.user_id = ?
+          ORDER BY s.created_at DESC
           LIMIT 50
         `).bind(userId).all<Record<string, unknown>>();
         return json({ success: true, sessions: result.results });
@@ -1091,6 +1306,12 @@ export default {
         return json({ success: false, message: "Invalid identifier" }, 400);
       }
       try {
+        if (url.searchParams.get("studentOnly") === "true") {
+          const user = await getPublicUser(env, userId);
+          if (!user || !Array.isArray(user.roles) || !user.roles.includes("STUDENT")) {
+            return json({ success: false, message: "Student account was not found" }, 404);
+          }
+        }
         const row = await env.DB.prepare(`
           SELECT id FROM user_sessions WHERE id = ? AND user_id = ? LIMIT 1
         `).bind(sessionId, userId).first<{ id: string }>();

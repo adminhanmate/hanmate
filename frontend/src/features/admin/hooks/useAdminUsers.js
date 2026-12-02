@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   deleteUserApi,
+  getAdminSessionSummaryApi,
   getAllUsersApi,
   setUserExamLockApi,
   setUserStatusApi,
@@ -61,6 +62,9 @@ export default function useAdminUsers({
   const [users, setUsers] = useState([]);
   const [error, setError] = useState('');
   const [loadingList, setLoadingList] = useState(true);
+  const [sessionSummary, setSessionSummary] = useState(null);
+  const [loadingSessionSummary, setLoadingSessionSummary] = useState(true);
+  const [sessionSummaryError, setSessionSummaryError] = useState('');
   const [keyword, setKeyword] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
 
@@ -88,10 +92,35 @@ export default function useAdminUsers({
     });
   }, [loadUsers, roleFilter, keyword]);
 
+  const loadSessionSummary = useCallback(async ({ silent = false } = {}) => {
+    if (!accessToken) return;
+    if (!silent) setLoadingSessionSummary(true);
+    setSessionSummaryError('');
+
+    try {
+      setSessionSummary(await getAdminSessionSummaryApi(accessToken));
+    } catch (err) {
+      setSessionSummary(null);
+      setSessionSummaryError(err?.message || t('dashboard.admin.sessionSummaryLoadFailed'));
+    } finally {
+      if (!silent) setLoadingSessionSummary(false);
+    }
+  }, [accessToken, t]);
+
+  const refreshSessionSummary = useCallback(
+    () => loadSessionSummary(),
+    [loadSessionSummary]
+  );
+
   useEffect(() => {
     if (!accessToken || activeSection !== 'overview') return;
     loadUsers({});
   }, [accessToken, activeSection, loadUsers]);
+
+  useEffect(() => {
+    if (!accessToken || activeSection !== 'overview') return;
+    loadSessionSummary();
+  }, [accessToken, activeSection, loadSessionSummary]);
 
   useEffect(() => {
     if (!accessToken || activeSection !== 'users') return;
@@ -120,6 +149,18 @@ export default function useAdminUsers({
 
     return () => clearInterval(timer);
   }, [accessToken, activeSection, keyword, roleFilter, loadUsers]);
+
+  useEffect(() => {
+    if (!accessToken || activeSection !== 'overview') return;
+
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadSessionSummary({ silent: true });
+      }
+    }, 60 * 1000);
+
+    return () => clearInterval(timer);
+  }, [accessToken, activeSection, loadSessionSummary]);
 
   const filteredUsers = useMemo(() => {
     if (activeSection !== 'users') return users;
@@ -229,6 +270,10 @@ export default function useAdminUsers({
     users,
     filteredUsers,
     stats,
+    sessionSummary,
+    loadingSessionSummary,
+    sessionSummaryError,
+    refreshSessionSummary,
     error,
     loadingList,
     keyword,

@@ -3,12 +3,19 @@ import { useTranslation } from 'react-i18next';
 import DashboardShell from '../../layouts/DashboardShell';
 import { USER_DASHBOARD_NAV } from '../../components/dashboard/dashboard.config';
 import UserDashboardContent from '../../features/dashboard/user/UserDashboardContent';
+import { useAuth } from '../../features/auth/AuthContext';
 import './UserPage.css';
 
 export default function UserPage() {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = searchParams.get('tab') === 'exam' ? 'exam' : 'lessons';
+  const requestedTab = searchParams.get('tab');
+  const activeTab = requestedTab === 'exam'
+    ? 'exam'
+    : requestedTab === 'ai' && user?.role === 'USER'
+      ? 'ai'
+      : 'lessons';
 
   function selectTab(tab) {
     setSearchParams((current) => {
@@ -19,12 +26,15 @@ export default function UserPage() {
     });
   }
 
-  const navItems = USER_DASHBOARD_NAV.map((item) => ({
-    ...item,
-    label: t(item.labelKey),
-    active: activeTab === item.key,
-    onClick: () => selectTab(item.key),
-  }));
+  const navItems = USER_DASHBOARD_NAV
+    .filter((item) => item.key !== 'ai' || user?.role === 'USER')
+    .map((item) => ({
+      ...item,
+      label: t(item.labelKey),
+      status: item.statusKey ? t(item.statusKey) : undefined,
+      active: activeTab === item.key,
+      onClick: () => selectTab(item.key),
+    }));
 
   return (
     <div className="user-page">

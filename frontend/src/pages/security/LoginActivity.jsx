@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { loginSessionsApi, revokeLoginSessionApi, revokeOtherLoginSessionsApi } from '../../features/auth/auth.api';
+import {
+  endManagedStudentExamApi,
+  loginSessionsApi,
+  managedStudentSessionsApi,
+  revokeLoginSessionApi,
+  revokeManagedStudentSessionApi,
+  revokeOtherLoginSessionsApi,
+} from '../../features/auth/auth.api';
 import DataLoader from '../../components/common/DataLoader';
 import './LoginActivity.css';
 
@@ -11,13 +18,42 @@ function formatDateTime(value, language) {
 }
 
 function deviceIcon(deviceName = '') {
-  const value = deviceName.toLowerCase();
+  const value = String(deviceName || '').toLowerCase();
   if (value.includes('iphone') || value.includes('ipad') || value.includes('android')) return '📱';
   if (value.includes('mac')) return '💻';
   return '🖥️';
 }
 
-export default function LoginActivity({ accessToken, onCurrentSessionRevoked }) {
+function browserName(userAgent = '') {
+  if (/Edg\//i.test(userAgent)) return 'Microsoft Edge';
+  if (/OPR\//i.test(userAgent)) return 'Opera';
+  if (/Firefox\//i.test(userAgent)) return 'Firefox';
+  if (/Chrome\//i.test(userAgent)) return 'Chrome';
+  if (/Safari\//i.test(userAgent)) return 'Safari';
+  return '';
+}
+
+function operatingSystem(userAgent = '') {
+  if (/Windows NT/i.test(userAgent)) return 'Windows';
+  if (/Android/i.test(userAgent)) return 'Android';
+  if (/(iPhone|iPad|iPod)/i.test(userAgent)) return 'iOS';
+  if (/(Macintosh|Mac OS X)/i.test(userAgent)) return 'macOS';
+  if (/Linux/i.test(userAgent)) return 'Linux';
+  return '';
+}
+
+function deviceName(session, unknownLabel) {
+  const os = operatingSystem(session.deviceInfo);
+  const browser = browserName(session.deviceInfo);
+  return [os, browser].filter(Boolean).join(' · ') || unknownLabel;
+}
+
+export default function LoginActivity({
+  accessToken,
+  onCurrentSessionRevoked,
+  targetUser,
+  viewerRole,
+}) {
   const { t, i18n } = useTranslation();
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -25,20 +61,39 @@ export default function LoginActivity({ accessToken, onCurrentSessionRevoked }) 
   const [revokingOthers, setRevokingOthers] = useState(false);
   const [error, setError] = useState('');
 
+  const fetchSessions = useCallback(() => {
+    if (!accessToken) return Promise.resolve([]);
+    return targetUser
+        ? managedStudentSessionsApi(accessToken, targetUser.id, viewerRole)
+        : loginSessionsApi(accessToken);
+  }, [accessToken, targetUser, viewerRole]);
+
   const loadSessions = useCallback(async () => {
-    if (!accessToken) return;
     setLoading(true);
     setError('');
     try {
-      setSessions(await loginSessionsApi(accessToken));
+      setSessions(await fetchSessions());
     } catch (err) {
       setError(err.message || t('security.loginHistoryLoadFailed'));
     } finally {
       setLoading(false);
     }
-  }, [accessToken, t]);
+  }, [fetchSessions, t]);
 
-  useEffect(() => { loadSessions(); }, [loadSessions]);
+  useEffect(() => {
+    let active = true;
+    async function loadInitialSessions() {
+      try {
+        setSessions(await fetchSessions());
+      } catch (err) {
+        if (active) setError(err.message || t('security.loginHistoryLoadFailed'));
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    loadInitialSessions();
+    return () => { active = false; };
+  }, [fetchSessions, t]);
 
   async function handleRevoke(session) {
     const confirmed = window.confirm(
@@ -49,7 +104,9 @@ export default function LoginActivity({ accessToken, onCurrentSessionRevoked }) 
     setWorkingId(session.id);
     setError('');
     try {
-      const result = await revokeLoginSessionApi(accessToken, session.id);
+      const result = targetUser
+        ? await revokeManagedStudentSessionApi(accessToken, targetUser.id, session.id, viewerRole)
+        : await revokeLoginSessionApi(accessToken, session.id);
       if (result?.current) {
         onCurrentSessionRevoked?.();
         return;
@@ -59,6 +116,20 @@ export default function LoginActivity({ accessToken, onCurrentSessionRevoked }) 
       setError(err.message || t('security.revokeSessionFailed'));
     } finally {
       setWorkingId(null);
+    }
+  }
+
+  async function handleEndExam() {
+    if (!targetUser || !window.confirm(t('security.endExamConfirm'))) return;
+    setError('');
+    setRevokingOthers(true);
+    try {
+      await endManagedStudentExamApi(accessToken, targetUser.id, viewerRole);
+      await loadSessions();
+    } catch (err) {
+      setError(err.message || t('security.endExamFailed'));
+    } finally {
+      setRevokingOthers(false);
     }
   }
 
@@ -82,12 +153,25 @@ export default function LoginActivity({ accessToken, onCurrentSessionRevoked }) 
     <div className="login-activity">
       <div className="login-activity-toolbar">
         <div>
-          <h3>{t('security.loginHistoryTitle')}</h3>
-          <p>{t('security.loginHistoryDescription')}</p>
+          <h3>{targetUser
+            ? t('security.studentSessionsTitle', { name: targetUser.fullName })
+            : t('security.loginHistoryTitle')}</h3>
+          <p>{targetUser
+            ? t('security.studentSessionsDescription')
+            : t('security.loginHistoryDescription')}</p>
+          <p className="login-activity-notice">{t('security.macAddressUnavailable')}</p>
         </div>
-        <button type="button" className="login-activity-revoke-all" onClick={handleRevokeOthers} disabled={loading || revokingOthers}>
-          {revokingOthers ? t('security.processing') : t('security.revokeOthers')}
-        </button>
+        {targetUser ? (
+          sessions.some((session) => session.examInProgress) && (
+            <button type="button" className="login-activity-end-exam" onClick={handleEndExam} disabled={loading || revokingOthers}>
+              {revokingOthers ? t('security.processing') : t('security.endExam')}
+            </button>
+          )
+        ) : (
+          <button type="button" className="login-activity-revoke-all" onClick={handleRevokeOthers} disabled={loading || revokingOthers}>
+            {revokingOthers ? t('security.processing') : t('security.revokeOthers')}
+          </button>
+        )}
       </div>
 
       {error && <div className="login-activity-error">{error}</div>}
@@ -100,25 +184,31 @@ export default function LoginActivity({ accessToken, onCurrentSessionRevoked }) 
         <div className="login-session-list">
           {sessions.map((session) => (
             <article className={`login-session ${session.current ? 'is-current' : ''} ${session.revoked ? 'is-revoked' : ''}`} key={session.id}>
-              <div className="login-session-icon">{deviceIcon(session.deviceName)}</div>
+              <div className="login-session-icon">{deviceIcon(session.deviceInfo)}</div>
               <div className="login-session-main">
                 <div className="login-session-heading">
                   <div>
-                    <strong>{session.deviceName || t('security.unknownDevice')}</strong>
+                    <strong>{deviceName(session, t('security.unknownDevice'))}</strong>
                     {session.current && <span className="login-session-current">{t('security.currentDevice')}</span>}
                     {session.revoked && <span className="login-session-revoked">{t('security.revoked')}</span>}
+                    {!session.active && !session.revoked && <span className="login-session-revoked">{t('security.expired')}</span>}
+                    {session.examInProgress && <span className="login-session-exam">{t('security.examInProgress')}</span>}
                   </div>
-                  {!session.revoked && (
+                  {session.active && (!session.current || targetUser) && (
                     <button type="button" className="login-session-revoke" onClick={() => handleRevoke(session)} disabled={workingId === session.id}>
                       {workingId === session.id ? t('security.processing') : t('security.signOutDevice')}
                     </button>
                   )}
                 </div>
                 <div className="login-session-details">
-                  <span>🌐 {session.browser}</span>
-                  <span>⚙️ {session.operatingSystem}</span>
+                  <span>🌐 {session.browser || browserName(session.deviceInfo) || t('security.unknownDevice')}</span>
+                  <span>⚙️ {session.operatingSystem || operatingSystem(session.deviceInfo) || t('security.unknownDevice')}</span>
                   <span>📍 {session.ipAddress || '—'}</span>
-                  <span>🔑 {session.loginProvider === 'GOOGLE' ? 'Google' : t('security.emailPassword')}</span>
+                  <span>🔑 {session.loginProvider === 'GOOGLE'
+                    ? 'Google'
+                    : session.loginProvider === 'LOCAL'
+                      ? t('security.emailPassword')
+                      : t('security.unknownProvider')}</span>
                 </div>
                 <div className="login-session-times">
                   <span>{t('security.loginAt')}: {formatDateTime(session.loginAt, i18n.language)}</span>

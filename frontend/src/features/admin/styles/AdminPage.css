@@ -306,6 +306,90 @@
   opacity: .4;
 }
 
+.admin-session-summary {
+  margin-bottom: 20px;
+}
+
+.admin-session-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px 20px 20px;
+}
+
+.admin-session-summary-card {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+
+.admin-session-summary-card:hover {
+  background: rgba(127, 127, 127, .05);
+  transform: translateY(-1px);
+}
+
+.admin-session-summary-icon {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: rgba(127, 127, 127, .1);
+}
+
+.admin-session-summary-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-session-summary-copy small,
+.admin-session-summary-copy strong {
+  display: block;
+}
+
+.admin-session-summary-copy small {
+  font-size: 11px;
+  opacity: .62;
+}
+
+.admin-session-summary-copy strong {
+  margin-top: 3px;
+  font-size: 23px;
+}
+
+.admin-session-summary-card>b {
+  opacity: .4;
+}
+
+.admin-session-summary-error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 22px;
+  color: var(--danger, #c33);
+  font-size: 12px;
+}
+
+.admin-session-summary-error button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
 .admin-overview-grid {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
@@ -526,7 +610,7 @@
 .admin-users-table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 1060px;
+  min-width: 1180px;
 }
 
 .admin-users-table th {
@@ -778,6 +862,11 @@
 }
 
 @media (max-width: 520px) {
+  .admin-session-summary-grid {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+
   .admin-sub-sidebar {
     position: fixed;
     z-index: 40;
@@ -1131,7 +1220,7 @@
   }
 
   .admin-users-table {
-    min-width: 980px;
+    min-width: 1180px;
   }
 }
 
@@ -1247,7 +1336,7 @@
   }
 
   .admin-users-table {
-    min-width: 920px;
+    min-width: 1180px;
   }
 
   .admin-users-table th {

@@ -31,6 +31,20 @@ export default function ExamPage() {
     })();
   }, [accessToken]);
 
+  async function loadExam() {
+    setLoading(true);
+    setError('');
+    setExam(null);
+    try {
+      const data = await getExamApi(accessToken);
+      setExam(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   function selectAnswer(questionId, optionIndex) {
     setAnswers((prev) => ({ ...prev, [questionId]: optionIndex }));
   }
@@ -40,7 +54,7 @@ export default function ExamPage() {
     setError('');
     setSubmitting(true);
     try {
-      const data = await submitExamApi(accessToken, answers);
+      const data = await submitExamApi(accessToken, exam.attemptId, answers);
       setResult(data);
     } catch (err) {
       setError(err.message);
@@ -49,9 +63,10 @@ export default function ExamPage() {
     }
   }
 
-  function handleRetake() {
+  async function handleRetake() {
     setAnswers({});
     setResult(null);
+    await loadExam();
   }
 
   const backPath = user?.role === 'TEACHER' ? '/teacher' : '/user';

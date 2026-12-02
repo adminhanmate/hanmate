@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight, BookOpen, ClipboardCheck, Layers } from 'lucide-react';
+import { ArrowUpRight, BookOpen, ClipboardCheck, Clock3, Layers, Sparkles } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { getCoursesApi } from '../../courses/courses.api';
 import DataLoader from '../../../components/common/DataLoader';
@@ -35,9 +35,12 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
     })();
   }, [accessToken]);
 
-  const activeLabel = t(
-    activeTab === 'exam' ? 'dashboard.user.navExam' : 'dashboard.user.navLessons'
-  );
+  const activeLabelKey = activeTab === 'ai'
+    ? 'dashboard.user.navAI'
+    : activeTab === 'exam'
+      ? 'dashboard.user.navExam'
+      : 'dashboard.user.navLessons';
+  const activeLabel = t(activeLabelKey);
   const totalLessons = courses.reduce(
     (total, course) => total + (Number(course.lessonCount) || 0),
     0
@@ -180,6 +183,25 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
               <ArrowUpRight aria-hidden="true" size={17} />
             </Link>
           )}
+        </section>
+      )}
+
+      {activeTab === 'ai' && (
+        <section className="dashboard-card user-ai-panel" aria-labelledby="user-ai-title">
+          <span className="user-ai-icon"><Sparkles aria-hidden="true" size={25} /></span>
+          <div className="user-ai-content">
+            <span className="user-ai-status">
+              <Clock3 aria-hidden="true" size={15} />
+              {t('dashboard.user.aiStatus')}
+            </span>
+            <h3 id="user-ai-title">{t('dashboard.user.aiTitle')}</h3>
+            <p>{t('dashboard.user.aiDescription')}</p>
+            <ul className="user-ai-features">
+              <li>{t('dashboard.user.aiTextFeature')}</li>
+              <li>{t('dashboard.user.aiVoiceFeature')}</li>
+            </ul>
+            <p className="user-ai-note">{t('dashboard.user.aiNotice')}</p>
+          </div>
         </section>
       )}
     </>

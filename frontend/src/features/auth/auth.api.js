@@ -141,7 +141,8 @@ export async function loginSessionsApi(accessToken) {
   const res = await fetch(`${BASE_URL}/sessions`, {
     method: 'GET', headers: { Authorization: `Bearer ${accessToken}`, 'X-Requested-With': 'HanMate' }, credentials: 'include',
   });
-  return handleResponse(res);
+  const data = await handleResponse(res);
+  return data.sessions || [];
 }
 
 export async function revokeLoginSessionApi(accessToken, sessionId) {
@@ -156,5 +157,50 @@ export async function revokeOtherLoginSessionsApi(accessToken) {
     method: 'POST', headers: { Authorization: `Bearer ${accessToken}`, 'X-Requested-With': 'HanMate' }, credentials: 'include',
   });
   if (res.status === 204) return null;
+  return handleResponse(res);
+}
+
+export async function managedStudentSessionsApi(accessToken, userId, viewerRole) {
+  const basePath = viewerRole === 'ADMIN' ? '/admin/users' : '/teacher/students';
+  const res = await fetch(
+    `${import.meta.env.VITE_API_BASE_URL}${basePath}/${encodeURIComponent(userId)}/sessions`,
+    {
+      headers: { Authorization: `Bearer ${accessToken}`, 'X-Requested-With': 'HanMate' },
+      credentials: 'include',
+    },
+  );
+  const data = await handleResponse(res);
+  return data.sessions || [];
+}
+
+export async function revokeManagedStudentSessionApi(accessToken, userId, sessionId, viewerRole) {
+  const basePath = viewerRole === 'ADMIN' ? '/admin/users' : '/teacher/students';
+  const res = await fetch(
+    `${import.meta.env.VITE_API_BASE_URL}${basePath}/${encodeURIComponent(userId)}/sessions/${encodeURIComponent(sessionId)}`,
+    {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${accessToken}`, 'X-Requested-With': 'HanMate' },
+      credentials: 'include',
+    },
+  );
+  if (res.status === 204) return null;
+  return handleResponse(res);
+}
+
+export async function endManagedStudentExamApi(accessToken, userId, viewerRole) {
+  const basePath = viewerRole === 'ADMIN' ? '/admin/users' : '/teacher/students';
+  const res = await fetch(
+    `${import.meta.env.VITE_API_BASE_URL}${basePath}/${encodeURIComponent(userId)}/exam/end`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'X-Requested-With': 'HanMate',
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+      body: JSON.stringify({}),
+    },
+  );
   return handleResponse(res);
 }

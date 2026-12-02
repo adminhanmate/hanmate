@@ -285,7 +285,7 @@ class AuthControllerGoogleLoginTest {
         assertFalse(expiresAt.isBefore(beforeLogin.plus(Duration.ofMinutes(30))));
         assertFalse(expiresAt.isAfter(afterLogin.plus(Duration.ofMinutes(30))));
         verify(databaseWorkerClient, never()).createSession(
-                anyString(), anyString(), anyString(), anyString());
+                anyString(), anyString(), anyString(), anyString(), anyString(), anyString());
     }
 
     @Test
@@ -324,7 +324,8 @@ class AuthControllerGoogleLoginTest {
     }
 
     private void stubSuccessfulSession() throws Exception {
-        when(databaseWorkerClient.createSession(anyString(), anyString(), anyString(), anyString()))
+        when(databaseWorkerClient.createSession(
+                anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
                 .thenReturn(Map.of("sessionId", "session-id"));
         when(jwtService.generateToken(anyString(), anyString(), anyList(), anyString()))
                 .thenReturn("access-token");

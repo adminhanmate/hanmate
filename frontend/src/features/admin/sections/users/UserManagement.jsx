@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CircleDot, GraduationCap, LockKeyhole, RefreshCw, Search, UsersRound } from 'lucide-react';
 import {
@@ -6,6 +7,7 @@ import {
   isUserOnline,
 } from '../../hooks/useAdminUsers';
 import DataLoader from '../../../../components/common/DataLoader';
+import StudentSessionsDialog from '../../../../pages/security/StudentSessionsDialog';
 
 const AUTH_PROVIDERS = {
   LOCAL: 'authLocal',
@@ -17,6 +19,7 @@ const ROLES = ['USER', 'TEACHER', 'ADMIN'];
 
 export default function UserManagement({
   user,
+  accessToken,
   activeUserTab,
   onSelectUserTab,
   stats,
@@ -35,6 +38,7 @@ export default function UserManagement({
   handleToggleExamLock,
 }) {
   const { t, i18n } = useTranslation();
+  const [selectedStudent, setSelectedStudent] = useState(null);
 
   return (
     <section className="admin-users-section">
@@ -157,6 +161,8 @@ export default function UserManagement({
                   <th>{t('dashboard.admin.tableUser')}</th>
                   <th>{t('dashboard.admin.tableLogin')}</th>
                   <th>{t('dashboard.admin.tableStatus')}</th>
+                  <th>{t('dashboard.admin.tableActiveDevices')}</th>
+                  <th>{t('dashboard.admin.tableExamStatus')}</th>
                   <th>{t('dashboard.admin.tableRole')}</th>
                   <th>{t('dashboard.admin.tableLastLogin')}</th>
                   <th>{t('dashboard.admin.tableOffline')}</th>
@@ -237,6 +243,28 @@ export default function UserManagement({
                             ? t('dashboard.admin.activeStatus')
                             : t('dashboard.admin.lockedStatus')}
                         </span>
+                      </td>
+
+                      <td>
+                        <span className={`status-pill ${
+                          item.activeSessionCount > 0 ? 'enabled' : 'disabled'
+                        }`}>
+                          {t('dashboard.admin.activeDeviceCount', {
+                            count: item.activeSessionCount ?? 0,
+                          })}
+                        </span>
+                      </td>
+
+                      <td>
+                        {item.role === 'USER' ? (
+                          <span className={`status-pill ${
+                            item.examInProgress ? 'enabled' : 'disabled'
+                          }`}>
+                            {item.examInProgress
+                              ? t('security.examInProgress')
+                              : t('dashboard.admin.noActiveExam')}
+                          </span>
+                        ) : '—'}
                       </td>
 
                       <td>
@@ -333,6 +361,15 @@ export default function UserManagement({
                                 : t('dashboard.admin.lockExam')}
                             </button>
                           ) : null}
+                          {item.role === 'USER' && (
+                            <button
+                              type="button"
+                              className="table-action"
+                              onClick={() => setSelectedStudent(item)}
+                            >
+                              {t('security.viewDevices')}
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -343,6 +380,12 @@ export default function UserManagement({
           </div>
         )}
       </div>
+      <StudentSessionsDialog
+        student={selectedStudent}
+        accessToken={accessToken}
+        viewerRole="ADMIN"
+        onClose={() => setSelectedStudent(null)}
+      />
     </section>
   );
 }

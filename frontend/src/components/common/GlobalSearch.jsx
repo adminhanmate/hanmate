@@ -26,7 +26,6 @@ export default function GlobalSearch({ navItems = [] }) {
       common.push(
         { key: 'teacher', label: t('globalSearch.students'), description: t('globalSearch.studentsDescription'), icon: '🎓', to: '/teacher' },
         { key: 'teacher-learning', label: t('globalSearch.learning'), description: t('globalSearch.userCoursesDescription'), icon: '📚', to: '/user' },
-        { key: 'teacher-exam', label: t('globalSearch.exam'), description: t('globalSearch.examDescription'), icon: '📝', to: '/user/exam' },
         { key: 'courses', label: t('globalSearch.courses'), description: t('globalSearch.coursesDescription'), icon: '📖', to: '/courses/manage' },
         { key: 'materials', label: t('globalSearch.materials'), description: t('globalSearch.materialsDescription'), icon: '📁', to: '/courses/materials' },
       );

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -43,6 +44,11 @@ public class AdminUserController {
         }
         List<Map<String, Object>> users = databaseWorkerClient.listAdminUsers(role, keyword);
         return ResponseEntity.ok(users);
+    }
+
+    @GetMapping("/session-summary")
+    public ResponseEntity<?> sessionSummary() {
+        return ResponseEntity.ok(databaseWorkerClient.getAdminSessionSummary());
     }
 
     @PutMapping("/{userId}/role")
@@ -79,6 +85,26 @@ public class AdminUserController {
         }
         databaseWorkerClient.setAdminUserExamLock(userId, authentication.getName(), request.examLocked());
         return ResponseEntity.ok(Map.of("success", true));
+    }
+
+    @GetMapping("/{userId}/sessions")
+    public ResponseEntity<?> listSessions(@PathVariable String userId) {
+        return ResponseEntity.ok(databaseWorkerClient.listStudentSessions(userId));
+    }
+
+    @DeleteMapping("/{userId}/sessions/{sessionId}")
+    public ResponseEntity<Void> revokeSession(
+            @PathVariable String userId,
+            @PathVariable String sessionId) {
+        databaseWorkerClient.revokeStudentSession(userId, sessionId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{userId}/exam/end")
+    public ResponseEntity<?> endExam(
+            @PathVariable String userId,
+            Authentication authentication) {
+        return ResponseEntity.ok(databaseWorkerClient.endExamAttempt(userId, authentication.getName()));
     }
 
     @DeleteMapping("/{userId}")

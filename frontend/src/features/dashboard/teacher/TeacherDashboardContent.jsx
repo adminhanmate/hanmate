@@ -4,6 +4,7 @@ import { useAuth } from '../../auth/AuthContext';
 import { isRecentlyOnline, parsePresenceTimestamp } from '../../auth/presence';
 import { getStudentsApi } from '../../teaching/students/students.api';
 import DataLoader from '../../../components/common/DataLoader';
+import StudentSessionsDialog from '../../../pages/security/StudentSessionsDialog';
 
 function isStudentOnline(student) {
   return Boolean(student.enabled && isRecentlyOnline(student.lastSeenAt));
@@ -39,6 +40,7 @@ export default function TeacherDashboardContent() {
   const [error, setError] = useState('');
   const [loadingList, setLoadingList] = useState(true);
   const [keyword, setKeyword] = useState('');
+  const [selectedStudent, setSelectedStudent] = useState(null);
   const previousKeyword = useRef(keyword);
 
   const loadStudents = useCallback(async (searchKeyword, { silent = false } = {}) => {
@@ -116,6 +118,7 @@ export default function TeacherDashboardContent() {
                 <th>{t('dashboard.teacher.lastLogin')}</th>
                 <th>{t('dashboard.teacher.offlineFor')}</th>
                 <th>{t('dashboard.teacher.colStatus')}</th>
+                <th>{t('dashboard.teacher.colActions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -139,12 +142,27 @@ export default function TeacherDashboardContent() {
                         : t('dashboard.teacher.statusLocked')}
                     </span>
                   </td>
+                  <td>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => setSelectedStudent(student)}
+                    >
+                      {t('security.viewDevices')}
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
       </div>
+      <StudentSessionsDialog
+        student={selectedStudent}
+        accessToken={accessToken}
+        viewerRole={user.role}
+        onClose={() => setSelectedStudent(null)}
+      />
     </>
   );
 }

@@ -1,6 +1,12 @@
 export const USER_DASHBOARD_NAV = [
   { key: 'lessons', labelKey: 'dashboard.user.navLessons', icon: '📚' },
   { key: 'exam', labelKey: 'dashboard.user.navExam', icon: '📝' },
+  {
+    key: 'ai',
+    labelKey: 'dashboard.user.navAI',
+    statusKey: 'dashboard.user.aiStatus',
+    icon: '✨',
+  },
 ];
 
 export const TEACHER_DASHBOARD_NAV = [

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ClipboardList, MonitorSmartphone, RefreshCw } from 'lucide-react';
 import { isUserOnline } from '../../hooks/useAdminUsers';
 import DataLoader from '../../../../components/common/DataLoader';
 
@@ -8,6 +9,10 @@ export default function AdminOverview({
   users,
   stats,
   loadingList,
+  sessionSummary,
+  loadingSessionSummary,
+  sessionSummaryError,
+  onRefreshSessionSummary,
   error,
   onRefresh,
   onNavigate,
@@ -182,6 +187,67 @@ export default function AdminOverview({
           <em>→</em>
         </button>
       </div>
+
+      <section className="admin-panel admin-session-summary" aria-busy={loadingSessionSummary}>
+        <div className="admin-panel-heading">
+          <div>
+            <h2>{t('dashboard.admin.sessionSummaryTitle')}</h2>
+            <p>{t('dashboard.admin.sessionSummaryDescription')}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onRefreshSessionSummary}
+            disabled={loadingSessionSummary}
+            aria-label={t('dashboard.admin.refresh')}
+          >
+            <RefreshCw size={14} aria-hidden="true" />
+            {t('dashboard.admin.refresh')}
+          </button>
+        </div>
+
+        {sessionSummaryError ? (
+          <div className="admin-session-summary-error" role="alert">
+            <span>{sessionSummaryError}</span>
+            <button type="button" onClick={onRefreshSessionSummary}>
+              {t('dashboard.admin.tryAgain')}
+            </button>
+          </div>
+        ) : (
+          <div className="admin-session-summary-grid">
+            {[
+              {
+                key: 'activeSessions',
+                label: t('dashboard.admin.activeStudentSessions'),
+                value: sessionSummary?.activeSessions,
+                Icon: MonitorSmartphone,
+              },
+              {
+                key: 'activeExams',
+                label: t('dashboard.admin.activeStudentExams'),
+                value: sessionSummary?.activeExams,
+                Icon: ClipboardList,
+              },
+            ].map(({ key, label, value, Icon }) => (
+              <button
+                type="button"
+                className="admin-session-summary-card"
+                key={key}
+                onClick={() => onNavigate('users', 'user')}
+                aria-label={`${label}: ${loadingSessionSummary ? '—' : value ?? 0}`}
+              >
+                <span className="admin-session-summary-icon" aria-hidden="true">
+                  <Icon size={20} />
+                </span>
+                <span className="admin-session-summary-copy">
+                  <small>{label}</small>
+                  <strong>{loadingSessionSummary ? '—' : value ?? 0}</strong>
+                </span>
+                <b aria-hidden="true">→</b>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
 
       <div ref={chartMotionRef} className="admin-chart-grid chart-motion" aria-busy={loadingList}>
         <section className="admin-panel admin-chart-panel">

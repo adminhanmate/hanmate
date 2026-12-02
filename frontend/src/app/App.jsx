@@ -80,7 +80,7 @@ function AppRoutes() {
       <Route
         path="/user/exam"
         element={
-          <RoleRoute allowedRoles={['USER', 'TEACHER']}>
+          <RoleRoute allowedRoles={['USER']}>
             <ExamPage />
           </RoleRoute>
         }

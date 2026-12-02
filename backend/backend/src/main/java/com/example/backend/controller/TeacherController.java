@@ -5,7 +5,11 @@ import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -33,5 +37,28 @@ public class TeacherController {
                     "message", "Từ khóa tìm kiếm không được vượt quá 100 ký tự"));
         }
         return ResponseEntity.ok(databaseWorkerClient.listTeacherStudents(normalizedKeyword));
+    }
+
+    @GetMapping("/api/teacher/students/{userId}/sessions")
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    public ResponseEntity<?> getStudentSessions(@PathVariable String userId) {
+        return ResponseEntity.ok(databaseWorkerClient.listStudentSessions(userId));
+    }
+
+    @DeleteMapping("/api/teacher/students/{userId}/sessions/{sessionId}")
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    public ResponseEntity<Void> revokeStudentSession(
+            @PathVariable String userId,
+            @PathVariable String sessionId) {
+        databaseWorkerClient.revokeStudentSession(userId, sessionId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/api/teacher/students/{userId}/exam/end")
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    public ResponseEntity<?> endStudentExam(
+            @PathVariable String userId,
+            Authentication authentication) {
+        return ResponseEntity.ok(databaseWorkerClient.endExamAttempt(userId, authentication.getName()));
     }
 }

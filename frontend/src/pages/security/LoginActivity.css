@@ -29,9 +29,15 @@
   line-height: 1.5;
 }
 
+.login-activity-toolbar .login-activity-notice {
+  margin-top: 5px;
+  font-size: 11px;
+}
+
 /* Nút đăng xuất các thiết bị khác */
 .login-activity-revoke-all,
-.login-session-revoke {
+.login-session-revoke,
+.login-activity-end-exam {
   appearance: none;
   border: 1px solid var(--border-color);
   border-radius: 10px;
@@ -50,6 +56,20 @@
   white-space: nowrap;
 }
 
+.login-activity-end-exam {
+  padding: 10px 14px;
+  white-space: nowrap;
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.login-activity-end-exam:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #fff;
+}
+
 .login-activity-revoke-all:hover:not(:disabled) {
   border-color: rgba(var(--primary-rgb), .45);
   background: rgba(var(--primary-rgb), .09);
@@ -57,12 +77,14 @@
 }
 
 .login-activity-revoke-all:active:not(:disabled),
-.login-session-revoke:active:not(:disabled) {
+.login-session-revoke:active:not(:disabled),
+.login-activity-end-exam:active:not(:disabled) {
   transform: translateY(1px);
 }
 
 .login-activity-revoke-all:disabled,
-.login-session-revoke:disabled {
+.login-session-revoke:disabled,
+.login-activity-end-exam:disabled {
   opacity: .55;
   cursor: not-allowed;
 }
@@ -177,7 +199,8 @@
 
 /* Badge thiết bị hiện tại */
 .login-session-current,
-.login-session-revoked {
+.login-session-revoked,
+.login-session-exam {
   display: inline-flex;
   align-items: center;
   min-height: 22px;
@@ -199,6 +222,12 @@
   border: 1px solid var(--border-color);
   background: var(--surface-2);
   color: var(--text-muted);
+}
+
+.login-session-exam {
+  border: 1px solid var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
 }
 
 /* Nút đăng xuất một thiết bị */
@@ -270,13 +299,68 @@
   }
 
   .login-activity-revoke-all,
-  .login-session-revoke {
+  .login-session-revoke,
+  .login-activity-end-exam {
     width: 100%;
   }
 
   .login-session {
     gap: 12px;
     padding: 14px;
+  }
+
+  .student-sessions-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    overflow: auto;
+    background: rgba(10, 15, 25, .66);
+  }
+
+  .student-sessions-dialog {
+    position: relative;
+    width: min(900px, 100%);
+    max-height: min(90vh, 900px);
+    overflow: auto;
+    padding: 20px;
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    background: var(--body-color);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .35);
+  }
+
+  .student-sessions-dialog .login-activity {
+    margin-top: 28px;
+  }
+
+  .student-sessions-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    z-index: 1;
+    padding: 7px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text-color);
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  @media (max-width: 600px) {
+    .student-sessions-backdrop {
+      padding: 8px;
+    }
+
+    .student-sessions-dialog {
+      max-height: 96vh;
+      padding: 14px;
+    }
   }
 
   .login-session-icon {

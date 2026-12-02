@@ -41,6 +41,7 @@ export default function DashboardSidebar({ navItems = [] }) {
           <button key={item.key} type="button" className={`user-nav-item ${item.active ? 'active' : ''}`} onClick={item.onClick}>
             <span className="user-nav-icon" aria-hidden="true">{item.icon}</span>
             {item.label}
+            {item.status && <span className="user-nav-status">{item.status}</span>}
           </button>
         ))}
       </nav>

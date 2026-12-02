@@ -4,9 +4,9 @@ export function getExamApi(accessToken) {
   return authFetch('/user/exam', accessToken);
 }
 
-export function submitExamApi(accessToken, answers) {
+export function submitExamApi(accessToken, attemptId, answers) {
   return authFetch('/user/exam/submit', accessToken, {
     method: 'POST',
-    body: JSON.stringify({ answers }),
+    body: JSON.stringify({ attemptId, answers }),
   });
 }

@@ -21,7 +21,7 @@ case "$D1_MODE" in
     fi
     echo "Using Cloudflare D1 (remote) database hanmate-db"
     wrangler d1 migrations apply hanmate-db --remote
-    exec wrangler dev --remote --ip 0.0.0.0 --port 8787
+    exec wrangler dev --ip 0.0.0.0 --port 8787
     ;;
   local)
     echo "Using local D1 database stored in the hanmate-worker-state volume"
