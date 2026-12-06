@@ -39,6 +39,10 @@ Hỗ trợ luyện hội thoại tự nhiên và đóng vai theo tình huống, 
 
 - Tích hợp vào website học tiếng Trung hiện có; không xây dựng lại website.
 - Phần xử lý AI chạy dưới dạng dịch vụ riêng, kết nối với website.
+- Backend website tiếp tục dùng Cloudflare Database Worker/D1; không thay đổi database nghiệp vụ hoặc dữ liệu đang có.
+- Dịch vụ AI chạy local trước và dùng MySQL 8.0 local riêng (`hanmate_ai`, host `127.0.0.1`, port `3306`). Database này chỉ lưu dữ liệu của đồ án AI, không thay thế D1 và không nhập dữ liệu người dùng/khóa học từ D1.
+- FastAPI kết nối MySQL bằng tài khoản `hanmate_ai` riêng; không đưa credential database ra trình duyệt hoặc API public. Dữ liệu mô hình và tệp lớn được lưu local riêng; không lưu audio nhị phân trong MySQL.
+- MySQL 8.0 không được giả định có vector index tương thích pgvector. Metadata và đoạn tri thức lưu trong MySQL; embedding/index thử nghiệm lưu local bằng FAISS nếu cần.
 - Không sử dụng API AI bên thứ ba cho chức năng AI cốt lõi.
 - Mô hình cụ thể, tokenizer, cấu hình huấn luyện và phương pháp fine-tuning được quyết định sau khảo sát giấy phép và thử nghiệm thực tế.
 - Bộ dữ liệu phải ghi nhận nguồn, quyền sử dụng, quy trình tiền xử lý và cách chia tập; giữ độc lập tập kiểm thử để hạn chế rò rỉ dữ liệu.
@@ -73,19 +77,33 @@ Kết quả so sánh cần phân tích chất lượng ngôn ngữ, độ chính
 
 ```text
 Website học tiếng Trung hiện có
-        │ yêu cầu văn bản / âm thanh
         ▼
-Dịch vụ AI của đồ án
-        ├── Quản lý phiên và ngữ cảnh hội thoại
-        ├── Truy xuất kho dữ liệu (RAG) và kiểm soát phạm vi
-        ├── Mô hình ngôn ngữ được chọn cho thực nghiệm
-        └── ASR / TTS tự vận hành cho hội thoại giọng nói
-        │ câu trả lời / âm thanh phản hồi
-        ▼
-Website học tiếng Trung hiện có
+Spring Boot ──> Database Worker ──> Cloudflare D1
+                 (website hiện tại, giữ nguyên)
+
+AI local, chạy độc lập để phát triển/kiểm thử:
+FastAPI (127.0.0.1:8000; hiện chỉ có health checks)
+        └── MySQL local (127.0.0.1:3306; dữ liệu AI riêng)
 ```
 
-Đây là mô tả kiến trúc theo yêu cầu đồ án; giao thức, framework, cơ sở dữ liệu, hạ tầng triển khai và công nghệ cụ thể sẽ được xác định trong quá trình thiết kế và thử nghiệm.
+MySQL local trên máy này chạy qua dịch vụ MySQL80 ở `127.0.0.1:3306`; XAMPP dùng cổng khác (`3307`), nên không trộn hai server. Spring Boot và D1 tiếp tục như hiện tại; dịch vụ AI local không được xem là production và chưa khả dụng từ backend Cloudflare khi chạy ngoài máy phát triển.
+
+## Chạy AI local
+
+1. Trong MySQL Workbench, kết nối MySQL80 trên `127.0.0.1:3306`, chạy lần lượt `ai/project/sql/000_setup_mysql.sql` và `ai/project/sql/001_ai_schema.sql`. Thay password placeholder trong script setup bằng mật khẩu local riêng trước khi chạy.
+2. Thêm các biến `AI_DB_*` trong `.env.example` vào `.env` hiện có; đặt cùng mật khẩu với tài khoản vừa tạo. Không ghi đè các biến backend/Cloudflare.
+3. Trong PowerShell, từ `ai/project`, chạy:
+
+   ```powershell
+   if (-not (Test-Path .venv)) { python -m venv .venv }
+   .\.venv\Scripts\Activate.ps1
+   python -m pip install -r requirements.txt
+   python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+   ```
+
+4. Kiểm tra `/api/health` và `/api/health/database`. Endpoint database trả lỗi 503 nếu chưa cấu hình credential hoặc MySQL chưa sẵn sàng.
+
+Hiện FastAPI mới có health checks; model inference, chat, RAG ingestion và voice endpoints chưa được triển khai. Đây là nền tảng AI/MySQL local, chưa phải bản AI hoàn chỉnh để triển khai production.
 
 ## Tiến độ dự kiến: 10 tuần
 
