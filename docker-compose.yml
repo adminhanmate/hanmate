@@ -46,6 +46,69 @@ services:
       start_period: 90s
     restart: unless-stopped
 
+  ai-mysql:
+    image: mysql:8.0
+    container_name: hanmate-ai-mysql
+    environment:
+      MYSQL_DATABASE: ${AI_DB_NAME:-hanmate_ai}
+      MYSQL_USER: ${AI_DB_USER:-hanmate_ai}
+      MYSQL_PASSWORD: ${AI_DB_PASSWORD:?Set AI_DB_PASSWORD in .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - hanmate-ai-database:/var/lib/mysql
+      - ./ai/project/sql/001_ai_schema.sql:/docker-entrypoint-initdb.d/001_ai_schema.sql:ro
+      - ./ai/project/sql/002_ai_evaluation_cases.sql:/docker-entrypoint-initdb.d/002_ai_evaluation_cases.sql:ro
+      - ./ai/project/sql/003_ai_tts.sql:/docker-entrypoint-initdb.d/003_ai_tts.sql:ro
+      - ./ai/project/sql/004_ai_runtime_instructions.sql:/docker-entrypoint-initdb.d/004_ai_runtime_instructions.sql:ro
+      - ./ai/project/sql/005_ai_prohibited_terms.sql:/docker-entrypoint-initdb.d/005_ai_prohibited_terms.sql:ro
+      - ./ai/project/sql/006_ai_user_preferences.sql:/docker-entrypoint-initdb.d/006_ai_user_preferences.sql:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping --host=127.0.0.1 --user="$${MYSQL_USER}" --password="$${MYSQL_PASSWORD}" --silent
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 300s
+    restart: always
+
+  ai:
+    build:
+      context: ./ai/project
+      dockerfile: Dockerfile
+    container_name: hanmate-ai
+    gpus: all
+    environment:
+      AI_DB_HOST: ai-mysql
+      AI_DB_PORT: "3306"
+      AI_DB_NAME: ${AI_DB_NAME:-hanmate_ai}
+      AI_DB_USER: ${AI_DB_USER:-hanmate_ai}
+      AI_DB_PASSWORD: ${AI_DB_PASSWORD:?Set AI_DB_PASSWORD in .env}
+      AI_TEXT_MODEL: ${AI_TEXT_MODEL:-Qwen/Qwen2.5-0.5B-Instruct}
+      AI_ASR_MODEL: ${AI_ASR_MODEL:-openai/whisper-base}
+      AI_CORS_ORIGINS: ${AI_CORS_ORIGINS:-http://localhost:5174,http://127.0.0.1:5174}
+      AI_TTS_MODEL_DIR: /data/tts
+      HF_HOME: /data/huggingface
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - hanmate-ai-models:/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import json; from urllib.request import urlopen; status=json.load(urlopen('http://127.0.0.1:8000/api/gpu', timeout=3)); assert status['cuda_available'] and status['cuda_execution_provider_available'], status"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    depends_on:
+      ai-mysql:
+        condition: service_healthy
+    restart: always
+
   backend:
     build:
       context: ./backend/backend
@@ -76,14 +139,20 @@ services:
       dockerfile: Dockerfile
       args:
         VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
+        VITE_AI_API_BASE_URL: /ai
         VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
     container_name: hanmate-frontend
     ports:
       - "5174:5173"
     depends_on:
-      - backend
+      backend:
+        condition: service_started
+      ai:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:
   hanmate-postgres-local:
   hanmate-worker-state:
+  hanmate-ai-database:
+  hanmate-ai-models:

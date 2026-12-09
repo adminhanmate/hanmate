@@ -1,0 +1,305 @@
+import {
+  ACCESS_TOKEN_REFRESHED_EVENT,
+  refreshApi,
+} from '../auth/auth.api';
+
+const API_BASE = (
+  import.meta.env.VITE_AI_API_BASE_URL || 'http://127.0.0.1:8000'
+).replace(/\/+$/, '');
+let refreshInFlight = null;
+
+function refreshAccessToken() {
+  if (!refreshInFlight) {
+    refreshInFlight = refreshApi().finally(() => {
+      refreshInFlight = null;
+    });
+  }
+  return refreshInFlight;
+}
+
+async function fetchWithAccessToken(url, accessToken, options) {
+  const send = (token) =>
+    fetch(url, {
+      ...options,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        ...options.headers,
+      },
+    });
+
+  const response = await send(accessToken);
+  if (response.status !== 401) return response;
+
+  const refreshedSession = await refreshAccessToken();
+  if (!refreshedSession?.accessToken) return response;
+
+  window.dispatchEvent(
+    new CustomEvent(ACCESS_TOKEN_REFRESHED_EVENT, {
+      detail: { accessToken: refreshedSession.accessToken },
+    }),
+  );
+  return send(refreshedSession.accessToken);
+}
+
+async function request(path, accessToken, options = {}) {
+  if (!accessToken) {
+    throw new Error('Phiên quản trị đã hết hạn. Hãy đăng nhập lại.');
+  }
+
+  let response;
+  try {
+    response = await fetchWithAccessToken(`${API_BASE}${path}`, accessToken, {
+      ...options,
+      headers: {
+        Accept: 'application/json',
+        ...(options.body && !(options.body instanceof FormData)
+          ? { 'Content-Type': 'application/json' }
+          : {}),
+        ...options.headers,
+      },
+    });
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error(
+        'Không kết nối được AI local. Hãy khởi động FastAPI tại 127.0.0.1:8000.',
+      );
+    }
+    throw error;
+  }
+
+  if (response.status === 204) return null;
+
+  const responseText = await response.text();
+  let payload = null;
+  if (responseText) {
+    try {
+      payload = JSON.parse(responseText);
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+    }
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      payload?.detail || `AI service returned HTTP ${response.status}`,
+    );
+  }
+  if (!payload) {
+    throw new Error('AI service returned an empty response');
+  }
+  return payload;
+}
+
+async function requestAudio(path, accessToken, body, signal) {
+  let response;
+  try {
+    response = await fetchWithAccessToken(
+      `${API_BASE}${path}`,
+      accessToken,
+      {
+        method: 'POST',
+        headers: {
+          Accept: 'audio/wav',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+        signal,
+      },
+    );
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error(
+        'Không kết nối được AI local. Hãy khởi động FastAPI tại 127.0.0.1:8000.',
+      );
+    }
+    throw error;
+  }
+
+  if (!response.ok) {
+    const responseText = await response.text();
+    let payload = null;
+    if (responseText) {
+      try {
+        payload = JSON.parse(responseText);
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+      }
+    }
+    throw new Error(
+      payload?.detail || `AI service returned HTTP ${response.status}`,
+    );
+  }
+
+  const audio = await response.blob();
+  if (!audio.size || audio.type !== 'audio/wav') {
+    throw new Error('AI service returned an invalid speech audio file.');
+  }
+  return URL.createObjectURL(audio);
+}
+
+function listQuery({ limit = 100, offset = 0 } = {}) {
+  const query = new URLSearchParams({
+    limit: String(limit),
+    offset: String(offset),
+  });
+  return `?${query.toString()}`;
+}
+
+export function listAIDocumentsApi(accessToken, pagination) {
+  return request(
+    `/api/v1/admin/ai-documents${listQuery(pagination)}`,
+    accessToken,
+  );
+}
+
+export function getAIRuntimeInstructionsApi(accessToken) {
+  return request('/api/v1/admin/ai-instructions', accessToken);
+}
+
+export function updateAIRuntimeInstructionsApi(accessToken, content) {
+  return request('/api/v1/admin/ai-instructions', accessToken, {
+    method: 'PUT',
+    body: JSON.stringify({ content }),
+  });
+}
+
+export function getAIProhibitedTermsApi(accessToken) {
+  return request('/api/v1/admin/ai-prohibited-terms', accessToken);
+}
+
+export function updateAIProhibitedTermsApi(accessToken, terms) {
+  return request('/api/v1/admin/ai-prohibited-terms', accessToken, {
+    method: 'PUT',
+    body: JSON.stringify({ terms }),
+  });
+}
+
+export function getAIDocumentApi(accessToken, documentId) {
+  return request(
+    `/api/v1/admin/ai-documents/${encodeURIComponent(documentId)}`,
+    accessToken,
+  );
+}
+
+export function createAIDocumentApi(accessToken, document) {
+  return request('/api/v1/admin/ai-documents', accessToken, {
+    method: 'POST',
+    body: JSON.stringify(document),
+  });
+}
+
+export function updateAIDocumentApi(accessToken, documentId, document) {
+  return request(
+    `/api/v1/admin/ai-documents/${encodeURIComponent(documentId)}`,
+    accessToken,
+    { method: 'PUT', body: JSON.stringify(document) },
+  );
+}
+
+export function deleteAIDocumentApi(accessToken, documentId) {
+  return request(
+    `/api/v1/admin/ai-documents/${encodeURIComponent(documentId)}`,
+    accessToken,
+    { method: 'DELETE' },
+  );
+}
+
+export function listAITestCasesApi(accessToken, pagination) {
+  return request(
+    `/api/v1/admin/ai-tests${listQuery(pagination)}`,
+    accessToken,
+  );
+}
+
+export function createAITestCaseApi(accessToken, testCase) {
+  return request('/api/v1/admin/ai-tests', accessToken, {
+    method: 'POST',
+    body: JSON.stringify(testCase),
+  });
+}
+
+export function updateAITestCaseApi(accessToken, caseId, testCase) {
+  return request(
+    `/api/v1/admin/ai-tests/${encodeURIComponent(caseId)}`,
+    accessToken,
+    { method: 'PUT', body: JSON.stringify(testCase) },
+  );
+}
+
+export function deleteAITestCaseApi(accessToken, caseId) {
+  return request(
+    `/api/v1/admin/ai-tests/${encodeURIComponent(caseId)}`,
+    accessToken,
+    { method: 'DELETE' },
+  );
+}
+
+export function runAITestCaseApi(accessToken, caseId) {
+  return request(
+    `/api/v1/admin/ai-tests/${encodeURIComponent(caseId)}/run`,
+    accessToken,
+    { method: 'POST' },
+  );
+}
+
+export function listAITTSModelsApi(accessToken) {
+  return request('/api/v1/admin/tts-models', accessToken);
+}
+
+export function previewAITTSModelApi(accessToken, modelId, voiceId, signal) {
+  return requestAudio(
+    `/api/v1/admin/tts-models/${encodeURIComponent(modelId)}/preview`,
+    accessToken,
+    { voice_id: voiceId },
+    signal,
+  );
+}
+
+export function uploadAITTSModelApi(accessToken, model) {
+  const body = new FormData();
+  body.set('name', model.name);
+  body.set('license', model.license);
+  body.set('source_uri', model.source_uri);
+  body.set('model_file', model.model_file);
+  body.set('voices_file', model.voices_file);
+  return request('/api/v1/admin/tts-models', accessToken, {
+    method: 'POST',
+    body,
+  });
+}
+
+export function deleteAITTSModelApi(accessToken, modelId) {
+  return request(
+    `/api/v1/admin/tts-models/${encodeURIComponent(modelId)}`,
+    accessToken,
+    { method: 'DELETE' },
+  );
+}
+
+export function listAITTSVoicesApi(accessToken) {
+  return request('/api/v1/admin/tts-voices', accessToken);
+}
+
+export function createAITTSVoiceApi(accessToken, modelId, voice) {
+  return request(
+    `/api/v1/admin/tts-models/${encodeURIComponent(modelId)}/voices`,
+    accessToken,
+    { method: 'POST', body: JSON.stringify(voice) },
+  );
+}
+
+export function updateAITTSVoiceApi(accessToken, voiceId, voice) {
+  return request(
+    `/api/v1/admin/tts-voices/${encodeURIComponent(voiceId)}`,
+    accessToken,
+    { method: 'PUT', body: JSON.stringify(voice) },
+  );
+}
+
+export function deleteAITTSVoiceApi(accessToken, voiceId) {
+  return request(
+    `/api/v1/admin/tts-voices/${encodeURIComponent(voiceId)}`,
+    accessToken,
+    { method: 'DELETE' },
+  );
+}

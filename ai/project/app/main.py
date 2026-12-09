@@ -1,19 +1,54 @@
 
 from datetime import datetime
 import logging
+import os
+import platform
 
 import mysql.connector
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 
 from .database import DatabaseConfigurationError, check_mysql_connection
+from .routes.admin_ai import router as admin_ai_router
+from .routes.conversations import router as conversations_router
+from .routes.tts import admin_router as admin_tts_router
+from .routes.tts import router as tts_router
+from .services.conversation_model import AIModelError, model_status, warmup_model
+from .admin_auth import require_user
+from .services.speech_recognition import (
+    SpeechRecognitionError,
+    speech_model_status,
+    warmup_speech_model,
+)
 
 logger = logging.getLogger(__name__)
+allowed_origins = [
+    origin.strip()
+    for origin in os.getenv(
+        "AI_CORS_ORIGINS",
+        (
+            "http://localhost:5174,http://127.0.0.1:5174,"
+            "http://localhost:5173,http://127.0.0.1:5173"
+        ),
+    ).split(",")
+    if origin.strip()
+]
 
 app = FastAPI(
     title="HanMate AI Service",
     description="AI service for Chinese learning platform",
-    version="1.0.0"
+    version="1.0.0",
 )
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+app.include_router(admin_ai_router)
+app.include_router(admin_tts_router)
+app.include_router(conversations_router)
+app.include_router(tts_router)
 
 
 @app.get("/")
@@ -31,7 +66,7 @@ def health():
     return {
         "status": "healthy",
         "service": "hanmate-ai",
-        "python": "3.11.9"
+        "python": platform.python_version(),
     }
 
 
@@ -61,14 +96,56 @@ def database_health():
 @app.get("/api/gpu")
 def gpu_status():
     import torch
+    import onnxruntime as ort
 
+    providers = ort.get_available_providers()
+    cuda_available = torch.cuda.is_available()
     return {
         "pytorch": torch.__version__,
-        "cuda_available": torch.cuda.is_available(),
+        "onnxruntime": ort.__version__,
+        "onnxruntime_providers": providers,
+        "cuda_execution_provider_available": (
+            "CUDAExecutionProvider" in providers
+        ),
+        "cuda_available": cuda_available,
         "gpu": (
             torch.cuda.get_device_name(0)
-            if torch.cuda.is_available()
+            if cuda_available
             else None
-        )
+        ),
     }
+
+
+@app.get("/api/health/models")
+def model_health():
+    return {
+        **model_status(),
+        **speech_model_status(),
+    }
+
+
+@app.post("/api/health/warmup")
+def warmup_text_model():
+    try:
+        return warmup_model()
+    except AIModelError as exc:
+        logger.exception("AI text model warm-up failed")
+        raise HTTPException(
+            status_code=503,
+            detail=str(exc),
+        ) from exc
+
+
+@app.post("/api/health/warmup/speech")
+def warmup_speech_recognition(
+    _current_user: dict = Depends(require_user),
+):
+    try:
+        return warmup_speech_model()
+    except SpeechRecognitionError as exc:
+        logger.exception("Local speech model warm-up failed")
+        raise HTTPException(
+            status_code=503,
+            detail=str(exc),
+        ) from exc
 

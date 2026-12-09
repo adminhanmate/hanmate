@@ -117,6 +117,11 @@ function isValidId(value: unknown): value is string {
   return typeof value === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(value);
 }
 
+function isValidDeviceId(value: unknown): value is string {
+  return typeof value === "string"
+    && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
 function isValidTokenHash(value: unknown): value is string {
   return typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
 }
@@ -776,6 +781,7 @@ export default {
       if (!body) return json({ success: false, message: "Invalid JSON body or content type" }, 400);
 
       const userId = body.userId;
+      const deviceId = body.deviceId;
       const tokenHash = body.tokenHash;
       const expiresAt = body.expiresAt;
       const deviceInfo = typeof body.deviceInfo === "string" ? body.deviceInfo.trim().slice(0, 255) : null;
@@ -786,7 +792,8 @@ export default {
         ? body.loginProvider
         : null;
 
-      if (!isValidId(userId) || !isValidTokenHash(tokenHash) || !isValidExpiry(expiresAt) || !loginProvider) {
+      if (!isValidId(userId) || !isValidDeviceId(deviceId)
+        || !isValidTokenHash(tokenHash) || !isValidExpiry(expiresAt) || !loginProvider) {
         return json({ success: false, message: "Invalid session data" }, 400);
       }
 
@@ -796,11 +803,28 @@ export default {
 
         const sessionId = crypto.randomUUID();
         const refreshTokenId = crypto.randomUUID();
+        const createdAt = new Date().toISOString();
         await env.DB.batch([
           env.DB.prepare(`
-            INSERT INTO user_sessions (id, user_id, device_info, ip_address, login_provider, expires_at)
-            VALUES (?, ?, ?, ?, ?, ?)
-          `).bind(sessionId, userId, deviceInfo, ipAddress, loginProvider, expiresAt),
+            UPDATE refresh_tokens
+            SET revoked_at = COALESCE(revoked_at, CURRENT_TIMESTAMP)
+            WHERE used_at IS NULL AND session_id IN (
+              SELECT id FROM user_sessions
+              WHERE device_id = ? AND revoked_at IS NULL
+            )
+          `).bind(deviceId),
+          env.DB.prepare(`
+            UPDATE user_sessions
+            SET revoked_at = COALESCE(revoked_at, CURRENT_TIMESTAMP),
+                revoke_reason = COALESCE(revoke_reason, 'device_replaced')
+            WHERE device_id = ? AND revoked_at IS NULL
+          `).bind(deviceId),
+          env.DB.prepare(`
+            INSERT INTO user_sessions (
+              id, user_id, device_id, device_info, ip_address, login_provider, created_at, expires_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+          `).bind(sessionId, userId, deviceId, deviceInfo, ipAddress, loginProvider, createdAt, expiresAt),
           env.DB.prepare(`
             INSERT INTO refresh_tokens (id, session_id, token_hash, expires_at)
             VALUES (?, ?, ?, ?)
@@ -862,11 +886,12 @@ export default {
 
       const oldTokenHash = body.tokenHash;
       const newTokenHash = body.newTokenHash;
+      const deviceId = body.deviceId;
       const newExpiresAt = body.expiresAt;
       const newTokenId = crypto.randomUUID();
 
       if (!isValidTokenHash(oldTokenHash) || !isValidTokenHash(newTokenHash)
-        || oldTokenHash === newTokenHash || !isValidExpiry(newExpiresAt)) {
+        || oldTokenHash === newTokenHash || !isValidDeviceId(deviceId) || !isValidExpiry(newExpiresAt)) {
         return json({ success: false, message: "Invalid refresh request" }, 400);
       }
 
@@ -879,6 +904,7 @@ export default {
             rt.revoked_at AS token_revoked_at,
             rt.expires_at AS token_expires_at,
             s.user_id,
+            s.device_id,
             s.revoked_at AS session_revoked_at,
             s.expires_at AS session_expires_at,
             u.status,
@@ -893,6 +919,9 @@ export default {
         if (!record) return json({ success: false, code: "INVALID_REFRESH_TOKEN", message: "Refresh token is invalid" }, 401);
 
         const sessionId = String(record.session_id);
+        if (record.device_id !== deviceId) {
+          return json({ success: false, code: "SESSION_DEVICE_MISMATCH", message: "Refresh token belongs to another device" }, 401);
+        }
         if (record.used_at !== null && record.used_at !== undefined) {
           await revokeSession(env, sessionId, "refresh_token_reuse");
           return json({ success: false, code: "REFRESH_TOKEN_REUSE", message: "Refresh token reuse detected" }, 401);
@@ -1021,6 +1050,34 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/v1/internal/sessions/validate" && request.method === "POST") {
+      const body = await readJsonObject(request);
+      if (!body || !isValidId(body.userId) || !isValidId(body.sessionId)
+        || !isValidDeviceId(body.deviceId)) {
+        return json({ success: false, message: "Invalid session validation request" }, 400);
+      }
+
+      try {
+        const session = await env.DB.prepare(`
+          SELECT s.id
+          FROM user_sessions s
+          INNER JOIN users u ON u.id = s.user_id
+          WHERE s.id = ?
+            AND s.user_id = ?
+            AND s.device_id = ?
+            AND s.revoked_at IS NULL
+            AND julianday(s.expires_at) > julianday('now')
+            AND u.status = 'ACTIVE'
+            AND u.deleted_at IS NULL
+          LIMIT 1
+        `).bind(body.sessionId, body.userId, body.deviceId).first<{ id: string }>();
+        return json({ success: true, valid: Boolean(session) });
+      } catch (error) {
+        console.error("Unable to validate login session", error);
+        return json({ success: false, message: "Unable to validate login session" }, 500);
+      }
+    }
+
     // Revoke the session identified by the presented refresh-token hash (logout).
     if (url.pathname === "/api/v1/internal/sessions/revoke" && request.method === "POST") {
       const body = await readJsonObject(request);
@@ -1064,6 +1121,37 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/v1/internal/sessions/revoke-others" && request.method === "POST") {
+      const body = await readJsonObject(request);
+      if (!body || !isValidId(body.userId) || !isValidId(body.currentSessionId)) {
+        return json({ success: false, message: "Invalid session revocation request" }, 400);
+      }
+      try {
+        await env.DB.batch([
+          env.DB.prepare(`
+            UPDATE refresh_tokens
+            SET revoked_at = COALESCE(revoked_at, CURRENT_TIMESTAMP)
+            WHERE used_at IS NULL AND session_id IN (
+              SELECT id FROM user_sessions
+              WHERE user_id = ? AND id != ? AND revoked_at IS NULL
+                AND julianday(expires_at) > julianday('now')
+            )
+          `).bind(body.userId, body.currentSessionId),
+          env.DB.prepare(`
+            UPDATE user_sessions
+            SET revoked_at = COALESCE(revoked_at, CURRENT_TIMESTAMP),
+                revoke_reason = COALESCE(revoke_reason, 'logout_others')
+            WHERE user_id = ? AND id != ? AND revoked_at IS NULL
+              AND julianday(expires_at) > julianday('now')
+          `).bind(body.userId, body.currentSessionId),
+        ]);
+        return json({ success: true });
+      } catch (error) {
+        console.error("Unable to revoke other sessions", error);
+        return json({ success: false, message: "Unable to revoke other sessions" }, 500);
+      }
+    }
+
     if (url.pathname === "/api/v1/internal/exams/start" && request.method === "POST") {
       const body = await readJsonObject(request);
       if (!body || !isValidId(body.userId) || !isValidId(body.sessionId) || !isValidId(body.attemptId)) {
@@ -1089,6 +1177,18 @@ export default {
           return json({ success: false, code: "SESSION_INVALID", message: "Login session is no longer active" }, 401);
         }
 
+        const latestSession = await env.DB.prepare(`
+          SELECT id
+          FROM user_sessions
+          WHERE user_id = ? AND revoked_at IS NULL
+            AND julianday(expires_at) > julianday('now')
+          ORDER BY created_at DESC, rowid DESC
+          LIMIT 1
+        `).bind(body.userId).first<{ id: string }>();
+        if (latestSession?.id !== body.sessionId) {
+          return json({ success: false, code: "EXAM_DEVICE_SUPERSEDED", message: "Only the latest login session may access the exam" }, 409);
+        }
+
         const activeAttempt = await env.DB.prepare(`
           SELECT id, session_id, started_at
           FROM exam_attempts
@@ -1102,16 +1202,6 @@ export default {
           return json({ success: true, attemptId: activeAttempt.id, startedAt: activeAttempt.started_at, resumed: true });
         }
 
-        const activeSessions = await env.DB.prepare(`
-          SELECT COUNT(*) AS count
-          FROM user_sessions
-          WHERE user_id = ? AND revoked_at IS NULL
-            AND julianday(expires_at) > julianday('now')
-        `).bind(body.userId).first<{ count: number }>();
-        if (Number(activeSessions?.count ?? 0) !== 1) {
-          return json({ success: false, code: "MULTIPLE_ACTIVE_SESSIONS", message: "Only one active device is allowed to start the exam" }, 409);
-        }
-
         try {
           await env.DB.batch([
             env.DB.prepare(`
@@ -1122,13 +1212,22 @@ export default {
                 WHERE id = ? AND user_id = ? AND revoked_at IS NULL
                   AND julianday(expires_at) > julianday('now')
               )
-              AND (
-                SELECT COUNT(*) FROM user_sessions
+              AND ? = (
+                SELECT id FROM user_sessions
                 WHERE user_id = ? AND revoked_at IS NULL
                   AND julianday(expires_at) > julianday('now')
-              ) = 1
+                ORDER BY created_at DESC, rowid DESC
+                LIMIT 1
+              )
               ON CONFLICT DO NOTHING
-            `).bind(body.attemptId, body.userId, body.sessionId, body.sessionId, body.userId, body.userId),
+            `).bind(
+              body.attemptId,
+              body.userId,
+              body.sessionId,
+              body.sessionId,
+              body.userId,
+              body.sessionId,
+              body.userId),
           ]);
         } catch (error) {
           const message = error instanceof Error ? error.message : "";
@@ -1142,7 +1241,7 @@ export default {
           LIMIT 1
         `).bind(body.userId).first<{ id: string; session_id: string; started_at: string }>();
         if (!createdAttempt) {
-          return json({ success: false, code: "MULTIPLE_ACTIVE_SESSIONS", message: "Only one active device is allowed to start the exam" }, 409);
+          return json({ success: false, code: "EXAM_DEVICE_SUPERSEDED", message: "Only the latest login session may access the exam" }, 409);
         }
         if (createdAttempt.session_id !== body.sessionId) {
           return json({ success: false, code: "EXAM_IN_PROGRESS", message: "An exam is active on another device" }, 409);
@@ -1185,7 +1284,14 @@ export default {
                 AND u.status = 'ACTIVE'
                 AND u.deleted_at IS NULL
             )
-        `).bind(body.score, attemptId, body.userId, body.sessionId).run();
+            AND ? = (
+              SELECT id FROM user_sessions
+              WHERE user_id = ? AND revoked_at IS NULL
+                AND julianday(expires_at) > julianday('now')
+              ORDER BY created_at DESC, rowid DESC
+              LIMIT 1
+            )
+        `).bind(body.score, attemptId, body.userId, body.sessionId, body.sessionId, body.userId).run();
         if (Number(result.meta?.changes ?? 0) !== 1) {
           return json({ success: false, code: "EXAM_ATTEMPT_INVALID", message: "Exam attempt is not active on this device" }, 409);
         }

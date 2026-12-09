@@ -1,0 +1,335 @@
+import logging
+import time
+from typing import NoReturn
+
+import mysql.connector
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+
+from ..admin_auth import require_admin
+from ..admin_repositories import (
+    create_evaluation_case,
+    create_knowledge_document,
+    delete_evaluation_case,
+    delete_knowledge_document,
+    get_ai_prohibited_terms,
+    get_ai_runtime_instructions,
+    get_evaluation_case,
+    get_knowledge_document,
+    list_evaluation_cases,
+    list_knowledge_documents,
+    replace_ai_prohibited_terms,
+    update_ai_runtime_instructions,
+    update_evaluation_case,
+    update_knowledge_document,
+)
+from ..admin_schemas import (
+    AIProhibitedTermsPayload,
+    AIProhibitedTermsResponse,
+    AIRuntimeInstructionsPayload,
+    AIRuntimeInstructionsResponse,
+    AITestRunResponse,
+    EvaluationCaseListResponse,
+    EvaluationCasePayload,
+    EvaluationCaseResponse,
+    KnowledgeDocumentDetail,
+    KnowledgeDocumentListResponse,
+    KnowledgeDocumentPayload,
+    KnowledgeDocumentSummary,
+)
+from ..database import DatabaseConfigurationError
+from ..services.conversation_model import (
+    AIInputTooLongError,
+    AIModelError,
+    MODEL_NAME,
+    generate_reply,
+    is_fallback_reply,
+)
+from ..services.knowledge_base import retrieve_relevant_knowledge
+
+logger = logging.getLogger(__name__)
+router = APIRouter(
+    prefix="/api/v1/admin",
+    tags=["admin-ai"],
+    dependencies=[Depends(require_admin)],
+)
+
+
+@router.get(
+    "/ai-prohibited-terms",
+    response_model=AIProhibitedTermsResponse,
+)
+def list_ai_prohibited_terms() -> AIProhibitedTermsResponse:
+    try:
+        return AIProhibitedTermsResponse(terms=get_ai_prohibited_terms())
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+
+
+@router.put(
+    "/ai-prohibited-terms",
+    response_model=AIProhibitedTermsResponse,
+)
+def put_ai_prohibited_terms(
+    request: AIProhibitedTermsPayload,
+) -> AIProhibitedTermsResponse:
+    try:
+        return replace_ai_prohibited_terms(request)
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+
+
+@router.get(
+    "/ai-instructions",
+    response_model=AIRuntimeInstructionsResponse,
+)
+def get_ai_instructions() -> AIRuntimeInstructionsResponse:
+    try:
+        return AIRuntimeInstructionsResponse(
+            content=get_ai_runtime_instructions()
+        )
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+
+
+@router.put(
+    "/ai-instructions",
+    response_model=AIRuntimeInstructionsResponse,
+)
+def put_ai_instructions(
+    request: AIRuntimeInstructionsPayload,
+) -> AIRuntimeInstructionsResponse:
+    try:
+        return update_ai_runtime_instructions(request.content)
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+
+
+def _raise_database_error(
+    exc: DatabaseConfigurationError | mysql.connector.Error,
+) -> NoReturn:
+    if isinstance(exc, DatabaseConfigurationError):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="AI MySQL database is not configured",
+        ) from exc
+
+    if isinstance(exc, mysql.connector.ProgrammingError) and exc.errno == 1146:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=(
+                "AI database schema is outdated. Rerun "
+                "ai/project/scripts/setup_mysql.py with a MySQL administrator."
+            ),
+        ) from exc
+
+    logger.exception("AI administration database operation failed")
+    raise HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail="AI MySQL database is unavailable",
+    ) from exc
+
+
+@router.get(
+    "/ai-documents",
+    response_model=KnowledgeDocumentListResponse,
+)
+def list_ai_documents(
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+) -> KnowledgeDocumentListResponse:
+    try:
+        return KnowledgeDocumentListResponse(
+            items=list_knowledge_documents(limit, offset)
+        )
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+
+
+@router.post(
+    "/ai-documents",
+    response_model=KnowledgeDocumentDetail,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_ai_document(
+    request: KnowledgeDocumentPayload,
+) -> KnowledgeDocumentDetail:
+    try:
+        return create_knowledge_document(request)
+    except mysql.connector.IntegrityError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An identical document version already exists",
+        ) from exc
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+
+
+@router.get(
+    "/ai-documents/{document_id}",
+    response_model=KnowledgeDocumentDetail,
+)
+def get_ai_document(document_id: int) -> KnowledgeDocumentDetail:
+    try:
+        document = get_knowledge_document(document_id)
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+    if document is None:
+        raise HTTPException(status_code=404, detail="AI document not found")
+    return document
+
+
+@router.put(
+    "/ai-documents/{document_id}",
+    response_model=KnowledgeDocumentDetail,
+)
+def update_ai_document(
+    document_id: int,
+    request: KnowledgeDocumentPayload,
+) -> KnowledgeDocumentDetail:
+    try:
+        document = update_knowledge_document(document_id, request)
+    except mysql.connector.IntegrityError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An identical document version already exists",
+        ) from exc
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+    if document is None:
+        raise HTTPException(status_code=404, detail="AI document not found")
+    return document
+
+
+@router.delete(
+    "/ai-documents/{document_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def delete_ai_document(document_id: int) -> None:
+    try:
+        deleted = delete_knowledge_document(document_id)
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="AI document not found")
+
+
+@router.get(
+    "/ai-tests",
+    response_model=EvaluationCaseListResponse,
+)
+def list_ai_tests(
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+) -> EvaluationCaseListResponse:
+    try:
+        return EvaluationCaseListResponse(
+            items=list_evaluation_cases(limit, offset)
+        )
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+
+
+@router.post(
+    "/ai-tests",
+    response_model=EvaluationCaseResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_ai_test(
+    request: EvaluationCasePayload,
+) -> EvaluationCaseResponse:
+    try:
+        return create_evaluation_case(request)
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+
+
+@router.put(
+    "/ai-tests/{case_id}",
+    response_model=EvaluationCaseResponse,
+)
+def update_ai_test(
+    case_id: int,
+    request: EvaluationCasePayload,
+) -> EvaluationCaseResponse:
+    try:
+        case = update_evaluation_case(case_id, request)
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+    if case is None:
+        raise HTTPException(status_code=404, detail="AI test case not found")
+    return case
+
+
+@router.delete(
+    "/ai-tests/{case_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def delete_ai_test(case_id: int) -> None:
+    try:
+        deleted = delete_evaluation_case(case_id)
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="AI test case not found")
+
+
+@router.post(
+    "/ai-tests/{case_id}/run",
+    response_model=AITestRunResponse,
+)
+def run_ai_test(case_id: int) -> AITestRunResponse:
+    try:
+        case = get_evaluation_case(case_id)
+        if case is None:
+            raise HTTPException(
+                status_code=404,
+                detail="AI test case not found",
+            )
+        if not case["enabled"]:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This AI test case is disabled",
+            )
+        if case["dataset_split"] != "test":
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Only independent test-split cases can be run",
+            )
+
+        retrieved = retrieve_relevant_knowledge(case["input_text"])
+        admin_instructions = get_ai_runtime_instructions()
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+
+    started_at = time.perf_counter()
+    try:
+        answer = generate_reply(
+            {"mode": "chat", "scenario": None, "messages": []},
+            case["input_text"],
+            knowledge_context=retrieved,
+            admin_instructions=admin_instructions,
+        )
+    except AIInputTooLongError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=str(exc),
+        ) from exc
+    except AIModelError as exc:
+        logger.exception("AI test execution failed")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+
+    return AITestRunResponse(
+        case_id=case_id,
+        model=MODEL_NAME,
+        elapsed_ms=round((time.perf_counter() - started_at) * 1000),
+        expected_answer=case["expected_answer"],
+        actual_answer=answer,
+        citations=(
+            []
+            if is_fallback_reply(answer)
+            else [item["citation"] for item in retrieved]
+        ),
+    )

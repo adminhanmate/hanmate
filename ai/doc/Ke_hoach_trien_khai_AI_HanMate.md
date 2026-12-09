@@ -25,7 +25,7 @@ Giữ nguyên backend website, Database Worker và D1. Chạy riêng dịch vụ
 MySQL Server `MySQL80` đang chạy trên máy phát triển và lắng nghe cổng `3306`; dịch vụ MySQL của XAMPP dùng cổng `3307`. AI dùng `MySQL80` trên `127.0.0.1:3306`, không dùng database PostgreSQL trong Compose và không đụng D1.
 
 - Database riêng: `hanmate_ai`, charset `utf8mb4`; tài khoản ứng dụng `hanmate_ai` chỉ có quyền CRUD trong schema này.
-- Dùng `ai/project/sql/000_setup_mysql.sql` để tạo database/tài khoản và `ai/project/sql/001_ai_schema.sql` để tạo bảng AI qua MySQL Workbench.
+- Dùng `ai/project/scripts/setup_mysql.py` để đọc mật khẩu AI từ `.env`, hỏi thông tin admin an toàn, rồi tạo database/tài khoản/schema. SQL Workbench không tự đọc `.env`.
 - Đặt `AI_DB_HOST`, `AI_DB_PORT`, `AI_DB_NAME`, `AI_DB_USER`, `AI_DB_PASSWORD` trong `.env` bị Git ignore; không ghi mật khẩu thật vào tài liệu hoặc Git.
 - FastAPI chạy tại `127.0.0.1:8000`; endpoint `/api/health/database` xác nhận kết nối MySQL.
 - Không import backup D1, users, courses, lessons, materials hoặc exams vào `hanmate_ai`.
@@ -66,13 +66,13 @@ FastAPI AI độc lập (127.0.0.1:8000; kiểm thử local)
     └── MySQL local (127.0.0.1:3306; database hanmate_ai)
 ```
 
-FastAPI hiện chỉ có health checks; model, RAG, ASR/TTS và API inference chưa được triển khai. FastAPI và MySQL chỉ chạy trên máy phát triển. Backend Cloudflare production không thể truy cập `127.0.0.1` của máy cá nhân; tích hợp AI lên production là giai đoạn khác, cần hạ tầng và duyệt riêng.
+**Baseline local đã triển khai:** FastAPI có health checks, CRUD hội thoại, text inference với Qwen2.5-0.5B-Instruct, ASR với Whisper Base và voice-turn end-to-end. Frontend local gọi FastAPI trực tiếp; MySQL `hanmate_ai` lưu hội thoại/lượt chat, không lưu audio. Đã có truy xuất RAG baseline theo từ khóa trên tài liệu active/train, kèm citations; admin có CRUD tài liệu AI, ca kiểm thử và quản lý model TTS Kokoro ONNX/speaker Mandarin nam-nữ. Weights TTS không được đóng gói sẵn; admin cần tải model/voice pack có nguồn và license rõ ràng, nghe thử và đánh giá tiếng Trung, độ trễ, tài nguyên theo đề cương trước khi kích hoạt. Smoke test chỉ xác nhận luồng kỹ thuật, không phải benchmark độ chính xác. Chưa có dataset được kiểm duyệt, fine-tuning, vector search, CER/WER hoặc xác thực/ownership cho API hội thoại. FastAPI và MySQL chỉ chạy trên máy phát triển. Backend Cloudflare production không thể truy cập `127.0.0.1` của máy cá nhân; tích hợp AI lên production là giai đoạn khác, cần hạ tầng và duyệt riêng.
 
 ### Ranh giới luồng hiện tại
 
-- Spring Boot, JWT, Database Worker và D1 giữ nguyên; chưa có yêu cầu AI nào được proxy từ website.
+- Spring Boot, JWT, Database Worker và D1 giữ nguyên; frontend AI local gọi FastAPI trực tiếp, chưa proxy qua website backend.
 - FastAPI local kiểm tra độc lập và dùng tài khoản MySQL AI riêng; health endpoint không tự tạo database/schema.
-- Hội thoại/inference/RAG/voice chưa hoạt động. Chỉ bổ sung xác thực, giới hạn request, xử lý dữ liệu và logging khi thiết kế giai đoạn tích hợp sau.
+- Hội thoại text, tình huống/random, voice-turn và truy xuất từ khóa/citations hoạt động trong demo local. Embedding/vector search, benchmark, ownership, xác thực cho API hội thoại và production integration chưa triển khai.
 
 ## 4. Thiết kế database
 
@@ -102,7 +102,7 @@ Schema MySQL nằm trong `ai/project/sql/001_ai_schema.sql`; có thể chạy l�
 - Không thay `DatabaseWorkerClient`, Spring Boot datasource hoặc migrations của website.
 - FastAPI đọc `AI_DB_HOST`, `AI_DB_PORT`, `AI_DB_NAME`, `AI_DB_USER`, `AI_DB_PASSWORD` từ `.env`; credentials chỉ cấp cho process AI local.
 - `/api/health/database` chạy `SELECT 1`; service health không tự tạo database hoặc schema.
-- Dùng `000_setup_mysql.sql` (quản trị viên) rồi `001_ai_schema.sql` (schema AI). Không tự động tạo account/database lúc FastAPI khởi động.
+- Chạy `python scripts/setup_mysql.py` một lần để khởi tạo database/tài khoản/schema. FastAPI không tự tạo account/database lúc khởi động.
 - MySQL 8.0 lưu nội dung/metadata; dùng FAISS local nếu đồ án cần vector similarity. Không dùng `pgvector` hoặc giả định backend website đã tích hợp AI.
 
 ## 5. API và dữ liệu trao đổi
@@ -117,8 +117,15 @@ Giữ nguyên API, JWT, D1 và Database Worker. Không thêm endpoint hoặc tha
 
 - `GET /api/health`: health tổng quát của FastAPI.
 - `GET /api/health/database`: kiểm tra kết nối tới MySQL AI bằng `SELECT 1`; không trả credential.
-- Chat, ingestion và voice endpoints sẽ được bổ sung sau khi chọn model và hoàn thiện các module tương ứng; hiện chưa có inference endpoint.
-- Service chỉ bind `127.0.0.1`; không public endpoint hoặc trỏ backend Cloudflare vào máy cá nhân.
+- `GET /api/health/models`: model IDs, trạng thái load và thiết bị inference.
+- `POST /api/v1/conversations`: tạo hội thoại local.
+- `GET /api/v1/conversations`: liệt kê hội thoại local theo trang.
+- `GET /api/v1/conversations/{id}`: lấy hội thoại và lịch sử tin nhắn.
+- `POST /api/v1/conversations/{id}/start`: sinh câu mở đầu cho lượt luyện tập.
+- `POST /api/v1/conversations/{id}/turns`: sinh và lưu lượt chat văn bản.
+- `POST /api/v1/conversations/{id}/voice-turn`: nhận audio, ASR, sinh câu trả lời và lưu transcript/câu trả lời; giới hạn 10 MB/30 giây.
+- `POST /api/v1/conversations/{id}/messages`: endpoint legacy chỉ lưu tin nhắn, không gọi model.
+- API hội thoại hiện chưa có xác thực, chỉ dùng local; không expose endpoint hoặc trỏ backend Cloudflare vào máy cá nhân.
 
 ## 6. Pipeline dữ liệu, RAG và mô hình
 
@@ -195,9 +202,9 @@ frontend/src/features/ai/
 ### Giai đoạn 2 — Dựng schema MySQL AI local
 
 - [x] **T006** Xác nhận MySQL80 đang lắng nghe port `3306`; giữ nguyên service Cloudflare Worker và PostgreSQL Compose hiện có, không sử dụng chúng cho AI.
-- [ ] **T007** Tạo database `hanmate_ai`, tài khoản app local least-privilege và chạy `ai/project/sql/001_ai_schema.sql` bằng MySQL Workbench.
+- [x] **T007** Chạy `ai/project/scripts/setup_mysql.py` để tạo database `hanmate_ai`, tài khoản app local least-privilege và schema từ biến mật khẩu `.env`.
 - [x] **T008** Thêm cấu hình MySQL cho FastAPI bằng biến `AI_DB_*`, không lưu secret trong source; thêm endpoint database health.
-- [ ] **T009** Kiểm thử `SELECT 1` qua FastAPI và xác nhận lỗi cấu hình/kết nối trả health status 503 không lộ credential.
+- [x] **T009** Kiểm thử `SELECT 1` qua FastAPI và xác nhận lỗi cấu hình/kết nối trả health status 503 không lộ credential.
 - [ ] **T010** Kiểm tra schema AI, charset `utf8mb4`, unique constraints, foreign keys và quyền tài khoản app bằng MySQL Workbench.
 - [ ] **T011** Nạp dữ liệu tri thức được cấp phép vào database AI khi ingestion pipeline sẵn sàng; không import bảng người dùng/khóa học từ D1.
 - [ ] **T012** Viết hướng dẫn MySQL Workbench, `.env`, chạy/dừng FastAPI và backup/restore database `hanmate_ai`.
@@ -217,12 +224,12 @@ frontend/src/features/ai/
 
 ### Giai đoạn 4 — RAG, API AI và hội thoại
 
-- [x] **T019** Tạo file schema MySQL cho `ai_conversations`, `ai_messages`, `ai_knowledge_documents`, `ai_knowledge_chunks`; dùng FAISS local cho vector index nếu cần. Chưa chạy file trên database.
-- [ ] **T020** Tạo package FastAPI cho settings, schemas, routes, services, repositories, model adapters, retrieval và health.
+- [x] **T019** Tạo và chạy schema MySQL cho `ai_conversations`, `ai_messages`, `ai_knowledge_documents`, `ai_knowledge_chunks`; dùng FAISS local cho vector index nếu cần.
+- [ ] **T020** Tạo package FastAPI cho settings, schemas, routes, services, repositories, model adapters, retrieval và health. (Phần API/model/repository/health đã có; retrieval/RAG còn thiếu.)
 - [ ] **T021** Tạo ingestion CLI có license gate, chunking, embedding version, re-index và báo cáo lỗi.
 - [ ] **T022** Xây retriever, ngưỡng thiếu căn cứ, citation mapping và policy từ chối ngoài phạm vi; đánh giá trên validation.
-- [ ] **T023** Tạo AI orchestration cho QA/explain/correct/example/dialogue; quản lý context hội thoại, giới hạn token và model timeout.
-- [ ] **T024** Tạo API nội bộ FastAPI, service authentication, schema/versioning và health checks; không expose endpoint inference trực tiếp ra public.
+- [ ] **T023** Tạo AI orchestration cho QA/explain/correct/example/dialogue; quản lý context hội thoại, giới hạn token và model timeout. (Hiện có chat tổng quát và role-play theo topic/random; các tác vụ học ngôn ngữ chuyên biệt và timeout cần hoàn thiện.)
+- [ ] **T024** Tạo API nội bộ FastAPI, service authentication, schema/versioning và health checks; không expose endpoint inference trực tiếp ra public. (Local API/health đã có; service authentication/versioning còn thiếu.)
 - [ ] **T025** Chưa thay đổi Spring Boot trong phạm vi local-first; hiện kiểm thử FastAPI trực tiếp trên localhost. Tích hợp backend production là giai đoạn sau.
 - [ ] **T026** Kiểm thử prompt injection qua tài liệu retrieved, câu hỏi ngoài miền, dữ liệu không đủ và user cố đọc conversation của người khác.
 
@@ -230,12 +237,12 @@ frontend/src/features/ai/
 
 ### Giai đoạn 5 — UI chat và voice theo lượt
 
-- [ ] **T027** Tạo `frontend/src/features/ai` và API module gọi backend qua `authFetch`; bổ sung nội dung dịch cho vi/zh/en.
-- [ ] **T028** Tích hợp tab AI dashboard với trang/feature chat; triển khai conversation list, message composer, citations và loading/error/empty states.
-- [ ] **T029** Thêm scenario templates sân bay, khách sạn, nhà hàng, mua sắm, hỏi đường và phương tiện; truyền persona/scenario tách khỏi system policy.
-- [ ] **T030** Chọn và tích hợp ASR tiếng Trung self-host; đo CER/WER và giới hạn audio.
+- [ ] **T027** Tạo `frontend/src/features/ai` và API module gọi backend qua `authFetch`; bổ sung nội dung dịch cho vi/zh/en. (Feature/API/UI local đã có; auth proxy chưa triển khai.)
+- [ ] **T028** Tích hợp tab AI dashboard với trang/feature chat; triển khai conversation list, message composer, citations và loading/error/empty states. (Composer và trạng thái chat đã có; history list/citations chưa có.)
+- [x] **T029** Thêm scenario templates sân bay, khách sạn, nhà hàng, mua sắm, hỏi đường và phương tiện; truyền persona/scenario tách khỏi system policy.
+- [ ] **T030** Chọn và tích hợp ASR tiếng Trung self-host; đo CER/WER và giới hạn audio. (Whisper Base local và giới hạn audio đã có; benchmark CER/WER còn thiếu.)
 - [ ] **T031** Chọn và tích hợp TTS self-host; xử lý phát audio, fallback text và cleanup temp files.
-- [ ] **T032** Hoàn thiện `voice-turn` orchestration và UI record/review/transcript/answer/audio; kiểm thử trên trình duyệt và thiết bị mục tiêu.
+- [ ] **T032** Hoàn thiện `voice-turn` orchestration và UI record/review/transcript/answer/audio; kiểm thử trên trình duyệt và thiết bị mục tiêu. (API và luồng ghi âm/phản hồi đã có; review transcript trước gửi và browser/device QA còn thiếu.)
 - [ ] **T033** Thêm giới hạn request theo user, timeout/cancel, quota và logging không chứa audio/token/nội dung nhạy cảm.
 
 **Cổng hoàn thành:** user học viên đăng nhập được, dùng text chat; voice hội thoại chạy trọn lượt hoặc có fallback rõ ràng khi model/phần cứng không đáp ứng.

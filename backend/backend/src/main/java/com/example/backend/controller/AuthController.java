@@ -31,6 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClientResponseException;
 
 import com.example.backend.database.DatabaseWorkerClient;
+import com.example.backend.security.DeviceCookie;
 import com.example.backend.security.JwtService;
 import com.example.backend.security.GoogleTokenVerifier;
 import com.example.backend.security.GoogleTokenVerifier.GoogleIdentity;
@@ -277,14 +278,16 @@ public class AuthController {
                     "message", "Mật khẩu tạm thời cần được đổi trước khi tiếp tục."));
         }
 
+        DeviceIdentity device = deviceIdentity(servletRequest);
+        Instant now = Instant.now();
         String refreshToken = newRefreshToken();
         String refreshHash = sha256(refreshToken);
-        String expiresAt = Instant.now().plus(REFRESH_TTL).toString();
+        String expiresAt = now.plus(REFRESH_TTL).toString();
         Map<String, Object> session;
         try {
             session = databaseWorkerClient.createSession(
                     userId, deviceInfo(servletRequest), clientIpAddress(servletRequest), "LOCAL",
-                    refreshHash, expiresAt);
+                    device.id(), refreshHash, expiresAt);
         } catch (RestClientResponseException exception) {
             if (exception.getStatusCode().value() == 409) {
                 return sessionConflict(exception);
@@ -298,8 +301,7 @@ public class AuthController {
         }
         String accessToken = jwtService.generateToken(userId, email, roles, sessionId);
 
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, refreshCookie(refreshToken).toString())
+        return withSessionCookies(ResponseEntity.ok(), refreshToken, device)
                 .body(Map.of(
                         "success", true,
                         "accessToken", accessToken,
@@ -438,13 +440,16 @@ public class AuthController {
             }
         }
 
+        DeviceIdentity device = deviceIdentity(servletRequest);
+        Instant now = Instant.now();
         String refreshToken = newRefreshToken();
         Map<String, Object> session;
         try {
             session = databaseWorkerClient.createSession(
                     userId, deviceInfo(servletRequest), clientIpAddress(servletRequest), "GOOGLE",
+                    device.id(),
                     sha256(refreshToken),
-                    Instant.now().plus(REFRESH_TTL).toString());
+                    now.plus(REFRESH_TTL).toString());
         } catch (RestClientResponseException exception) {
             if (exception.getStatusCode().value() == 409) {
                 return sessionConflict(exception);
@@ -457,8 +462,7 @@ public class AuthController {
             throw new IllegalStateException("Worker did not return a session ID");
         }
         String accessToken = jwtService.generateToken(userId, email, roles, sessionId);
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, refreshCookie(refreshToken).toString())
+        return withSessionCookies(ResponseEntity.ok(), refreshToken, device)
                 .body(Map.of(
                         "success", true,
                         "accessToken", accessToken,
@@ -475,6 +479,13 @@ public class AuthController {
         }
         String currentToken = readRefreshCookie(request);
         if (currentToken == null) {
+            DeviceIdentity device = deviceIdentity(request);
+            return clearCookie(ResponseEntity.status(401).body(Map.of(
+                    "success", false, "code", "INVALID_REFRESH_TOKEN", "message", "Phiên đăng nhập không hợp lệ")),
+                    device);
+        }
+        String deviceId = DeviceCookie.read(request);
+        if (deviceId == null) {
             return clearCookie(ResponseEntity.status(401).body(Map.of(
                     "success", false, "code", "INVALID_REFRESH_TOKEN", "message", "Phiên đăng nhập không hợp lệ")));
         }
@@ -483,7 +494,7 @@ public class AuthController {
         String expiresAt = Instant.now().plus(REFRESH_TTL).toString();
         try {
             Map<String, Object> result = databaseWorkerClient.rotateRefreshToken(
-                    sha256(currentToken), sha256(newRefreshToken), expiresAt);
+                    sha256(currentToken), sha256(newRefreshToken), deviceId, expiresAt);
             Map<String, Object> user = asMap(result.get("user"));
             if (user == null || !"ACTIVE".equals(stringValue(user.get("status")))) {
                 return clearCookie(ResponseEntity.status(403).body(Map.of(
@@ -539,6 +550,21 @@ public class AuthController {
         }
         databaseWorkerClient.revokeAllSessions(authentication.getName());
         return clearCookie(ResponseEntity.ok().body(Map.of("success", true)));
+    }
+
+    @PostMapping("/sessions/revoke-others")
+    public ResponseEntity<?> revokeOtherSessions(Authentication authentication, HttpServletRequest request) {
+        if (!isTrustedBrowserRequest(request)) {
+            return forbiddenOrigin();
+        }
+        Object currentSessionId = request.getAttribute("hanmate.sessionId");
+        if (!(currentSessionId instanceof String sessionId) || sessionId.isBlank()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
+                    "success", false,
+                    "message", "Phiên đăng nhập không hợp lệ"));
+        }
+        databaseWorkerClient.revokeOtherSessions(authentication.getName(), sessionId);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/heartbeat")
@@ -602,7 +628,22 @@ public class AuthController {
                 .build();
     }
 
+    private ResponseEntity.BodyBuilder withSessionCookies(
+            ResponseEntity.BodyBuilder response,
+            String refreshToken,
+            DeviceIdentity device) {
+        response.header(HttpHeaders.SET_COOKIE, refreshCookie(refreshToken).toString());
+        if (device.setCookie()) {
+            response.header(HttpHeaders.SET_COOKIE, DeviceCookie.create(device.id(), cookieSecure).toString());
+        }
+        return response;
+    }
+
     private ResponseEntity<?> clearCookie(ResponseEntity<?> response) {
+        return clearCookie(response, null);
+    }
+
+    private ResponseEntity<?> clearCookie(ResponseEntity<?> response, DeviceIdentity device) {
         ResponseCookie expired = ResponseCookie.from(REFRESH_COOKIE, "")
                 .httpOnly(true)
                 .secure(cookieSecure)
@@ -610,9 +651,19 @@ public class AuthController {
                 .path("/api/v1/auth")
                 .maxAge(Duration.ZERO)
                 .build();
-        return ResponseEntity.status(response.getStatusCode())
-                .header(HttpHeaders.SET_COOKIE, expired.toString())
-                .body(response.getBody());
+        ResponseEntity.BodyBuilder builder = ResponseEntity.status(response.getStatusCode())
+                .header(HttpHeaders.SET_COOKIE, expired.toString());
+        if (device != null && device.setCookie()) {
+            builder.header(HttpHeaders.SET_COOKIE, DeviceCookie.create(device.id(), cookieSecure).toString());
+        }
+        return builder.body(response.getBody());
+    }
+
+    private static DeviceIdentity deviceIdentity(HttpServletRequest request) {
+        String id = DeviceCookie.read(request);
+        return id == null
+                ? new DeviceIdentity(DeviceCookie.newId(), true)
+                : new DeviceIdentity(id, false);
     }
 
     private static String readRefreshCookie(HttpServletRequest request) {
@@ -771,6 +822,7 @@ public class AuthController {
 
     public record LoginRequest(String email, String password) {}
     public record GoogleLoginRequest(String idToken) {}
+    private record DeviceIdentity(String id, boolean setCookie) {}
     public record RegisterOtpRequest(String fullName, String email, String password) {}
     public record EmailRequest(String email) {}
     public record OtpRequest(String email, String otp) {}

@@ -50,6 +50,7 @@ function deviceName(session, unknownLabel) {
 
 export default function LoginActivity({
   accessToken,
+  activeOnly = false,
   onCurrentSessionRevoked,
   targetUser,
   viewerRole,
@@ -60,6 +61,7 @@ export default function LoginActivity({
   const [workingId, setWorkingId] = useState(null);
   const [revokingOthers, setRevokingOthers] = useState(false);
   const [error, setError] = useState('');
+  const visibleSessions = activeOnly ? sessions.filter((session) => session.active) : sessions;
 
   const fetchSessions = useCallback(() => {
     if (!accessToken) return Promise.resolve([]);
@@ -153,12 +155,16 @@ export default function LoginActivity({
     <div className="login-activity">
       <div className="login-activity-toolbar">
         <div>
-          <h3>{targetUser
-            ? t('security.studentSessionsTitle', { name: targetUser.fullName })
-            : t('security.loginHistoryTitle')}</h3>
-          <p>{targetUser
-            ? t('security.studentSessionsDescription')
-            : t('security.loginHistoryDescription')}</p>
+          <h3>{activeOnly
+            ? t('security.activeDevicesTitle')
+            : targetUser
+              ? t('security.studentSessionsTitle', { name: targetUser.fullName })
+              : t('security.loginHistoryTitle')}</h3>
+          <p>{activeOnly
+            ? t('security.activeDevicesDescription')
+            : targetUser
+              ? t('security.studentSessionsDescription')
+              : t('security.loginHistoryDescription')}</p>
           <p className="login-activity-notice">{t('security.macAddressUnavailable')}</p>
         </div>
         {targetUser ? (
@@ -178,11 +184,13 @@ export default function LoginActivity({
 
       {loading ? (
         <DataLoader className="login-activity-empty" label={t('security.loading')} />
-      ) : sessions.length === 0 ? (
-        <div className="login-activity-empty">{t('security.noLoginHistory')}</div>
+      ) : visibleSessions.length === 0 ? (
+        <div className="login-activity-empty">
+          {t(activeOnly ? 'security.noActiveDevices' : 'security.noLoginHistory')}
+        </div>
       ) : (
         <div className="login-session-list">
-          {sessions.map((session) => (
+          {visibleSessions.map((session) => (
             <article className={`login-session ${session.current ? 'is-current' : ''} ${session.revoked ? 'is-revoked' : ''}`} key={session.id}>
               <div className="login-session-icon">{deviceIcon(session.deviceInfo)}</div>
               <div className="login-session-main">

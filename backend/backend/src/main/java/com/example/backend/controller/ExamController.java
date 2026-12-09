@@ -129,6 +129,7 @@ public class ExamController {
         String code = body.contains("EXAM_IN_PROGRESS") ? "EXAM_IN_PROGRESS"
                 : body.contains("MULTIPLE_ACTIVE_SESSIONS") ? "MULTIPLE_ACTIVE_SESSIONS"
                 : body.contains("EXAM_ACCESS_LOCKED") ? "EXAM_ACCESS_LOCKED"
+                : body.contains("EXAM_DEVICE_SUPERSEDED") ? "EXAM_DEVICE_SUPERSEDED"
                 : body.contains("EXAM_ATTEMPT_INVALID") ? "EXAM_ATTEMPT_INVALID"
                 : body.contains("SESSION_INVALID") ? "SESSION_INVALID"
                 : "EXAM_REQUEST_FAILED";
@@ -136,6 +137,7 @@ public class ExamController {
             case "EXAM_IN_PROGRESS" -> "Bài thi đang được thực hiện trên một thiết bị khác.";
             case "MULTIPLE_ACTIVE_SESSIONS" -> "Hãy đăng xuất các thiết bị khác trước khi bắt đầu bài thi.";
             case "EXAM_ACCESS_LOCKED" -> "Tài khoản hiện không được phép làm bài thi.";
+            case "EXAM_DEVICE_SUPERSEDED" -> "Chỉ thiết bị đăng nhập gần nhất được phép truy cập bài thi.";
             case "EXAM_ATTEMPT_INVALID" -> "Bài thi đã kết thúc hoặc không thuộc thiết bị này.";
             case "SESSION_INVALID" -> "Phiên đăng nhập không hợp lệ.";
             default -> "Không thể xử lý yêu cầu bài thi.";

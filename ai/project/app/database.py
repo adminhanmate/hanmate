@@ -53,8 +53,12 @@ def get_mysql_config() -> dict[str, Any]:
     }
 
 
+def get_mysql_connection() -> mysql.connector.MySQLConnection:
+    return mysql.connector.connect(**get_mysql_config())
+
+
 def check_mysql_connection() -> None:
-    connection = mysql.connector.connect(**get_mysql_config())
+    connection = get_mysql_connection()
     try:
         cursor = connection.cursor()
         try:

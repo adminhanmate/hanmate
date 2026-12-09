@@ -5,6 +5,7 @@ const JSON_HEADERS = {
   'Content-Type': 'application/json',
   'X-Requested-With': 'HanMate',
 };
+export const ACCESS_TOKEN_REFRESHED_EVENT = 'hanmate:access-token-refreshed';
 
 async function post(path, body, options = {}) {
   const res = await fetch(`${BASE_URL}${path}`, {

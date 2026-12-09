@@ -1,6 +1,7 @@
 package com.example.backend.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -74,6 +76,34 @@ class AuthControllerSessionHeartbeatTest {
         ResponseEntity<?> response = controller.heartbeat(authentication, request);
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+    }
+
+    @Test
+    void revokesOtherSessionsButKeepsTheCurrentSession() {
+        MockHttpServletRequest request = trustedRequest();
+        request.setAttribute("hanmate.sessionId", "current-session");
+        when(authentication.getName()).thenReturn("user-id");
+
+        ResponseEntity<?> response = controller.revokeOtherSessions(authentication, request);
+
+        assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
+        verify(databaseWorkerClient).revokeOtherSessions("user-id", "current-session");
+    }
+
+    @Test
+    void rejectsRevokingOtherSessionsWithoutACurrentSession() {
+        ResponseEntity<?> response = controller.revokeOtherSessions(authentication, trustedRequest());
+
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+    }
+
+    @Test
+    void initializesTheDeviceCookieBeforeAUserLogsIn() {
+        ResponseEntity<?> response = controller.refresh(trustedRequest());
+
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertTrue(response.getHeaders().get(HttpHeaders.SET_COOKIE).stream()
+                .anyMatch(cookie -> cookie.startsWith("hanmate_device_id=")));
     }
 
     private MockHttpServletRequest trustedRequest() {

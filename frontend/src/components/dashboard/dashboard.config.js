@@ -4,7 +4,6 @@ export const USER_DASHBOARD_NAV = [
   {
     key: 'ai',
     labelKey: 'dashboard.user.navAI',
-    statusKey: 'dashboard.user.aiStatus',
     icon: '✨',
   },
 ];

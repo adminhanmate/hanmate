@@ -1,7 +1,14 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, ChevronRight, Eye, LayoutDashboard, UsersRound } from 'lucide-react';
+import {
+  BookOpen,
+  ChevronRight,
+  Database,
+  Eye,
+  LayoutDashboard,
+  UsersRound,
+} from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { ADMIN_MAIN_NAV } from '../config/adminNavigation';
 
@@ -10,6 +17,7 @@ const NAV_ICONS = {
   users: UsersRound,
   courses: BookOpen,
   preview: Eye,
+  'ai-data': Database,
 };
 
 export default function AdminHeader({ activeSection, onSelectSection }) {

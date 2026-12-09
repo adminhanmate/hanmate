@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext';
 import { getExamApi, submitExamApi } from '../exams.api';
 import DataLoader from '../../../components/common/DataLoader';
+import LoginActivity from '../../../pages/security/LoginActivity';
 
 export default function ExamPage() {
   const { t } = useTranslation();
@@ -14,17 +15,20 @@ export default function ExamPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [errorCode, setErrorCode] = useState('');
 
   useEffect(() => {
     if (!accessToken) return;
     (async () => {
       setLoading(true);
       setError('');
+      setErrorCode('');
       try {
         const data = await getExamApi(accessToken);
         setExam(data);
       } catch (err) {
         setError(err.message);
+        setErrorCode(err.code || '');
       } finally {
         setLoading(false);
       }
@@ -34,12 +38,14 @@ export default function ExamPage() {
   async function loadExam() {
     setLoading(true);
     setError('');
+    setErrorCode('');
     setExam(null);
     try {
       const data = await getExamApi(accessToken);
       setExam(data);
     } catch (err) {
       setError(err.message);
+      setErrorCode(err.code || '');
     } finally {
       setLoading(false);
     }
@@ -82,6 +88,18 @@ export default function ExamPage() {
       </div>
 
       {error && <p className="auth-error">{error}</p>}
+      {['MULTIPLE_ACTIVE_SESSIONS', 'EXAM_IN_PROGRESS', 'EXAM_DEVICE_SUPERSEDED'].includes(errorCode) && (
+        <>
+          <LoginActivity accessToken={accessToken} activeOnly />
+          {!exam && !loading && (
+            <div className="dashboard-footer">
+              <button type="button" className="btn btn-primary" onClick={loadExam}>
+                {t('dashboard.exam.retry')}
+              </button>
+            </div>
+          )}
+        </>
+      )}
 
       {loading ? (
         <DataLoader label={t('dashboard.exam.loading')} />

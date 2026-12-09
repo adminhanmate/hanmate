@@ -11,6 +11,11 @@ from app.database import (
     get_mysql_config,
 )
 from app.main import database_health
+from scripts.setup_mysql import (
+    REPOSITORY_ROOT,
+    load_ai_database_settings,
+    main as setup_mysql,
+)
 
 
 class MySQLConfigTests(unittest.TestCase):
@@ -85,6 +90,78 @@ class DatabaseHealthTests(unittest.TestCase):
             raised.exception.detail,
             "AI MySQL database is unavailable",
         )
+
+
+class MySQLSetupSettingsTests(unittest.TestCase):
+    def test_reads_app_password_from_repository_env(self):
+        values = {
+            "AI_DB_HOST": "127.0.0.1",
+            "AI_DB_PORT": "3306",
+            "AI_DB_NAME": "hanmate_ai",
+            "AI_DB_USER": "hanmate_ai",
+            "AI_DB_PASSWORD": "local@password",
+        }
+        with (
+            patch.dict(os.environ, values, clear=True),
+            patch("scripts.setup_mysql.load_dotenv") as load_dotenv,
+        ):
+            settings = load_ai_database_settings()
+
+        load_dotenv.assert_called_once_with(REPOSITORY_ROOT / ".env")
+        self.assertEqual(settings["password"], "local@password")
+
+    def test_rejects_example_password(self):
+        values = {
+            "AI_DB_PASSWORD": "SET_A_LOCAL_ONLY_PASSWORD",
+        }
+        with (
+            patch.dict(os.environ, values, clear=True),
+            patch("scripts.setup_mysql.load_dotenv"),
+        ):
+            with self.assertRaisesRegex(ValueError, "Set AI_DB_PASSWORD"):
+                load_ai_database_settings()
+
+    def test_passes_app_password_as_a_sql_parameter(self):
+        cursor = Mock()
+        connection = Mock()
+        connection.cursor.return_value = cursor
+        settings = {
+            "host": "127.0.0.1",
+            "port": 3306,
+            "database": "hanmate_ai",
+            "user": "hanmate_ai",
+            "password": "local@password",
+        }
+
+        with (
+            patch("scripts.setup_mysql.load_ai_database_settings", return_value=settings),
+            patch("builtins.input", side_effect=["3306", "", ""]),
+            patch("scripts.setup_mysql.getpass.getpass", return_value="admin-password"),
+            patch(
+                "scripts.setup_mysql.mysql.connector.connect",
+                return_value=connection,
+            ) as connect_mock,
+        ):
+            setup_mysql()
+
+        create_user_query, create_user_params = cursor.execute.call_args_list[1].args
+        self.assertEqual(
+            create_user_query,
+            "CREATE USER IF NOT EXISTS %s@%s IDENTIFIED BY %s",
+        )
+        self.assertEqual(
+            create_user_params,
+            ("hanmate_ai", "127.0.0.1", "local@password"),
+        )
+        self.assertNotIn("local@password", create_user_query)
+        connect_mock.assert_called_once_with(
+            host="127.0.0.1",
+            port=3306,
+            user="root",
+            password="admin-password",
+            connection_timeout=5,
+        )
+        connection.close.assert_called_once()
 
 
 if __name__ == "__main__":

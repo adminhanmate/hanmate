@@ -261,6 +261,7 @@ public class DatabaseWorkerClient {
             String deviceInfo,
             String ipAddress,
             String loginProvider,
+            String deviceId,
             String tokenHash,
             String expiresAt) {
         Map<String, Object> body = new java.util.HashMap<>();
@@ -268,13 +269,29 @@ public class DatabaseWorkerClient {
         body.put("deviceInfo", deviceInfo == null ? "" : deviceInfo);
         body.put("ipAddress", ipAddress);
         body.put("loginProvider", loginProvider);
+        body.put("deviceId", deviceId);
         body.put("tokenHash", tokenHash);
         body.put("expiresAt", expiresAt);
         return post("/api/v1/internal/sessions", body);
     }
 
-    public Map<String, Object> rotateRefreshToken(String oldTokenHash, String newTokenHash, String expiresAt) {
-        return post("/api/v1/internal/sessions/refresh", Map.of("tokenHash", oldTokenHash, "newTokenHash", newTokenHash, "expiresAt", expiresAt));
+    public Map<String, Object> rotateRefreshToken(
+            String oldTokenHash,
+            String newTokenHash,
+            String deviceId,
+            String expiresAt) {
+        return post("/api/v1/internal/sessions/refresh", Map.of(
+                "tokenHash", oldTokenHash,
+                "newTokenHash", newTokenHash,
+                "deviceId", deviceId,
+                "expiresAt", expiresAt));
+    }
+
+    public boolean isSessionValid(String userId, String sessionId, String deviceId) {
+        Map<String, Object> response = post(
+                "/api/v1/internal/sessions/validate",
+                Map.of("userId", userId, "sessionId", sessionId, "deviceId", deviceId));
+        return Boolean.TRUE.equals(response.get("valid"));
     }
 
     public boolean recordSessionActivity(String userId, String sessionId) {
@@ -290,6 +307,12 @@ public class DatabaseWorkerClient {
 
     public void revokeAllSessions(String userId) {
         post("/api/v1/internal/sessions/revoke-all", Map.of("userId", userId));
+    }
+
+    public void revokeOtherSessions(String userId, String currentSessionId) {
+        post("/api/v1/internal/sessions/revoke-others", Map.of(
+                "userId", userId,
+                "currentSessionId", currentSessionId));
     }
 
     public Map<String, Object> listSessions(String userId) {

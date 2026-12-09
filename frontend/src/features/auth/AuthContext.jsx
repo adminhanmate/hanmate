@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
 import {
+  ACCESS_TOKEN_REFRESHED_EVENT,
   googleLoginApi,
   loginApi,
   logoutApi,
@@ -80,6 +81,26 @@ export function AuthProvider({ children }) {
         setLoading(false);
       }
     })();
+  }, []);
+
+  useEffect(() => {
+    const handleAccessTokenRefreshed = (event) => {
+      const refreshedToken = event.detail?.accessToken;
+      if (typeof refreshedToken === 'string' && refreshedToken) {
+        setAccessToken(refreshedToken);
+      }
+    };
+
+    window.addEventListener(
+      ACCESS_TOKEN_REFRESHED_EVENT,
+      handleAccessTokenRefreshed,
+    );
+    return () => {
+      window.removeEventListener(
+        ACCESS_TOKEN_REFRESHED_EVENT,
+        handleAccessTokenRefreshed,
+      );
+    };
   }, []);
 
   function clearSessionNotice() {

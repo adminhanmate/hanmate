@@ -51,13 +51,13 @@ Xây dựng dịch vụ AI riêng, tích hợp vào website HanMate hiện có, 
 | Cơ sở dữ liệu AI | MySQL Server 8.0 local (`hanmate_ai`) | Chỉ lưu hội thoại/dữ liệu đồ án AI; độc lập với D1 |
 | AI service | Python + FastAPI tại `127.0.0.1:8000` | Chạy local để phát triển/demo; không expose ra Internet |
 | Đóng gói | Docker, Docker Compose | Chuẩn hóa môi trường chạy các dịch vụ |
-| Dịch vụ AI | **Đề xuất:** Python 3.11+, FastAPI | API riêng để tiền xử lý, gọi mô hình, RAG, ASR/TTS |
+| Dịch vụ AI | Python 3.11+, FastAPI | API local cho hội thoại, model inference, ASR và health checks |
 | Huấn luyện mô hình | **Đề xuất:** PyTorch | Xây dựng và huấn luyện Transformer từ đầu |
 | Fine-tuning | **Đề xuất:** Transformers, Datasets, PEFT | Nạp mô hình pretrained và fine-tune dữ liệu riêng |
 | RAG | **Đề xuất:** sentence-transformers và FAISS local; MySQL lưu nội dung/metadata | MySQL 8.0 không dùng pgvector; vector index nằm local |
-| ASR/TTS | Chọn mô hình tự vận hành sau thử nghiệm | Nhận dạng tiếng nói và tổng hợp giọng nói |
+| ASR/TTS | Whisper Base local; Kokoro ONNX local làm ứng viên TTS | Admin tải weights/voice pack, đăng ký speaker Mandarin có giới tính; người học chỉ chọn đúng hồ sơ nam/nữ |
 
-Backend website tiếp tục dùng Cloudflare D1/Worker. MySQL80 local dùng cổng `3306`, XAMPP MySQL dùng `3307`; AI chỉ dùng MySQL80 và schema riêng `hanmate_ai`. PostgreSQL service trong Compose không được AI dùng. Các lựa chọn Python, FastAPI, PyTorch, Transformers, PEFT, embedding và vector store ở trên là **định hướng triển khai**, không phải các công nghệ đã được xác nhận trong repository HanMate.
+Backend website tiếp tục dùng Cloudflare D1/Worker. MySQL80 local dùng cổng `3306`, XAMPP MySQL dùng `3307`; AI chỉ dùng MySQL80 và schema riêng `hanmate_ai`. PostgreSQL service trong Compose không được AI dùng. Local demo hiện chọn Qwen2.5-0.5B-Instruct (Apache-2.0) và Whisper Base (Apache-2.0 theo model repository) làm baseline; chưa fine-tune hoặc đánh giá chất lượng. Đã có truy xuất từ khóa trên tài liệu active/train và trang admin quản lý tài liệu/ca kiểm thử; dữ liệu tri thức hiện trống, migration bảng ca kiểm thử còn cần áp dụng. Embedding/vector search, PEFT và mô hình A huấn luyện từ đầu vẫn là phần nghiên cứu tiếp theo.
 
 ### 1.2. Sơ đồ kiến trúc mục tiêu (tích hợp giai đoạn sau)
 
@@ -125,9 +125,11 @@ Backend website tiếp tục dùng Cloudflare D1/Worker. MySQL80 local dùng c�
                            Âm thanh phản hồi
 ```
 
-Sơ đồ trên là kiến trúc mục tiêu, chưa phải trạng thái chạy hiện tại. Hiện tại Spring Boot và D1 giữ nguyên; FastAPI chỉ chạy độc lập trên localhost, có health checks và kết nối MySQL bằng tài khoản AI riêng. Chưa có API inference/chat, RAG, ASR/TTS hoặc tích hợp website. Backend Cloudflare production không thể gọi địa chỉ loopback của máy phát triển. Dữ liệu lớn như checkpoint, FAISS index và audio tạm được lưu local riêng, không lưu audio nhị phân vào MySQL.
+Sơ đồ trên là kiến trúc mục tiêu đầy đủ. Hiện tại Spring Boot và D1 giữ nguyên; FastAPI chạy độc lập trên localhost, có health checks, model inference và endpoint hội thoại text/voice. Giao diện React gọi trực tiếp dịch vụ AI local khi chạy trên localhost; đây là cấu hình demo chưa có xác thực cho API hội thoại, không dùng production. Đã triển khai truy xuất từ khóa baseline và citations; admin có thể quản lý Kokoro ONNX weights/voice pack và speaker catalog, còn chất lượng TTS cần benchmark theo đề cương trước khi bật dùng chính thức. Embedding/vector search chưa triển khai. Backend Cloudflare production không thể gọi địa chỉ loopback của máy phát triển. Âm thanh thu được chỉ xử lý trong request, không lưu audio nhị phân vào MySQL.
 
-### 1.3. Luồng chat văn bản mục tiêu (chưa triển khai)
+### 1.3. Luồng chat văn bản mục tiêu (tích hợp backend production chưa triển khai)
+
+**Hiện trạng local:** giao diện React gọi trực tiếp FastAPI local; hội thoại text được sinh bằng Qwen2.5-0.5B-Instruct và lưu vào MySQL AI. Đã có truy xuất từ khóa trên tài liệu active/train và trả citations khi có nguồn phù hợp. Chưa có xác thực/ownership cho API hội thoại hoặc proxy từ Spring Boot; các bước dưới đây mô tả kiến trúc tích hợp mục tiêu, không phải luồng đã hoàn thành.
 
 1. Người dùng nhập câu hỏi tiếng Việt hoặc tiếng Trung trên website.
 2. Website gửi yêu cầu tới backend hiện có.
@@ -140,7 +142,9 @@ Sơ đồ trên là kiến trúc mục tiêu, chưa phải trạng thái chạy 
 9. Dịch vụ kiểm tra kết quả, bổ sung nguồn/căn cứ nếu có và trả về backend.
 10. Backend trả dữ liệu cho giao diện website.
 
-### 1.4. Luồng xử lý giọng nói mục tiêu (chưa triển khai)
+### 1.4. Luồng xử lý giọng nói
+
+**Hiện trạng local:** trình duyệt gửi bản ghi theo lượt tới FastAPI; Whisper Base nhận dạng tiếng nói, Qwen sinh phản hồi, transcript và câu trả lời được lưu. FastAPI tổng hợp câu trả lời qua Kokoro ONNX weights/voice pack do admin tải lên; người dùng chọn giọng đã kích hoạt theo đúng hồ sơ nam/nữ. ID giọng và tên AI lưu trên trình duyệt. Luồng dùng cùng truy xuất từ khóa/citations như hội thoại text. Chưa có model weights mặc định được đóng gói và chưa có benchmark TTS/CER/WER; cần upload mô hình có license hợp lệ, nghe thử và ghi nhận chất lượng/độ trễ/tài nguyên trước khi nghiệm thu.
 
 ```text
 Microphone
@@ -410,10 +414,10 @@ wsl --status
 
 Trên máy này, dùng MySQL Server 8.0 service `MySQL80` ở cổng `3306`. XAMPP MySQL chạy trên `3307`; không chọn nhầm instance. MySQL Workbench là ứng dụng client, không phải database server.
 
-1. Mở Workbench và kết nối tới `127.0.0.1:3306` bằng tài khoản quản trị local.
-2. Mở `ai/project/sql/000_setup_mysql.sql`, thay placeholder password bằng mật khẩu local riêng, rồi chạy script.
-3. Mở và chạy `ai/project/sql/001_ai_schema.sql` để tạo các bảng chỉ dành cho AI.
-4. Thêm biến `AI_DB_*` vào `.env` hiện có; dùng cùng database/user/password đã tạo. Không đưa password thật vào Git hoặc tài liệu.
+1. Đảm bảo MySQL80 chạy ở `127.0.0.1:3306`; Workbench có thể dùng để kiểm tra server.
+2. Thêm biến `AI_DB_*` vào `.env` hiện có; đặt mật khẩu AI trong `AI_DB_PASSWORD`. Không đưa password thật vào Git hoặc tài liệu.
+3. Từ `ai/project`, chạy `python scripts/setup_mysql.py`. Script đọc mật khẩu AI từ `.env`, hỏi thông tin admin MySQL (không lưu mật khẩu admin), rồi tạo database, tài khoản ứng dụng, quyền giới hạn và schema.
+4. Chỉ dùng `000_setup_mysql.sql` nếu thiết lập thủ công trong Workbench; SQL không tự đọc được `.env` và cần thay password placeholder trực tiếp trong cửa sổ Workbench.
 5. Backend nghiệp vụ vẫn dùng Database Worker/D1; không chạy import dữ liệu website vào `hanmate_ai`.
 
 ---
@@ -1265,20 +1269,24 @@ Backend Java hiện có tiếp tục xử lý nghiệp vụ website. Dịch vụ
 
 Cách tách này giúp không phải đưa toàn bộ thư viện ML/DL vào backend Java và cho phép phát triển mô hình độc lập.
 
-## 28. API đề xuất
+## 28. API hiện có và đề xuất
 
-Trong cấu hình local hiện tại, chỉ hai endpoint health bên dưới đã được triển khai. Các endpoint chat/voice là thiết kế đề xuất cho giai đoạn sau.
+Các endpoint local được liệt kê dưới đây gồm CRUD, text inference và ASR/voice turn. API chưa có xác thực; danh sách hội thoại dùng chung, không expose ra mạng hoặc production.
 
 | Method | Endpoint | Chức năng |
 |---|---|---|
 | GET | `/api/health` | Kiểm tra dịch vụ |
 | GET | `/api/health/database` | Kiểm tra kết nối MySQL AI local |
-| POST | `/api/v1/chat` | Chat văn bản |
-| POST | `/api/v1/chat/stream` | Chat dạng streaming nếu triển khai |
-| POST | `/api/v1/voice/transcribe` | Nhận dạng tiếng nói |
-| POST | `/api/v1/voice/respond` | Xử lý hội thoại giọng nói theo lượt |
-| GET | `/api/v1/models` | Thông tin mô hình đang được nạp |
-| POST | `/api/v1/feedback` | Ghi nhận phản hồi người dùng nếu có |
+| GET | `/api/health/models` | Model ID, trạng thái load và thiết bị inference |
+| POST | `/api/v1/conversations` | Tạo hội thoại local |
+| GET | `/api/v1/conversations` | Liệt kê hội thoại, hỗ trợ phân trang |
+| GET | `/api/v1/conversations/{id}` | Lấy hội thoại và tin nhắn đã lưu |
+| POST | `/api/v1/conversations/{id}/messages` | Legacy: lưu riêng tin nhắn người dùng, không gọi model |
+| POST | `/api/v1/conversations/{id}/start` | Sinh và lưu câu mở đầu cho hội thoại |
+| POST | `/api/v1/conversations/{id}/turns` | Sinh và lưu một lượt text user/assistant |
+| POST | `/api/v1/conversations/{id}/voice-turn` | Nhận audio, ASR, sinh phản hồi, lưu transcript và câu trả lời |
+
+Voice-turn nhận raw audio (tối đa 10 MB/30 giây). Âm thanh không lưu trong MySQL; frontend phát phản hồi bằng giọng tiếng Trung người dùng đã chọn cho hồ sơ AI hiện hành. Các API `/api/v1/chat`, `/chat/stream`, `/models` và `/feedback` trong phần đề xuất cũ chưa được triển khai.
 
 ### 28.1. Request chat mẫu
 
@@ -1348,10 +1356,10 @@ def chat(request: ChatRequest):
     }
 ```
 
-Chạy thử từ thư mục `ai-service`:
+Ví dụ bên dưới chỉ minh họa hợp đồng chat dự kiến, chưa phải endpoint hiện có. Chạy service thực tế từ `ai/project`:
 
 ```powershell
-uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Mở:
@@ -1712,7 +1720,7 @@ Mở các terminal riêng:
 
 ### Terminal 0 - MySQL local
 
-Đảm bảo Windows service `MySQL80` đang chạy; kết nối Workbench tới `127.0.0.1:3306`. Database `hanmate_ai` và schema phải được tạo trước bằng hai script SQL trong `ai/project/sql`.
+Đảm bảo Windows service `MySQL80` đang chạy; kết nối Workbench tới `127.0.0.1:3306`. Tạo database, tài khoản và schema bằng `python scripts/setup_mysql.py` trước khi chạy FastAPI.
 
 ### Terminal 1 - Backend website
 

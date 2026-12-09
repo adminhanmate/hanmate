@@ -3,12 +3,18 @@ import { useTranslation } from 'react-i18next';
 import DashboardShell from '../../layouts/DashboardShell';
 import { USER_DASHBOARD_NAV } from '../../components/dashboard/dashboard.config';
 import UserDashboardContent from '../../features/dashboard/user/UserDashboardContent';
+import AIExperience from '../../features/ai/components/AIExperience';
 import { useAuth } from '../../features/auth/AuthContext';
 import './UserPage.css';
 
 export default function UserPage() {
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const { user, accessToken } = useAuth();
+  const studentAvatarUrl = user?.avatarUrl
+    || user?.photoURL
+    || user?.picture
+    || user?.avatar
+    || '';
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
   const activeTab = requestedTab === 'exam'
@@ -35,6 +41,18 @@ export default function UserPage() {
       active: activeTab === item.key,
       onClick: () => selectTab(item.key),
     }));
+
+  if (activeTab === 'ai') {
+    return (
+      <div className="user-page user-ai-fullscreen">
+        <AIExperience
+          accessToken={accessToken}
+          studentName={user?.fullName?.trim() || 'Hải'}
+          studentAvatarUrl={studentAvatarUrl}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="user-page">

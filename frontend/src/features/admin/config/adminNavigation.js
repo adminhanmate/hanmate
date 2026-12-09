@@ -19,6 +19,11 @@ export const ADMIN_MAIN_NAV = [
     labelKey: 'dashboard.admin.previewUser',
     icon: '👀',
   },
+  {
+    key: 'ai-data',
+    labelKey: 'dashboard.admin.aiData.nav',
+    icon: 'database',
+  },
 ];
 
 export const ADMIN_USER_TABS = [

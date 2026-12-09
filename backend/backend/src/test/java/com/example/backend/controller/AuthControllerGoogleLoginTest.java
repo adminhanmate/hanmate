@@ -8,12 +8,12 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.mockito.ArgumentMatchers.eq;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -29,6 +29,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.MailSendException;
@@ -106,7 +107,9 @@ class AuthControllerGoogleLoginTest {
         Map<?, ?> body = (Map<?, ?>) response.getBody();
         Map<?, ?> user = (Map<?, ?>) body.get("user");
         assertEquals("BOTH", user.get("authProvider"));
-        assertEquals(true, user.get("passwordChangeRequired"));
+        assertTrue(Boolean.TRUE.equals(user.get("passwordChangeRequired")));
+        assertTrue(response.getHeaders().get(HttpHeaders.SET_COOKIE).stream()
+                .anyMatch(cookie -> cookie.startsWith("hanmate_device_id=")));
 
         ArgumentCaptor<SimpleMailMessage> messageCaptor = ArgumentCaptor.forClass(SimpleMailMessage.class);
         verify(mailSender).send(messageCaptor.capture());
@@ -285,7 +288,8 @@ class AuthControllerGoogleLoginTest {
         assertFalse(expiresAt.isBefore(beforeLogin.plus(Duration.ofMinutes(30))));
         assertFalse(expiresAt.isAfter(afterLogin.plus(Duration.ofMinutes(30))));
         verify(databaseWorkerClient, never()).createSession(
-                anyString(), anyString(), anyString(), anyString(), anyString(), anyString());
+                anyString(), anyString(), anyString(), anyString(),
+                anyString(), anyString(), anyString());
     }
 
     @Test
@@ -325,7 +329,8 @@ class AuthControllerGoogleLoginTest {
 
     private void stubSuccessfulSession() throws Exception {
         when(databaseWorkerClient.createSession(
-                anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
+                anyString(), anyString(), anyString(), anyString(),
+                anyString(), anyString(), anyString()))
                 .thenReturn(Map.of("sessionId", "session-id"));
         when(jwtService.generateToken(anyString(), anyString(), anyList(), anyString()))
                 .thenReturn("access-token");
