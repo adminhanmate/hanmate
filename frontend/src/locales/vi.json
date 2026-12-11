@@ -31,10 +31,23 @@
     "documentLoadFailed": "Không thể tải tài liệu.",
     "documentOpenFailed": "Không thể mở tài liệu.",
     "sampleUser": "Người dùng mẫu",
-    "cloudinaryHint": "Nếu lỗi cho biết Cloudinary không trả được PDF, hãy bật quyền PDF and ZIP delivery trong Cloudinary.",
+    "documentStorageHint": "Hãy kiểm tra tệp tài liệu còn tồn tại và volume lưu trữ course-files đã được gắn vào Docker.",
     "unsupportedDocument": "Định dạng .{{format}} không thể hiển thị trực tiếp trên trình duyệt.",
     "pdfInline": "PDF sẽ được hiển thị ngay trong website.",
-    "loadingDocument": "Đang tải tài liệu..."
+    "loadingDocument": "Đang tải tài liệu...",
+    "transfer": {
+      "upload": "Đang tải tệp lên",
+      "download": "Đang tải tệp xuống",
+      "processing": "Đã truyền tệp, đang chờ máy chủ hoàn tất...",
+      "remaining": "Còn khoảng {{time}}",
+      "estimating": "Đang ước tính thời gian còn lại...",
+      "seconds": "{{count}} giây",
+      "minutes": "{{minutes}} phút {{seconds}} giây",
+      "uploadSummary": "Đã gửi {{loaded}} / {{total}}",
+      "downloadSummary": "Đã nhận {{loaded}} / {{total}}",
+      "uploadBytes": "Đã gửi {{loaded}}",
+      "downloadBytes": "Đã nhận {{loaded}}"
+    }
   },
   "header": {
     "appName": "HanMate",
@@ -663,7 +676,7 @@
       "materialDescLabel": "Mô tả (không bắt buộc)",
       "chooseFileLabel": "Chọn file (ảnh / video / audio / pdf / doc / ppt / xls...)",
       "replaceFileLabel": "Thay file mới (bỏ trống nếu giữ nguyên file cũ)",
-      "fileSizeLimits": "Giới hạn dung lượng: ảnh 10MB · video 500MB · audio 30MB · tài liệu 20MB",
+      "fileSizeLimits": "Giới hạn dung lượng: ảnh 10MB · video 500MB · audio 30MB · tài liệu 700MB",
       "fileTooLarge": " — Vượt quá giới hạn {{max}} cho phép, vui lòng chọn file khác",
       "uploading": "Đang tải lên...",
       "loadingMaterials": "Đang tải danh sách tài liệu...",

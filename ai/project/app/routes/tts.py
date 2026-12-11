@@ -94,10 +94,7 @@ def _raise_database_error(
 
 def _preview_text(voice_id: str) -> str:
     name = "李慕婉" if voice_id.startswith("zf_") else "王林"
-    return (
-        f"你好，我是{name}。很高兴能陪伴你。人生如梦，岁月如歌。"
-        "有些相遇，注定难以忘怀。无论前方有多少困难，都不要忘记自己的初心。"
-    )
+    return f"你好，我是{name}。"
 
 
 async def _save_upload(

@@ -31,10 +31,23 @@
     "documentLoadFailed": "无法加载文档。",
     "documentOpenFailed": "无法打开文档。",
     "sampleUser": "示例用户",
-    "cloudinaryHint": "如果 Cloudinary 无法返回 PDF，请在 Cloudinary 中启用 PDF and ZIP delivery。",
+    "documentStorageHint": "请检查文件是否仍然存在，以及 Docker 是否已挂载 course-files 存储卷。",
     "unsupportedDocument": "无法在浏览器中直接显示 .{{format}} 格式。",
     "pdfInline": "PDF 将直接显示在网站中。",
-    "loadingDocument": "正在加载文档..."
+    "loadingDocument": "正在加载文档...",
+    "transfer": {
+      "upload": "正在上传文件",
+      "download": "正在下载文件",
+      "processing": "文件已传输，正在等待服务器完成处理...",
+      "remaining": "预计还需 {{time}}",
+      "estimating": "正在估算剩余时间...",
+      "seconds": "{{count}} 秒",
+      "minutes": "{{minutes}} 分 {{seconds}} 秒",
+      "uploadSummary": "已发送 {{loaded}} / {{total}}",
+      "downloadSummary": "已接收 {{loaded}} / {{total}}",
+      "uploadBytes": "已发送 {{loaded}}",
+      "downloadBytes": "已接收 {{loaded}}"
+    }
   },
   "header": {
     "appName": "HanMate",
@@ -663,7 +676,7 @@
       "materialDescLabel": "描述（可选）",
       "chooseFileLabel": "选择文件（图片 / 视频 / 音频 / pdf / doc / ppt / xls 等）",
       "replaceFileLabel": "替换为新文件（留空则保留原文件）",
-      "fileSizeLimits": "文件大小限制：图片 10MB · 视频 500MB · 音频 30MB · 文档 20MB",
+      "fileSizeLimits": "文件大小限制：图片 10MB · 视频 500MB · 音频 30MB · 文档 700MB",
       "fileTooLarge": " — 超出 {{max}} 限制，请选择其他文件",
       "uploading": "正在上传...",
       "loadingMaterials": "正在加载资料列表...",

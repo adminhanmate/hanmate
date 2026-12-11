@@ -31,10 +31,23 @@
     "documentLoadFailed": "Unable to load the document.",
     "documentOpenFailed": "Unable to open the document.",
     "sampleUser": "Sample user",
-    "cloudinaryHint": "If Cloudinary cannot return the PDF, enable PDF and ZIP delivery in Cloudinary.",
+    "documentStorageHint": "Check that the file still exists and the Docker course-files storage volume is mounted.",
     "unsupportedDocument": "The .{{format}} format cannot be displayed directly in the browser.",
     "pdfInline": "PDF will be displayed directly in the website.",
-    "loadingDocument": "Loading document..."
+    "loadingDocument": "Loading document...",
+    "transfer": {
+      "upload": "Uploading file",
+      "download": "Downloading file",
+      "processing": "Transfer complete; waiting for the server to finish...",
+      "remaining": "About {{time}} remaining",
+      "estimating": "Estimating time remaining...",
+      "seconds": "{{count}} sec",
+      "minutes": "{{minutes}} min {{seconds}} sec",
+      "uploadSummary": "Sent {{loaded}} / {{total}}",
+      "downloadSummary": "Received {{loaded}} / {{total}}",
+      "uploadBytes": "Sent {{loaded}}",
+      "downloadBytes": "Received {{loaded}}"
+    }
   },
   "header": {
     "appName": "HanMate",
@@ -663,7 +676,7 @@
       "materialDescLabel": "Description (optional)",
       "chooseFileLabel": "Choose a file (image / video / audio / pdf / doc / ppt / xls...)",
       "replaceFileLabel": "Replace with a new file (leave empty to keep the current one)",
-      "fileSizeLimits": "Size limits: image 10MB · video 500MB · audio 30MB · document 20MB",
+      "fileSizeLimits": "Size limits: image 10MB · video 500MB · audio 30MB · document 700MB",
       "fileTooLarge": " — Exceeds the {{max}} limit, please choose another file",
       "uploading": "Uploading...",
       "loadingMaterials": "Loading materials...",

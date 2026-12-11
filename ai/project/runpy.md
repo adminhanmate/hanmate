@@ -89,7 +89,7 @@ Giữ cửa sổ PowerShell này mở khi sử dụng service. Service chỉ bin
 
 ### Docker và máy GPU thuê
 
-Docker image chứa CUDA runtime/cuDNN, không chứa NVIDIA driver. Cài driver NVIDIA và NVIDIA Container Toolkit trên host GPU; Compose đã khai báo `gpus: all`. Image chỉ cài `onnxruntime-gpu` trên Linux và build sẽ dừng nếu thiếu `CUDAExecutionProvider`. Healthcheck cũng yêu cầu cả PyTorch CUDA lẫn ONNX CUDA provider, tránh báo healthy khi GPU chưa sẵn sàng.
+Docker image chứa CUDA runtime/cuDNN, không chứa NVIDIA driver. Cài driver NVIDIA và NVIDIA Container Toolkit trên host GPU; Compose đã khai báo `gpus: all`. `kokoro-onnx` kéo `onnxruntime` CPU như dependency gián tiếp, vì vậy image gỡ gói CPU và cài lại `onnxruntime-gpu` sau khi cài dependencies. Build kiểm tra đúng phiên bản GPU runtime và dừng nếu thiếu `CUDAExecutionProvider`. Healthcheck cũng yêu cầu cả PyTorch CUDA lẫn ONNX CUDA provider, tránh báo healthy khi GPU chưa sẵn sàng.
 
 Sau khi chạy Docker, kiểm tra `docker compose exec ai nvidia-smi` và `http://127.0.0.1:8000/api/gpu`; kết quả cần có `cuda_available: true` và `cuda_execution_provider_available: true`. Với GPU thuê, chạy AI container trên chính host GPU và kết nối backend qua mạng riêng hoặc reverse proxy TLS. Không trỏ production về `127.0.0.1` của máy cá nhân hay mở trực tiếp API AI chưa được bảo vệ ra Internet.
 

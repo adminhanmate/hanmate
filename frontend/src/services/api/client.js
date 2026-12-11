@@ -1,4 +1,5 @@
 import { handleResponse } from './response';
+import { xhrRequestWithProgress } from './xhrRequest';
 // Hàm fetch dùng chung cho các API cần accessToken (Authorization: Bearer ...).
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL;
@@ -21,9 +22,9 @@ export async function authFetch(path, accessToken, options = {}) {
 // trình duyệt tự thêm "multipart/form-data; boundary=..." tương ứng với
 // FormData, nếu set tay sẽ thiếu boundary và backend không đọc được file.
 export async function authFetchForm(path, accessToken, formData, options = {}) {
-  const res = await fetch(`${API_BASE}${path}`, {
-    method: options.method || 'POST',
+  const res = await xhrRequestWithProgress(`${API_BASE}${path}`, {
     ...options,
+    method: options.method || 'POST',
     headers: {
       Authorization: `Bearer ${accessToken}`,
       ...options.headers,

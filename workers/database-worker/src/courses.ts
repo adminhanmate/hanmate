@@ -8,6 +8,13 @@ type Row = Record<string, unknown>;
 
 const SMALL_BODY_LIMIT = 16_384;
 const LARGE_BODY_LIMIT = 512 * 1024; // lesson content may be up to 100,000 characters
+const MATERIAL_MAX_BYTES = {
+  IMAGE: 10 * 1024 * 1024,
+  VIDEO: 500 * 1024 * 1024,
+  AUDIO: 30 * 1024 * 1024,
+  DOCUMENT: 700 * 1024 * 1024,
+} as const;
+const SKILL_TYPES = new Set(["LISTENING", "SPEAKING", "READING", "WRITING"]);
 
 function json(data: unknown, status = 200): Response {
   return Response.json(data, {
@@ -65,6 +72,25 @@ function scopeFromBody(body: Row): Scope | null {
 
 function validTitle(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0 && value.trim().length <= 150;
+}
+
+function validMaterialType(value: unknown): value is keyof typeof MATERIAL_MAX_BYTES {
+  return typeof value === "string" && Object.prototype.hasOwnProperty.call(MATERIAL_MAX_BYTES, value);
+}
+
+function validMaterialFile(body: Row): boolean {
+  if (!validMaterialType(body.fileType)) return false;
+  return typeof body.fileUrl === "string"
+      && /^\/course-files\/[a-f0-9-]{36}(?:\.[a-z0-9]{1,10})?$/i.test(body.fileUrl)
+      && Number.isSafeInteger(body.fileSizeBytes)
+      && Number(body.fileSizeBytes) > 0
+      && Number(body.fileSizeBytes) <= MATERIAL_MAX_BYTES[body.fileType]
+      && (body.fileFormat == null
+        || (typeof body.fileFormat === "string" && /^[a-z0-9]{1,10}$/i.test(body.fileFormat)));
+}
+
+function validMaterialSkill(value: unknown): boolean {
+  return value === null || (typeof value === "string" && SKILL_TYPES.has(value));
 }
 
 async function findCourse(env: Db, courseId: string, scope: Scope): Promise<Row | null> {
@@ -343,31 +369,200 @@ export async function handleProfileAndCourseRoutes(
 
     // ---------- lesson materials ----------
     const materialsMatch = path.match(
-      /^\/api\/v1\/internal\/courses\/([^/]+)\/lessons\/([^/]+)\/materials$/,
+      /^\/api\/v1\/internal\/courses\/([^/]+)\/lessons\/([^/]+)\/materials(?:\/([^/]+))?$/,
     );
-    if (materialsMatch && method === "GET") {
+    if (materialsMatch) {
       const courseId = decodeId(materialsMatch[1]);
       const lessonId = decodeId(materialsMatch[2]);
-      const scope = scopeFromQuery(url);
-      if (!courseId || !lessonId) return json({ success: false, message: "Invalid identifier" }, 400);
-      if (!scope) return json({ success: false, message: "Invalid access scope" }, 400);
-      if (!(await findCourse(env, courseId, scope))) {
-        return json({ success: false, message: "Course not found" }, 404);
+      const rawMaterialId = materialsMatch[3];
+      const materialId = rawMaterialId === undefined ? undefined : decodeId(rawMaterialId);
+      if (!courseId || !lessonId || materialId === null) {
+        return json({ success: false, message: "Invalid identifier" }, 400);
       }
-      const lesson = await env.DB.prepare(
-        "SELECT id FROM lessons WHERE id = ? AND course_id = ? LIMIT 1",
-      ).bind(lessonId, courseId).first<Row>();
-      if (!lesson) return json({ success: false, message: "Lesson not found" }, 404);
 
-      const result = await env.DB.prepare(`
-        SELECT id, lesson_id AS lessonId, skill_type AS skillType, title, description,
-               file_type AS fileType, file_url AS fileUrl, file_format AS fileFormat,
-               file_size_bytes AS fileSizeBytes, created_at AS createdAt
-        FROM lesson_materials
-        WHERE lesson_id = ?
-        ORDER BY created_at DESC, id
-      `).bind(lessonId).all<Row>();
-      return json({ success: true, materials: result.results });
+      if (method === "GET" && materialId === undefined) {
+        const scope = scopeFromQuery(url);
+        if (!scope) return json({ success: false, message: "Invalid access scope" }, 400);
+        if (!(await findCourse(env, courseId, scope))) {
+          return json({ success: false, message: "Course not found" }, 404);
+        }
+        const lesson = await env.DB.prepare(
+          "SELECT id FROM lessons WHERE id = ? AND course_id = ? LIMIT 1",
+        ).bind(lessonId, courseId).first<Row>();
+        if (!lesson) return json({ success: false, message: "Lesson not found" }, 404);
+
+        const result = await env.DB.prepare(`
+          SELECT id, lesson_id AS lessonId, skill_type AS skillType, title, description,
+                 file_type AS fileType, file_url AS fileUrl, file_format AS fileFormat,
+                 file_size_bytes AS fileSizeBytes, created_at AS createdAt
+          FROM lesson_materials
+          WHERE lesson_id = ?
+          ORDER BY created_at DESC, id
+        `).bind(lessonId).all<Row>();
+        return json({ success: true, materials: result.results });
+      }
+
+      if (materialId === undefined && method === "POST") {
+        const body = await readBody(request, SMALL_BODY_LIMIT);
+        const scope = body ? scopeFromBody(body) : null;
+        if (!body || !scope) return json({ success: false, message: "Invalid request" }, 400);
+        if (!validTitle(body.title)
+            || (body.description != null
+              && (typeof body.description !== "string" || body.description.length > 5000))
+            || !validMaterialType(body.fileType)
+            || !validMaterialFile(body)
+            || !validMaterialSkill(body.skillType)
+            || (body.fileType === "VIDEO"
+              ? body.skillType !== null
+              : typeof body.skillType !== "string")
+            || !isValidId(body.createdBy)) {
+          return json({ success: false, message: "Invalid material data" }, 400);
+        }
+        if (!(await findCourse(env, courseId, scope))) {
+          return json({ success: false, message: "Course not found" }, 404);
+        }
+        const lesson = await env.DB.prepare(
+          "SELECT id FROM lessons WHERE id = ? AND course_id = ? LIMIT 1",
+        ).bind(lessonId, courseId).first<Row>();
+        if (!lesson) return json({ success: false, message: "Lesson not found" }, 404);
+        const creator = await env.DB.prepare(
+          "SELECT id FROM users WHERE id = ? AND deleted_at IS NULL LIMIT 1",
+        ).bind(body.createdBy).first<Row>();
+        if (!creator) return json({ success: false, message: "Creator not found" }, 404);
+
+        const id = crypto.randomUUID();
+        await env.DB.prepare(`
+          INSERT INTO lesson_materials (
+            id, lesson_id, created_by, skill_type, title, description,
+            file_type, file_url, file_format, file_size_bytes
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `).bind(
+          id,
+          lessonId,
+          body.createdBy,
+          body.skillType,
+          body.title.trim(),
+          body.description ?? null,
+          body.fileType,
+          body.fileUrl,
+          body.fileFormat ?? null,
+          body.fileSizeBytes,
+        ).run();
+        const material = await env.DB.prepare(`
+          SELECT id, lesson_id AS lessonId, skill_type AS skillType, title, description,
+                 file_type AS fileType, file_url AS fileUrl, file_format AS fileFormat,
+                 file_size_bytes AS fileSizeBytes, created_at AS createdAt
+          FROM lesson_materials WHERE id = ? LIMIT 1
+        `).bind(id).first<Row>();
+        if (!material) throw new Error("Created material could not be loaded");
+        return json({ success: true, material }, 201);
+      }
+
+      if (materialId !== undefined && method === "PUT") {
+        const body = await readBody(request, SMALL_BODY_LIMIT);
+        const scope = body ? scopeFromBody(body) : null;
+        if (!body || !scope) return json({ success: false, message: "Invalid request" }, 400);
+        if (!validTitle(body.title)
+            || (body.description != null
+              && (typeof body.description !== "string" || body.description.length > 5000))
+            || !validMaterialSkill(body.skillType)) {
+          return json({ success: false, message: "Invalid material data" }, 400);
+        }
+        if (!(await findCourse(env, courseId, scope))) {
+          return json({ success: false, message: "Course not found" }, 404);
+        }
+        const lesson = await env.DB.prepare(
+          "SELECT id FROM lessons WHERE id = ? AND course_id = ? LIMIT 1",
+        ).bind(lessonId, courseId).first<Row>();
+        if (!lesson) return json({ success: false, message: "Lesson not found" }, 404);
+
+        const existing = await env.DB.prepare(`
+          SELECT id, file_type AS fileType
+          FROM lesson_materials
+          WHERE id = ? AND lesson_id = ? LIMIT 1
+        `).bind(materialId, lessonId).first<Row>();
+        if (!existing) return json({ success: false, message: "Material not found" }, 404);
+
+        const hasReplacementFile = Object.prototype.hasOwnProperty.call(body, "fileUrl");
+        if (hasReplacementFile && !validMaterialFile(body)) {
+          return json({ success: false, message: "Invalid material file" }, 400);
+        }
+        const resultingFileType = hasReplacementFile ? body.fileType : existing.fileType;
+        if (resultingFileType === "VIDEO"
+            ? body.skillType !== null
+            : typeof body.skillType !== "string") {
+          return json({ success: false, message: "Invalid material skill" }, 400);
+        }
+
+        const statement = hasReplacementFile
+          ? env.DB.prepare(`
+              UPDATE lesson_materials
+              SET skill_type = ?, title = ?, description = ?, file_type = ?, file_url = ?,
+                  file_format = ?, file_size_bytes = ?, updated_at = CURRENT_TIMESTAMP
+              WHERE id = ? AND lesson_id = ?
+            `).bind(
+              body.skillType,
+              body.title.trim(),
+              body.description ?? null,
+              body.fileType,
+              body.fileUrl,
+              body.fileFormat ?? null,
+              body.fileSizeBytes,
+              materialId,
+              lessonId,
+            )
+          : env.DB.prepare(`
+              UPDATE lesson_materials
+              SET skill_type = ?, title = ?, description = ?, updated_at = CURRENT_TIMESTAMP
+              WHERE id = ? AND lesson_id = ?
+            `).bind(
+              body.skillType,
+              body.title.trim(),
+              body.description ?? null,
+              materialId,
+              lessonId,
+            );
+        const update = await statement.run();
+        if (!update.meta.changes) return json({ success: false, message: "Material not found" }, 404);
+        const material = await env.DB.prepare(`
+          SELECT id, lesson_id AS lessonId, skill_type AS skillType, title, description,
+                 file_type AS fileType, file_url AS fileUrl, file_format AS fileFormat,
+                 file_size_bytes AS fileSizeBytes, created_at AS createdAt
+          FROM lesson_materials WHERE id = ? LIMIT 1
+        `).bind(materialId).first<Row>();
+        if (!material) throw new Error("Updated material could not be loaded");
+        return json({ success: true, material });
+      }
+
+      if (materialId !== undefined && method === "DELETE") {
+        const scope = scopeFromQuery(url);
+        if (!scope) return json({ success: false, message: "Invalid access scope" }, 400);
+        if (!(await findCourse(env, courseId, scope))) {
+          return json({ success: false, message: "Course not found" }, 404);
+        }
+        const lesson = await env.DB.prepare(
+          "SELECT id FROM lessons WHERE id = ? AND course_id = ? LIMIT 1",
+        ).bind(lessonId, courseId).first<Row>();
+        if (!lesson) return json({ success: false, message: "Lesson not found" }, 404);
+
+        const material = await env.DB.prepare(`
+          SELECT id, lesson_id AS lessonId, skill_type AS skillType, title, description,
+                 file_type AS fileType, file_url AS fileUrl, file_format AS fileFormat,
+                 file_size_bytes AS fileSizeBytes, created_at AS createdAt
+          FROM lesson_materials WHERE id = ? AND lesson_id = ? LIMIT 1
+        `).bind(materialId, lessonId).first<Row>();
+        if (!material) return json({ success: false, message: "Material not found" }, 404);
+        const deletion = await env.DB.prepare(
+          "DELETE FROM lesson_materials WHERE id = ? AND lesson_id = ?",
+        ).bind(materialId, lessonId).run();
+        if (!deletion.meta.changes) return json({ success: false, message: "Material not found" }, 404);
+        return json({ success: true, material });
+      }
+
+      if (materialId === undefined && method !== "GET" && method !== "POST") return null;
+      if (materialId !== undefined && method !== "PUT" && method !== "DELETE") return null;
+
+      return null;
     }
 
     // ---------- lessons ----------

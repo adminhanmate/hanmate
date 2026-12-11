@@ -1,3 +1,5 @@
+import { xhrRequestWithProgress } from '../../../services/api/xhrRequest';
+
 const API_BASE = (
   import.meta.env.VITE_AI_API_BASE_URL || 'http://127.0.0.1:8000'
 ).replace(/\/+$/, '');
@@ -9,13 +11,16 @@ async function request(path, options = {}, accessToken) {
 
   let response;
   try {
-    response = await fetch(`${API_BASE}${path}`, {
+    const requestOptions = {
       ...options,
       headers: {
         ...options.headers,
         ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       },
-    });
+    };
+    response = options.onUploadProgress
+      ? await xhrRequestWithProgress(`${API_BASE}${path}`, requestOptions)
+      : await fetch(`${API_BASE}${path}`, requestOptions);
   } catch (error) {
     if (error instanceof TypeError) {
       throw new Error(
@@ -173,13 +178,14 @@ export function sendConversationTurn(conversationId, content, accessToken) {
   );
 }
 
-export function sendVoiceTurn(conversationId, audio, accessToken) {
+export function sendVoiceTurn(conversationId, audio, accessToken, transferOptions = {}) {
   return request(
     `/api/v1/conversations/${encodeURIComponent(conversationId)}/voice-turn`,
     {
       method: 'POST',
       headers: { 'Content-Type': audio.type || 'audio/webm' },
       body: audio,
+      ...transferOptions,
     },
     accessToken,
   );

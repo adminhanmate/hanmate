@@ -126,8 +126,11 @@ services:
       MAIL_PORT: ${MAIL_PORT:-587}
       MAIL_USERNAME: ${MAIL_USERNAME:?Set MAIL_USERNAME in .env}
       MAIL_PASSWORD: ${MAIL_PASSWORD:?Set MAIL_PASSWORD in .env}
+      COURSE_MATERIALS_DIR: /data/course-files
     ports:
       - "8081:8080"
+    volumes:
+      - hanmate-course-files:/data/course-files
     depends_on:
       database-worker:
         condition: service_healthy
@@ -144,6 +147,8 @@ services:
     container_name: hanmate-frontend
     ports:
       - "5174:5173"
+    volumes:
+      - hanmate-course-files:/usr/share/nginx/html/course-files:ro
     depends_on:
       backend:
         condition: service_started
@@ -156,3 +161,4 @@ volumes:
   hanmate-worker-state:
   hanmate-ai-database:
   hanmate-ai-models:
+  hanmate-course-files:

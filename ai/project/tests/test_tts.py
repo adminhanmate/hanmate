@@ -146,10 +146,7 @@ class TTSRouteTests(unittest.TestCase):
                     synthesize.call_args.args,
                     (
                         "b" * 32,
-                        (
-                            f"你好，我是{name}。很高兴能陪伴你。人生如梦，岁月如歌。"
-                            "有些相遇，注定难以忘怀。无论前方有多少困难，都不要忘记自己的初心。"
-                        ),
+                        f"你好，我是{name}。",
                         voice_id,
                         "zh",
                     ),

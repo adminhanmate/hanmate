@@ -19,12 +19,16 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import com.example.backend.database.DatabaseWorkerClient;
+import com.example.backend.service.LocalMaterialStorageService;
 
 @ExtendWith(MockitoExtension.class)
 class CourseControllerTest {
 
     @Mock
     private DatabaseWorkerClient databaseWorkerClient;
+
+    @Mock
+    private LocalMaterialStorageService materialStorage;
 
     @InjectMocks
     private CourseController controller;

@@ -1,0 +1,54 @@
+.transfer-progress {
+  display: grid;
+  width: 100%;
+  gap: 6px;
+  color: var(--text-color);
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+
+.transfer-progress-heading,
+.transfer-progress-details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.transfer-progress-heading strong {
+  color: var(--primary-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.transfer-progress progress {
+  display: block;
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: var(--border-color);
+}
+
+.transfer-progress progress::-webkit-progress-bar {
+  border-radius: 999px;
+  background: var(--border-color);
+}
+
+.transfer-progress progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--primary-strong);
+  transition: width 120ms linear;
+}
+
+.transfer-progress progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--primary-strong);
+}
+
+.transfer-progress-details {
+  flex-wrap: wrap;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}

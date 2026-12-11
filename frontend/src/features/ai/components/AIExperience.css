@@ -237,6 +237,12 @@
   box-shadow: var(--focus-ring);
 }
 
+.ai-composer-transfer {
+  width: 100%;
+  margin: 10px 0 6px;
+  padding: 0 8px;
+}
+
 .ai-composer-input {
   width: 100%;
   min-width: 0;
@@ -294,6 +300,26 @@
   font-weight: 700;
   line-height: 1.35;
   text-align: center;
+}
+
+.ai-choice-content {
+  display: grid;
+  width: min(940px, 100%);
+  flex: 1;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 24px;
+  margin: auto;
+}
+
+.ai-choice-content .ai-emotion-illustration {
+  min-height: 320px;
+  gap: 8px;
+  padding: 16px;
+}
+
+.ai-choice-content .ai-character-stage {
+  width: min(100%, 180px);
 }
 
 .ai-mode-options {
@@ -430,14 +456,82 @@
   color: var(--text-color);
 }
 
-.ai-character-portrait {
+.ai-character-stage {
+  position: relative;
+  isolation: isolate;
   display: block;
   width: min(100%, 280px);
   aspect-ratio: 1;
   border: 1px solid var(--border-color);
   border-radius: 20px;
-  object-fit: cover;
   box-shadow: 0 12px 30px var(--shadow-color);
+  overflow: hidden;
+}
+
+.ai-character-portrait {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  transform-origin: 50% 78%;
+  animation: ai-character-breathe 3.6s ease-in-out infinite;
+}
+
+.ai-character-portrait--talking {
+  opacity: 0;
+  animation: ai-character-mouth 440ms steps(2, end) infinite;
+}
+
+.ai-emotion-illustration[data-expression="greeting"] .ai-character-portrait {
+  animation-name: ai-character-wave;
+}
+
+.ai-emotion-illustration[data-expression="thinking"] .ai-character-portrait {
+  animation-name: ai-character-thinking;
+}
+
+.ai-emotion-illustration[data-expression="speaking"] .ai-character-portrait:not(.ai-character-portrait--talking) {
+  animation-name: ai-character-speak;
+}
+
+.ai-emotion-illustration > .ai-character-greeting {
+  color: var(--primary-strong);
+  font-weight: 600;
+}
+
+@keyframes ai-character-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-5px) scale(1.012); }
+}
+
+@keyframes ai-character-wave {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-5px) rotate(1deg); }
+}
+
+@keyframes ai-character-thinking {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  35% { transform: translateY(-2px) rotate(-1deg); }
+  70% { transform: translateY(-1px) rotate(1deg); }
+}
+
+@keyframes ai-character-speak {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.012); }
+}
+
+@keyframes ai-character-mouth {
+  0%, 38%, 76%, 100% { opacity: 0; }
+  39%, 75% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-character-portrait {
+    animation: none !important;
+  }
 }
 
 .ai-character-status {
@@ -575,7 +669,7 @@
   grid-row: 1;
 }
 
-.ai-chat-panel .ai-character-portrait {
+.ai-chat-panel .ai-character-stage {
   width: min(100%, 280px);
 }
 
@@ -1117,6 +1211,43 @@
     margin: auto;
   }
 
+  .ai-choice-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .ai-choice-content .ai-emotion-illustration {
+    display: grid;
+    min-height: 92px;
+    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    justify-items: start;
+    gap: 2px 12px;
+    padding: 10px 12px;
+  }
+
+  .ai-choice-content .ai-character-stage {
+    width: 72px;
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .ai-choice-content .ai-character-status {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: left;
+  }
+
+  .ai-choice-content .ai-character-greeting {
+    grid-column: 2;
+    grid-row: 2;
+    display: block;
+  }
+
+  .ai-choice-content .ai-emotion-illustration > p:not(.ai-character-greeting) {
+    display: none;
+  }
+
   .ai-mode-card {
     min-height: 112px;
     padding: 18px;
@@ -1144,7 +1275,7 @@
     padding: 16px;
   }
 
-  .ai-character-portrait {
+  .ai-character-stage {
     width: min(100%, 180px);
   }
 
@@ -1184,7 +1315,7 @@
     grid-row: 1;
   }
 
-  .ai-chat-panel .ai-character-portrait {
+  .ai-chat-panel .ai-character-stage {
     width: 64px;
     flex: 0 0 64px;
     border-radius: 12px;

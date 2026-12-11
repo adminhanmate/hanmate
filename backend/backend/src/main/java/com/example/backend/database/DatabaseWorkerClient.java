@@ -229,6 +229,86 @@ public class DatabaseWorkerClient {
         return mapList(response.get("materials"));
     }
 
+    public Map<String, Object> createLessonMaterial(
+            String courseId,
+            String lessonId,
+            String ownerId,
+            boolean all,
+            String createdBy,
+            String skillType,
+            String title,
+            String description,
+            String fileType,
+            String fileUrl,
+            String fileFormat,
+            long fileSizeBytes) {
+        Map<String, Object> body = new java.util.HashMap<>();
+        body.put("ownerId", ownerId);
+        body.put("all", all);
+        body.put("createdBy", createdBy);
+        body.put("skillType", skillType);
+        body.put("title", title);
+        body.put("description", description);
+        body.put("fileType", fileType);
+        body.put("fileUrl", fileUrl);
+        body.put("fileFormat", fileFormat);
+        body.put("fileSizeBytes", fileSizeBytes);
+        return mapValue(post(
+                "/api/v1/internal/courses/{courseId}/lessons/{lessonId}/materials",
+                body,
+                courseId,
+                lessonId).get("material"));
+    }
+
+    public Map<String, Object> updateLessonMaterial(
+            String courseId,
+            String lessonId,
+            String materialId,
+            String ownerId,
+            boolean all,
+            String skillType,
+            String title,
+            String description,
+            String fileType,
+            String fileUrl,
+            String fileFormat,
+            Long fileSizeBytes) {
+        Map<String, Object> body = new java.util.HashMap<>();
+        body.put("ownerId", ownerId);
+        body.put("all", all);
+        body.put("skillType", skillType);
+        body.put("title", title);
+        body.put("description", description);
+        if (fileUrl != null) {
+            body.put("fileType", fileType);
+            body.put("fileUrl", fileUrl);
+            body.put("fileFormat", fileFormat);
+            body.put("fileSizeBytes", fileSizeBytes);
+        }
+        return mapValue(put(
+                "/api/v1/internal/courses/{courseId}/lessons/{lessonId}/materials/{materialId}",
+                body,
+                courseId,
+                lessonId,
+                materialId).get("material"));
+    }
+
+    public Map<String, Object> deleteLessonMaterial(
+            String courseId, String lessonId, String materialId, String ownerId, boolean all) {
+        Map<String, Object> response = restClient.delete()
+                .uri(
+                        "/api/v1/internal/courses/{courseId}/lessons/{lessonId}/materials/{materialId}"
+                                + "?all={all}&ownerId={ownerId}",
+                        courseId,
+                        lessonId,
+                        materialId,
+                        all,
+                        ownerId == null ? "" : ownerId)
+                .retrieve()
+                .body(MAP_TYPE);
+        return mapValue(requireSuccess(response).get("material"));
+    }
+
     public Map<String, Object> createLesson(
             String courseId, String ownerId, boolean all, String title, String content) {
         Map<String, Object> body = new java.util.HashMap<>();

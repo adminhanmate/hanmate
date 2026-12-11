@@ -1,7 +1,7 @@
 # Kế hoạch triển khai AI HanMate — AI local với MySQL
 
 > **Trạng thái:** Kế hoạch triển khai đề xuất, cần xác nhận cấu hình mô hình và tài nguyên trước khi huấn luyện.  
-> **Phạm vi:** Chatbot tiếng Trung du lịch, RAG, hội thoại giọng nói theo lượt, đánh giá hai hướng mô hình và tích hợp vào website HanMate hiện có.  
+> **Phạm vi:** Gia sư tiếng Trung du lịch, hỏi đáp và sửa câu, hội thoại theo tình huống, nhận dạng giọng nói từng từ/cụm từ, RAG, đánh giá hai hướng mô hình và tích hợp vào website HanMate hiện có.
 > **Ưu tiên:** Dịch vụ AI và dữ liệu AI chạy local trước bằng MySQL 8.0; backend website tiếp tục dùng Cloudflare D1/Worker như hiện tại.  
 > **Ranh giới:** Không migrate hoặc import database nghiệp vụ website vào MySQL. Không triển khai AI local lên production và không gọi API AI bên thứ ba cho chức năng AI cốt lõi.
 
@@ -39,7 +39,8 @@ MySQL Server `MySQL80` đang chạy trên máy phát triển và lắng nghe c�
 2. FastAPI local là thành phần duy nhất dùng tài khoản MySQL AI; không gửi thông tin DB từ frontend/backend public. Dùng FAISS local cho vector search nếu cần, không gọi embedding/vector API bên ngoài.
 3. AI local chỉ dùng để phát triển/demo; không cấu hình backend Cloudflare production trỏ về máy cá nhân.
 4. Chọn model, tokenizer, ASR/TTS và cấu hình fine-tune sau khi kiểm tra giấy phép, hỗ trợ tiếng Trung, bộ nhớ và thời gian chạy. Không xem tên model nào là quyết định sẵn khi tài liệu nguồn chưa chốt.
-5. Hội thoại giọng nói là xử lý theo lượt; ASR là nhận dạng tiếng nói, không phải chấm điểm phát âm.
+5. Hội thoại giọng nói là xử lý theo lượt: ASR nhận dạng transcript; hệ thống so transcript với từ/cụm từ mục tiêu để xác nhận khớp hay không. ASR không được mô tả là chấm điểm thanh điệu hay phát âm chi tiết.
+6. “AI học theo từng từ” được hiểu là mô hình ASR học dữ liệu âm thanh gắn nhãn từng từ/cụm từ, không có nghĩa mỗi từ là một lịch sử hội thoại hoặc dữ liệu văn bản tự động thay đổi mô hình.
 
 ## 2. Căn cứ và hiện trạng repository
 
@@ -92,6 +93,8 @@ Schema MySQL nằm trong `ai/project/sql/001_ai_schema.sql`; có thể chạy l�
 |---|---|---|
 | `ai_conversations` | `id`, `external_user_id`, `title`, `mode`, `scenario`, `status`, timestamps | Phiên chat/đóng vai local; không FK sang users D1. |
 | `ai_messages` | `id`, `conversation_id`, `sequence_no`, `role`, `task_type`, `content LONGTEXT`, `citations JSON`, `metadata JSON` | Lịch sử user/assistant và nguồn trích dẫn; unique `(conversation_id, sequence_no)`. |
+| `ai_practice_items` | `id`, `topic`, `text_zh`, `pinyin`, `text_vi`, `difficulty`, `source`, `license`, `status`, `version` | Từ/cụm từ mục tiêu dùng trong bài luyện giọng theo tình huống; không lưu audio nhị phân. |
+| `ai_practice_attempts` | `id`, `conversation_id`, `practice_item_id`, `recognized_text`, `match_result`, `model_name`, `latency_ms`, `created_at` | Bản ghi kết quả nhận dạng/khớp mục tiêu; audio tạm được xóa theo retention. |
 | `ai_knowledge_documents` | `id`, `source_name`, `source_uri`, `license`, `topic`, `language`, `content_hash`, `version`, `status`, `created_at` | Theo dõi nguồn, quyền sử dụng và phiên bản dữ liệu RAG. Không ingest tài liệu không rõ quyền. |
 | `ai_knowledge_chunks` | `id`, `document_id`, `chunk_no`, `content LONGTEXT`, `token_count`, `metadata JSON` | Chunks local, FK tới document; lưu vector index bằng FAISS riêng nếu cần. |
 
@@ -123,7 +126,7 @@ Giữ nguyên API, JWT, D1 và Database Worker. Không thêm endpoint hoặc tha
 - `GET /api/v1/conversations/{id}`: lấy hội thoại và lịch sử tin nhắn.
 - `POST /api/v1/conversations/{id}/start`: sinh câu mở đầu cho lượt luyện tập.
 - `POST /api/v1/conversations/{id}/turns`: sinh và lưu lượt chat văn bản.
-- `POST /api/v1/conversations/{id}/voice-turn`: nhận audio, ASR, sinh câu trả lời và lưu transcript/câu trả lời; giới hạn 10 MB/30 giây.
+- `POST /api/v1/conversations/{id}/voice-turn`: nhận audio và optional `target_text`, ASR tạo transcript, so transcript với mục tiêu, sinh câu trả lời và lưu kết quả; giới hạn 10 MB/30 giây.
 - `POST /api/v1/conversations/{id}/messages`: endpoint legacy chỉ lưu tin nhắn, không gọi model.
 - API hội thoại hiện chưa có xác thực, chỉ dùng local; không expose endpoint hoặc trỏ backend Cloudflare vào máy cá nhân.
 
@@ -131,12 +134,49 @@ Giữ nguyên API, JWT, D1 và Database Worker. Không thêm endpoint hoặc tha
 
 ### 6.1 Dữ liệu
 
-1. Thu thập từ vựng, mẫu câu, ngữ pháp, câu đúng/sai và câu sửa, hỏi đáp, hội thoại theo chủ đề du lịch.
-2. Lưu manifest cho mỗi nguồn: chủ sở hữu/URL, giấy phép, ngày thu thập, ngôn ngữ, chủ đề, điều kiện sử dụng và người phê duyệt.
-3. Chuẩn hóa Unicode tiếng Trung, dấu câu, giản thể/phồn thể theo chính sách rõ ràng; giữ bản raw có kiểm soát và bản normalized có version.
-4. Loại trùng chính xác và gần trùng; kiểm tra dữ liệu rỗng, lỗi encoding, câu trả lời mâu thuẫn và PII.
-5. Chia train/validation/test theo nguồn/chủ đề hoặc nhóm nội dung trước khi tạo biến thể để giảm leakage. Khóa tập test và không nạp test vào RAG/training.
-6. Lưu dữ liệu theo định dạng có version, ví dụ JSONL với schema được kiểm tra; thống kê số mẫu và phân phối theo tác vụ/chủ đề.
+Có ba nhóm dữ liệu khác nhau, không được gộp thành một tập không phân loại:
+
+1. **Dữ liệu ASR âm thanh:** file âm thanh hoặc đường dẫn file, transcript tiếng Trung tham chiếu, pinyin (nếu cần), speaker/giọng, điều kiện thu âm, chủ đề và split. Dữ liệu này dùng để huấn luyện hoặc benchmark nhận dạng giọng nói.
+2. **Dữ liệu luyện từ/cụm từ:** danh sách từ/cụm từ du lịch, giản thể, pinyin, nghĩa tiếng Việt, chủ đề và phiên bản câu hỏi; dữ liệu chủ yếu là text.
+3. **Dữ liệu hội thoại/RAG:** mẫu câu, cấu trúc ngữ pháp, câu đúng/sai, câu sửa, hỏi đáp, ví dụ và tài liệu du lịch có nguồn. Dữ liệu này dùng cho mô hình hội thoại hoặc kho tra cứu.
+
+Với từng mẫu, lưu manifest gồm định danh, tác giả/chủ sở hữu, URL/nguồn, license, ngày thu thập/tải, phiên bản, ngôn ngữ, chủ đề, người phê duyệt, phân chia tập và điều kiện sử dụng. Khởi tạo source license gate trước khi tải, ingest, fine-tune hoặc phân phối.
+
+Chuẩn hóa Unicode tiếng Trung, giản thể/phồn thể, dấu câu và transcript theo chính sách rõ ràng. Loại dữ liệu trùng, gần trùng, rỗng, encoding sai, transcript mâu thuẫn và PII. Chia train/validation/test theo nguồn/chủ đề trước khi tạo biến thể để giảm leakage. Khóa test set; không nạp test set vào training, prompt tuning hoặc kho RAG đánh giá.
+
+Ví dụ manifest cho một bài luyện từ:
+
+```json
+{
+  "id": "transport-ticket-001",
+  "audio_uri": "data/asr/train/transport-ticket-001.wav",
+  "text_zh": "买票",
+  "pinyin": "mǎi piào",
+  "text_vi": "Mua vé",
+  "topic": "transport",
+  "source": "lab_recording",
+  "license": "project-recording-consent",
+  "speaker_id": "speaker-001",
+  "split": "train"
+}
+```
+
+### 6.1.1 Nguồn dữ liệu có thể khảo sát
+
+Các nguồn dưới đây chỉ là nơi khảo sát; license và điều khoản của từng phiên bản/dataset phải được kiểm tra trước khi sử dụng. Ưu tiên nguồn có transcript chuẩn, phương pháp thu thập rõ và license cho phép nghiên cứu/phân phối trong phạm vi đồ án.
+
+| Nguồn | Loại dữ liệu | Cách dùng |
+|---|---|---|
+| [Mozilla Common Voice](https://commonvoice.mozilla.org/) | Giọng nói cộng đồng và transcript | Benchmark/test ASR hoặc bổ sung giọng đa speaker; xem license và ngôn ngữ/phiên bản tải. |
+| [THCHS-30 trên OpenSLR](https://www.openslr.org/18/) | Tiếng Trung đọc và transcript | Baseline ASR trong môi trường lab; kiểm tra license và cách trích dẫn. |
+| [AISHELL-1 trên OpenSLR](https://www.openslr.org/33/) | Tiếng Trung phổ thông đọc và transcript | Đánh giá ASR, đa speaker và CER/WER; kiểm tra điều khoản AISHELL. |
+| [AISHELL-3 trên OpenSLR](https://www.openslr.org/93/) | Giọng nói đa speaker tiếng Trung | Khảo sát đa giọng; không tự động xem là dữ liệu fine-tune phát âm. |
+| [MagicData trên OpenSLR](https://www.openslr.org/68/) | Giọng nói tiếng Trung đọc | Bổ sung speaker/điều kiện thu âm; kiểm tra license của phiên bản tải. |
+| Tự thu thập tại lớp/phòng lab | Từ/cụm từ du lịch theo danh sách đã duyệt | Tạo consent, mẫu ghi âm, noise level, thiết bị và transcript chuẩn; nguồn do nhóm sở hữu theo thỏa thuận. |
+| Giảng viên/người biết tiếng Trung cung cấp | Hội thoại, câu đúng/sai, mục tiêu phát âm và rubric | Tự biên soạn, rà soát và ghi người biên soạn/người duyệt/phiên bản. |
+| Tatoeba, Wiktionary, Hugging Face, OPUS | Text song ngữ, từ vựng, câu và hội thoại | Chỉ dùng sau khi kiểm tra license từng dataset; ưu tiên làm kho text/RAG, không giả định mọi câu phù hợp du lịch. |
+
+Không sử dụng hàng loạt sách giáo khoa, truyện, phim, phụ đề, khóa học trả phí hoặc nội dung cá nhân khi chưa có quyền. Với dữ liệu thu thập tại lab, lưu consent và metadata, không lưu thông tin nhận dạng người nói không cần thiết. Không lưu test audio/text vào RAG hoặc training để tránh leakage.
 
 ### 6.2 RAG và kiểm soát phạm vi
 
@@ -164,8 +204,10 @@ Model serving dùng interface chung để đổi A/B bằng cấu hình, không 
 
 - Chọn model pretrained tự vận hành sau khi thử tiếng Trung phổ thông, chất lượng transcript/giọng đọc, license, kích thước, latency và bộ nhớ.
 - Chuẩn hóa âm thanh đầu vào (sample rate/channels/codec) theo model; kiểm tra file giả mạo, dung lượng, thời lượng và cleanup file tạm.
-- Hội thoại theo lượt: ASR → cùng pipeline RAG/LLM text → TTS. Có fallback hiển thị transcript và câu trả lời text nếu TTS lỗi.
-- Đo CER/WER với transcript tham chiếu; báo cáo latency riêng ASR, LLM, TTS và tổng end-to-end. Không gọi đây là đánh giá phát âm.
+- Mỗi bài luyện giọng lưu `target_text`, `text_zh`, `pinyin` và nghĩa. Khi người học ghi âm: ASR tạo transcript; API chuẩn hóa và so transcript với mục tiêu; trả `recognized_text`, `match_result` và câu phản hồi nếu có.
+- `match_result` chỉ mô tả khớp hoặc không khớp với từ/cụm từ mục tiêu. Không chấp nhận kết quả ASR là bằng chứng phát âm thanh điệu hoặc phát âm chi tiết đã đạt.
+- Hội thoại theo lượt: ASR → transcript/so khớp mục tiêu → pipeline RAG/LLM text theo tình huống → TTS. Có fallback hiển thị transcript và câu trả lời text nếu TTS lỗi.
+- Đo CER/WER với transcript tham chiếu; thêm tỷ lệ nhận diện đúng theo từng từ/cụm từ và chủ đề du lịch. Báo cáo latency riêng ASR, LLM, TTS và tổng end-to-end.
 
 ## 7. Tích hợp giao diện
 
@@ -182,6 +224,8 @@ frontend/src/features/ai/
 
 - Thay panel “đang phát triển” trong dashboard bằng điểm vào feature; tôn trọng route guard và role hiện có.
 - MVP text có danh sách hội thoại, luồng message, trạng thái gửi/đang trả lời/lỗi/thử lại, citations, nút xóa hội thoại và hướng dẫn bắt đầu.
+- Bổ sung màn hình luyện từ/cụm từ: mục tiêu giản thể, pinyin, nghĩa tiếng Việt, nút nghe mẫu, nút ghi âm, transcript nhận dạng, trạng thái khớp/không khớp và nút đọc lại.
+- Trong phần “hội thoại ngẫu nhiên”, chỉ chọn ngẫu nhiên một trong các tình huống du lịch đã duyệt; không biến thành chat ngoài miền du lịch.
 - Cung cấp lựa chọn tác vụ: hỏi đáp, giải thích từ/ngữ pháp, sửa câu, tạo ví dụ/hội thoại. Với sửa câu, hiển thị câu gốc, bản đề xuất và giải thích.
 - Voice theo lượt có record/stop, preview transcript, trạng thái xử lý, phát/dừng audio và fallback text; xin quyền microphone chỉ khi người dùng bắt đầu ghi âm.
 - Thêm bản dịch UI cho `vi`, `zh`, `en`; accessibility bàn phím, nhãn cho microphone/player, responsive và trạng thái rỗng/loading/error.
@@ -213,12 +257,13 @@ frontend/src/features/ai/
 
 ### Giai đoạn 3 — Dataset và thực nghiệm mô hình
 
-- [ ] **T013** Tạo pipeline thu thập/manifest, làm sạch, normalize, dedupe và phân loại dữ liệu.
+- [ ] **T013** Tạo pipeline thu thập/manifest cho ba loại dữ liệu: âm thanh ASR, từ/cụm từ luyện, văn bản hội thoại/RAG. Lưu license gate, làm sạch, normalize, dedupe và phân loại dữ liệu.
 - [ ] **T014** Tạo train/validation/test không leakage; chạy validator và xuất thống kê dataset/version.
 - [ ] **T015** Cài đặt training script/config cho Transformer nhỏ; ghi seed, tokenizer, loss, thời gian, tài nguyên và checkpoint.
 - [ ] **T016** Tải model pretrained đã duyệt license; chạy inference baseline và fine-tune theo tài nguyên khả dụng.
 - [ ] **T017** Thiết lập runner đánh giá dùng chung: cùng prompts/decoding/test set/rubric cho A và B; lưu output thô, latency và điều kiện thực nghiệm.
 - [ ] **T018** Chọn model phục vụ demo dựa trên chất lượng, grounding, latency, license và tài nguyên; ghi cả hạn chế nếu một hướng không đủ tốt.
+- [ ] **T018A** Nếu fine-tune ASR được chọn: tạo tập âm thanh train/validation/test có transcript chuẩn, kiểm tra license/consent, đánh giá CER/WER và tỷ lệ nhận dạng đúng từng từ/cụm từ. Không gọi kết quả là điểm phát âm chi tiết.
 
 **Cổng hoàn thành:** hai hướng có cấu hình/log/checkpoint khả dụng trong mức tài nguyên; nếu training từ đầu không đạt chất lượng ứng dụng thì vẫn báo cáo kết quả thực nghiệm, không che giấu hay gán nhãn là model production.
 
@@ -228,7 +273,7 @@ frontend/src/features/ai/
 - [ ] **T020** Tạo package FastAPI cho settings, schemas, routes, services, repositories, model adapters, retrieval và health. (Phần API/model/repository/health đã có; retrieval/RAG còn thiếu.)
 - [ ] **T021** Tạo ingestion CLI có license gate, chunking, embedding version, re-index và báo cáo lỗi.
 - [ ] **T022** Xây retriever, ngưỡng thiếu căn cứ, citation mapping và policy từ chối ngoài phạm vi; đánh giá trên validation.
-- [ ] **T023** Tạo AI orchestration cho QA/explain/correct/example/dialogue; quản lý context hội thoại, giới hạn token và model timeout. (Hiện có chat tổng quát và role-play theo topic/random; các tác vụ học ngôn ngữ chuyên biệt và timeout cần hoàn thiện.)
+- [ ] **T023** Tạo AI orchestration cho QA/explain/correct/example/dialogue/practice; quản lý context hội thoại, giới hạn token và model timeout. (Hiện có chat tổng quát và role-play theo topic/random; các tác vụ học ngôn ngữ chuyên biệt và timeout cần hoàn thiện.)
 - [ ] **T024** Tạo API nội bộ FastAPI, service authentication, schema/versioning và health checks; không expose endpoint inference trực tiếp ra public. (Local API/health đã có; service authentication/versioning còn thiếu.)
 - [ ] **T025** Chưa thay đổi Spring Boot trong phạm vi local-first; hiện kiểm thử FastAPI trực tiếp trên localhost. Tích hợp backend production là giai đoạn sau.
 - [ ] **T026** Kiểm thử prompt injection qua tài liệu retrieved, câu hỏi ngoài miền, dữ liệu không đủ và user cố đọc conversation của người khác.
@@ -240,7 +285,8 @@ frontend/src/features/ai/
 - [ ] **T027** Tạo `frontend/src/features/ai` và API module gọi backend qua `authFetch`; bổ sung nội dung dịch cho vi/zh/en. (Feature/API/UI local đã có; auth proxy chưa triển khai.)
 - [ ] **T028** Tích hợp tab AI dashboard với trang/feature chat; triển khai conversation list, message composer, citations và loading/error/empty states. (Composer và trạng thái chat đã có; history list/citations chưa có.)
 - [x] **T029** Thêm scenario templates sân bay, khách sạn, nhà hàng, mua sắm, hỏi đường và phương tiện; truyền persona/scenario tách khỏi system policy.
-- [ ] **T030** Chọn và tích hợp ASR tiếng Trung self-host; đo CER/WER và giới hạn audio. (Whisper Base local và giới hạn audio đã có; benchmark CER/WER còn thiếu.)
+- [ ] **T030** Chọn và tích hợp ASR tiếng Trung self-host; thêm dữ liệu mục tiêu từ/cụm từ, đo CER/WER và tỷ lệ khớp mục tiêu, đồng thời ghi rõ giới hạn audio. (Whisper Base local và giới hạn audio đã có; benchmark CER/WER còn thiếu.)
+- [ ] **T030A** Thêm API/UI cho bài luyện giọng: `target_text`, `pinyin`, `text_vi`, transcript nhận dạng, `match_result` và nút nghe lại câu mẫu.
 - [ ] **T031** Chọn và tích hợp TTS self-host; xử lý phát audio, fallback text và cleanup temp files.
 - [ ] **T032** Hoàn thiện `voice-turn` orchestration và UI record/review/transcript/answer/audio; kiểm thử trên trình duyệt và thiết bị mục tiêu. (API và luồng ghi âm/phản hồi đã có; review transcript trước gửi và browser/device QA còn thiếu.)
 - [ ] **T033** Thêm giới hạn request theo user, timeout/cancel, quota và logging không chứa audio/token/nội dung nhạy cảm.
@@ -264,14 +310,14 @@ Tài liệu gốc đề xuất 10 tuần (12/11/2026–21/01/2027). Bảng dư�
 | Tuần | Trọng tâm | Kết quả kiểm chứng |
 |---|---|---|
 | 1 | Kết nối MySQL80 local, tạo database/tài khoản/schema AI và health check. | FastAPI kiểm tra `SELECT 1`; database AI tách biệt với D1. |
-| 2 | Chuẩn hóa dữ liệu AI, manifest nguồn và ingestion pipeline local. | Dữ liệu AI có nguồn/license, không nhập dữ liệu nghiệp vụ website. |
+| 2 | Chuẩn hóa dữ liệu AI gồm text, mục tiêu luyện từ và dữ liệu âm thanh; manifest nguồn và ingestion pipeline local. | Dữ liệu có nguồn/license/consent, không nhập dữ liệu nghiệp vụ website. |
 | 3 | Xây dựng model baseline và lựa chọn model theo license/tài nguyên. | Có benchmark ban đầu trên máy local. |
 | 4 | Bổ sung retrieval local/FAISS, citations và API FastAPI. | Truy xuất nội dung có nguồn; backend Cloudflare không bị sửa. |
-| 5 | Chuẩn hóa/chia tập dữ liệu AI, kiểm tra model/license/tài nguyên. | Dataset có version và kết quả thử model. |
+| 5 | Chuẩn hóa/chia train/validation/test cho text và âm thanh; kiểm tra model/license/tài nguyên. | Dataset có version, không leakage và kết quả thử model. |
 | 6 | Huấn luyện Transformer nhỏ và benchmark pretrained/fine-tune. | Model A/B cùng log/config trong phạm vi tài nguyên. |
 | 7 | Đánh giá A/B và xây RAG/index local. | Test report sơ bộ, retriever có citations. |
 | 8 | FastAPI internal service, API Spring AI và UI text. | Chat văn bản chạy end-to-end local. |
-| 9 | Tích hợp voice, security, latency và kiểm thử tích hợp. | Demo local text/voice và danh sách giới hạn. |
+| 9 | Tích hợp voice, bài luyện từ/cụm từ, CER/WER, security, latency và kiểm thử tích hợp. | Demo nhận dạng mục tiêu và danh sách giới hạn được kiểm chứng. |
 | 10 | Backup/restore rehearsal, hoàn thiện báo cáo/tài liệu/demo. | Bản bàn giao chạy lại được trên máy local. |
 
 Nếu thời gian/phần cứng thiếu, ưu tiên theo thứ tự: MySQL AI local + schema → chatbot text có RAG/grounding → đánh giá hai model → voice theo lượt. Không được bỏ qua test set độc lập, kiểm tra license, backup/restore hay xác thực/ownership. Chuyển AI lên production là giai đoạn sau, cần hạ tầng và kế hoạch riêng.
@@ -281,6 +327,7 @@ Nếu thời gian/phần cứng thiếu, ưu tiên theo thứ tự: MySQL AI loc
 ### Chức năng
 
 - Hỏi đáp tiếng Việt/Trung; giải thích từ vựng/ngữ pháp; phân tích/sửa câu; tạo ví dụ/hội thoại trong miền du lịch.
+- Có bài luyện từ/cụm từ theo tình huống, hiển thị text/pinyin/nghĩa; ghi âm và nhận transcript; so transcript với mục tiêu và báo khớp/không khớp.
 - Scenario voice hoạt động theo lượt và lưu được ngữ cảnh cần thiết trong conversation.
 - Trả citations khi có dữ liệu hỗ trợ; thông báo thiếu căn cứ và từ chối đúng khi ngoài miền.
 - User không thể đọc/xóa hội thoại của tài khoản khác; API AI cần đăng nhập và quota.
@@ -289,6 +336,8 @@ Nếu thời gian/phần cứng thiếu, ưu tiên theo thứ tự: MySQL AI loc
 ### Chất lượng và thực nghiệm
 
 - Mọi nguồn dataset có manifest và quyền sử dụng được ghi nhận; test set độc lập khỏi train/validation/RAG.
+- Dữ liệu ASR là âm thanh kèm transcript/nhãn; dữ liệu hội thoại/RAG là text có nguồn. Các tập được version, chia train/validation/test và không leakage.
+- Bài luyện từ chỉ tuyên bố “khớp/không khớp với mục tiêu” dựa trên ASR; không ghi nhãn “phát âm đúng/sai” nếu chưa có bộ dữ liệu và phương pháp đánh giá phát âm.
 - Hai hướng model dùng cùng bộ câu hỏi, rubric và điều kiện sinh được kiểm soát; công bố tokenizer/config và điều kiện phần cứng.
 - Rubric đánh giá riêng tính đúng ngữ pháp, đúng ngữ nghĩa, phù hợp bối cảnh, tự nhiên/hữu ích và bám nguồn.
 - Báo cáo tỷ lệ trả lời có căn cứ, thiếu dữ liệu, từ chối ngoài miền; latency p50/p95 nếu đủ mẫu; model size và resource.
@@ -312,6 +361,7 @@ Ngưỡng số cụ thể cho chất lượng/latency phải chốt ở giai đo
 | MySQL 8.0 không có vector index tương thích pgvector | RAG vector chưa khả dụng | Lưu chunks/metadata trong MySQL; dùng FAISS local nếu cần vector search. |
 | Phần cứng yếu cho fine-tune/voice | Trễ tiến độ hoặc chất lượng thấp | Benchmark tuần 1; chọn model nhỏ/quantization phù hợp; ghi rõ giới hạn; ưu tiên text trước voice. |
 | License dữ liệu/model không phù hợp | Không thể bàn giao/phân phối | Manifest nguồn và license gate trước ingestion/download; thay model/dataset khi không đạt. |
+| Dataset không đại diện tình huống/một nhóm giọng nói | Đo ASR chủ quan hoặc thiên lệch | Tự thu thập có consent, bổ sung nguồn mở có license và ghi phân bố speaker/topic/device/noise. |
 | Mô hình trả lời sai hoặc prompt injection | Thông tin học sai, vượt phạm vi | RAG citations, ngưỡng abstain, kiểm thử retrieval injection, rubric và hiển thị giới hạn. |
 | Voice/audio có dữ liệu cá nhân | Rủi ro riêng tư và chi phí storage | Không lưu audio mặc định, file tạm có cleanup, retention/quota và consent rõ ràng. |
 

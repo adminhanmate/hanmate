@@ -27,8 +27,16 @@ RUN pip install --no-cache-dir \
         --retries 10 \
         "nvidia-cuda-runtime-cu12==12.0.146" \
         "nvidia-cudnn-cu12==9.1.0.70" \
-        -r requirements.txt \
-    && python -c "import onnxruntime as ort; providers = ort.get_available_providers(); assert 'CUDAExecutionProvider' in providers, f'CUDAExecutionProvider missing from {providers}'"
+        -r requirements.txt
+
+RUN pip uninstall -y onnxruntime \
+    && pip install --no-cache-dir \
+        --timeout 300 \
+        --retries 10 \
+        --no-deps \
+        --force-reinstall \
+        "onnxruntime-gpu==1.20.2" \
+    && python -c "import onnxruntime as ort; providers = ort.get_available_providers(); assert ort.__version__ == '1.20.2', f'Unexpected ONNX Runtime version: {ort.__version__}'; assert 'CUDAExecutionProvider' in providers, f'CUDAExecutionProvider missing from {providers}'"
 
 COPY app ./app
 

@@ -23,6 +23,8 @@ import {
 import DashboardShell from '../../../layouts/DashboardShell';
 import DocumentViewer from '../../../components/common/DocumentViewer';
 import DataLoader from '../../../components/common/DataLoader';
+import TransferProgress from '../../../components/common/TransferProgress';
+import { createTransferProgressReporter } from '../../../services/api/transferProgress';
 
 const EMPTY_COURSE_FORM = { title: '', description: '' };
 const EMPTY_LESSON_FORM = { title: '', content: '' };
@@ -34,14 +36,13 @@ const SKILL_ORDER = ['LISTENING', 'SPEAKING', 'READING', 'WRITING'];
 // gì (dropdown tự khoá ở "Video" khi file đang chọn là video, xem isVideoMaterial).
 const CONTENT_TYPE_ORDER = [...SKILL_ORDER, 'VIDEO'];
 
-// Dung lượng tối đa theo loại file (bytes) - PHẢI khớp với giới hạn thật sự
-// ở backend (xem CloudinaryService.MAX_*_BYTES) để báo lỗi sớm cho giáo
-// viên ngay khi chọn file, không cần đợi upload xong mới biết bị từ chối.
+// Dung lượng tối đa theo loại file (bytes); đồng bộ với giới hạn API/proxy
+// để báo lỗi sớm ngay khi chọn file.
 const MATERIAL_MAX_BYTES = {
   IMAGE: 10 * 1024 * 1024, // 10MB
   VIDEO: 500 * 1024 * 1024, // 500MB
   AUDIO: 30 * 1024 * 1024, // 30MB
-  DOCUMENT: 20 * 1024 * 1024, // 20MB
+  DOCUMENT: 700 * 1024 * 1024, // 700MB
 };
 
 // Suy ra loại file (để chọn giới hạn dung lượng + kiểu xem trước) từ MIME
@@ -101,6 +102,8 @@ export default function CourseManagementPage({ embedded = false }) {
   const [loadingMaterials, setLoadingMaterials] = useState(false);
   const [materialForm, setMaterialForm] = useState(null); // null | { mode, id?, skillType, title, description, file }
   const [savingMaterial, setSavingMaterial] = useState(false);
+  const [materialUploadProgress, setMaterialUploadProgress] = useState(null);
+  const [materialUploadComplete, setMaterialUploadComplete] = useState(false);
   const [filePreviewUrl, setFilePreviewUrl] = useState(null); // xem trước ảnh/video vừa chọn (chưa upload)
 
   // Tạo URL xem trước cục bộ (chưa upload lên server) mỗi khi giáo viên chọn
@@ -359,6 +362,16 @@ export default function CourseManagementPage({ embedded = false }) {
     }
 
     setSavingMaterial(true);
+    const hasFileUpload = Boolean(materialForm.file);
+    if (hasFileUpload) {
+      setMaterialUploadProgress({
+        loaded: 0,
+        total: materialForm.file.size,
+        percent: 0,
+        etaSeconds: null,
+      });
+      setMaterialUploadComplete(false);
+    }
     try {
       const formData = new FormData();
       // Video không cần skillType (đã tách riêng khỏi nghe/nói/đọc/viết).
@@ -373,16 +386,37 @@ export default function CourseManagementPage({ embedded = false }) {
         formData.append('file', materialForm.file);
       }
 
+      const transferOptions = hasFileUpload
+        ? {
+          onUploadProgress: createTransferProgressReporter(setMaterialUploadProgress),
+          onUploadComplete: () => setMaterialUploadComplete(true),
+        }
+        : {};
       if (materialForm.mode === 'create') {
-        await addLessonMaterialApi(accessToken, activeCourse.id, materialsLessonId, formData);
+        await addLessonMaterialApi(
+          accessToken,
+          activeCourse.id,
+          materialsLessonId,
+          formData,
+          transferOptions,
+        );
       } else {
-        await updateLessonMaterialApi(accessToken, activeCourse.id, materialsLessonId, materialForm.id, formData);
+        await updateLessonMaterialApi(
+          accessToken,
+          activeCourse.id,
+          materialsLessonId,
+          materialForm.id,
+          formData,
+          transferOptions,
+        );
       }
       setMaterialForm(null);
       await loadMaterials(materialsLessonId);
     } catch (err) {
       setError(err.message);
     } finally {
+      setMaterialUploadProgress(null);
+      setMaterialUploadComplete(false);
       setSavingMaterial(false);
     }
   }
@@ -707,6 +741,14 @@ export default function CourseManagementPage({ embedded = false }) {
                                   </div>
                                 )}
 
+                                {materialUploadProgress && (
+                                  <TransferProgress
+                                    direction="upload"
+                                    progress={materialUploadProgress}
+                                    processing={materialUploadComplete}
+                                  />
+                                )}
+
                                 <div className="form-actions">
                                   <button
                                     type="submit"
@@ -715,7 +757,12 @@ export default function CourseManagementPage({ embedded = false }) {
                                   >
                                     {savingMaterial ? t('dashboard.courseManagement.uploading') : t('common.save')}
                                   </button>
-                                  <button type="button" className="btn" onClick={() => setMaterialForm(null)}>
+                                  <button
+                                    type="button"
+                                    className="btn"
+                                    onClick={() => setMaterialForm(null)}
+                                    disabled={savingMaterial}
+                                  >
                                     {t('common.cancel')}
                                   </button>
                                 </div>

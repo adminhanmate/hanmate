@@ -35,6 +35,8 @@ import {
   warmupAIModel,
   warmupSpeechRecognition,
 } from '../services/ai.api';
+import TransferProgress from '../../../components/common/TransferProgress';
+import { createTransferProgressReporter } from '../../../services/api/transferProgress';
 import './AIExperience.css';
 
 const screens = {
@@ -74,6 +76,7 @@ const DEFAULT_READING_SPEED = 0.8;
 const HISTORY_PAGE_SIZE = 100;
 
 const expressionLabels = {
+  greeting: 'Xin chào! 你好！',
   idle: 'Sẵn sàng trò chuyện',
   listening: 'Đang lắng nghe bạn',
   thinking: 'Đang suy nghĩ',
@@ -85,10 +88,11 @@ const expressionLabels = {
 };
 
 const expressionImages = {
-  idle: 'happy',
-  listening: 'encouraging',
+  greeting: 'waving',
+  idle: 'idle',
+  listening: 'listening',
   thinking: 'thinking',
-  speaking: 'happy',
+  speaking: 'speaking',
   encouraging: 'encouraging',
   happy: 'happy',
   sad: 'sad',
@@ -107,7 +111,7 @@ function getConversationExpression(messages, { busy, recording, speaking }) {
   const latestMessage = [...messages]
     .reverse()
     .find((message) => message.role === 'assistant' || message.role === 'user');
-  if (!latestMessage) return 'idle';
+  if (!latestMessage) return 'greeting';
   if (latestMessage.role === 'user') return 'listening';
 
   const content = String(latestMessage.content || '');
@@ -380,6 +384,8 @@ export default function AIExperience({
   const [busy, setBusy] = useState(false);
   const [historyReloadKey, setHistoryReloadKey] = useState(0);
   const [recording, setRecording] = useState(false);
+  const [voiceUploadProgress, setVoiceUploadProgress] = useState(null);
+  const [voiceUploadComplete, setVoiceUploadComplete] = useState(false);
   const [error, setError] = useState('');
   const [voiceSettings, setVoiceSettings] = useState(loadVoiceSettings);
   const [showVietnamese, setShowVietnamese] = useState(loadVietnameseVisibility);
@@ -966,11 +972,22 @@ export default function AIExperience({
     }
     setBusy(true);
     setError('');
+    setVoiceUploadProgress({
+      loaded: 0,
+      total: audio.size,
+      percent: audio.size ? 0 : null,
+      etaSeconds: null,
+    });
+    setVoiceUploadComplete(false);
     try {
       const result = await sendVoiceTurn(
         conversation.id,
         audio,
         accessToken,
+        {
+          onUploadProgress: createTransferProgressReporter(setVoiceUploadProgress),
+          onUploadComplete: () => setVoiceUploadComplete(true),
+        },
       );
       setMessages((previous) => [
         ...previous,
@@ -982,6 +999,8 @@ export default function AIExperience({
     } catch (requestError) {
       setError(getUserFacingAIError(requestError));
     } finally {
+      setVoiceUploadProgress(null);
+      setVoiceUploadComplete(false);
       setBusy(false);
     }
   }
@@ -1367,6 +1386,8 @@ export default function AIExperience({
         disabled={busy || isRestoringConversation}
         placeholder={placeholder}
         chatbotName={chatbotName}
+        transferProgress={voiceUploadProgress}
+        transferProcessing={voiceUploadComplete}
       />
     );
   }
@@ -1771,23 +1792,30 @@ export default function AIExperience({
         <section className="ai-stage">
           <div className="ai-panel ai-choice-panel">
             <h1><span aria-hidden="true">🐼</span> Chọn cách luyện nói</h1>
-            <div className="ai-mode-options">
-              <button
-                type="button"
-                className="ai-mode-card ai-mode-scenario"
-                onClick={() => navigate(screens.chooseScenario)}
-                disabled={busy}
-              >
-                Hội thoại theo chủ đề và tình huống có sẵn
-              </button>
-              <button
-                type="button"
-                className="ai-mode-card ai-mode-random"
-                onClick={openRandomConversation}
-                disabled={busy}
-              >
-                Hội thoại ngẫu nhiên trong chủ đề du lịch
-              </button>
+            <div className="ai-choice-content">
+              <EmotionIllustration
+                activeProfile={voiceSettings.activeProfile}
+                chatbotName={chatbotName}
+                expression={currentExpression}
+              />
+              <div className="ai-mode-options">
+                <button
+                  type="button"
+                  className="ai-mode-card ai-mode-scenario"
+                  onClick={() => navigate(screens.chooseScenario)}
+                  disabled={busy}
+                >
+                  Hội thoại theo chủ đề và tình huống có sẵn
+                </button>
+                <button
+                  type="button"
+                  className="ai-mode-card ai-mode-random"
+                  onClick={openRandomConversation}
+                  disabled={busy}
+                >
+                  Hội thoại ngẫu nhiên trong chủ đề du lịch
+                </button>
+              </div>
             </div>
             {busy && <p className="ai-thinking" role="status">Đang tạo hội thoại...</p>}
           </div>
@@ -2042,48 +2070,61 @@ function Composer({
   showVoice,
   placeholder,
   chatbotName,
+  transferProgress,
+  transferProcessing,
 }) {
   return (
-    <form className="ai-composer" onSubmit={onSubmit}>
-      <button
-        type="button"
-        className="ai-composer-icon"
-        aria-label="Chọn kiểu hội thoại"
-        onClick={onMode}
-        disabled={disabled || recording}
-      >
-        <Plus aria-hidden="true" size={17} />
-      </button>
-      <input
-        className="ai-composer-input"
-        aria-label="Nhập nội dung muốn trò chuyện"
-        placeholder={placeholder || `Trò chuyện cùng ${chatbotName}`}
-        value={draft}
-        onChange={(event) => setDraft(event.target.value)}
-        disabled={disabled}
-      />
-      {showVoice && (
+    <>
+      {transferProgress && (
+        <div className="ai-composer-transfer">
+          <TransferProgress
+            direction="upload"
+            progress={transferProgress}
+            processing={transferProcessing}
+          />
+        </div>
+      )}
+      <form className="ai-composer" onSubmit={onSubmit}>
         <button
           type="button"
-          className={`ai-composer-icon ai-record-button ${recording ? 'is-recording' : ''}`}
-          aria-label={recording ? 'Dừng ghi âm' : 'Bắt đầu ghi âm'}
-          onClick={onRecord}
-          disabled={disabled}
+          className="ai-composer-icon"
+          aria-label="Chọn kiểu hội thoại"
+          onClick={onMode}
+          disabled={disabled || recording}
         >
-          {recording
-            ? <MicOff aria-hidden="true" size={17} />
-            : <Mic aria-hidden="true" size={17} />}
+          <Plus aria-hidden="true" size={17} />
         </button>
-      )}
-      <button
-        type="submit"
-        className="ai-composer-icon"
-        aria-label="Gửi tin nhắn"
-        disabled={disabled || !draft.trim()}
-      >
-        <ArrowUp aria-hidden="true" size={19} />
-      </button>
-    </form>
+        <input
+          className="ai-composer-input"
+          aria-label="Nhập nội dung muốn trò chuyện"
+          placeholder={placeholder || `Trò chuyện cùng ${chatbotName}`}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          disabled={disabled}
+        />
+        {showVoice && (
+          <button
+            type="button"
+            className={`ai-composer-icon ai-record-button ${recording ? 'is-recording' : ''}`}
+            aria-label={recording ? 'Dừng ghi âm' : 'Bắt đầu ghi âm'}
+            onClick={onRecord}
+            disabled={disabled}
+          >
+            {recording
+              ? <MicOff aria-hidden="true" size={17} />
+              : <Mic aria-hidden="true" size={17} />}
+          </button>
+        )}
+        <button
+          type="submit"
+          className="ai-composer-icon"
+          aria-label="Gửi tin nhắn"
+          disabled={disabled || !draft.trim()}
+        >
+          <ArrowUp aria-hidden="true" size={19} />
+        </button>
+      </form>
+    </>
   );
 }
 
@@ -2091,17 +2132,32 @@ function EmotionIllustration({ activeProfile, chatbotName, expression }) {
   const character = activeProfile === 'female' ? 'li-muwan' : 'wang-lin';
   const expressionLabel = expressionLabels[expression] || expressionLabels.idle;
   const expressionImage = getExpressionImage(expression);
+  const portraitImage = expression === 'speaking'
+    ? getExpressionImage('idle')
+    : expressionImage;
 
   return (
-    <div className="ai-emotion-illustration">
-      <img
-        className="ai-character-portrait"
-        src={`/characters/expressions/${character}-${expressionImage}.jpg`}
-        alt=""
-      />
+    <div className="ai-emotion-illustration" data-expression={expression}>
+      <div className="ai-character-stage" aria-hidden="true">
+        <img
+          className="ai-character-portrait"
+          src={`/characters/expressions/${character}-${portraitImage}.jpg`}
+          alt=""
+        />
+        {expression === 'speaking' && (
+          <img
+            className="ai-character-portrait ai-character-portrait--talking"
+            src={`/characters/expressions/${character}-${expressionImage}.jpg`}
+            alt=""
+          />
+        )}
+      </div>
       <strong className="ai-character-status" aria-live="polite">
         {expressionLabel}
       </strong>
+      {expression === 'greeting' && (
+        <p className="ai-character-greeting">你好！Hôm nay bạn muốn luyện chủ đề nào?</p>
+      )}
       <p>{chatbotName} đồng hành cùng bạn trong hội thoại</p>
       <Sparkles className="ai-emotion-sparkle" aria-hidden="true" size={14} />
     </div>

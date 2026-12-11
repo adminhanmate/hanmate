@@ -1,40 +1,54 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import DataLoader from './DataLoader';
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL;
+import TransferProgress from './TransferProgress';
+import {
+  createTransferProgressReporter,
+  readResponseBlobWithProgress,
+} from '../../services/api/transferProgress';
 
 /**
  * Hiển thị tài liệu PDF ngay trong website bằng Blob URL.
- * Request tới backend có Authorization nên URL Cloudinary không xuất hiện
- * trong iframe/trình duyệt của người dùng.
  */
 export default function DocumentViewer({ material, accessToken, height = 680 }) {
   const { t } = useTranslation();
   const [objectUrl, setObjectUrl] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [downloadProgress, setDownloadProgress] = useState(null);
+  const expectedFileSize = material?.fileSizeBytes;
 
   useEffect(() => {
     let cancelled = false;
     let url = '';
+    const controller = new AbortController();
 
     async function load() {
       setLoading(true);
       setError('');
       setObjectUrl('');
+      setDownloadProgress({
+        loaded: 0,
+        total: null,
+        percent: null,
+        etaSeconds: null,
+      });
 
-      if (!material?.id) {
+      if (!material?.fileUrl) {
         setLoading(false);
         setError(t('common.documentNotFound'));
+        setDownloadProgress(null);
         return;
       }
 
       try {
-        const headers = accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
-        const res = await fetch(`${API_BASE}/materials/${material.id}/view`, {
+        const fileUrl = new URL(material.fileUrl, window.location.href);
+        const sameOrigin = fileUrl.origin === window.location.origin;
+        const headers = sameOrigin && accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+        const res = await fetch(fileUrl, {
           headers,
-          credentials: 'include',
+          credentials: sameOrigin ? 'include' : 'omit',
+          signal: controller.signal,
         });
 
         if (!res.ok) {
@@ -48,12 +62,18 @@ export default function DocumentViewer({ material, accessToken, height = 680 }) 
           throw new Error(message);
         }
 
-        const blob = await res.blob();
+        const blob = await readResponseBlobWithProgress(
+          res,
+          createTransferProgressReporter(setDownloadProgress),
+          expectedFileSize,
+        );
         if (cancelled) return;
         url = URL.createObjectURL(blob);
         setObjectUrl(url);
       } catch (err) {
-        if (!cancelled) setError(err.message || t('common.documentOpenFailed'));
+        if (!cancelled && err.name !== 'AbortError') {
+          setError(err.message || t('common.documentOpenFailed'));
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -62,9 +82,10 @@ export default function DocumentViewer({ material, accessToken, height = 680 }) 
     load();
     return () => {
       cancelled = true;
+      controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [material?.id, accessToken, t]);
+  }, [material?.fileUrl, expectedFileSize, accessToken, t]);
 
   function download() {
     if (!objectUrl) return;
@@ -80,9 +101,22 @@ export default function DocumentViewer({ material, accessToken, height = 680 }) 
 
   if (!isPdf) {
     return (
-      <div className="document-viewer document-viewer-unsupported">
-        <p>{t('common.unsupportedDocument', { format: material?.fileFormat || 'file' })}</p>
-        <p>{t('common.pdfInline')}</p>
+      <div className="document-viewer">
+        <div className="document-viewer-unsupported">
+          <p>{t('common.unsupportedDocument', { format: material?.fileFormat || 'file' })}</p>
+          {loading && (
+            <TransferProgress
+              direction="download"
+              progress={downloadProgress}
+            />
+          )}
+          {!loading && error && <p className="document-viewer-error">{error}</p>}
+          {!loading && objectUrl && (
+            <button type="button" className="btn" onClick={download}>
+              {t('dashboard.lessonRead.downloadDoc')}
+            </button>
+          )}
+        </div>
       </div>
     );
   }
@@ -93,11 +127,19 @@ export default function DocumentViewer({ material, accessToken, height = 680 }) 
         className="document-viewer-frame"
         style={{ height: `min(${height}px, 75vh)`, minHeight: 420 }}
       >
-        {loading && <DataLoader className="document-viewer-state" label={t('common.loadingDocument')} />}
+        {loading && (
+          <div className="document-viewer-state">
+            <DataLoader label={t('common.loadingDocument')} />
+            <TransferProgress
+              direction="download"
+              progress={downloadProgress}
+            />
+          </div>
+        )}
         {!loading && error && (
           <div className="document-viewer-state document-viewer-error">
             <p>{error}</p>
-            <p className="document-viewer-hint">{t('common.cloudinaryHint')}</p>
+            <p className="document-viewer-hint">{t('common.documentStorageHint')}</p>
           </div>
         )}
         {!loading && !error && objectUrl && (

@@ -8,18 +8,19 @@ export function getAllMaterialsApi(accessToken) {
   return authFetch('/teacher/courses/materials/all', accessToken);
 }
 
-export function addLessonMaterialApi(accessToken, courseId, lessonId, formData) {
+export function addLessonMaterialApi(accessToken, courseId, lessonId, formData, transferOptions = {}) {
   return authFetchForm(`/teacher/courses/${courseId}/lessons/${lessonId}/materials`, accessToken, formData, {
     method: 'POST',
+    ...transferOptions,
   });
 }
 
-export function updateLessonMaterialApi(accessToken, courseId, lessonId, materialId, formData) {
+export function updateLessonMaterialApi(accessToken, courseId, lessonId, materialId, formData, transferOptions = {}) {
   return authFetchForm(
     `/teacher/courses/${courseId}/lessons/${lessonId}/materials/${materialId}`,
     accessToken,
     formData,
-    { method: 'PUT' }
+    { method: 'PUT', ...transferOptions }
   );
 }
 

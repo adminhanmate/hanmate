@@ -10,6 +10,8 @@ import {
   X,
 } from 'lucide-react';
 import './TTSVoiceManagement.css';
+import TransferProgress from '../../../../components/common/TransferProgress';
+import { createTransferProgressReporter } from '../../../../services/api/transferProgress';
 import {
   createAITTSVoiceApi,
   deleteAITTSModelApi,
@@ -47,6 +49,8 @@ export default function TTSVoiceManagement({ accessToken }) {
   const [voices, setVoices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(null);
+  const [uploadComplete, setUploadComplete] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [modelFormOpen, setModelFormOpen] = useState(false);
@@ -149,8 +153,20 @@ export default function TTSVoiceManagement({ accessToken }) {
     setSaving(true);
     setError('');
     setNotice('');
+    const totalBytes = (modelForm.model_file?.size || 0)
+      + (modelForm.voices_file?.size || 0);
+    setUploadProgress({
+      loaded: 0,
+      total: totalBytes,
+      percent: totalBytes ? 0 : null,
+      etaSeconds: null,
+    });
+    setUploadComplete(false);
     try {
-      await uploadAITTSModelApi(accessToken, modelForm);
+      await uploadAITTSModelApi(accessToken, modelForm, {
+        onUploadProgress: createTransferProgressReporter(setUploadProgress),
+        onUploadComplete: () => setUploadComplete(true),
+      });
       setNotice(t('dashboard.admin.aiData.tts.modelUploaded'));
       setModelFormOpen(false);
       setModelForm(EMPTY_MODEL_FORM);
@@ -158,6 +174,8 @@ export default function TTSVoiceManagement({ accessToken }) {
     } catch (requestError) {
       setError(requestError.message);
     } finally {
+      setUploadProgress(null);
+      setUploadComplete(false);
       setSaving(false);
     }
   }
@@ -585,6 +603,13 @@ export default function TTSVoiceManagement({ accessToken }) {
               <p className="ai-data-rubric-help">
                 {t('dashboard.admin.aiData.tts.uploadHelp')}
               </p>
+              {uploadProgress && (
+                <TransferProgress
+                  direction="upload"
+                  progress={uploadProgress}
+                  processing={uploadComplete}
+                />
+              )}
               {error && <p className="admin-error" role="alert">{error}</p>}
               <div className="ai-data-form-footer">
                 <button

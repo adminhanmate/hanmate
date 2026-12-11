@@ -2,6 +2,7 @@ import {
   ACCESS_TOKEN_REFRESHED_EVENT,
   refreshApi,
 } from '../auth/auth.api';
+import { xhrRequestWithProgress } from '../../services/api/xhrRequest';
 
 const API_BASE = (
   import.meta.env.VITE_AI_API_BASE_URL || 'http://127.0.0.1:8000'
@@ -18,14 +19,18 @@ function refreshAccessToken() {
 }
 
 async function fetchWithAccessToken(url, accessToken, options) {
-  const send = (token) =>
-    fetch(url, {
+  const send = (token) => {
+    const requestOptions = {
       ...options,
       headers: {
         Authorization: `Bearer ${token}`,
         ...options.headers,
       },
-    });
+    };
+    return options.onUploadProgress
+      ? xhrRequestWithProgress(url, requestOptions)
+      : fetch(url, requestOptions);
+  };
 
   const response = await send(accessToken);
   if (response.status !== 401) return response;
@@ -255,7 +260,7 @@ export function previewAITTSModelApi(accessToken, modelId, voiceId, signal) {
   );
 }
 
-export function uploadAITTSModelApi(accessToken, model) {
+export function uploadAITTSModelApi(accessToken, model, transferOptions = {}) {
   const body = new FormData();
   body.set('name', model.name);
   body.set('license', model.license);
@@ -265,6 +270,7 @@ export function uploadAITTSModelApi(accessToken, model) {
   return request('/api/v1/admin/tts-models', accessToken, {
     method: 'POST',
     body,
+    ...transferOptions,
   });
 }
 
