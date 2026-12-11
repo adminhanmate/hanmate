@@ -1,0 +1,30 @@
+{
+  "model": "A_transformer_decoder_only_from_scratch",
+  "status": "trained",
+  "seed": 42,
+  "device": "cuda",
+  "epochs_completed": 24,
+  "steps": 24,
+  "train_records": 116,
+  "validation_records": 11,
+  "vocab_size": 343,
+  "parameters": 845440,
+  "final_train_loss": 1.2554510207403273,
+  "final_train_perplexity": 3.509420839038501,
+  "final_val_loss": 3.381195545196533,
+  "final_val_perplexity": 29.405906196217252,
+  "training_seconds": 2.567,
+  "dataset_version": "hanmate-travel-zh-v2",
+  "dataset_content_sha256": "672f43454c481e7f007fd77826c8ff554abdcba2093840585ef925af5cbba09b",
+  "config": {
+    "vocab_size": 343,
+    "block_size": 64,
+    "d_model": 128,
+    "n_head": 4,
+    "n_layer": 4,
+    "dim_feedforward": 512,
+    "dropout": 0.1
+  },
+  "sample_generation_from_prompt": "我想退房间间间。",
+  "perplexity_note": "Chỉ so sánh perplexity trên cùng tokenizer của Mô hình A."
+}

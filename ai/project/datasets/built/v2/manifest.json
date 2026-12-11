@@ -1,0 +1,66 @@
+{
+  "dataset_version": "hanmate-travel-zh-v2",
+  "seed": "hanmate-travel-zh-v1",
+  "total_records": 144,
+  "rejected_records": 0,
+  "content_sha256": "672f43454c481e7f007fd77826c8ff554abdcba2093840585ef925af5cbba09b",
+  "split_policy": "Deterministic SHA-256 bucket by split_group for trainable records: 70% train, 15% validation, 15% test. evaluation_only records are locked to test. Same split_group never spans two splits.",
+  "by_split": {
+    "train": 116,
+    "validation": 11,
+    "test": 17
+  },
+  "by_split_and_category": {
+    "train": {
+      "generation": 82,
+      "qa": 21,
+      "vocabulary": 6,
+      "grammar": 4,
+      "correction": 3
+    },
+    "validation": {
+      "qa": 6,
+      "generation": 3,
+      "grammar": 1,
+      "correction": 1
+    },
+    "test": {
+      "qa": 5,
+      "missing_evidence": 3,
+      "out_of_scope": 3,
+      "grammar": 2,
+      "correction": 2,
+      "vocabulary": 2
+    }
+  },
+  "by_topic": {
+    "directions": 31,
+    "transport": 30,
+    "shopping": 23,
+    "airport": 22,
+    "hotel": 21,
+    "restaurant": 14,
+    "general_travel": 3
+  },
+  "by_category": {
+    "generation": 85,
+    "qa": 32,
+    "vocabulary": 8,
+    "grammar": 7,
+    "correction": 6,
+    "missing_evidence": 3,
+    "out_of_scope": 3
+  },
+  "licenses": {
+    "CC BY 2.0 FR (Tatoeba)": 78,
+    "project-original-for-thesis": 66
+  },
+  "sources": {
+    "Tatoeba (tatoeba.org)": 78,
+    "HanMate project original (team-authored)": 66
+  },
+  "trainable_records": 138,
+  "evaluation_only_records": 6,
+  "characters_zh": 1409,
+  "leaked_split_groups": []
+}

@@ -3,3 +3,4 @@ __pycache__/
 *.py[cod]
 .000_setup_mysql.sql
 models/tts/
+datasets/external/raw/

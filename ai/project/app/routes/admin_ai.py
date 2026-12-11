@@ -35,6 +35,7 @@ from ..admin_schemas import (
     KnowledgeDocumentListResponse,
     KnowledgeDocumentPayload,
     KnowledgeDocumentSummary,
+    ResearchStatusResponse,
 )
 from ..database import DatabaseConfigurationError
 from ..services.conversation_model import (
@@ -45,6 +46,7 @@ from ..services.conversation_model import (
     is_fallback_reply,
 )
 from ..services.knowledge_base import retrieve_relevant_knowledge
+from ..services.research_status import get_research_status
 
 logger = logging.getLogger(__name__)
 router = APIRouter(
@@ -271,6 +273,14 @@ def delete_ai_test(case_id: int) -> None:
         _raise_database_error(exc)
     if not deleted:
         raise HTTPException(status_code=404, detail="AI test case not found")
+
+
+@router.get(
+    "/research-status",
+    response_model=ResearchStatusResponse,
+)
+def research_status() -> ResearchStatusResponse:
+    return ResearchStatusResponse(**get_research_status())
 
 
 @router.post(

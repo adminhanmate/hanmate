@@ -1,0 +1,64 @@
+{
+  "dataset_version": "hanmate-travel-zh-v1",
+  "seed": "hanmate-travel-zh-v1",
+  "total_records": 66,
+  "rejected_records": 0,
+  "content_sha256": "3a7053d9ca4783c818ea0ce0c5712278de963ebc6d975ddbac216f188459d598",
+  "split_policy": "Deterministic SHA-256 bucket by split_group for trainable records: 70% train, 15% validation, 15% test. evaluation_only records are locked to test. Same split_group never spans two splits.",
+  "by_split": {
+    "train": 38,
+    "validation": 11,
+    "test": 17
+  },
+  "by_split_and_category": {
+    "train": {
+      "qa": 21,
+      "vocabulary": 6,
+      "grammar": 4,
+      "generation": 4,
+      "correction": 3
+    },
+    "validation": {
+      "qa": 6,
+      "generation": 3,
+      "grammar": 1,
+      "correction": 1
+    },
+    "test": {
+      "qa": 5,
+      "missing_evidence": 3,
+      "out_of_scope": 3,
+      "grammar": 2,
+      "correction": 2,
+      "vocabulary": 2
+    }
+  },
+  "by_topic": {
+    "hotel": 11,
+    "restaurant": 11,
+    "transport": 11,
+    "airport": 10,
+    "shopping": 10,
+    "directions": 10,
+    "general_travel": 3
+  },
+  "by_category": {
+    "qa": 32,
+    "vocabulary": 8,
+    "grammar": 7,
+    "generation": 7,
+    "correction": 6,
+    "missing_evidence": 3,
+    "out_of_scope": 3
+  },
+  "licenses": {
+    "project-original-for-thesis": 66
+  },
+  "sources": {
+    "HanMate project original (team-authored)": 66
+  },
+  "trainable_records": 60,
+  "evaluation_only_records": 6,
+  "characters_zh": 566,
+  "leaked_split_groups": []
+}

@@ -239,6 +239,10 @@ export function deleteAITestCaseApi(accessToken, caseId) {
   );
 }
 
+export function getResearchStatusApi(accessToken) {
+  return request('/api/v1/admin/research-status', accessToken);
+}
+
 export function runAITestCaseApi(accessToken, caseId) {
   return request(
     `/api/v1/admin/ai-tests/${encodeURIComponent(caseId)}/run`,

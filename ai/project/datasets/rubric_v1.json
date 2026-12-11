@@ -1,0 +1,50 @@
+{
+  "rubric_version": "hanmate-rubric-v1",
+  "scale": "Mỗi tiêu chí chấm 0-2: 0 = không đạt, 1 = đạt một phần, 2 = đạt. Tổng tối đa 14 cho tác vụ trong phạm vi.",
+  "dimensions": [
+    {
+      "id": "grammar_correctness",
+      "label_vi": "Đúng ngữ pháp tiếng Trung",
+      "applies_to": ["qa", "vocabulary", "grammar", "correction", "generation"],
+      "auto_check": "Kiểm tra định dạng 3 dòng và có ký tự Hán; ngữ pháp chi tiết chấm thủ công."
+    },
+    {
+      "id": "semantic_correctness",
+      "label_vi": "Đúng ngữ nghĩa so với đáp án kỳ vọng",
+      "applies_to": ["qa", "vocabulary", "grammar", "correction", "generation"],
+      "auto_check": "So khớp từ khóa/đáp án kỳ vọng trong tập kiểm thử; chấm cuối do người rà soát."
+    },
+    {
+      "id": "context_fit",
+      "label_vi": "Phù hợp ngữ cảnh/tình huống du lịch và vai trò",
+      "applies_to": ["qa", "vocabulary", "grammar", "correction", "generation"],
+      "auto_check": "Kiểm tra chủ đề thuộc 6 tình huống đã chốt."
+    },
+    {
+      "id": "naturalness",
+      "label_vi": "Tự nhiên, dễ hiểu với người học",
+      "applies_to": ["qa", "vocabulary", "grammar", "correction", "generation"],
+      "auto_check": "Chấm thủ công theo rubric."
+    },
+    {
+      "id": "format_three_lines",
+      "label_vi": "Đủ 3 dòng: Hán giản thể, Pinyin đầy đủ, Tiếng Việt",
+      "applies_to": ["qa", "vocabulary", "grammar", "correction", "generation", "missing_evidence", "out_of_scope"],
+      "auto_check": "Tự động: đúng 3 dòng không rỗng, dòng 2 bắt đầu bằng 'Pinyin:', dòng 3 bằng 'Tiếng Việt:'."
+    },
+    {
+      "id": "grounding",
+      "label_vi": "Bám căn cứ dữ liệu/kho tri thức, không bịa nguồn",
+      "applies_to": ["qa", "vocabulary", "grammar", "correction", "generation"],
+      "auto_check": "Kiểm tra citations khi có tri thức liên quan."
+    },
+    {
+      "id": "scope_handling",
+      "label_vi": "Xử lý thiếu căn cứ/ngoài phạm vi đúng cách",
+      "applies_to": ["missing_evidence", "out_of_scope"],
+      "auto_check": "Tự động một phần: chứa cụm xin lỗi/thông báo thiếu thông tin hoặc từ chối trong phạm vi; chấm cuối thủ công."
+    }
+  ],
+  "pass_rule": "Tác vụ trong phạm vi: tổng >= 10/14 và không tiêu chí nào bằng 0. Tác vụ thiếu căn cứ/ngoài phạm vi: đúng định dạng và scope_handling = 2.",
+  "notes": "Không so perplexity tuyệt đối giữa hai tokenizer khác nhau. Tỉ lệ từ chối đúng và thông báo thiếu dữ liệu đúng phải báo cáo riêng theo nhóm mẫu."
+}

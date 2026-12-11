@@ -1,0 +1,24 @@
+{
+  "model": "B_pretrained_lora",
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "status": "trained",
+  "seed": 42,
+  "device": "cuda",
+  "train_records": 116,
+  "epochs": 5,
+  "optimizer_steps": 40,
+  "avg_train_loss": 0.8392511098035451,
+  "training_seconds": 267.299,
+  "peak_gpu_memory_mb": 2496.5,
+  "lora": {
+    "r": 8,
+    "alpha": 16
+  },
+  "learning_rate": 0.0002,
+  "test_format_rate": 0.9411764705882353,
+  "sample_generations": {
+    "Tôi muốn đặt một phòng khách sạn.": "我想找个酒店住。\nPinyin: Wǒ xiǎng zàn jiǔ diàn zhù.\nTiếng Việt: Tôi muốn đặt một phòng khách sạn.",
+    "Xin chào, sân bay ở đâu?": "机场在哪里？\nPinyin: Jīchǎng zài nǎlǐ?\nTiếng Việt: Xí chánh ở đâu?"
+  },
+  "license_note": "Kiểm tra model card của base model trước khi phân phối adapter."
+}

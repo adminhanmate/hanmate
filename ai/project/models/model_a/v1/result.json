@@ -1,0 +1,30 @@
+{
+  "model": "A_transformer_decoder_only_from_scratch",
+  "status": "trained",
+  "seed": 42,
+  "device": "cuda",
+  "epochs_completed": 120,
+  "steps": 120,
+  "train_records": 38,
+  "validation_records": 11,
+  "vocab_size": 113,
+  "parameters": 816000,
+  "final_train_loss": 0.0030698783695697783,
+  "final_train_perplexity": 1.0030745952717086,
+  "final_val_loss": 4.941826820373535,
+  "final_val_perplexity": 140.0258180673161,
+  "training_seconds": 47.373,
+  "dataset_version": "hanmate-travel-zh-v1",
+  "dataset_content_sha256": "3a7053d9ca4783c818ea0ce0c5712278de963ebc6d975ddbac216f188459d598",
+  "config": {
+    "vocab_size": 113,
+    "block_size": 64,
+    "d_model": 128,
+    "n_head": 4,
+    "n_layer": 4,
+    "dim_feedforward": 512,
+    "dropout": 0.1
+  },
+  "sample_generation_from_prompt": "我想结账。",
+  "perplexity_note": "Chỉ so sánh perplexity trên cùng tokenizer của Mô hình A."
+}

@@ -18,6 +18,7 @@ import {
   getAIProhibitedTermsApi,
   getAIRuntimeInstructionsApi,
   getAIDocumentApi,
+  getResearchStatusApi,
   listAIDocumentsApi,
   listAITestCasesApi,
   runAITestCaseApi,
@@ -53,6 +54,11 @@ const EMPTY_TEST_CASE = {
   enabled: true,
 };
 
+function formatResearchMetric(value, digits = 2) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number.toFixed(digits) : '—';
+}
+
 const TEST_CATEGORIES = [
   'qa',
   'vocabulary',
@@ -80,6 +86,7 @@ export default function AIDataManagement({ accessToken }) {
   const [runtimeInstructions, setRuntimeInstructions] = useState('');
   const [instructionsLoading, setInstructionsLoading] = useState(false);
   const [instructionsSaving, setInstructionsSaving] = useState(false);
+  const [researchStatus, setResearchStatus] = useState(null);
   const [prohibitedTerms, setProhibitedTerms] = useState('');
   const [termsLoading, setTermsLoading] = useState(false);
   const [termsSaving, setTermsSaving] = useState(false);
@@ -94,13 +101,16 @@ export default function AIDataManagement({ accessToken }) {
 
   const fetchItems = useCallback(async () => {
     if (isOverviewTab) {
-      const [documentResult, testCaseResult] = await Promise.all([
+      const [documentResult, testCaseResult, researchResult] = await Promise.all([
         listAIDocumentsApi(accessToken, { limit: 500 }),
         listAITestCasesApi(accessToken, { limit: 500 }),
+        // Trạng thái nghiên cứu là dữ liệu bổ sung: lỗi không chặn tổng quan.
+        getResearchStatusApi(accessToken).catch(() => null),
       ]);
       return {
         documents: documentResult.items,
         testCases: testCaseResult.items,
+        researchStatus: researchResult,
       };
     }
 
@@ -121,6 +131,7 @@ export default function AIDataManagement({ accessToken }) {
         if (isOverviewTab) {
           setDocuments(result.documents);
           setTestCases(result.testCases);
+          setResearchStatus(result.researchStatus || null);
         } else if (activeTab === 'documents') {
           setDocuments(result.items);
         } else {
@@ -707,10 +718,94 @@ export default function AIDataManagement({ accessToken }) {
                 <p>{t('dashboard.admin.aiData.modelEvaluationDescription')}</p>
               </div>
             </div>
-            <div className="ai-model-evaluation-placeholder" role="note">
-              <strong>{t('dashboard.admin.aiData.modelEvaluationPending')}</strong>
-              <p>{t('dashboard.admin.aiData.modelEvaluationMetrics')}</p>
-            </div>
+            {researchStatus?.dataset_available || researchStatus?.model_a_available || researchStatus?.model_b_available ? (
+              <div className="ai-research-status">
+                {researchStatus.dataset_available && (
+                  <div className="ai-research-card">
+                    <strong>{t('dashboard.admin.aiData.researchDataset')}</strong>
+                    <span>
+                      {researchStatus.dataset.dataset_version}
+                      {' · '}
+                      {t('dashboard.admin.aiData.researchTotal')}:{' '}
+                      {researchStatus.dataset.total_records}
+                    </span>
+                    <span>
+                      {t('dashboard.admin.aiData.researchTrain')}:{' '}
+                      {researchStatus.dataset.by_split?.train ?? '—'}
+                      {' · '}
+                      {t('dashboard.admin.aiData.researchValidation')}:{' '}
+                      {researchStatus.dataset.by_split?.validation ?? '—'}
+                      {' · '}
+                      {t('dashboard.admin.aiData.researchTest')}:{' '}
+                      {researchStatus.dataset.by_split?.test ?? '—'}
+                    </span>
+                    {researchStatus.dataset.content_sha256 && (
+                      <span className="ai-research-hash">
+                        sha256 {String(researchStatus.dataset.content_sha256).slice(0, 12)}…
+                      </span>
+                    )}
+                  </div>
+                )}
+                {researchStatus.model_a_available && (
+                  <div className="ai-research-card">
+                    <strong>{t('dashboard.admin.aiData.researchModelA')}</strong>
+                    <span>
+                      {researchStatus.model_a.status}
+                      {' · '}
+                      {researchStatus.model_a.device}
+                      {' · '}
+                      {t('dashboard.admin.aiData.researchEpochs')}:{' '}
+                      {researchStatus.model_a.epochs_completed}
+                    </span>
+                    <span>
+                      {t('dashboard.admin.aiData.researchParameters')}:{' '}
+                      {researchStatus.model_a.parameters}
+                    </span>
+                    <span>
+                      {t('dashboard.admin.aiData.researchValPerplexity')}:{' '}
+                      {formatResearchMetric(researchStatus.model_a.final_val_perplexity)}
+                      {' · '}
+                      {t('dashboard.admin.aiData.researchTrainPerplexity')}:{' '}
+                      {formatResearchMetric(researchStatus.model_a.final_train_perplexity)}
+                    </span>
+                    <span className="ai-research-note">
+                      {t('dashboard.admin.aiData.researchPerplexityNote')}
+                    </span>
+                  </div>
+                )}
+                {researchStatus.model_b_available && (
+                  <div className="ai-research-card">
+                    <strong>{t('dashboard.admin.aiData.researchModelB')}</strong>
+                    <span>
+                      {researchStatus.model_b.base_model}
+                      {' · '}
+                      {researchStatus.model_b.status}
+                      {' · '}
+                      {t('dashboard.admin.aiData.researchEpochs')}:{' '}
+                      {researchStatus.model_b.epochs}
+                    </span>
+                    <span>
+                      {t('dashboard.admin.aiData.researchTrain')}:{' '}
+                      {researchStatus.model_b.train_records}
+                      {' · '}
+                      {t('dashboard.admin.aiData.researchTrainLoss')}:{' '}
+                      {formatResearchMetric(researchStatus.model_b.avg_train_loss, 3)}
+                    </span>
+                    <span>
+                      {t('dashboard.admin.aiData.researchTestFormatRate')}:{' '}
+                      {Number.isFinite(Number(researchStatus.model_b.test_format_rate))
+                        ? `${Math.round(Number(researchStatus.model_b.test_format_rate) * 100)}%`
+                        : '—'}
+                    </span>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="ai-model-evaluation-placeholder" role="note">
+                <strong>{t('dashboard.admin.aiData.modelEvaluationPending')}</strong>
+                <p>{t('dashboard.admin.aiData.researchNotAvailable')}</p>
+              </div>
+            )}
           </section>
         </div>
       </section>

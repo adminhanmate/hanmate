@@ -82,6 +82,47 @@
   line-height: 1.6;
 }
 
+.ai-research-status {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 22px 22px;
+}
+
+.ai-research-card {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 1.3rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.ai-research-card strong {
+  color: var(--text-color);
+  font-size: 1.4rem;
+}
+
+.ai-research-hash {
+  font-family: monospace;
+  font-size: 1.15rem;
+}
+
+.ai-research-note {
+  font-size: 1.15rem;
+}
+
+@media (max-width: 720px) {
+  .ai-research-status {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .ai-data-tabs button,
 .ai-data-primary-button,
 .ai-data-secondary-button {

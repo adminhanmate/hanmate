@@ -3,3 +3,6 @@ __pycache__
 .pytest_cache
 *.py[cod]
 models/tts
+datasets/external/raw
+models/model_a/*/checkpoint.pt
+models/model_b/*/adapter

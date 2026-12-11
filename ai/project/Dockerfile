@@ -39,6 +39,10 @@ RUN pip uninstall -y onnxruntime \
     && python -c "import onnxruntime as ort; providers = ort.get_available_providers(); assert ort.__version__ == '1.20.2', f'Unexpected ONNX Runtime version: {ort.__version__}'; assert 'CUDAExecutionProvider' in providers, f'CUDAExecutionProvider missing from {providers}'"
 
 COPY app ./app
+# Manifest dataset + kết quả thực nghiệm để endpoint research-status hiển thị trên admin.
+COPY datasets/built ./datasets/built
+COPY models/model_a/v2/result.json ./models/model_a/v2/result.json
+COPY models/model_b/v1/result.json ./models/model_b/v1/result.json
 
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

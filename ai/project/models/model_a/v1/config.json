@@ -1,0 +1,12 @@
+{
+  "config": {
+    "vocab_size": 113,
+    "block_size": 64,
+    "d_model": 128,
+    "n_head": 4,
+    "n_layer": 4,
+    "dim_feedforward": 512,
+    "dropout": 0.1
+  },
+  "tokenizer_vocab_size": 113
+}

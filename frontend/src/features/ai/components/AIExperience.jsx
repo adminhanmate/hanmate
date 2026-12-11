@@ -1404,6 +1404,11 @@ export default function AIExperience({
             ? parseAssistantContent(message.content)
             : null;
           const isHighlightedMessage = speechHighlight?.messageId === message.id;
+          const hasVisibleAssistantContent = Boolean(
+            assistantContent?.chinese
+            || (showPinyin && assistantContent?.pinyin)
+            || (showVietnamese && assistantContent?.vietnamese),
+          );
 
           return (
             <div
@@ -1441,6 +1446,9 @@ export default function AIExperience({
                 )}
                 {isAssistant ? (
                   <p className="ai-assistant-transcript">
+                    {!hasVisibleAssistantContent && (
+                      <span className="ai-translation-line">{message.content}</span>
+                    )}
                     {assistantContent.chinese && (
                       <span
                         className="ai-translation-line ai-chinese-line"

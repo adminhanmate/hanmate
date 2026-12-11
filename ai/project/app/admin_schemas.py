@@ -180,6 +180,15 @@ class AITestRunResponse(BaseModel):
     citations: list[dict]
 
 
+class ResearchStatusResponse(BaseModel):
+    dataset_available: bool
+    model_a_available: bool
+    model_b_available: bool = False
+    dataset: dict | None = None
+    model_a: dict | None = None
+    model_b: dict | None = None
+
+
 class TTSModelMetadata(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
