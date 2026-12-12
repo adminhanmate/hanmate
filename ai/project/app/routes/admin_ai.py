@@ -1,9 +1,11 @@
 import logging
+import tempfile
 import time
+from pathlib import Path
 from typing import NoReturn
 
 import mysql.connector
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 
 from ..admin_auth import require_admin
 from ..admin_repositories import (
@@ -34,9 +36,21 @@ from ..admin_schemas import (
     KnowledgeDocumentDetail,
     KnowledgeDocumentListResponse,
     KnowledgeDocumentPayload,
+    CsvImportResponse,
     KnowledgeDocumentSummary,
     ResearchStatusResponse,
+    TrainingExampleListResponse,
+    TrainingExamplePayload,
+    TrainingExampleResponse,
 )
+from ..training_example_repositories import (
+    create_ai_training_example,
+    delete_ai_training_example,
+    list_ai_training_examples,
+    update_ai_training_example,
+)
+from ..csv_import import merge_with_base, read_csv_records
+from ..dataset_pipeline import load_jsonl, write_jsonl
 from ..database import DatabaseConfigurationError
 from ..services.conversation_model import (
     AIInputTooLongError,
@@ -273,6 +287,120 @@ def delete_ai_test(case_id: int) -> None:
         _raise_database_error(exc)
     if not deleted:
         raise HTTPException(status_code=404, detail="AI test case not found")
+
+
+@router.get(
+    "/ai-training-examples",
+    response_model=TrainingExampleListResponse,
+)
+def list_ai_training_examples_endpoint() -> TrainingExampleListResponse:
+    try:
+        return TrainingExampleListResponse(items=list_ai_training_examples())
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+
+
+@router.post(
+    "/ai-training-examples",
+    response_model=TrainingExampleResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_ai_training_example_endpoint(
+    payload: TrainingExamplePayload,
+) -> TrainingExampleResponse:
+    try:
+        return TrainingExampleResponse(
+            **create_ai_training_example(payload.model_dump())
+        )
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+
+
+@router.put(
+    "/ai-training-examples/{example_id}",
+    response_model=TrainingExampleResponse,
+)
+def update_ai_training_example_endpoint(
+    example_id: int,
+    payload: TrainingExamplePayload,
+) -> TrainingExampleResponse:
+    try:
+        result = update_ai_training_example(example_id, payload.model_dump())
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+    if result is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="AI training example not found",
+        )
+    return TrainingExampleResponse(**result)
+
+
+@router.delete(
+    "/ai-training-examples/{example_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def delete_ai_training_example_endpoint(example_id: int) -> None:
+    try:
+        deleted = delete_ai_training_example(example_id)
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="AI training example not found",
+        )
+
+
+@router.post(
+    "/dataset-csv-import",
+    response_model=CsvImportResponse,
+)
+async def import_dataset_csv(
+    file: UploadFile = File(...),
+    source: str = Form(""),
+    license: str = Form(""),
+    split: str = Form("train"),
+) -> CsvImportResponse:
+    """Nhập CSV dữ liệu huấn luyện từ trang admin, gộp vào travel_zh_v3.jsonl."""
+    if not (file.filename or "").lower().endswith(".csv"):
+        raise HTTPException(status_code=422, detail="Chỉ chấp nhận file .csv")
+    content = await file.read()
+    if len(content) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="File CSV vượt quá giới hạn 10MB")
+    if not content.strip():
+        raise HTTPException(status_code=422, detail="File CSV trống")
+
+    project_root = Path(__file__).resolve().parents[2]
+    v3_path = project_root / "datasets" / "travel_zh_v3.jsonl"
+    v2_path = project_root / "datasets" / "travel_zh_v2.jsonl"
+    base_path = v3_path if v3_path.exists() else v2_path
+
+    with tempfile.NamedTemporaryFile("wb", suffix=".csv", delete=False) as tmp:
+        tmp.write(content)
+        tmp_path = Path(tmp.name)
+    try:
+        imported = read_csv_records(
+            tmp_path,
+            default_source=source,
+            default_license=license,
+            default_split=split or "train",
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    finally:
+        tmp_path.unlink(missing_ok=True)
+
+    base_records = load_jsonl(base_path) if base_path.exists() else []
+    cleaned, manifest, errors = merge_with_base(base_records, imported)
+    write_jsonl(v3_path, cleaned)
+    return CsvImportResponse(
+        imported_rows=len(imported),
+        output_records=len(cleaned),
+        by_split=manifest["by_split"],
+        errors=errors,
+        output_file=v3_path.name,
+    )
 
 
 @router.get(

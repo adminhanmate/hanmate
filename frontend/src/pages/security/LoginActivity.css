@@ -19,7 +19,7 @@
   margin: 0 0 5px;
   color: var(--text-color);
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .login-activity-toolbar p {
@@ -46,7 +46,7 @@
   cursor: pointer;
   font: inherit;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   transition: background-color .2s ease, border-color .2s ease,
     color .2s ease, box-shadow .2s ease, transform .15s ease;
 }
@@ -193,7 +193,7 @@
 .login-session-heading strong {
   color: var(--text-color);
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -205,9 +205,9 @@
   align-items: center;
   min-height: 22px;
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: .02em;
   white-space: nowrap;
 }
@@ -349,7 +349,7 @@
     cursor: pointer;
     font: inherit;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 600;
   }
 
   @media (max-width: 600px) {

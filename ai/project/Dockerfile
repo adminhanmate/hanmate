@@ -43,6 +43,7 @@ COPY app ./app
 COPY datasets/built ./datasets/built
 COPY models/model_a/v2/result.json ./models/model_a/v2/result.json
 COPY models/model_b/v1/result.json ./models/model_b/v1/result.json
+COPY models/model_b/v1/adapter ./models/model_b/v1/adapter
 
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

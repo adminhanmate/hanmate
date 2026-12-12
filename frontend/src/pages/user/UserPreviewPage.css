@@ -15,9 +15,9 @@
 .user-preview-page .preview-badge {
   flex: 0 0 auto;
   padding: 6px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   font-size: .75rem;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: .04em;
   border: 1px solid var(--border-color);
 }

@@ -27,23 +27,23 @@
   overflow: hidden;
   appearance: none;
   border: 0;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--border-color);
 }
 
 .transfer-progress progress::-webkit-progress-bar {
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--border-color);
 }
 
 .transfer-progress progress::-webkit-progress-value {
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--primary-strong);
   transition: width 120ms linear;
 }
 
 .transfer-progress progress::-moz-progress-bar {
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--primary-strong);
 }
 

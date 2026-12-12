@@ -5,10 +5,10 @@ import SessionRestoreLoader from '../../features/auth/components/SessionRestoreL
 export default function RoleRoute({ allowedRoles, children }) {
   const { user, loading } = useAuth();
 
-  // On a reload, show the existing app frame from the session identity snapshot
-  // while the server validates the refresh cookie. Protected API calls still wait
-  // until AuthProvider supplies a fresh access token.
-  if (loading && !user) {
+  // Trong lúc khôi phục phiên (~1 giây sau khi tải lại trang), chưa biết token
+  // còn hạn hay không: chỉ hiện loader, không render trang bảo vệ để tránh
+  // các API gọi với accessToken=null rồi lóe thông báo hết phiên giả.
+  if (loading) {
     return <SessionRestoreLoader />;
   }
 

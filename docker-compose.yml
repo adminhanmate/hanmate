@@ -62,6 +62,7 @@ services:
       - ./ai/project/sql/004_ai_runtime_instructions.sql:/docker-entrypoint-initdb.d/004_ai_runtime_instructions.sql:ro
       - ./ai/project/sql/005_ai_prohibited_terms.sql:/docker-entrypoint-initdb.d/005_ai_prohibited_terms.sql:ro
       - ./ai/project/sql/006_ai_user_preferences.sql:/docker-entrypoint-initdb.d/006_ai_user_preferences.sql:ro
+      - ./ai/project/sql/007_ai_training_examples.sql:/docker-entrypoint-initdb.d/007_ai_training_examples.sql:ro
     healthcheck:
       test:
         - CMD-SHELL
@@ -88,19 +89,22 @@ services:
       AI_ASR_MODEL: ${AI_ASR_MODEL:-openai/whisper-base}
       AI_CORS_ORIGINS: ${AI_CORS_ORIGINS:-http://localhost:5174,http://127.0.0.1:5174}
       AI_TTS_MODEL_DIR: /data/tts
+      AI_PRELOAD_MODELS: "1"
+      AI_SERVE_MODEL_B: "1"
       HF_HOME: /data/huggingface
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
       - hanmate-ai-models:/data
+      - ./ai/project/datasets:/workspace/hanmate/ai/project/datasets
     healthcheck:
       test:
         - CMD
         - python
         - -c
         - "import json; from urllib.request import urlopen; status=json.load(urlopen('http://127.0.0.1:8000/api/gpu', timeout=3)); assert status['cuda_available'] and status['cuda_execution_provider_available'], status"
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 12
       start_period: 60s

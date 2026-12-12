@@ -12,6 +12,8 @@ import PasswordInput from '../../components/common/PasswordInput';
 import LanguageSwitcher from '../../components/common/LanguageSwitcher';
 import ThemeToggle from '../../components/common/ThemeToggle';
 import GoogleLoginButton from '../../features/auth/components/GoogleLoginButton';
+import { Check } from 'lucide-react';
+import NavIcon from '../../components/common/NavIcon';
 
 function formatDateTime(value, language) {
   const timestamp = parsePresenceTimestamp(value);
@@ -81,8 +83,8 @@ export default function SecurityPage() {
   const hasGoogle = user.authProvider === 'GOOGLE' || user.authProvider === 'BOTH';
   const hasPassword = user.authProvider === 'LOCAL' || user.authProvider === 'BOTH';
   const navItems = [
-    { key: 'account', label: t('security.accountSettings'), icon: '⚙', onClick: () => setActiveSection('account'), active: activeSection === 'account' },
-    { key: 'activity', label: t('security.activityTitle'), icon: '🕘', onClick: () => setActiveSection('activity'), active: activeSection === 'activity' },
+    { key: 'account', label: t('security.accountSettings'), icon: 'settings', onClick: () => setActiveSection('account'), active: activeSection === 'account' },
+    { key: 'activity', label: t('security.activityTitle'), icon: 'clock', onClick: () => setActiveSection('activity'), active: activeSection === 'activity' },
   ];
 
   async function handleLogout() {
@@ -213,7 +215,7 @@ export default function SecurityPage() {
         navItems={navItems}
       >
         <div className="security-header-card">
-          <div className="security-icon">🔐</div>
+          <div className="security-icon" aria-hidden="true"><NavIcon icon="lock" /></div>
           <div className="security-header-info">
             <div className="security-status-line">
               <span className={`security-dot ${status.online ? 'online' : 'offline'}`} />
@@ -229,7 +231,7 @@ export default function SecurityPage() {
           <>
             <section className="security-card security-settings-card">
               <div className="security-card-title">
-                <span>⚙</span>
+                <span aria-hidden="true"><NavIcon icon="settings" /></span>
                 <div>
                   <h2>{t('security.accountSettings')}</h2>
                   <p>{t('security.accountSettingsDescription')}</p>
@@ -274,17 +276,17 @@ export default function SecurityPage() {
 
               <div className="security-option-list">
                 <button type="button" className="security-option" onClick={() => setActiveSection('fullName')}>
-                  <span className="security-option-icon">👤</span>
+                  <span className="security-option-icon" aria-hidden="true"><NavIcon icon="user" /></span>
                   <span><strong>{t('security.fullNameTitle')}</strong><small>{t('security.fullNameDescription')}</small></span>
                   <b>›</b>
                 </button>
                 <button type="button" className="security-option" onClick={() => setActiveSection('password')}>
-                  <span className="security-option-icon">🔑</span>
+                  <span className="security-option-icon" aria-hidden="true"><NavIcon icon="key" /></span>
                   <span><strong>{t('security.passwordTitle')}</strong><small>{t('security.passwordDescription')}</small></span>
                   <b>›</b>
                 </button>
                 <button type="button" className="security-option security-option-danger" onClick={() => setActiveSection('delete')}>
-                  <span className="security-option-icon">🗑</span>
+                  <span className="security-option-icon" aria-hidden="true"><NavIcon icon="trash" /></span>
                   <span><strong>{t('security.deleteTitle')}</strong><small>{t('security.deleteDescription')}</small></span>
                   <b>›</b>
                 </button>
@@ -298,25 +300,25 @@ export default function SecurityPage() {
         ) : activeSection === 'fullName' ? (
           <section className="security-card security-detail-card">
             <button type="button" className="security-section-back" onClick={() => setActiveSection('account')}>← {t('security.backToSettings')}</button>
-            <div className="security-card-title"><span>👤</span><div><h2>{t('security.fullNameTitle')}</h2><p>{t('security.fullNameDescription')}</p></div></div>
+            <div className="security-card-title"><span aria-hidden="true"><NavIcon icon="user" /></span><div><h2>{t('security.fullNameTitle')}</h2><p>{t('security.fullNameDescription')}</p></div></div>
             <form onSubmit={handleChangeFullName} className="security-form">
               <label>{t('security.fullNameLabel')}<input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} minLength={2} maxLength={100} autoComplete="name" placeholder={t('security.fullNamePlaceholder')} required /></label>
               {fullNameError && <p className="security-error">{fullNameError}</p>}
-              {fullNameSuccess && <p className="security-success">✓ {fullNameSuccess}</p>}
+              {fullNameSuccess && <p className="security-success"><Check size={16} strokeWidth={1.5} aria-hidden="true" /> {fullNameSuccess}</p>}
               <button type="submit" className="btn btn-primary" disabled={fullNameSubmitting}>{fullNameSubmitting ? t('security.saving') : t('security.changeFullName')}</button>
             </form>
           </section>
         ) : activeSection === 'password' ? (
           <section className="security-card security-detail-card">
             <button type="button" className="security-section-back" onClick={() => setActiveSection('account')}>← {t('security.backToSettings')}</button>
-            <div className="security-card-title"><span>🔑</span><div><h2>{t('security.passwordTitle')}</h2><p>{t('security.passwordDescription')}</p></div></div>
+            <div className="security-card-title"><span aria-hidden="true"><NavIcon icon="key" /></span><div><h2>{t('security.passwordTitle')}</h2><p>{t('security.passwordDescription')}</p></div></div>
             {user.authProvider === 'GOOGLE' ? <div className="security-google-note">{t('security.googleNote')}</div> : (
               <form onSubmit={handleChangePassword} className="security-form">
                 <label>{t('security.currentPassword')}<PasswordInput autoComplete="current-password" value={pwForm.currentPassword} onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })} minLength={6} required /></label>
                 <label>{t('security.newPassword')}<PasswordInput autoComplete="new-password" value={pwForm.newPassword} onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })} minLength={8} required /></label>
                 <label>{t('security.confirmPassword')}<PasswordInput autoComplete="new-password" value={pwForm.confirmPassword} onChange={(e) => setPwForm({ ...pwForm, confirmPassword: e.target.value })} minLength={8} required /></label>
                 {pwError && <p className="security-error">{pwError}</p>}
-                {pwSuccess && <p className="security-success">✓ {pwSuccess}</p>}
+                {pwSuccess && <p className="security-success"><Check size={16} strokeWidth={1.5} aria-hidden="true" /> {pwSuccess}</p>}
                 <button type="submit" className="btn btn-primary" disabled={pwSubmitting}>{pwSubmitting ? t('security.saving') : t('security.changePassword')}</button>
               </form>
             )}
@@ -324,7 +326,7 @@ export default function SecurityPage() {
         ) : activeSection === 'delete' ? (
           <section className="security-card security-detail-card security-delete-card">
             <button type="button" className="security-section-back" onClick={() => setActiveSection('account')}>← {t('security.backToSettings')}</button>
-            <div className="security-card-title"><span>🗑</span><div><h2>{t('security.deleteTitle')}</h2><p>{t('security.deleteDescription')}</p></div></div>
+            <div className="security-card-title"><span aria-hidden="true"><NavIcon icon="trash" /></span><div><h2>{t('security.deleteTitle')}</h2><p>{t('security.deleteDescription')}</p></div></div>
             <div className="security-danger-box">
               <strong>{t('security.deleteWarningTitle')}</strong>
               <p>{t('security.deleteWarning')}</p>
@@ -359,7 +361,7 @@ export default function SecurityPage() {
           </section>
         ) : (
           <section className="security-card security-activity-card">
-            <div className="security-card-title"><span>🕘</span><div><h2>{t('security.activityTitle')}</h2><p>{t('security.activityDescription')}</p></div></div>
+            <div className="security-card-title"><span aria-hidden="true"><NavIcon icon="clock" /></span><div><h2>{t('security.activityTitle')}</h2><p>{t('security.activityDescription')}</p></div></div>
             <div className="security-info-grid">
               <div><span>{t('security.lastLogin')}</span><strong>{formatDateTime(user.lastLoginAt, i18n.language)}</strong></div>
               <div><span>{t('security.lastSeen')}</span><strong>{formatDateTime(user.lastSeenAt, i18n.language)}</strong></div>

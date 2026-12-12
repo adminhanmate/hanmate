@@ -17,10 +17,7 @@
   align-items: center;
   justify-content: center;
   overflow-y: auto;
-  background:
-    radial-gradient(circle at 15% 20%, rgba(var(--primary-rgb), .18), transparent 42%),
-    radial-gradient(circle at 85% 80%, rgba(var(--primary-strong-rgb), .14), transparent 42%),
-    rgba(0, 0, 0, .48);
+  background: rgba(0, 0, 0, .48);
   backdrop-filter: blur(7px);
   -webkit-backdrop-filter: blur(7px);
   animation: auth-overlay-in .2s ease-out;

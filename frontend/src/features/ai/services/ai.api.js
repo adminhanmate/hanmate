@@ -178,6 +178,88 @@ export function sendConversationTurn(conversationId, content, accessToken) {
   );
 }
 
+async function streamTurnRequest(path, options, accessToken, handlers = {}) {
+  if (accessToken !== undefined && !accessToken) {
+    throw new Error('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.');
+  }
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      headers: {
+        ...(options.headers || {}),
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      },
+    });
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error(
+        'Không kết nối được AI local. Hãy khởi động FastAPI tại 127.0.0.1:8000.',
+      );
+    }
+    throw error;
+  }
+  if (!response.ok) {
+    const responseText = await response.text();
+    let payload = null;
+    try { payload = JSON.parse(responseText); } catch { payload = null; }
+    throw new Error(payload?.detail || `AI service returned HTTP ${response.status}`);
+  }
+  if (!response.body) throw new Error('AI service returned an empty response');
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let donePayload = null;
+  const handleBlock = (block) => {
+    for (const line of block.split('\n')) {
+      if (!line.startsWith('data:')) continue;
+      let data;
+      try { data = JSON.parse(line.slice(5).trim()); } catch { continue; }
+      if (data.type === 'delta') handlers.onDelta?.(data.text || '');
+      if (data.type === 'error') throw new Error(data.detail || 'AI service returned an error');
+      if (data.type === 'done') donePayload = data;
+    }
+  };
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const blocks = buffer.split('\n\n');
+    buffer = blocks.pop() || '';
+    for (const block of blocks) handleBlock(block);
+  }
+  if (buffer.trim()) handleBlock(buffer);
+  if (!donePayload) throw new Error('AI service returned an incomplete stream');
+  return donePayload;
+}
+
+export function sendConversationTurnStream(conversationId, content, accessToken, handlers = {}) {
+  return streamTurnRequest(
+    `/api/v1/conversations/${encodeURIComponent(conversationId)}/turns/stream`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content, task_type: 'conversation' }),
+    },
+    accessToken,
+    handlers,
+  );
+}
+
+export function sendVoiceTurnStream(conversationId, audio, accessToken, handlers = {}) {
+  return streamTurnRequest(
+    `/api/v1/conversations/${encodeURIComponent(conversationId)}/voice-turn/stream`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': audio.type || 'audio/webm' },
+      body: audio,
+    },
+    accessToken,
+    handlers,
+  );
+}
+
 export function sendVoiceTurn(conversationId, audio, accessToken, transferOptions = {}) {
   return request(
     `/api/v1/conversations/${encodeURIComponent(conversationId)}/voice-turn`,

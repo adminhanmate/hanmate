@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ClipboardList, MonitorSmartphone, RefreshCw } from 'lucide-react';
+import { ArrowRight, ClipboardList, MonitorSmartphone, RefreshCw } from 'lucide-react';
+import NavIcon from '../../../../components/common/NavIcon';
 import { isUserOnline } from '../../hooks/useAdminUsers';
 import DataLoader from '../../../../components/common/DataLoader';
 
@@ -120,7 +121,6 @@ export default function AdminOverview({
     <section className="admin-overview">
       <div className="admin-page-heading">
         <div>
-          <span className="admin-eyebrow">ADMIN DASHBOARD</span>
           <h1>
             {t('dashboard.admin.hello', {
               name: user?.fullName || 'Admin',
@@ -140,12 +140,12 @@ export default function AdminOverview({
           onClick={() => onNavigate('users', 'all')}
           className="admin-stat-card"
         >
-          <span className="admin-stat-icon">👥</span>
+          <span className="admin-stat-icon" aria-hidden="true"><NavIcon icon="users" /></span>
           <span>
             <small>{t('dashboard.admin.totalUsers')}</small>
             <strong>{stats.total}</strong>
           </span>
-          <em>→</em>
+          <em aria-hidden="true"><ArrowRight size={16} strokeWidth={1.5} /></em>
         </button>
 
         <button
@@ -153,12 +153,12 @@ export default function AdminOverview({
           onClick={() => onNavigate('users', 'online')}
           className="admin-stat-card"
         >
-          <span className="admin-stat-icon online">●</span>
+          <span className="admin-stat-icon online" aria-hidden="true"><NavIcon icon="online" /></span>
           <span>
             <small>{t('dashboard.admin.online')}</small>
             <strong>{stats.online}</strong>
           </span>
-          <em>→</em>
+          <em aria-hidden="true"><ArrowRight size={16} strokeWidth={1.5} /></em>
         </button>
 
         <button
@@ -166,12 +166,12 @@ export default function AdminOverview({
           onClick={() => onNavigate('users', 'teacher')}
           className="admin-stat-card"
         >
-          <span className="admin-stat-icon">🎓</span>
+          <span className="admin-stat-icon" aria-hidden="true"><NavIcon icon="graduation" /></span>
           <span>
             <small>{t('dashboard.admin.teacher')}</small>
             <strong>{stats.teachers}</strong>
           </span>
-          <em>→</em>
+          <em aria-hidden="true"><ArrowRight size={16} strokeWidth={1.5} /></em>
         </button>
 
         <button
@@ -179,12 +179,12 @@ export default function AdminOverview({
           onClick={() => onNavigate('users', 'locked')}
           className="admin-stat-card"
         >
-          <span className="admin-stat-icon">🔒</span>
+          <span className="admin-stat-icon" aria-hidden="true"><NavIcon icon="lock" /></span>
           <span>
             <small>{t('dashboard.admin.locked')}</small>
             <strong>{stats.locked}</strong>
           </span>
-          <em>→</em>
+          <em aria-hidden="true"><ArrowRight size={16} strokeWidth={1.5} /></em>
         </button>
       </div>
 
@@ -200,7 +200,7 @@ export default function AdminOverview({
             disabled={loadingSessionSummary}
             aria-label={t('dashboard.admin.refresh')}
           >
-            <RefreshCw size={14} aria-hidden="true" />
+            <RefreshCw size={16} strokeWidth={1.5} aria-hidden="true" />
             {t('dashboard.admin.refresh')}
           </button>
         </div>
@@ -236,13 +236,13 @@ export default function AdminOverview({
                 aria-label={`${label}: ${loadingSessionSummary ? '—' : value ?? 0}`}
               >
                 <span className="admin-session-summary-icon" aria-hidden="true">
-                  <Icon size={20} />
+                  <Icon size={16} strokeWidth={1.5} />
                 </span>
                 <span className="admin-session-summary-copy">
                   <small>{label}</small>
                   <strong>{loadingSessionSummary ? '—' : value ?? 0}</strong>
                 </span>
-                <b aria-hidden="true">→</b>
+                <b aria-hidden="true"><ArrowRight size={16} strokeWidth={1.5} /></b>
               </button>
             ))}
           </div>
@@ -414,36 +414,36 @@ export default function AdminOverview({
             type="button"
             onClick={() => onNavigate('users', 'all')}
           >
-            <span>👥</span>
+            <span aria-hidden="true"><NavIcon icon="users" /></span>
             <div>
               <strong>{t('dashboard.admin.manageUsers')}</strong>
               <small>{t('dashboard.admin.manageUsersDesc')}</small>
             </div>
-            <b>→</b>
+            <b aria-hidden="true"><ArrowRight size={16} strokeWidth={1.5} /></b>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('courses')}
           >
-            <span>📚</span>
+            <span aria-hidden="true"><NavIcon icon="book" /></span>
             <div>
               <strong>{t('dashboard.admin.manageCourses')}</strong>
               <small>{t('dashboard.admin.manageCoursesDesc')}</small>
             </div>
-            <b>→</b>
+            <b aria-hidden="true"><ArrowRight size={16} strokeWidth={1.5} /></b>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('security')}
           >
-            <span>🔐</span>
+            <span aria-hidden="true"><NavIcon icon="lock" /></span>
             <div>
               <strong>{t('dashboard.admin.manageSecurity')}</strong>
               <small>{t('dashboard.admin.securityDesc')}</small>
             </div>
-            <b>→</b>
+            <b aria-hidden="true"><ArrowRight size={16} strokeWidth={1.5} /></b>
           </button>
         </section>
       </div>

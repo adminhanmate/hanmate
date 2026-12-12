@@ -68,13 +68,13 @@ export default function CourseManagementPage({ embedded = false }) {
   function navItemsForRole(role, pathname) {
     const base =
       role === 'ADMIN'
-        ? [{ key: 'users', label: t('common.nav.users'), icon: '👥', to: '/admin' }]
-        : [{ key: 'students', label: t('common.nav.students'), icon: '🎓', to: '/teacher' }];
+        ? [{ key: 'users', label: t('common.nav.users'), icon: 'users', to: '/admin' }]
+        : [{ key: 'students', label: t('common.nav.students'), icon: 'graduation', to: '/teacher' }];
 
     return [
       ...base,
-      { key: 'courses', label: t('common.nav.courses'), icon: '📖', to: '/courses/manage' },
-      { key: 'materials', label: t('common.nav.materials'), icon: '🗂️', to: '/courses/materials' },
+      { key: 'courses', label: t('common.nav.courses'), icon: 'book', to: '/courses/manage' },
+      { key: 'materials', label: t('common.nav.materials'), icon: 'folder', to: '/courses/materials' },
     ].map((item) => ({ ...item, active: pathname === item.to }));
   }
 
@@ -497,7 +497,7 @@ export default function CourseManagementPage({ embedded = false }) {
             ) : courses.length === 0 ? (
               <p className="empty-state">{t('dashboard.courseManagement.noCourses')}</p>
             ) : (
-              <table className="data-table">
+              <table className="data-table course-data-table">
                 <thead>
                   <tr>
                     <th>{t('dashboard.courseManagement.colName')}</th>

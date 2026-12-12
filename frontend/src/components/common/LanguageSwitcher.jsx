@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
+import { Globe } from 'lucide-react';
 
 const LANGUAGES = [
-  { code: 'vi', flag: '🇻🇳', native: 'Tiếng Việt' },
-  { code: 'en', flag: '🇬🇧', native: 'English' },
-  { code: 'zh', flag: '🇨🇳', native: '中文' },
+  { code: 'vi', native: 'Tiếng Việt' },
+  { code: 'en', native: 'English' },
+  { code: 'zh', native: '中文' },
 ];
 
 export default function LanguageSwitcher({ className = '' }) {
@@ -21,7 +22,7 @@ export default function LanguageSwitcher({ className = '' }) {
 
   return (
     <label className={`language-switcher-wrap ${className}`.trim()}>
-      <span className="language-switcher-icon" aria-hidden="true">🌐</span>
+      <span className="language-switcher-icon" aria-hidden="true"><Globe size={16} strokeWidth={1.5} /></span>
       <span className="sr-only">{t('header.language')}</span>
       <select
         className="language-switcher"
@@ -32,7 +33,7 @@ export default function LanguageSwitcher({ className = '' }) {
       >
         {LANGUAGES.map((lang) => (
           <option key={lang.code} value={lang.code}>
-            {lang.flag} {lang.native}
+            {lang.native}
           </option>
         ))}
       </select>

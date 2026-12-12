@@ -243,6 +243,45 @@ export function getResearchStatusApi(accessToken) {
   return request('/api/v1/admin/research-status', accessToken);
 }
 
+export function listAITrainingExamplesApi(accessToken) {
+  return request('/api/v1/admin/ai-training-examples', accessToken);
+}
+
+export function createAITrainingExampleApi(accessToken, example) {
+  return request('/api/v1/admin/ai-training-examples', accessToken, {
+    method: 'POST',
+    body: JSON.stringify(example),
+  });
+}
+
+export function updateAITrainingExampleApi(accessToken, exampleId, example) {
+  return request(
+    `/api/v1/admin/ai-training-examples/${encodeURIComponent(exampleId)}`,
+    accessToken,
+    { method: 'PUT', body: JSON.stringify(example) },
+  );
+}
+
+export function deleteAITrainingExampleApi(accessToken, exampleId) {
+  return request(
+    `/api/v1/admin/ai-training-examples/${encodeURIComponent(exampleId)}`,
+    accessToken,
+    { method: 'DELETE' },
+  );
+}
+
+export function importDatasetCsvApi(accessToken, { file, source, license, split }) {
+  const body = new FormData();
+  body.set('file', file);
+  body.set('source', source || '');
+  body.set('license', license || '');
+  body.set('split', split || 'train');
+  return request('/api/v1/admin/dataset-csv-import', accessToken, {
+    method: 'POST',
+    body,
+  });
+}
+
 export function runAITestCaseApi(accessToken, caseId) {
   return request(
     `/api/v1/admin/ai-tests/${encodeURIComponent(caseId)}/run`,

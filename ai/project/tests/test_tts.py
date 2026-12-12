@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 from onnxruntime.capi.onnxruntime_pybind11_state import InvalidProtobuf
 
 from app.main import app
-from app.services.tts import TTSModelError, _load_kokoro, available_voice_ids
+from app.services.tts import TTSModelError, _load_kokoro, available_voice_ids, synthesize_wav
 
 
 def make_admin_token():
@@ -37,6 +37,24 @@ def make_admin_token():
         hmac.new(key, f"{header}.{claims}".encode(), hashlib.sha256).digest()
     ).decode().rstrip("=")
     return f"{header}.{claims}.{signature}", base64.b64encode(key).decode()
+
+
+class MandarinSynthesisRoutingTests(unittest.TestCase):
+    def test_mandarin_voice_uses_pytorch_kokoro(self):
+        with patch(
+            "app.services.tts._synthesize_pytorch_kokoro", return_value=b"wav-bytes"
+        ) as synth:
+            result = synthesize_wav("a" * 32, "你好。", "zm_yunjian", "zh")
+        self.assertEqual(result, b"wav-bytes")
+        synth.assert_called_once_with("你好。", "zm_yunjian")
+
+    def test_mandarin_voice_falls_back_to_onnx_on_pytorch_failure(self):
+        with patch(
+            "app.services.tts._synthesize_pytorch_kokoro",
+            side_effect=TTSModelError("pytorch unavailable"),
+        ):
+            with self.assertRaises(TTSModelError):
+                synthesize_wav("a" * 32, "你好。", "zm_yunjian", "zh")
 
 
 class TTSRouteTests(unittest.TestCase):

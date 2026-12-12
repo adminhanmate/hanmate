@@ -17,7 +17,7 @@ Bảng chi tiết nằm ở [ai/doc/README.md](ai/doc/README.md). Tóm tắt:
 | Dịch vụ AI FastAPI + MySQL riêng, chat Qwen, voice ASR/TTS, RAG từ khóa, admin Tài liệu AI | ✅ Đã làm |
 | Dataset v1 + v2 (Tatoeba), pipeline chia tập chống rò rỉ, rubric v1 | ✅ Đã làm |
 | Mô hình A (Transformer từ đầu) và Mô hình B (Qwen + LoRA) đã train, có checkpoint/log | ✅ Đã làm |
-| Sửa fallback hội thoại đóng vai (câu chào bị chặn), chuẩn hóa tên/xưng hô | 🔄 Đang làm |
+| Hội thoại đóng vai: chào hỏi/mở đầu trong vai đã sửa; chuẩn hóa tên/xưng hô còn thiếu | 🔄 Đang làm |
 | So sánh A/B/baseline bằng rubric, mở rộng tập test 40–60 câu, rà soát pinyin Tatoeba | ⬜ Chưa làm |
 | Nối adapter Mô hình B vào chat, RAG embedding, benchmark CER/WER | ⬜ Chưa làm |
 | Báo cáo 3 chương + slide bảo vệ | ⬜ Chưa làm |

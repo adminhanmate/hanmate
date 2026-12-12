@@ -189,6 +189,43 @@ class ResearchStatusResponse(BaseModel):
     model_b: dict | None = None
 
 
+class TrainingExamplePayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    question: str = Field(min_length=1, max_length=500)
+    answer_zh: str = Field(min_length=1, max_length=500)
+    answer_pinyin: str = Field(min_length=1, max_length=500)
+    answer_vi: str = Field(min_length=1, max_length=1000)
+    enabled: bool = True
+    sort_order: int = Field(default=0, ge=0)
+
+    @field_validator("question", "answer_zh", "answer_pinyin", "answer_vi")
+    @classmethod
+    def fields_are_stripped(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Field cannot be blank")
+        return cleaned
+
+
+class TrainingExampleResponse(TrainingExamplePayload):
+    id: int
+    created_at: datetime
+    updated_at: datetime
+
+
+class TrainingExampleListResponse(BaseModel):
+    items: list[TrainingExampleResponse]
+
+
+class CsvImportResponse(BaseModel):
+    imported_rows: int
+    output_records: int
+    by_split: dict
+    errors: list[str]
+    output_file: str
+
+
 class TTSModelMetadata(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

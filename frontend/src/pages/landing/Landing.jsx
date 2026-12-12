@@ -2,6 +2,20 @@ import { useEffect, useState } from 'react';
 import './Landing.css';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import {
+  ArrowDown,
+  ArrowRight,
+  BookOpen,
+  Brain,
+  Check,
+  Flame,
+  Headphones,
+  Mic,
+  PenLine,
+  Target,
+  TrendingUp,
+  UsersRound,
+} from 'lucide-react';
 import Login from '../../features/auth/pages/LoginPage';
 import Register from '../../features/auth/pages/RegisterPage';
 import ForgotPassword from '../../features/auth/pages/ForgotPasswordPage';
@@ -14,9 +28,10 @@ import Footer from '../../components/layout/Footer';
 const HSK_LEVEL_KEYS = ['hsk1', 'hsk2', 'hsk3', 'hsk4', 'hsk5', 'hsk6'];
 const HSK_HANZI = { hsk1: '你好', hsk2: '日常', hsk3: '生活', hsk4: '世界', hsk5: '文化', hsk6: '流利' };
 const HSK_LABELS = { hsk1: 'HSK 1', hsk2: 'HSK 2', hsk3: 'HSK 3', hsk4: 'HSK 4', hsk5: 'HSK 5', hsk6: 'HSK 6' };
+const HSK_HANZI_PINYIN = { hsk1: 'nǐ hǎo', hsk2: 'rìcháng', hsk3: 'shēnghuó', hsk4: 'shìjiè', hsk5: 'wénhuà', hsk6: 'liúlì' };
 
 const FEATURE_KEYS = ['clearPath', 'practice', 'dailyStreak', 'richMaterials', 'trackProgress', 'community'];
-const FEATURE_ICONS = { clearPath: '🎯', practice: '🧠', dailyStreak: '🔥', richMaterials: '🎧', trackProgress: '📊', community: '👥' };
+const FEATURE_ICONS = { clearPath: Target, practice: Brain, dailyStreak: Flame, richMaterials: Headphones, trackProgress: TrendingUp, community: UsersRound };
 
 const STEP_KEYS = ['step1', 'step2', 'step3', 'step4'];
 const STEP_NUMBERS = { step1: '01', step2: '02', step3: '03', step4: '04' };
@@ -68,22 +83,20 @@ export default function Landing() {
             <p>{t('landing.description')}</p>
             <div className="landing-hero__actions">
               <button type="button" className="landing-button landing-button--primary" onClick={() => openAuth('register')}>{t('landing.cta')}</button>
-              <a href="#path" className="landing-button landing-button--ghost">{t('landing.explorePath')} ↓</a>
+              <a href="#path" className="landing-button landing-button--ghost">{t('landing.explorePath')} <ArrowDown size={16} strokeWidth={1.5} aria-hidden="true" /></a>
             </div>
             <div className="landing-trust">
-              <span>✓ {t('landing.trust.pace')}</span>
-              <span>✓ {t('landing.trust.noPressure')}</span>
-              <span>✓ {t('landing.trust.anytime')}</span>
+              <span><Check size={16} strokeWidth={1.5} aria-hidden="true" /> {t('landing.trust.pace')}</span>
+              <span><Check size={16} strokeWidth={1.5} aria-hidden="true" /> {t('landing.trust.noPressure')}</span>
+              <span><Check size={16} strokeWidth={1.5} aria-hidden="true" /> {t('landing.trust.anytime')}</span>
             </div>
           </div>
 
           <div className="landing-hero__visual landing-reveal">
-            <div className="hero-orbit hero-orbit--one" />
-            <div className="hero-orbit hero-orbit--two" />
-            <div className="hero-card hero-card--streak">🔥 <strong>7</strong><small> {t('landing.streakDays')}</small></div>
+            <div className="hero-card hero-card--streak"><Flame size={16} strokeWidth={1.5} aria-hidden="true" /> <strong>7</strong><small> {t('landing.streakDays')}</small></div>
             <div className="hero-card hero-card--level">HSK 3 <span>+12 XP</span></div>
             <img src="/logo.svg" alt={t('landing.heroImageAlt')} />
-            <div className="hero-hanzi-float">学</div>
+            <div className="hero-hanzi-float" lang="zh-Hans">学</div>
           </div>
         </section>
 
@@ -101,7 +114,8 @@ export default function Landing() {
             <p>{t('landing.why.description')}</p>
           </div>
           <div className="intro-note">
-            <span className="intro-note__hanzi">{t('landing.dailyNote.hanzi')}</span>
+            <span className="intro-note__hanzi" lang="zh-Hans">{t('landing.dailyNote.hanzi')}</span>
+            <span className="intro-note__pinyin" lang="zh-Hans">měitiān yìdiǎn diǎn</span>
             <strong>{t('landing.dailyNote.title')}</strong>
             <p>{t('landing.dailyNote.description')}</p>
           </div>
@@ -117,7 +131,8 @@ export default function Landing() {
             {HSK_LEVEL_KEYS.map((key, index) => (
               <article className={`hsk-card landing-reveal hsk-card--${index + 1}`} key={key}>
                 <div className="hsk-card__top"><span>{HSK_LABELS[key]}</span><b>{t(`landing.hskLevels.${key}.words`)}</b></div>
-                <div className="hsk-card__hanzi">{HSK_HANZI[key]}</div>
+                <div className="hsk-card__hanzi" lang="zh-Hans">{HSK_HANZI[key]}</div>
+                <div className="hsk-card__pinyin" lang="zh-Hans">{HSK_HANZI_PINYIN[key]}</div>
                 <h3>{t(`landing.hskLevels.${key}.title`)}</h3>
                 <p>{t(`landing.hskLevels.${key}.desc`)}</p>
                 <span className="hsk-card__link">{t('landing.cardExplore')} →</span>
@@ -132,13 +147,16 @@ export default function Landing() {
             <h2>{t('landing.features.heading')}</h2>
           </div>
           <div className="feature-grid">
-            {FEATURE_KEYS.map((key) => (
+            {FEATURE_KEYS.map((key) => {
+              const Icon = FEATURE_ICONS[key];
+              return (
               <article className="feature-card landing-reveal" key={key}>
-                <div className="feature-icon">{FEATURE_ICONS[key]}</div>
+                <div className="feature-icon" aria-hidden="true"><Icon size={16} strokeWidth={1.5} /></div>
                 <h3>{t(`landing.features.items.${key}.title`)}</h3>
                 <p>{t(`landing.features.items.${key}.desc`)}</p>
               </article>
-            ))}
+              );
+            })}
           </div>
         </section>
 
@@ -160,19 +178,19 @@ export default function Landing() {
 
         <section className="landing-section landing-section--skills">
           <div className="skills-demo landing-reveal">
-            <div className="skills-demo__header"><span>{t('landing.skillsDemo.today')}</span><strong>🔥 {t('landing.skillsDemo.streakBadge')}</strong></div>
+            <div className="skills-demo__header"><span>{t('landing.skillsDemo.today')}</span><strong><Flame size={16} strokeWidth={1.5} aria-hidden="true" /> {t('landing.skillsDemo.streakBadge')}</strong></div>
             <h3>{t('landing.skillsDemo.goalTitle')}</h3>
-            <div className="skill-row"><span>🎧 {t('common.skills.LISTENING')}</span><div><i style={{ width: '78%' }} /></div><b>78%</b></div>
-            <div className="skill-row"><span>🗣️ {t('common.skills.SPEAKING')}</span><div><i style={{ width: '52%' }} /></div><b>52%</b></div>
-            <div className="skill-row"><span>📖 {t('common.skills.READING')}</span><div><i style={{ width: '91%' }} /></div><b>91%</b></div>
-            <div className="skill-row"><span>✍️ {t('common.skills.WRITING')}</span><div><i style={{ width: '64%' }} /></div><b>64%</b></div>
+            <div className="skill-row"><span><Headphones size={16} strokeWidth={1.5} aria-hidden="true" /> {t('common.skills.LISTENING')}</span><div><i style={{ width: '78%' }} /></div><b>78%</b></div>
+            <div className="skill-row"><span><Mic size={16} strokeWidth={1.5} aria-hidden="true" /> {t('common.skills.SPEAKING')}</span><div><i style={{ width: '52%' }} /></div><b>52%</b></div>
+            <div className="skill-row"><span><BookOpen size={16} strokeWidth={1.5} aria-hidden="true" /> {t('common.skills.READING')}</span><div><i style={{ width: '91%' }} /></div><b>91%</b></div>
+            <div className="skill-row"><span><PenLine size={16} strokeWidth={1.5} aria-hidden="true" /> {t('common.skills.WRITING')}</span><div><i style={{ width: '64%' }} /></div><b>64%</b></div>
             <button type="button">{t('landing.skillsDemo.continueButton')}</button>
           </div>
           <div className="section-heading landing-reveal">
             <span className="section-label">{t('landing.smallWins.label')}</span>
             <h2>{t('landing.smallWins.heading')}</h2>
             <p>{t('landing.smallWins.description')}</p>
-            <button type="button" className="text-link" onClick={() => openAuth('register')}>{t('landing.smallWins.createAccount')} →</button>
+            <button type="button" className="text-link" onClick={() => openAuth('register')}>{t('landing.smallWins.createAccount')} <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" /></button>
           </div>
         </section>
 
@@ -183,7 +201,8 @@ export default function Landing() {
         </section>
 
         <section className="landing-final landing-reveal">
-          <div className="landing-final__hanzi">{t('landing.final.hanzi')}</div>
+          <div className="landing-final__hanzi" lang="zh-Hans">{t('landing.final.hanzi')}</div>
+          <div className="landing-final__pinyin" lang="zh-Hans">kāishǐ ba</div>
           <span className="section-label">{t('landing.final.label')}</span>
           <h2>{t('landing.final.heading')}</h2>
           <p>{t('landing.final.description')}</p>

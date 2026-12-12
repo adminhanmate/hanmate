@@ -29,7 +29,7 @@ const SecurityPage = lazy(() => import('../pages/security/SecurityPage'))
 function HomeRedirect() {
   const { user, loading } = useAuth()
 
-  if (loading && !user) {
+  if (loading) {
     return <SessionRestoreLoader />
   }
 

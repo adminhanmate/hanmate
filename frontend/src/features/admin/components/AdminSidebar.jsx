@@ -17,7 +17,7 @@ export default function AdminSidebar({ activeUserTab, onSelectUserTab }) {
   return (
     <aside className="admin-sub-sidebar">
       <div className="admin-sub-sidebar-title">
-        <span className="admin-sub-sidebar-title-icon" aria-hidden="true"><UsersRound size={22} /></span>
+        <span className="admin-sub-sidebar-title-icon" aria-hidden="true"><UsersRound size={16} strokeWidth={1.5} /></span>
 
         <div>
           <strong>{t('common.nav.users')}</strong>
@@ -39,7 +39,7 @@ export default function AdminSidebar({ activeUserTab, onSelectUserTab }) {
               onClick={() => onSelectUserTab(item.key)}
             >
               <span className="admin-sub-item-icon" aria-hidden="true">
-                {Icon ? <Icon size={17} strokeWidth={2} /> : null}
+                {Icon ? <Icon size={16} strokeWidth={1.5} /> : null}
               </span>
               {t(item.labelKey)}
             </button>

@@ -5,4 +5,4 @@ __pycache__
 models/tts
 datasets/external/raw
 models/model_a/*/checkpoint.pt
-models/model_b/*/adapter
+models/model_b/v1_epoch5_backup

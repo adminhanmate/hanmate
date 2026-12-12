@@ -1,0 +1,3 @@
+id,category,topic,Câu hỏi,Tiếng Trung,Pinyin,Tiếng Việt,Nguồn,License,split
+mau-0001,qa,hotel,Phòng còn không?,酒店还有空房间吗？,Jiǔdiàn hái yǒu kōng fángjiān ma?,Khách sạn còn phòng trống không?,Ví dụ tự soạn,project-original-for-thesis,train
+mau-0002,qa,airport,Đến sân bay sớm quá có sao không?,提前到机场没有关系。,Tíqián dào jīchǎng méiyǒu guānxi.,Đến sân bay sớm không sao đâu.,Ví dụ tự soạn,project-original-for-thesis,train

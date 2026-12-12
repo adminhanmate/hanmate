@@ -93,9 +93,58 @@ def speech_model_status() -> dict[str, str | bool]:
     }
 
 
+def _generate_transcript(
+    model,
+    processor,
+    device: str,
+    waveform: np.ndarray,
+    max_new_tokens: int = 128,
+) -> str:
+    import torch
+
+    inputs = processor(
+        waveform,
+        sampling_rate=SAMPLE_RATE,
+        return_tensors="pt",
+    )
+    input_features = inputs.input_features.to(
+        device=device,
+        dtype=model.dtype,
+    )
+    with torch.inference_mode():
+        # Câu luyện ngắn (≤30s): greedy + giới hạn token giúp giải mã
+        # nhanh và xác định, tránh beam-search/fallback sampling mặc định.
+        predicted_ids = model.generate(
+            input_features,
+            max_new_tokens=max_new_tokens,
+            num_beams=1,
+            do_sample=False,
+            temperature=None,
+            language="chinese",
+            task="transcribe",
+        )
+    return processor.batch_decode(
+        predicted_ids,
+        skip_special_tokens=True,
+        clean_up_tokenization_spaces=False,
+    )[0].strip()
+
+
 def warmup_speech_model() -> dict[str, str | bool]:
     with _lock:
-        _load_model()
+        model, processor, device = _load_model()
+        try:
+            # Một lượt giải mã giả 1 giây để nạp kernel CUDA cho lần ghi âm đầu,
+            # tránh việc người dùng phải chờ chi phí khởi tạo suy luận.
+            _generate_transcript(
+                model,
+                processor,
+                device,
+                np.zeros(SAMPLE_RATE, dtype=np.float32),
+                max_new_tokens=1,
+            )
+        except Exception:
+            logger.warning("Speech warmup inference failed", exc_info=True)
     return speech_model_status()
 
 
@@ -160,24 +209,7 @@ def transcribe_audio(audio_bytes: bytes) -> str:
     with _lock:
         model, processor, device = _load_model()
         try:
-            import torch
-
-            inputs = processor(
-                waveform,
-                sampling_rate=SAMPLE_RATE,
-                return_tensors="pt",
-            )
-            input_features = inputs.input_features.to(
-                device=device,
-                dtype=model.dtype,
-            )
-            with torch.inference_mode():
-                predicted_ids = model.generate(input_features)
-            transcript = processor.batch_decode(
-                predicted_ids,
-                skip_special_tokens=True,
-                clean_up_tokenization_spaces=False,
-            )[0].strip()
+            transcript = _generate_transcript(model, processor, device, waveform)
         except (OSError, RuntimeError, ValueError) as exc:
             logger.exception("Local speech recognition failed")
             raise SpeechRecognitionError(

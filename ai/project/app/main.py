@@ -1,8 +1,10 @@
 
+from contextlib import asynccontextmanager
 from datetime import datetime
 import logging
 import os
 import platform
+import threading
 
 import mysql.connector
 from fastapi import Depends, FastAPI, HTTPException
@@ -34,10 +36,22 @@ allowed_origins = [
     if origin.strip()
 ]
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    if os.getenv("AI_PRELOAD_MODELS", "").strip().lower() in {"1", "true", "yes"}:
+        from .services.preload import warmup_all_models
+
+        threading.Thread(
+            target=warmup_all_models, daemon=True, name="model-preload"
+        ).start()
+    yield
+
+
 app = FastAPI(
     title="HanMate AI Service",
     description="AI service for Chinese learning platform",
     version="1.0.0",
+    lifespan=lifespan,
 )
 app.add_middleware(
     CORSMiddleware,

@@ -7,6 +7,7 @@ import {
   Play,
   RefreshCw,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
 import DataLoader from '../../../../components/common/DataLoader';
@@ -18,11 +19,16 @@ import {
   getAIProhibitedTermsApi,
   getAIRuntimeInstructionsApi,
   getAIDocumentApi,
+  createAITrainingExampleApi,
+  deleteAITrainingExampleApi,
   getResearchStatusApi,
+  importDatasetCsvApi,
+  listAITrainingExamplesApi,
   listAIDocumentsApi,
   listAITestCasesApi,
   runAITestCaseApi,
   updateAIDocumentApi,
+  updateAITrainingExampleApi,
   updateAIProhibitedTermsApi,
   updateAIRuntimeInstructionsApi,
   updateAITestCaseApi,
@@ -84,9 +90,22 @@ export default function AIDataManagement({ accessToken }) {
   const [runningCaseId, setRunningCaseId] = useState(null);
   const [runResult, setRunResult] = useState(null);
   const [runtimeInstructions, setRuntimeInstructions] = useState('');
+  const [trainingExamples, setTrainingExamples] = useState([]);
+  const [trainingExamplesLoading, setTrainingExamplesLoading] = useState(false);
+  const [trainingExampleForm, setTrainingExampleForm] = useState({
+    question: '', answer_zh: '', answer_pinyin: '', answer_vi: '', enabled: true, sort_order: 0,
+  });
+  const [editingTrainingExampleId, setEditingTrainingExampleId] = useState(null);
+  const [savingTrainingExample, setSavingTrainingExample] = useState(false);
   const [instructionsLoading, setInstructionsLoading] = useState(false);
   const [instructionsSaving, setInstructionsSaving] = useState(false);
   const [researchStatus, setResearchStatus] = useState(null);
+  const [csvFile, setCsvFile] = useState(null);
+  const [csvSource, setCsvSource] = useState('');
+  const [csvLicense, setCsvLicense] = useState('');
+  const [csvSplit, setCsvSplit] = useState('train');
+  const [csvImporting, setCsvImporting] = useState(false);
+  const [csvResult, setCsvResult] = useState(null);
   const [prohibitedTerms, setProhibitedTerms] = useState('');
   const [termsLoading, setTermsLoading] = useState(false);
   const [termsSaving, setTermsSaving] = useState(false);
@@ -97,6 +116,8 @@ export default function AIDataManagement({ accessToken }) {
   const isVoiceTab = activeTab === 'voices';
   const isInstructionsTab = activeTab === 'instructions';
   const isProhibitedTermsTab = activeTab === 'prohibitedTerms';
+  const isCsvImportTab = activeTab === 'csvImport';
+  const isSessionExpiredError = /phiên.*hết hạn/i.test(error || '');
   const items = isDocumentTab ? documents : testCases;
 
   const fetchItems = useCallback(async () => {
@@ -120,7 +141,7 @@ export default function AIDataManagement({ accessToken }) {
   }, [accessToken, activeTab, isOverviewTab]);
 
   useEffect(() => {
-    if (isVoiceTab || isInstructionsTab || isProhibitedTermsTab) {
+    if (isVoiceTab || isInstructionsTab || isProhibitedTermsTab || isCsvImportTab) {
       return undefined;
     }
 
@@ -152,6 +173,7 @@ export default function AIDataManagement({ accessToken }) {
   }, [
     activeTab,
     fetchItems,
+    isCsvImportTab,
     isInstructionsTab,
     isOverviewTab,
     isProhibitedTermsTab,
@@ -176,6 +198,26 @@ export default function AIDataManagement({ accessToken }) {
         if (active) setInstructionsLoading(false);
       });
 
+    return () => {
+      active = false;
+    };
+  }, [accessToken, isInstructionsTab]);
+
+  useEffect(() => {
+    if (!isInstructionsTab) return undefined;
+
+    let active = true;
+    setTrainingExamplesLoading(true);
+    listAITrainingExamplesApi(accessToken)
+      .then((result) => {
+        if (active) setTrainingExamples(result.items);
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.message);
+      })
+      .finally(() => {
+        if (active) setTrainingExamplesLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -352,6 +394,7 @@ export default function AIDataManagement({ accessToken }) {
     setLoading(
       tab !== 'voices'
         && tab !== 'instructions'
+        && tab !== 'csvImport'
         && tab !== 'prohibitedTerms',
     );
     setInstructionsLoading(tab === 'instructions');
@@ -360,6 +403,65 @@ export default function AIDataManagement({ accessToken }) {
     setError('');
     setRunResult(null);
     setFormOpen(false);
+  }
+
+  async function saveTrainingExample(event) {
+    event.preventDefault();
+    setSavingTrainingExample(true);
+    setError('');
+    setNotice('');
+    try {
+      const payload = {
+        ...trainingExampleForm,
+        sort_order: Number(trainingExampleForm.sort_order) || 0,
+      };
+      if (editingTrainingExampleId) {
+        await updateAITrainingExampleApi(accessToken, editingTrainingExampleId, payload);
+      } else {
+        await createAITrainingExampleApi(accessToken, payload);
+      }
+      setTrainingExampleForm({
+        question: '', answer_zh: '', answer_pinyin: '', answer_vi: '', enabled: true, sort_order: 0,
+      });
+      setEditingTrainingExampleId(null);
+      setTrainingExamples(await listAITrainingExamplesApi(accessToken).then((r) => r.items));
+      setNotice(t('dashboard.admin.aiData.trainingExamples.saved'));
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setSavingTrainingExample(false);
+    }
+  }
+
+  function editTrainingExample(example) {
+    setEditingTrainingExampleId(example.id);
+    setTrainingExampleForm({
+      question: example.question,
+      answer_zh: example.answer_zh,
+      answer_pinyin: example.answer_pinyin,
+      answer_vi: example.answer_vi,
+      enabled: Boolean(example.enabled),
+      sort_order: example.sort_order || 0,
+    });
+    setError('');
+  }
+
+  async function deleteTrainingExample(example) {
+    if (!window.confirm(t('dashboard.admin.aiData.trainingExamples.confirmDelete'))) return;
+    setError('');
+    try {
+      await deleteAITrainingExampleApi(accessToken, example.id);
+      setTrainingExamples((previous) => previous.filter((item) => item.id !== example.id));
+      if (editingTrainingExampleId === example.id) {
+        setEditingTrainingExampleId(null);
+        setTrainingExampleForm({
+          question: '', answer_zh: '', answer_pinyin: '', answer_vi: '', enabled: true, sort_order: 0,
+        });
+      }
+      setNotice(t('dashboard.admin.aiData.trainingExamples.deleted'));
+    } catch (requestError) {
+      setError(requestError.message);
+    }
   }
 
   async function saveRuntimeInstructions(event) {
@@ -446,12 +548,37 @@ export default function AIDataManagement({ accessToken }) {
     };
   }, [chartAnimationKey, chartTotal, isOverviewTab, loading]);
 
+  async function handleCsvImport(event) {
+    event.preventDefault();
+    if (!csvFile) return;
+    setCsvImporting(true);
+    setError('');
+    setNotice('');
+    setCsvResult(null);
+    try {
+      const result = await importDatasetCsvApi(accessToken, {
+        file: csvFile,
+        source: csvSource,
+        license: csvLicense,
+        split: csvSplit,
+      });
+      setCsvResult(result);
+      setNotice(t('dashboard.admin.aiData.csvImport.saved'));
+      setCsvFile(null);
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setCsvImporting(false);
+    }
+  }
+
   function renderTabs() {
     const tabs = [
       { key: 'overview', label: t('dashboard.admin.aiData.overviewTab') },
       { key: 'documents', label: t('dashboard.admin.aiData.documentsTab') },
       { key: 'tests', label: t('dashboard.admin.aiData.testsTab') },
       { key: 'voices', label: t('dashboard.admin.aiData.tts.tab') },
+      { key: 'csvImport', label: t('dashboard.admin.aiData.csvImport.tab') },
       {
         key: 'instructions',
         label: t('dashboard.admin.aiData.instructions.tab'),
@@ -485,9 +612,109 @@ export default function AIDataManagement({ accessToken }) {
     { dateStyle: 'medium' },
   ).format(new Date(value));
 
+  if (isCsvImportTab) {
+    return (
+      <section className="admin-users-section ai-data-management">
+        <SessionExpiredNotice open={isSessionExpiredError} />
+        <div className="admin-page-heading compact">
+          <div>
+            <span className="admin-eyebrow">
+              {t('dashboard.admin.aiData.eyebrow')}
+            </span>
+            <h1>{t('dashboard.admin.aiData.title')}</h1>
+            <p>{t('dashboard.admin.aiData.description')}</p>
+          </div>
+        </div>
+        <div className="ai-data-standalone-tabs">{renderTabs()}</div>
+        {notice && <p className="ai-data-success" role="status">{notice}</p>}
+        {error && !isSessionExpiredError && <p className="admin-error" role="alert">{error}</p>}
+        <form className="admin-panel ai-data-distribution" onSubmit={handleCsvImport}>
+          <div className="ai-data-form-grid">
+            <Field label={t('dashboard.admin.aiData.csvImport.file')} wide>
+              <input
+                type="file"
+                accept=".csv,text/csv"
+                onChange={(event) => setCsvFile(event.target.files?.[0] || null)}
+              />
+            </Field>
+            <Field label={t('dashboard.admin.aiData.csvImport.source')}>
+              <input
+                value={csvSource}
+                maxLength={255}
+                onChange={(event) => setCsvSource(event.target.value)}
+              />
+            </Field>
+            <Field label={t('dashboard.admin.aiData.csvImport.license')}>
+              <input
+                value={csvLicense}
+                maxLength={255}
+                onChange={(event) => setCsvLicense(event.target.value)}
+              />
+            </Field>
+            <Field label={t('dashboard.admin.aiData.csvImport.split')}>
+              <SplitSelect
+                value={csvSplit}
+                onChange={(event) => setCsvSplit(event.target.value)}
+                t={t}
+              />
+            </Field>
+          </div>
+          <p className="ai-data-rubric-help">
+            {t('dashboard.admin.aiData.csvImport.hint')}
+          </p>
+          <button
+            type="submit"
+            className="ai-data-primary-button"
+            disabled={!csvFile || csvImporting}
+            aria-busy={csvImporting}
+          >
+            <Upload size={15} aria-hidden="true" />
+            {csvImporting
+              ? t('dashboard.admin.aiData.csvImport.importing')
+              : t('dashboard.admin.aiData.csvImport.submit')}
+          </button>
+        </form>
+        {csvResult && (
+          <section className="ai-data-run-result" aria-live="polite">
+            <div className="ai-data-run-heading">
+              <div>
+                <strong>{t('dashboard.admin.aiData.csvImport.resultTitle')}</strong>
+                <span>{csvResult.output_file}</span>
+              </div>
+            </div>
+            <div className="ai-data-answer-grid">
+              <div>
+                <strong>{t('dashboard.admin.aiData.csvImport.importedRows')}</strong>
+                <p>{csvResult.imported_rows}</p>
+              </div>
+              <div>
+                <strong>{t('dashboard.admin.aiData.csvImport.outputRecords')}</strong>
+                <p>
+                  {csvResult.output_records}
+                  {' · train '}{csvResult.by_split?.train ?? '—'}
+                  {' · validation '}{csvResult.by_split?.validation ?? '—'}
+                  {' · test '}{csvResult.by_split?.test ?? '—'}
+                </p>
+              </div>
+            </div>
+            {csvResult.errors?.length > 0 && (
+              <div className="ai-data-sources">
+                <strong>{t('dashboard.admin.aiData.csvImport.errorsTitle')}</strong>
+                {csvResult.errors.map((message) => (
+                  <span key={message}>{message}</span>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+      </section>
+    );
+  }
+
   if (isVoiceTab) {
     return (
       <section className="admin-users-section ai-data-management">
+        <SessionExpiredNotice open={isSessionExpiredError} />
         <div className="admin-page-heading compact">
           <div>
             <span className="admin-eyebrow">
@@ -506,6 +733,7 @@ export default function AIDataManagement({ accessToken }) {
   if (isInstructionsTab) {
     return (
       <section className="admin-users-section ai-data-management">
+        <SessionExpiredNotice open={isSessionExpiredError} />
         <div className="admin-page-heading compact">
           <div>
             <span className="admin-eyebrow">
@@ -527,7 +755,7 @@ export default function AIDataManagement({ accessToken }) {
           </p>
         </div>
         {notice && <p className="ai-data-success" role="status">{notice}</p>}
-        {error && <p className="admin-error" role="alert">{error}</p>}
+        {error && !isSessionExpiredError && <p className="admin-error" role="alert">{error}</p>}
         <form onSubmit={saveRuntimeInstructions}>
           <div className="ai-data-form-grid">
             <Field
@@ -558,6 +786,127 @@ export default function AIDataManagement({ accessToken }) {
             </button>
           </div>
         </form>
+
+        <section className="admin-panel ai-data-distribution" aria-labelledby="ai-training-examples-title">
+          <div className="admin-panel-heading">
+            <div>
+              <h2 id="ai-training-examples-title">
+                {t('dashboard.admin.aiData.trainingExamples.title')}
+              </h2>
+              <p>{t('dashboard.admin.aiData.trainingExamples.description')}</p>
+            </div>
+          </div>
+
+          <form onSubmit={saveTrainingExample}>
+            <div className="ai-data-form-grid">
+              <Field label={t('dashboard.admin.aiData.trainingExamples.question')} wide>
+                <input
+                  value={trainingExampleForm.question}
+                  maxLength={500}
+                  required
+                  onChange={(event) => setTrainingExampleForm((prev) => ({ ...prev, question: event.target.value }))}
+                />
+              </Field>
+              <Field label={t('dashboard.admin.aiData.trainingExamples.answerZh')} wide>
+                <input
+                  value={trainingExampleForm.answer_zh}
+                  maxLength={500}
+                  required
+                  onChange={(event) => setTrainingExampleForm((prev) => ({ ...prev, answer_zh: event.target.value }))}
+                />
+              </Field>
+              <Field label={t('dashboard.admin.aiData.trainingExamples.answerPinyin')} wide>
+                <input
+                  value={trainingExampleForm.answer_pinyin}
+                  maxLength={500}
+                  required
+                  onChange={(event) => setTrainingExampleForm((prev) => ({ ...prev, answer_pinyin: event.target.value }))}
+                />
+              </Field>
+              <Field label={t('dashboard.admin.aiData.trainingExamples.answerVi')} wide>
+                <input
+                  value={trainingExampleForm.answer_vi}
+                  maxLength={1000}
+                  required
+                  onChange={(event) => setTrainingExampleForm((prev) => ({ ...prev, answer_vi: event.target.value }))}
+                />
+              </Field>
+              <Field label={t('dashboard.admin.aiData.trainingExamples.sortOrder')}>
+                <input
+                  type="number"
+                  min="0"
+                  value={trainingExampleForm.sort_order}
+                  onChange={(event) => setTrainingExampleForm((prev) => ({ ...prev, sort_order: event.target.value }))}
+                />
+              </Field>
+              <label className="ai-settings-field">
+                <span>{t('dashboard.admin.aiData.trainingExamples.enabled')}</span>
+                <input
+                  type="checkbox"
+                  checked={Boolean(trainingExampleForm.enabled)}
+                  onChange={(event) => setTrainingExampleForm((prev) => ({ ...prev, enabled: event.target.checked }))}
+                />
+              </label>
+            </div>
+            <div className="ai-data-form-footer">
+              <button
+                type="submit"
+                className="ai-data-primary-button"
+                disabled={savingTrainingExample}
+                aria-busy={savingTrainingExample}
+              >
+                {savingTrainingExample
+                  ? t('dashboard.admin.aiData.trainingExamples.saving')
+                  : (editingTrainingExampleId
+                    ? t('dashboard.admin.aiData.trainingExamples.saveEdit')
+                    : t('dashboard.admin.aiData.trainingExamples.add'))}
+              </button>
+              {editingTrainingExampleId && (
+                <button
+                  type="button"
+                  className="ai-data-secondary-button"
+                  onClick={() => {
+                    setEditingTrainingExampleId(null);
+                    setTrainingExampleForm({
+                      question: '', answer_zh: '', answer_pinyin: '', answer_vi: '', enabled: true, sort_order: 0,
+                    });
+                  }}
+                >
+                  {t('dashboard.admin.aiData.trainingExamples.cancelEdit')}
+                </button>
+              )}
+            </div>
+          </form>
+
+          {trainingExamplesLoading ? (
+            <p className="ai-data-rubric-help">{t('dashboard.admin.loadingData')}</p>
+          ) : trainingExamples.length ? (
+            <div className="ai-data-table-card">
+              {trainingExamples.map((example) => (
+                <div key={example.id} className="admin-mini-row">
+                  <div>
+                    <strong>{example.question}</strong>
+                    <small>{example.answer_zh} · {example.answer_pinyin}</small>
+                    <small>{example.answer_vi}</small>
+                  </div>
+                  <span className="mini-status">
+                    {example.enabled
+                      ? t('dashboard.admin.aiData.trainingExamples.enabledLabel')
+                      : t('dashboard.admin.aiData.trainingExamples.disabledLabel')}
+                  </span>
+                  <button type="button" className="table-action" onClick={() => editTrainingExample(example)}>
+                    {t('dashboard.admin.aiData.trainingExamples.edit')}
+                  </button>
+                  <button type="button" className="table-action" onClick={() => void deleteTrainingExample(example)}>
+                    {t('dashboard.admin.aiData.trainingExamples.delete')}
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="ai-data-rubric-help">{t('dashboard.admin.aiData.trainingExamples.empty')}</p>
+          )}
+        </section>
       </section>
     );
   }
@@ -565,6 +914,7 @@ export default function AIDataManagement({ accessToken }) {
   if (isProhibitedTermsTab) {
     return (
       <section className="admin-users-section ai-data-management">
+        <SessionExpiredNotice open={isSessionExpiredError} />
         <div className="admin-page-heading compact">
           <div>
             <span className="admin-eyebrow">
@@ -580,7 +930,7 @@ export default function AIDataManagement({ accessToken }) {
           <p>{t('dashboard.admin.aiData.moderation.policy')}</p>
         </div>
         {notice && <p className="ai-data-success" role="status">{notice}</p>}
-        {error && <p className="admin-error" role="alert">{error}</p>}
+        {error && !isSessionExpiredError && <p className="admin-error" role="alert">{error}</p>}
         <form onSubmit={saveProhibitedTerms}>
           <div className="ai-data-form-grid">
             <Field label={t('dashboard.admin.aiData.moderation.label')} wide>
@@ -613,6 +963,7 @@ export default function AIDataManagement({ accessToken }) {
   if (isOverviewTab) {
     return (
       <section className="admin-users-section ai-data-management">
+        <SessionExpiredNotice open={isSessionExpiredError} />
         <div className="admin-page-heading compact">
           <div>
             <span className="admin-eyebrow">
@@ -640,7 +991,7 @@ export default function AIDataManagement({ accessToken }) {
           <Database size={19} aria-hidden="true" />
           <p>{t('dashboard.admin.aiData.currentModelNotice')}</p>
         </div>
-        {error && <p className="admin-error" role="alert">{error}</p>}
+        {error && !isSessionExpiredError && <p className="admin-error" role="alert">{error}</p>}
 
         <div
           ref={chartMotionRef}
@@ -814,6 +1165,7 @@ export default function AIDataManagement({ accessToken }) {
 
   return (
     <section className="admin-users-section ai-data-management">
+        <SessionExpiredNotice open={isSessionExpiredError} />
       <div className="admin-page-heading compact">
         <div>
           <span className="admin-eyebrow">
@@ -854,7 +1206,7 @@ export default function AIDataManagement({ accessToken }) {
       </div>
 
       {notice && <p className="ai-data-success" role="status">{notice}</p>}
-      {error && <p className="admin-error" role="alert">{error}</p>}
+      {error && !isSessionExpiredError && <p className="admin-error" role="alert">{error}</p>}
 
       {runResult && (
         <section className="ai-data-run-result" aria-live="polite">
@@ -1139,7 +1491,7 @@ export default function AIDataManagement({ accessToken }) {
                 )}
               </div>
 
-              {error && <p className="admin-error" role="alert">{error}</p>}
+              {error && !isSessionExpiredError && <p className="admin-error" role="alert">{error}</p>}
               <div className="ai-data-form-footer">
                 <button type="button" className="ai-data-secondary-button" onClick={closeForm} disabled={saving}>
                   {t('dashboard.admin.aiData.cancel')}
@@ -1155,6 +1507,44 @@ export default function AIDataManagement({ accessToken }) {
         </div>
       )}
     </section>
+  );
+}
+
+function SessionExpiredNotice({ open }) {
+  const [leaving, setLeaving] = useState(false);
+
+  if (!open) return null;
+
+  const handleConfirm = () => {
+    setLeaving(true);
+    window.setTimeout(() => {
+      window.location.assign('/login');
+    }, 350);
+  };
+
+  return (
+    <div className={`session-expired-overlay${leaving ? ' is-leaving' : ''}`}>
+      <div
+        className="session-expired-panel"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="session-expired-title"
+        aria-describedby="session-expired-desc"
+      >
+        <h2 id="session-expired-title">Phiên quản trị đã hết hạn</h2>
+        <p id="session-expired-desc">
+          Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại để tiếp tục.
+        </p>
+        <button
+          type="button"
+          className="ai-data-primary-button"
+          onClick={handleConfirm}
+          autoFocus
+        >
+          OK
+        </button>
+      </div>
+    </div>
   );
 }
 

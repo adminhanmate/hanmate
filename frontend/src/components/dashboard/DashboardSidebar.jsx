@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../features/auth/AuthContext';
+import NavIcon from '../common/NavIcon';
 
 export default function DashboardSidebar({ navItems = [] }) {
   const { t } = useTranslation();
@@ -34,12 +35,12 @@ export default function DashboardSidebar({ navItems = [] }) {
       <nav className="user-nav" aria-label={t('header.menu')}>
         {navItems.map((item) => item.to ? (
           <Link key={item.key} to={item.to} className={`user-nav-item ${item.active ? 'active' : ''}`}>
-            <span className="user-nav-icon" aria-hidden="true">{item.icon}</span>
+            <span className="user-nav-icon" aria-hidden="true"><NavIcon icon={item.icon} /></span>
             {item.label}
           </Link>
         ) : (
           <button key={item.key} type="button" className={`user-nav-item ${item.active ? 'active' : ''}`} onClick={item.onClick}>
-            <span className="user-nav-icon" aria-hidden="true">{item.icon}</span>
+            <span className="user-nav-icon" aria-hidden="true"><NavIcon icon={item.icon} /></span>
             {item.label}
             {item.status && <span className="user-nav-status">{item.status}</span>}
           </button>

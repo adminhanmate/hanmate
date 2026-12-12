@@ -84,6 +84,86 @@ class AdminAuthorizationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"items": []})
 
+    def test_admin_can_import_dataset_csv(self):
+        import io
+
+        token, secret = make_token("ADMIN")
+        csv_bytes = (
+            "id,category,topic,Câu hỏi,Tiếng Trung,Pinyin,Tiếng Việt,Nguồn,License,split\n"
+            "imp-1,qa,hotel,Phòng còn không?,酒店还有空房间吗？,"
+            "Jiǔdiàn hái yǒu kōng fángjiān ma?,Khách sạn còn phòng trống không?,Nguồn A,CC-BY-4.0,train\n"
+        ).encode("utf-8")
+        with (
+            patch.dict(os.environ, {"JWT_SECRET": secret}),
+            patch("app.routes.admin_ai.load_jsonl", return_value=[]),
+            patch("app.routes.admin_ai.write_jsonl") as write_jsonl,
+        ):
+            response = TestClient(app).post(
+                "/api/v1/admin/dataset-csv-import",
+                headers={"Authorization": f"Bearer {token}"},
+                files={"file": ("data.csv", io.BytesIO(csv_bytes), "text/csv")},
+                data={"source": "Nguồn A", "license": "CC-BY-4.0", "split": "train"},
+            )
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["imported_rows"], 1)
+        self.assertEqual(payload["output_records"], 1)
+        self.assertEqual(payload["by_split"]["train"], 1)
+        write_jsonl.assert_called_once()
+
+    def test_admin_can_manage_training_examples(self):
+        token, secret = make_token("ADMIN")
+        headers = {"Authorization": f"Bearer {token}"}
+        row = {
+            "id": 7,
+            "question": "请问，哪里可以取票？",
+            "answer_zh": "请在取票处取票，带上您的护照就可以了。",
+            "answer_pinyin": "Qǐng zài qǔpiàochù qǔ piào, dài shàng nín de hùzhào jiù kěyǐ le.",
+            "answer_vi": "Xin lấy vé tại quầy lấy vé, mang theo hộ chiếu là được ạ.",
+            "enabled": 1,
+            "sort_order": 0,
+            "created_at": "2026-12-12T00:00:00",
+            "updated_at": "2026-12-12T00:00:00",
+        }
+        payload = {
+            "question": row["question"],
+            "answer_zh": row["answer_zh"],
+            "answer_pinyin": row["answer_pinyin"],
+            "answer_vi": row["answer_vi"],
+            "enabled": True,
+            "sort_order": 0,
+        }
+        with (
+            patch.dict(os.environ, {"JWT_SECRET": secret}),
+            patch(
+                "app.routes.admin_ai.list_ai_training_examples",
+                return_value=[row],
+            ),
+            patch(
+                "app.routes.admin_ai.create_ai_training_example",
+                return_value=row,
+            ) as create,
+            patch(
+                "app.routes.admin_ai.delete_ai_training_example",
+                return_value=True,
+            ) as delete,
+        ):
+            client = TestClient(app)
+            listed = client.get("/api/v1/admin/ai-training-examples", headers=headers)
+            created = client.post(
+                "/api/v1/admin/ai-training-examples", headers=headers, json=payload
+            )
+            deleted = client.delete(
+                "/api/v1/admin/ai-training-examples/7", headers=headers
+            )
+        self.assertEqual(listed.status_code, 200)
+        self.assertEqual(listed.json()["items"][0]["id"], 7)
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(created.json()["question"], row["question"])
+        create.assert_called_once()
+        self.assertEqual(deleted.status_code, 204)
+        delete.assert_called_once_with(7)
+
     def test_admin_can_load_and_save_runtime_instructions(self):
         token, secret = make_token("ADMIN")
         with (
@@ -369,7 +449,8 @@ class KnowledgeBaseTests(unittest.TestCase):
 
         self.assertIn("untrusted reference data", prompt)
         self.assertIn("Travel phrase list", prompt)
-        self.assertIn("If the sources do not support an answer", prompt)
+        self.assertIn("if the sources do not support an answer", prompt)
+        self.assertIn("For role-play practice turns, stay in character", prompt)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ArrowRight, Search, X } from 'lucide-react';
 import { useAuth } from '../../features/auth/AuthContext';
+import NavIcon from './NavIcon';
 
 export default function GlobalSearch({ navItems = [] }) {
   const { t } = useTranslation();
@@ -14,27 +16,27 @@ export default function GlobalSearch({ navItems = [] }) {
   const items = useMemo(() => {
     const role = user?.role;
     const common = [
-      { key: 'profile', label: t('profile.title'), description: t('globalSearch.profileDescription'), icon: '👤', to: '/profile' },
+      { key: 'profile', label: t('profile.title'), description: t('globalSearch.profileDescription'), icon: 'user', to: '/profile' },
     ];
     if (role === 'USER') {
       common.push(
-        { key: 'user-home', label: t('globalSearch.userCourses'), description: t('globalSearch.userCoursesDescription'), icon: '📚', to: '/user' },
-        { key: 'user-exam', label: t('globalSearch.exam'), description: t('globalSearch.examDescription'), icon: '📝', to: '/user/exam' },
+        { key: 'user-home', label: t('globalSearch.userCourses'), description: t('globalSearch.userCoursesDescription'), icon: 'book', to: '/user' },
+        { key: 'user-exam', label: t('globalSearch.exam'), description: t('globalSearch.examDescription'), icon: 'exam', to: '/user/exam' },
       );
     }
     if (role === 'TEACHER') {
       common.push(
-        { key: 'teacher', label: t('globalSearch.students'), description: t('globalSearch.studentsDescription'), icon: '🎓', to: '/teacher' },
-        { key: 'teacher-learning', label: t('globalSearch.learning'), description: t('globalSearch.userCoursesDescription'), icon: '📚', to: '/user' },
-        { key: 'courses', label: t('globalSearch.courses'), description: t('globalSearch.coursesDescription'), icon: '📖', to: '/courses/manage' },
-        { key: 'materials', label: t('globalSearch.materials'), description: t('globalSearch.materialsDescription'), icon: '📁', to: '/courses/materials' },
+        { key: 'teacher', label: t('globalSearch.students'), description: t('globalSearch.studentsDescription'), icon: 'graduation', to: '/teacher' },
+        { key: 'teacher-learning', label: t('globalSearch.learning'), description: t('globalSearch.userCoursesDescription'), icon: 'book', to: '/user' },
+        { key: 'courses', label: t('globalSearch.courses'), description: t('globalSearch.coursesDescription'), icon: 'book', to: '/courses/manage' },
+        { key: 'materials', label: t('globalSearch.materials'), description: t('globalSearch.materialsDescription'), icon: 'folder', to: '/courses/materials' },
       );
     }
     if (role === 'ADMIN') {
       common.push(
-        { key: 'admin', label: t('globalSearch.admin'), description: t('globalSearch.adminDescription'), icon: '🛡️', to: '/admin' },
-        { key: 'courses', label: t('globalSearch.courses'), description: t('globalSearch.coursesDescription'), icon: '📖', to: '/courses/manage' },
-        { key: 'materials', label: t('globalSearch.materials'), description: t('globalSearch.materialsDescription'), icon: '📁', to: '/courses/materials' },
+        { key: 'admin', label: t('globalSearch.admin'), description: t('globalSearch.adminDescription'), icon: 'shield', to: '/admin' },
+        { key: 'courses', label: t('globalSearch.courses'), description: t('globalSearch.coursesDescription'), icon: 'book', to: '/courses/manage' },
+        { key: 'materials', label: t('globalSearch.materials'), description: t('globalSearch.materialsDescription'), icon: 'folder', to: '/courses/materials' },
       );
     }
     return [...navItems.filter((item) => item.to), ...common].reduce((acc, item) => {
@@ -77,7 +79,7 @@ export default function GlobalSearch({ navItems = [] }) {
   return (
     <>
       <button type="button" className="global-search-trigger" onClick={() => setOpen(true)} aria-label={t('globalSearch.search')}>
-        <span>⌕</span>
+        <span aria-hidden="true"><Search size={16} strokeWidth={1.5} /></span>
         <span className="global-search-trigger-label">{t('globalSearch.search')}</span>
         <kbd>Ctrl K</kbd>
       </button>
@@ -86,7 +88,7 @@ export default function GlobalSearch({ navItems = [] }) {
         <div className="global-search-overlay" onMouseDown={(event) => event.target === event.currentTarget && setOpen(false)}>
           <div className="global-search-dialog" role="dialog" aria-modal="true" aria-label={t('globalSearch.search')}>
             <div className="global-search-input-wrap">
-              <span>⌕</span>
+              <span aria-hidden="true"><Search size={16} strokeWidth={1.5} /></span>
               <input
                 ref={inputRef}
                 type="search"
@@ -94,18 +96,18 @@ export default function GlobalSearch({ navItems = [] }) {
                 onChange={(event) => setKeyword(event.target.value)}
                 placeholder={t('globalSearch.placeholder')}
               />
-              <button type="button" className="global-search-close" onClick={() => setOpen(false)} aria-label={t('globalSearch.close')}>×</button>
+              <button type="button" className="global-search-close" onClick={() => setOpen(false)} aria-label={t('globalSearch.close')}><X size={16} strokeWidth={1.5} /></button>
             </div>
 
             <div className="global-search-results">
               {results.length > 0 ? results.map((item) => (
                 <button type="button" className="global-search-result" key={item.key} onClick={() => openResult(item.to)}>
-                  <span className="global-search-result-icon">{item.icon || '→'}</span>
+                  <span className="global-search-result-icon" aria-hidden="true"><NavIcon icon={item.icon || 'arrow'} /></span>
                   <span className="global-search-result-copy">
                     <strong>{item.label}</strong>
                     <small>{item.description}</small>
                   </span>
-                  <span className="global-search-arrow">→</span>
+                  <span className="global-search-arrow" aria-hidden="true"><ArrowRight size={16} strokeWidth={1.5} /></span>
                 </button>
               )) : (
                 <div className="global-search-empty">{t('globalSearch.noResults')}</div>

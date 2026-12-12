@@ -1,9 +1,13 @@
+import asyncio
+import json
 import logging
+import threading
 from typing import NoReturn
 from uuid import UUID
 
 import mysql.connector
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi.responses import StreamingResponse
 from starlette.concurrency import run_in_threadpool
 
 from ..admin_auth import require_user
@@ -31,6 +35,7 @@ from ..services.conversation_model import (
     MODEL_NAME,
     fallback_for_missing_knowledge,
     generate_reply,
+    generate_reply_stream,
     get_common_translation_reply,
     has_cited_learning_history,
     is_explicit_chinese_translation_request,
@@ -38,6 +43,8 @@ from ..services.conversation_model import (
     resolve_random_setup_turn,
 )
 from ..services.knowledge_base import retrieve_relevant_knowledge
+from ..services.training_examples import find_training_example_reply
+from ..training_example_repositories import get_enabled_training_examples
 from ..services.user_preferences import (
     extract_address_preferences,
     is_address_preference_request,
@@ -261,6 +268,16 @@ def _raise_generation_input_error(exc: AIInputTooLongError) -> NoReturn:
     ) from exc
 
 
+def _training_example_reply(content: str) -> str | None:
+    """Tra cứu câu trả lời huấn luyện; lỗi DB không được chặn hội thoại thường."""
+    try:
+        examples = get_enabled_training_examples()
+    except (DatabaseConfigurationError, mysql.connector.Error):
+        logger.warning("AI training examples unavailable; continuing without them", exc_info=True)
+        return None
+    return find_training_example_reply(content, examples)
+
+
 def _generate_and_save_turn(
     conversation_id: str,
     request: UserMessageCreate,
@@ -385,10 +402,16 @@ def _generate_and_save_turn(
         elif common_translation is not None:
             answer = common_translation
             assistant_task_type = "common_translation"
+        elif (
+            training_reply := _training_example_reply(request.content)
+        ) is not None:
+            answer = training_reply
+            assistant_task_type = "training_example"
         else:
             knowledge_context = retrieve_relevant_knowledge(knowledge_query)
             if (
-                not knowledge_context
+                conversation["mode"] not in {"topic", "random"}
+                and not knowledge_context
                 and not has_cited_learning_history(conversation)
                 and not is_explicit_chinese_translation_request(
                     request.content
@@ -443,6 +466,252 @@ def _generate_and_save_turn(
     return ConversationTurnResponse(
         user_message=saved_messages[0],
         assistant_message=saved_messages[1],
+    )
+
+
+def _sse_event(payload: dict) -> str:
+    return f"data: {json.dumps(payload, ensure_ascii=False, default=str)}\n\n"
+
+
+def _load_stream_context(
+    conversation_id: str,
+    content: str,
+    external_user_id: str,
+) -> tuple[dict, list[str]]:
+    try:
+        conversation = get_conversation(conversation_id, external_user_id)
+        if conversation is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Conversation not found",
+            )
+        prohibited_terms = get_ai_prohibited_terms()
+        _redact_prohibited_assistant_messages(conversation, prohibited_terms)
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+
+    if contains_prohibited_term(content, prohibited_terms):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Tin nhắn có từ ngữ không được phép. Vui lòng chỉnh sửa.",
+        )
+
+    try:
+        conversation["user_preferences"] = get_ai_user_preferences(external_user_id)
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+    return conversation, prohibited_terms
+
+
+async def _stream_turn_events(
+    conversation_id: str,
+    content: str,
+    task_type: str | None,
+    external_user_id: str,
+    transcript: str | None = None,
+):
+    """SSE: {"type":"delta","text":...} ... {"type":"done",...} hoặc {"type":"error","detail":...}."""
+    try:
+        conversation, prohibited_terms = await run_in_threadpool(
+            _load_stream_context, conversation_id, content, external_user_id
+        )
+    except HTTPException as exc:
+        yield _sse_event({"type": "error", "detail": exc.detail})
+        return
+
+    # Các luồng đặc biệt đã có logic lưu riêng: chạy nguyên hàm cũ rồi phát kết quả như một delta.
+    delegate_special = is_address_preference_request(content)
+    if conversation["mode"] == "random" and not delegate_special:
+        setup_reply, selected_scenario, _task = resolve_random_setup_turn(
+            conversation, content
+        )
+        delegate_special = setup_reply is not None or selected_scenario is not None
+    common_translation = get_common_translation_reply(content)
+
+    if delegate_special:
+        try:
+            result = await run_in_threadpool(
+                _generate_and_save_turn,
+                conversation_id,
+                UserMessageCreate(content=content, task_type=task_type),
+                external_user_id,
+            )
+        except HTTPException as exc:
+            yield _sse_event({"type": "error", "detail": exc.detail})
+            return
+        yield _sse_event({"type": "delta", "text": result.assistant_message.content})
+        yield _sse_event(
+            {
+                "type": "done",
+                "transcript": transcript,
+                "user_message": result.user_message.model_dump(mode="json"),
+                "assistant_message": result.assistant_message.model_dump(mode="json"),
+            }
+        )
+        return
+
+    assistant_task_type = None
+    knowledge_context: list[dict] = []
+    answer: str | None = None
+    if common_translation is not None:
+        answer = common_translation
+        assistant_task_type = "common_translation"
+    else:
+        training_reply = await run_in_threadpool(_training_example_reply, content)
+        scenario = SCENARIOS.get(conversation.get("scenario") or "", {})
+        knowledge_query = " ".join(
+            part
+            for part in (content, scenario.get("title"), scenario.get("description"))
+            if part
+        )
+        try:
+            knowledge_context = await run_in_threadpool(
+                retrieve_relevant_knowledge, knowledge_query
+            )
+        except (DatabaseConfigurationError, mysql.connector.Error):
+            yield _sse_event({"type": "error", "detail": "AI MySQL database is unavailable"})
+            return
+
+        if training_reply is not None:
+            answer = training_reply
+            assistant_task_type = "training_example"
+        elif (
+            not knowledge_context
+            and not has_cited_learning_history(conversation)
+            and not is_explicit_chinese_translation_request(content)
+            and conversation["mode"] not in {"topic", "random"}
+        ):
+            answer = fallback_for_missing_knowledge(conversation)
+        else:
+            try:
+                admin_instructions = await run_in_threadpool(
+                    get_ai_runtime_instructions
+                )
+            except (DatabaseConfigurationError, mysql.connector.Error):
+                yield _sse_event({"type": "error", "detail": "AI MySQL database is unavailable"})
+                return
+
+            loop = asyncio.get_running_loop()
+            queue: asyncio.Queue = asyncio.Queue()
+
+            def worker() -> None:
+                try:
+                    for kind, payload in generate_reply_stream(
+                        conversation,
+                        content,
+                        knowledge_context=knowledge_context,
+                        admin_instructions=admin_instructions,
+                    ):
+                        loop.call_soon_threadsafe(queue.put_nowait, (kind, payload))
+                except Exception as exc:  # noqa: BLE001 - báo qua SSE
+                    loop.call_soon_threadsafe(queue.put_nowait, ("error", exc))
+
+            threading.Thread(target=worker, daemon=True).start()
+            while True:
+                kind, payload = await queue.get()
+                if kind == "delta":
+                    yield _sse_event({"type": "delta", "text": payload})
+                elif kind == "error":
+                    detail = (
+                        payload.detail
+                        if isinstance(payload, HTTPException)
+                        else "The local text model could not generate a response"
+                    )
+                    if isinstance(payload, AIInputTooLongError):
+                        detail = "Tin nhắn quá dài cho ngữ cảnh của AI. Hãy rút ngắn rồi thử lại."
+                    yield _sse_event({"type": "error", "detail": detail})
+                    return
+                elif kind == "final":
+                    answer = payload
+                    break
+
+    moderated_reply = contains_prohibited_term(answer, prohibited_terms)
+    if moderated_reply:
+        answer = MODERATION_NOTICE
+
+    try:
+        saved_messages = await run_in_threadpool(
+            add_conversation_turn,
+            conversation_id,
+            content,
+            answer,
+            task_type or "conversation",
+            MODEL_NAME,
+            []
+            if moderated_reply or is_fallback_reply(answer)
+            else [item["citation"] for item in knowledge_context],
+            assistant_task_type=(
+                "moderation_notice" if moderated_reply else assistant_task_type
+            ),
+        )
+    except (DatabaseConfigurationError, mysql.connector.Error):
+        yield _sse_event({"type": "error", "detail": "AI MySQL database is unavailable"})
+        return
+    except HTTPException as exc:
+        yield _sse_event({"type": "error", "detail": exc.detail})
+        return
+
+    if saved_messages is None:
+        yield _sse_event({"type": "error", "detail": "Conversation not found"})
+        return
+    yield _sse_event(
+        {
+            "type": "done",
+            "transcript": transcript,
+            "user_message": MessageResponse(**saved_messages[0]).model_dump(mode="json"),
+            "assistant_message": MessageResponse(**saved_messages[1]).model_dump(mode="json"),
+        }
+    )
+
+
+@router.post("/{conversation_id}/turns/stream")
+async def create_conversation_turn_stream_endpoint(
+    conversation_id: UUID,
+    request_body: UserMessageCreate,
+    current_user: dict = Depends(require_user),
+):
+    return StreamingResponse(
+        _stream_turn_events(
+            str(conversation_id),
+            request_body.content,
+            request_body.task_type,
+            current_user["sub"],
+        ),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
+@router.post("/{conversation_id}/voice-turn/stream")
+async def create_voice_turn_stream_endpoint(
+    conversation_id: UUID,
+    request: Request,
+    current_user: dict = Depends(require_user),
+):
+    audio = await _read_limited_audio(request)
+    try:
+        transcript = await run_in_threadpool(transcribe_audio, audio)
+    except AudioInputError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
+    except SpeechRecognitionError as exc:
+        logger.exception("Local speech recognition failed")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+    return StreamingResponse(
+        _stream_turn_events(
+            str(conversation_id),
+            transcript,
+            "speaking",
+            current_user["sub"],
+            transcript=transcript,
+        ),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
 
 
@@ -507,7 +776,7 @@ def start_conversation_endpoint(
             )
         )
         if (
-            conversation["mode"] != "random"
+            conversation["mode"] not in {"topic", "random"}
             and not knowledge_context
             and not has_cited_learning_history(conversation)
         ):

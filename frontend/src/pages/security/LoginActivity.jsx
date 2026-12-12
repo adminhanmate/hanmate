@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Globe, KeyRound, Laptop, MapPin, Monitor, Settings, Smartphone } from 'lucide-react';
 import {
   endManagedStudentExamApi,
   loginSessionsApi,
@@ -19,9 +20,13 @@ function formatDateTime(value, language) {
 
 function deviceIcon(deviceName = '') {
   const value = String(deviceName || '').toLowerCase();
-  if (value.includes('iphone') || value.includes('ipad') || value.includes('android')) return '📱';
-  if (value.includes('mac')) return '💻';
-  return '🖥️';
+  if (value.includes('iphone') || value.includes('ipad') || value.includes('android')) {
+    return <Smartphone size={16} strokeWidth={1.5} aria-hidden="true" />;
+  }
+  if (value.includes('mac')) {
+    return <Laptop size={16} strokeWidth={1.5} aria-hidden="true" />;
+  }
+  return <Monitor size={16} strokeWidth={1.5} aria-hidden="true" />;
 }
 
 function browserName(userAgent = '') {
@@ -209,10 +214,10 @@ export default function LoginActivity({
                   )}
                 </div>
                 <div className="login-session-details">
-                  <span>🌐 {session.browser || browserName(session.deviceInfo) || t('security.unknownDevice')}</span>
-                  <span>⚙️ {session.operatingSystem || operatingSystem(session.deviceInfo) || t('security.unknownDevice')}</span>
-                  <span>📍 {session.ipAddress || '—'}</span>
-                  <span>🔑 {session.loginProvider === 'GOOGLE'
+                  <span><Globe size={16} strokeWidth={1.5} aria-hidden="true" /> {session.browser || browserName(session.deviceInfo) || t('security.unknownDevice')}</span>
+                  <span><Settings size={16} strokeWidth={1.5} aria-hidden="true" /> {session.operatingSystem || operatingSystem(session.deviceInfo) || t('security.unknownDevice')}</span>
+                  <span><MapPin size={16} strokeWidth={1.5} aria-hidden="true" /> {session.ipAddress || '—'}</span>
+                  <span><KeyRound size={16} strokeWidth={1.5} aria-hidden="true" /> {session.loginProvider === 'GOOGLE'
                     ? 'Google'
                     : session.loginProvider === 'LOCAL'
                       ? t('security.emailPassword')

@@ -3,11 +3,14 @@ import os
 import re
 import threading
 import unicodedata
+from pathlib import Path
 from typing import Any
 
 logger = logging.getLogger(__name__)
 
 MODEL_NAME = os.getenv("AI_TEXT_MODEL", "Qwen/Qwen2.5-0.5B-Instruct")
+# Adapter Mô hình B đã fine-tune trên dataset đồ án (bật bằng AI_SERVE_MODEL_B=1).
+MODEL_B_ADAPTER_DIR = os.getenv("AI_MODEL_B_ADAPTER_DIR", "")
 MAX_INPUT_TOKENS = 3072
 MAX_NEW_TOKENS = 128
 MAX_ROLEPLAY_TOKENS = 112
@@ -43,6 +46,7 @@ _lock = threading.Lock()
 _model = None
 _tokenizer = None
 _device = None
+_served_model_b_adapter: str | None = None
 
 
 class AIModelError(RuntimeError):
@@ -327,12 +331,59 @@ def fallback_for_missing_knowledge(conversation: dict[str, Any]) -> str:
     )
 
 
+def _is_roleplay_turn(conversation: dict[str, Any], start: bool) -> bool:
+    return start or conversation.get("mode") in {"topic", "random"}
+
+
+def _scenario_opening(conversation: dict[str, Any]) -> str | None:
+    from ..scenarios import OPENING_LINES
+
+    return OPENING_LINES.get(conversation.get("scenario") or "")
+
+
+_GREETINGS = {
+    "你好",
+    "您好",
+    "你好吗",
+    "您好吗",
+    "你们好",
+    "hello",
+    "hi",
+    "hey",
+    "xinchào",
+    "chàobạn",
+}
+
+
+def _is_greeting_message(message: str | None) -> bool:
+    if not message:
+        return False
+    normalized = unicodedata.normalize("NFC", message).casefold()
+    normalized = re.sub(r"[\s。！？.!?,，、；：:;]+", "", normalized)
+    return normalized in _GREETINGS
+
+
+_ROLEPLAY_CLARIFICATION = (
+    "对不起，我没听懂。请您再说一遍好吗？\n"
+    "Pinyin: Duìbuqǐ, wǒ méi tīng dǒng. Qǐng nín zài shuō yí biàn hǎo ma?\n"
+    "Tiếng Việt: Xin lỗi, tôi chưa nghe rõ. Bạn nói lại một lần nữa được không ạ?"
+)
+
+
 def _fallback_reply(
     conversation: dict[str, Any],
     start: bool,
 ) -> str:
     if start and conversation.get("mode") == "random":
         return _RANDOM_LANGUAGE_QUESTION
+    if start:
+        opening = _scenario_opening(conversation)
+        if opening:
+            return opening
+    if _is_roleplay_turn(conversation, start):
+        # Trong lúc đóng vai, xin nhắc lại câu thay vì xin lỗi thiếu kiến thức:
+        # người học đang luyện giao tiếp, không phải hỏi dữ kiện cần trích dẫn.
+        return _ROLEPLAY_CLARIFICATION
     return fallback_for_missing_knowledge(conversation)
 
 
@@ -342,6 +393,7 @@ def _generate_text(
     device: str,
     messages: list[dict[str, str]],
     max_new_tokens: int,
+    on_delta=None,
 ) -> str:
     prompt = tokenizer.apply_chat_template(
         messages,
@@ -366,6 +418,17 @@ def _generate_text(
     input_ids = input_ids.to(device)
     import torch
 
+    streamer = None
+    if on_delta is not None:
+        from transformers import TextStreamer
+
+        class _DeltaStreamer(TextStreamer):
+            def on_finalized_text(self, text, stream_end=False):
+                if text:
+                    on_delta(text)
+
+        streamer = _DeltaStreamer(tokenizer, skip_prompt=True)
+
     with torch.inference_mode():
         output_ids = model.generate(
             input_ids=input_ids,
@@ -375,6 +438,7 @@ def _generate_text(
             top_p=0.85,
             repetition_penalty=1.08,
             pad_token_id=tokenizer.eos_token_id,
+            streamer=streamer,
         )
     return tokenizer.decode(
         output_ids[0, input_ids.shape[-1]:],
@@ -422,6 +486,26 @@ def _load_model():
         )
         model.to(device)
         model.eval()
+        if os.getenv("AI_SERVE_MODEL_B", "").strip().lower() in {"1", "true", "yes"}:
+            adapter_dir = MODEL_B_ADAPTER_DIR or str(
+                Path(__file__).resolve().parents[2] / "models" / "model_b" / "v1" / "adapter"
+            )
+            try:
+                from peft import PeftModel
+
+                model = PeftModel.from_pretrained(model, adapter_dir)
+                model.to(device)
+                model.eval()
+                globals()["_served_model_b_adapter"] = adapter_dir
+                logger.info("Serving Model B LoRA adapter from %s", adapter_dir)
+            except Exception:
+                # Adapter lỗi không được làm hỏng dịch vụ: quay lại base model.
+                globals()["_served_model_b_adapter"] = None
+                logger.warning(
+                    "Could not load Model B adapter from %s; serving base model",
+                    adapter_dir,
+                    exc_info=True,
+                )
     except (
         HubHTTPError,
         OSError,
@@ -445,12 +529,25 @@ def model_status() -> dict[str, Any]:
         "text_model": MODEL_NAME,
         "text_model_loaded": _model is not None,
         "device": _device or "not_loaded",
+        "served_model_b_adapter": _served_model_b_adapter,
     }
 
 
 def warmup_model() -> dict[str, Any]:
     with _lock:
-        _load_model()
+        model, tokenizer, device = _load_model()
+        try:
+            # Chạy thử 1 token để nạp kernel CUDA/lần suy luận đầu tiên,
+            # tránh lượt chat đầu phải chờ chi phí khởi tạo này.
+            _generate_text(
+                model,
+                tokenizer,
+                device,
+                [{"role": "user", "content": "你好"}],
+                1,
+            )
+        except Exception:
+            logger.warning("Text model warmup inference failed", exc_info=True)
     return model_status()
 
 
@@ -491,9 +588,11 @@ def _system_prompt(
         "sources support. Keep the Chinese word, pinyin, Vietnamese meaning, "
         "topic, and examples from each structured record linked; never mix "
         "fields between records. Apply taught words and rules flexibly to new "
-        "practice instead of repeating canned examples verbatim. If the "
-        "sources do not support an answer, do not guess; use the configured "
-        "exact fallback below. "
+        "practice instead of repeating canned examples verbatim. For factual "
+        "or curriculum questions, if the sources do not support an answer, "
+        "do not guess; use the configured exact fallback below. For role-play "
+        "practice turns, stay in character and continue the dialogue without "
+        "inventing factual travel details. "
         "Do not guess from unsupported memory or invent words, meanings, "
         "grammar rules, travel facts, examples, or citations. Do not call "
         "external APIs for inference or browse; use only the configured local "
@@ -640,7 +739,9 @@ def _model_messages(
             "\nFor this explicit translation request, do not use the fallback "
             "only because no curriculum excerpt matches the sentence."
         )
-    else:
+    elif not (start or conversation["mode"] in {"topic", "random"}):
+        # Chỉ chat kiến thức tự do mới buộc dùng fallback nguyên văn khi thiếu căn cứ;
+        # lượt đóng vai cần mô hình tiếp tục hội thoại trong vai, không bị ép câu xin lỗi.
         messages[0]["content"] += (
             "\nIf the supplied curriculum does not explicitly support the "
             "requested information, reply with this exact three-line "
@@ -683,18 +784,97 @@ def _has_required_response_format(reply: str) -> bool:
     return _has_chinese_pinyin_vietnamese_format(reply)
 
 
-def generate_reply(
+# Câu hỏi du lịch thường gặp: dùng mẫu câu chuẩn trong dataset để trả lời ổn định
+# trong vai, không phụ thuộc việc mô hình nhỏ sinh đúng định dạng 3 dòng.
+_TRAVEL_INTENT_REPLIES = (
+    (
+        ("取票", "领票"),
+        "请在取票处取票，带上您的护照就可以了。\n"
+        "Pinyin: Qǐng zài qǔpiàochù qǔ piào, dài shàng nín de hùzhào jiù kěyǐ le.\n"
+        "Tiếng Việt: Xin lấy vé tại quầy lấy vé, mang theo hộ chiếu là được ạ.",
+    ),
+    (
+        ("登机口",),
+        "请看登机牌，上面有登机口的号码。\n"
+        "Pinyin: Qǐng kàn dēngjīpái, shàngmiàn yǒu dēngjīkǒu de hàomǎ.\n"
+        "Tiếng Việt: Xin xem thẻ lên máy bay, trên đó có số cổng lên máy bay ạ.",
+    ),
+    (
+        ("托运行李", "行李"),
+        "行李可以在这里托运。您有大件行李吗？\n"
+        "Pinyin: Xíngli kěyǐ zài zhèlǐ tuōyùn. Nín yǒu dàjiàn xíngli ma?\n"
+        "Tiếng Việt: Hành lý có thể ký gửi tại đây. Bạn có hành lý lớn không ạ?",
+    ),
+    (
+        ("洗手间", "卫生间"),
+        "洗手间在前面左转。\n"
+        "Pinyin: Xǐshǒujiān zài qiánmiàn zuǒzhuǎn.\n"
+        "Tiếng Việt: Nhà vệ sinh ở phía trước rẽ trái ạ.",
+    ),
+    (
+        ("菜单",),
+        "这是菜单，请慢慢看。\n"
+        "Pinyin: Zhè shì càidān, qǐng mànman kàn.\n"
+        "Tiếng Việt: Đây là thực đơn, mời bạn xem ạ.",
+    ),
+    (
+        ("结账", "买单"),
+        "好的，我来帮您结账，请稍等。\n"
+        "Pinyin: Hǎo de, wǒ lái bāng nín jiézhàng, qǐng shāo děng.\n"
+        "Tiếng Việt: Được ạ, tôi sẽ tính tiền giúp bạn, xin chờ một chút.",
+    ),
+    (
+        ("退房",),
+        "好的，您想现在退房吗？请先把房卡给我。\n"
+        "Pinyin: Hǎo de, nín xiǎng xiànzài tuìfáng ma? Qǐng xiān bǎ fángkǎ gěi wǒ.\n"
+        "Tiếng Việt: Được ạ, bạn muốn trả phòng bây giờ không? Xin đưa thẻ phòng cho tôi trước.",
+    ),
+    (
+        ("入住", "办理入住"),
+        "好的，请给我您的护照，我帮您办理入住。\n"
+        "Pinyin: Hǎo de, qǐng gěi wǒ nín de hùzhào, wǒ bāng nín bànlǐ rùzhù.\n"
+        "Tiếng Việt: Được ạ, xin đưa hộ chiếu cho tôi, tôi sẽ làm thủ tục nhận phòng giúp bạn.",
+    ),
+)
+
+
+def _travel_intent_reply(message: str | None) -> str | None:
+    if not message:
+        return None
+    for keywords, reply in _TRAVEL_INTENT_REPLIES:
+        if any(keyword in message for keyword in keywords):
+            return reply
+    return None
+
+
+def _direct_reply(
     conversation: dict[str, Any],
-    current_user_message: str | None = None,
+    current_user_message: str | None,
     *,
     start: bool = False,
     knowledge_context: list[dict[str, Any]] | None = None,
-    admin_instructions: str = "",
-) -> str:
+) -> str | None:
+    """Các câu trả lời không cần gọi mô hình (mở đầu/chào hỏi/thiếu căn cứ)."""
     if start and conversation.get("mode") == "random":
         return _RANDOM_LANGUAGE_QUESTION
+    if start and conversation.get("mode") == "topic":
+        # Câu mở đầu tình huống soạn sẵn: trả ngay để frontend phát âm thanh
+        # đã tải trước, không chờ mô hình sinh câu mở đầu.
+        opening = _scenario_opening(conversation)
+        if opening:
+            return opening
+    if _is_roleplay_turn(conversation, start) and _is_greeting_message(
+        current_user_message
+    ):
+        opening = _scenario_opening(conversation)
+        if opening:
+            return opening
+    intent_reply = _travel_intent_reply(current_user_message)
+    if intent_reply:
+        return intent_reply
     if (
-        not knowledge_context
+        not _is_roleplay_turn(conversation, start)
+        and not knowledge_context
         and not has_cited_learning_history(conversation)
         and not is_explicit_chinese_translation_request(
             current_user_message
@@ -704,6 +884,25 @@ def generate_reply(
             conversation,
             start,
         )
+    return None
+
+
+def generate_reply(
+    conversation: dict[str, Any],
+    current_user_message: str | None = None,
+    *,
+    start: bool = False,
+    knowledge_context: list[dict[str, Any]] | None = None,
+    admin_instructions: str = "",
+) -> str:
+    direct = _direct_reply(
+        conversation,
+        current_user_message,
+        start=start,
+        knowledge_context=knowledge_context,
+    )
+    if direct is not None:
+        return direct
 
     with _lock:
         model, tokenizer, device = _load_model()
@@ -760,3 +959,99 @@ def generate_reply(
             start,
         )
     return reply
+
+
+def generate_reply_stream(
+    conversation: dict[str, Any],
+    current_user_message: str | None = None,
+    *,
+    start: bool = False,
+    knowledge_context: list[dict[str, Any]] | None = None,
+    admin_instructions: str = "",
+):
+    """Yield ("delta", text) khi có token mới và ("final", reply) ở cuối.
+
+    Câu trả lời soạn sẵn/thiếu căn cứ được yield một lần. Nếu bản sinh đầu
+    sai định dạng, lượt sinh lại không stream: frontend thay bản nháp bằng
+    câu cuối trong event "final" trước khi lưu.
+    """
+    import queue
+
+    direct = _direct_reply(
+        conversation,
+        current_user_message,
+        start=start,
+        knowledge_context=knowledge_context,
+    )
+    if direct is not None:
+        yield ("delta", direct)
+        yield ("final", direct)
+        return
+
+    events: queue.Queue = queue.Queue()
+
+    def worker() -> None:
+        with _lock:
+            try:
+                model, tokenizer, device = _load_model()
+                messages = _model_messages(
+                    conversation,
+                    current_user_message,
+                    start,
+                    knowledge_context,
+                    admin_instructions,
+                )
+                max_new_tokens = (
+                    MAX_ROLEPLAY_TOKENS
+                    if start or conversation["mode"] in {"topic", "random"}
+                    else MAX_NEW_TOKENS
+                )
+                reply = _generate_text(
+                    model,
+                    tokenizer,
+                    device,
+                    messages,
+                    max_new_tokens,
+                    on_delta=lambda text: events.put(("delta", text)),
+                )
+                if reply and not _has_required_response_format(reply):
+                    messages.extend(
+                        [
+                            {"role": "assistant", "content": reply},
+                            {"role": "user", "content": _RESPONSE_FORMAT_RETRY},
+                        ]
+                    )
+                    reply = _generate_text(
+                        model,
+                        tokenizer,
+                        device,
+                        messages,
+                        max_new_tokens,
+                    )
+            except AIInputTooLongError as exc:
+                events.put(("error", exc))
+                return
+            except Exception as exc:  # noqa: BLE001 - chuyển thành event lỗi cho SSE
+                logger.exception("Streaming local text model inference failed")
+                events.put(
+                    (
+                        "error",
+                        AIModelError(
+                            "The local text model could not generate a response"
+                        )
+                        if not isinstance(exc, AIModelError)
+                        else exc,
+                    )
+                )
+                return
+        if not reply or not _has_required_response_format(reply):
+            reply = _fallback_reply(conversation, start)
+        events.put(("final", reply))
+
+    thread = threading.Thread(target=worker, daemon=True)
+    thread.start()
+    while True:
+        kind, payload = events.get()
+        yield (kind, payload)
+        if kind in {"final", "error"}:
+            break

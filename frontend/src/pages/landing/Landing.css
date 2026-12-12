@@ -11,13 +11,12 @@
 
 .landing-hero {
   width: min(1180px, 100%);
-  min-height: 680px;
   margin: auto;
-  padding: 78px 28px 90px;
+  padding: 64px 32px 80px;
   display: grid;
   grid-template-columns: 1.05fr .95fr;
   align-items: center;
-  gap: 50px
+  gap: 48px
 }
 
 .landing-hero__content {
@@ -27,28 +26,23 @@
 
 .landing-badge {
   display: inline-flex;
-  border: 1px solid var(--border-color);
-  border-radius: 999px;
-  padding: 7px 15px;
-  font-size: 1.05rem;
-  font-weight: 800;
-  letter-spacing: .06em;
-  color: var(--primary);
-  background: rgba(var(--primary-rgb), .06)
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: var(--text-muted)
 }
 
 .landing-kicker {
-  margin: 25px 0 10px;
+  margin: 24px 0 8px;
   color: var(--text-muted);
-  font-weight: 700
+  font-weight: 500
 }
 
 .landing-hero h1 {
   max-width: 720px;
   font-size: clamp(4rem, 6vw, 6.8rem);
   line-height: 1.04;
-  letter-spacing: -.045em;
-  margin: 0 0 22px
+  letter-spacing: -.02em;
+  margin: 0 0 24px
 }
 
 .landing-hero h1::after {
@@ -72,28 +66,23 @@
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
-  margin-top: 30px
+  margin-top: 32px
 }
 
 .landing-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 14px;
-  padding: 13px 23px;
-  font-weight: 800;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-weight: 500;
   text-decoration: none !important;
-  transition: transform .2s, box-shadow .2s, background .2s
-}
-
-.landing-button:hover {
-  transform: translateY(-2px)
+  transition: background-color .2s ease, border-color .2s ease
 }
 
 .landing-button--primary {
-  background: var(--primary);
-  color: #fff;
-  box-shadow: 0 12px 30px rgba(var(--primary-rgb), .2)
+  background: var(--primary-strong);
+  color: var(--body-color)
 }
 
 .landing-button--ghost {
@@ -105,14 +94,14 @@
 .landing-trust {
   display: flex;
   flex-wrap: wrap;
-  gap: 15px;
-  margin-top: 22px;
+  gap: 16px;
+  margin-top: 24px;
   color: var(--text-muted);
   font-size: 1.2rem
 }
 
 .landing-hero__visual {
-  min-height: 480px;
+  min-height: 400px;
   position: relative;
   display: flex;
   align-items: center;
@@ -123,24 +112,6 @@
   position: relative;
   z-index: 2;
   width: min(380px, 75%);
-  filter: drop-shadow(0 30px 35px rgba(var(--primary-rgb), .18));
-  animation: heroFloat 5s ease-in-out infinite
-}
-
-.hero-orbit {
-  position: absolute;
-  border: 1px dashed rgba(var(--primary-rgb), .28);
-  border-radius: 50%
-}
-
-.hero-orbit--one {
-  width: 430px;
-  height: 430px
-}
-
-.hero-orbit--two {
-  width: 320px;
-  height: 320px
 }
 
 .hero-card {
@@ -171,7 +142,7 @@
   bottom: 15%;
   left: 0;
   transform: rotate(-4deg);
-  font-weight: 800
+  font-weight: 600
 }
 
 .hero-card--level span {
@@ -185,7 +156,7 @@
   bottom: 4%;
   font-family: "Noto Sans SC", sans-serif;
   font-size: 8rem;
-  font-weight: 900;
+  font-weight: 600;
   color: rgba(var(--primary-rgb), .09);
   z-index: 1
 }
@@ -215,7 +186,8 @@
 .landing-stats strong {
   display: block;
   font-size: 2.8rem;
-  color: var(--primary)
+  color: var(--primary);
+  font-variant-numeric: tabular-nums
 }
 
 .landing-stats span {
@@ -240,17 +212,16 @@
 
 .section-label {
   display: inline-block;
-  color: var(--primary);
-  font-size: 1.05rem;
-  font-weight: 900;
-  letter-spacing: .15em;
+  color: var(--text-muted);
+  font-size: 1.3rem;
+  font-weight: 500;
   margin-bottom: 12px
 }
 
 .section-heading h2 {
   font-size: clamp(2.8rem, 4vw, 4.5rem);
   line-height: 1.12;
-  letter-spacing: -.035em;
+  letter-spacing: -.02em;
   margin-bottom: 16px
 }
 
@@ -263,23 +234,22 @@
 .landing-section--intro {
   display: grid;
   grid-template-columns: 1.25fr .75fr;
-  gap: 60px;
+  gap: 64px;
   align-items: center
 }
 
 .intro-note {
   border: 1px solid var(--border-color);
-  border-radius: 24px;
-  padding: 35px;
-  background: linear-gradient(145deg, rgba(var(--primary-rgb), .1), var(--body-color));
-  box-shadow: 0 20px 50px var(--shadow-color)
+  border-radius: 16px;
+  padding: 32px;
+  background: var(--body-color)
 }
 
 .intro-note__hanzi {
   font-family: "Noto Sans SC", sans-serif;
   display: block;
   font-size: 5rem;
-  font-weight: 900;
+  font-weight: 600;
   color: var(--primary);
   line-height: 1
 }
@@ -324,7 +294,7 @@
   display: flex;
   justify-content: space-between;
   font-size: 1.15rem;
-  font-weight: 800
+  font-weight: 600
 }
 
 .hsk-card__top span {
@@ -339,10 +309,31 @@
 .hsk-card__hanzi {
   font-family: "Noto Sans SC", sans-serif;
   font-size: 4.5rem;
-  font-weight: 900;
+  font-weight: 600;
   line-height: 1;
   margin: 24px 0 12px;
   color: rgba(var(--primary-rgb), .2)
+}
+
+.intro-note__pinyin,
+.hsk-card__pinyin,
+.landing-final__pinyin {
+  display: block;
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  font-weight: 500
+}
+
+.intro-note__pinyin {
+  margin-top: 8px
+}
+
+.hsk-card__pinyin {
+  margin: -8px 0 12px
+}
+
+.landing-final__pinyin {
+  margin: -8px 0 16px
 }
 
 .hsk-card h3 {
@@ -361,7 +352,7 @@
   right: 22px;
   color: var(--primary);
   font-size: 1.2rem;
-  font-weight: 800
+  font-weight: 600
 }
 
 .feature-grid {
@@ -427,7 +418,7 @@
   border-radius: 50%;
   background: rgba(var(--primary-rgb), .1);
   color: var(--primary);
-  font-weight: 900;
+  font-weight: 600;
   font-size: 1.1rem
 }
 
@@ -510,7 +501,7 @@
   background: var(--primary);
   color: #fff;
   font-family: inherit;
-  font-weight: 800;
+  font-weight: 600;
   margin-top: 10px
 }
 
@@ -518,7 +509,7 @@
   display: inline-block;
   margin-top: 22px;
   color: var(--primary);
-  font-weight: 800
+  font-weight: 600
 }
 
 .landing-quote {
@@ -541,7 +532,7 @@
 .landing-quote p {
   font-size: clamp(2rem, 3vw, 3rem);
   line-height: 1.45;
-  font-weight: 700
+  font-weight: 600
 }
 
 .landing-quote small {
@@ -554,16 +545,16 @@
   width: min(950px, calc(100% - 40px));
   margin: 0 auto 100px;
   text-align: center;
-  padding: 80px 30px;
-  border-radius: 30px;
-  background: linear-gradient(135deg, rgba(var(--primary-rgb), .14), rgba(var(--primary-strong-rgb), .05));
+  padding: 80px 32px;
+  border-radius: 20px;
+  background: var(--surface-2);
   border: 1px solid var(--border-color)
 }
 
 .landing-final__hanzi {
   font-family: "Noto Sans SC", sans-serif;
   font-size: 5rem;
-  font-weight: 900;
+  font-weight: 600;
   color: var(--primary);
   margin-bottom: 15px
 }
@@ -718,16 +709,6 @@
 
   .landing-hero__visual {
     min-height: 330px
-  }
-
-  .hero-orbit--one {
-    width: 300px;
-    height: 300px
-  }
-
-  .hero-orbit--two {
-    width: 230px;
-    height: 230px
   }
 
   .hero-card--streak {

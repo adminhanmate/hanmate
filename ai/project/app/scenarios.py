@@ -72,6 +72,43 @@ SCENARIOS = {
 }
 
 
+# Câu mở đầu đã soạn sẵn cho từng tình huống (đầu vào sạch, đã kiểm tra pinyin/nghĩa).
+# Dùng khi người học chào hỏi hoặc khi mô hình không sinh được câu mở đầu đúng định dạng,
+# để AI luôn mở đầu trong vai thay vì trả lời xin lỗi chung chung.
+OPENING_LINES = {
+    "airport": (
+        "您好，欢迎来到机场。请问您需要什么帮助？\n"
+        "Pinyin: Nín hǎo, huānyíng lái dào jīchǎng. Qǐngwèn nín xūyào shénme bāngzhù?\n"
+        "Tiếng Việt: Xin chào, chào mừng bạn đến sân bay. Bạn cần giúp gì ạ?"
+    ),
+    "hotel": (
+        "您好，欢迎来到酒店。请问您想办理入住吗？\n"
+        "Pinyin: Nín hǎo, huānyíng lái dào jiǔdiàn. Qǐngwèn nín xiǎng bànlǐ rùzhù ma?\n"
+        "Tiếng Việt: Xin chào, chào mừng bạn đến khách sạn. Bạn muốn làm thủ tục nhận phòng phải không ạ?"
+    ),
+    "restaurant": (
+        "您好，欢迎来到餐厅。请问您想吃什么？\n"
+        "Pinyin: Nín hǎo, huānyíng lái dào cāntīng. Qǐngwèn nín xiǎng chī shénme?\n"
+        "Tiếng Việt: Xin chào, chào mừng bạn đến nhà hàng. Bạn muốn ăn gì ạ?"
+    ),
+    "shopping": (
+        "您好，欢迎光临。请问您想买什么？\n"
+        "Pinyin: Nín hǎo, huānyíng guānglín. Qǐngwèn nín xiǎng mǎi shénme?\n"
+        "Tiếng Việt: Xin chào, chào mừng quý khách. Bạn muốn mua gì ạ?"
+    ),
+    "directions": (
+        "您好，请问您要去哪里？我可以告诉您怎么走。\n"
+        "Pinyin: Nín hǎo, qǐngwèn nín yào qù nǎlǐ? Wǒ kěyǐ gàosu nín zěnme zǒu.\n"
+        "Tiếng Việt: Xin chào, bạn muốn đi đâu ạ? Tôi có thể chỉ đường cho bạn."
+    ),
+    "transport": (
+        "您好，欢迎乘坐。请问您要去哪里？\n"
+        "Pinyin: Nín hǎo, huānyíng chéngzuò. Qǐngwèn nín yào qù nǎlǐ?\n"
+        "Tiếng Việt: Xin chào, chào mừng bạn đi xe. Bạn muốn đi đâu ạ?"
+    ),
+}
+
+
 def match_scenario_selection(user_message: str) -> str | None:
     normalized = unicodedata.normalize("NFC", user_message).casefold().strip()
     if any(

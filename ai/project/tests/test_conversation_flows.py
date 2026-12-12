@@ -30,6 +30,7 @@ from app.services.conversation_model import (
     _has_required_response_format,
     _model_messages,
     generate_reply,
+    generate_reply_stream,
     is_fallback_reply,
     resolve_random_setup_turn,
 )
@@ -586,6 +587,81 @@ class ConversationFlowTests(unittest.TestCase):
         )
         generate.assert_not_called()
 
+    def test_topic_turn_without_knowledge_still_calls_model(self):
+        conversation_id = UUID("a329f543-c0a6-4713-8872-8d55ae2e9a1f")
+        now = datetime.now()
+        conversation = {
+            "id": str(conversation_id),
+            "mode": "topic",
+            "scenario": "airport",
+            "messages": [],
+        }
+        model_reply = (
+            "好的，请给我您的护照。\n"
+            "Pinyin: Hǎo de, qǐng gěi wǒ nín de hùzhào.\n"
+            "Tiếng Việt: Được ạ, xin đưa hộ chiếu của bạn cho tôi."
+        )
+        saved_messages = [
+            {
+                "id": 1,
+                "conversation_id": str(conversation_id),
+                "sequence_no": 1,
+                "role": "user",
+                "task_type": "conversation",
+                "content": "我想办理登机手续。",
+                "citations": None,
+                "metadata": None,
+                "created_at": now,
+            },
+            {
+                "id": 2,
+                "conversation_id": str(conversation_id),
+                "sequence_no": 2,
+                "role": "assistant",
+                "task_type": "conversation",
+                "content": model_reply,
+                "citations": [],
+                "metadata": None,
+                "created_at": now,
+            },
+        ]
+
+        with (
+            patch(
+                "app.routes.conversations.get_conversation",
+                return_value=conversation,
+            ),
+            patch("app.routes.conversations.get_ai_prohibited_terms", return_value=[]),
+            patch(
+                "app.routes.conversations.get_ai_user_preferences",
+                return_value=TEST_USER_PREFERENCES,
+            ),
+            patch(
+                "app.routes.conversations.retrieve_relevant_knowledge",
+                return_value=[],
+            ),
+            patch(
+                "app.routes.conversations.get_ai_runtime_instructions",
+                return_value="",
+            ),
+            patch(
+                "app.routes.conversations.generate_reply",
+                return_value=model_reply,
+            ) as generate,
+            patch(
+                "app.routes.conversations.add_conversation_turn",
+                return_value=saved_messages,
+            ),
+        ):
+            result = create_conversation_turn_endpoint(
+                conversation_id,
+                UserMessageCreate(content="我想办理登机手续。"),
+                current_user=USER_CLAIMS,
+            )
+
+        generate.assert_called_once()
+        self.assertEqual(result.assistant_message.content, model_reply)
+
     def test_common_hotel_booking_translation_is_returned_without_model(self):
         conversation_id = UUID("a329f543-c0a6-4713-8872-8d55ae2e9a1f")
         now = datetime.now()
@@ -1044,6 +1120,138 @@ class ConversationFlowTests(unittest.TestCase):
             "chưa học được.",
         )
         self.assertEqual(model.generation_count, 2)
+
+    def test_roleplay_greeting_uses_scenario_opening_without_model(self):
+        with patch("app.services.conversation_model._load_model") as load:
+            reply = generate_reply(
+                {"mode": "topic", "scenario": "airport", "messages": []},
+                "你好",
+                knowledge_context=[],
+            )
+        load.assert_not_called()
+        self.assertTrue(reply.startswith("您好，欢迎来到机场。"))
+        self.assertTrue(_has_required_response_format(reply))
+        self.assertFalse(is_fallback_reply(reply))
+
+    def test_roleplay_start_uses_scenario_opening_without_model(self):
+        with patch("app.services.conversation_model._load_model") as load:
+            reply = generate_reply(
+                {"mode": "topic", "scenario": "hotel", "messages": []},
+                None,
+                start=True,
+                knowledge_context=TEST_KNOWLEDGE_CONTEXT,
+            )
+        load.assert_not_called()
+        self.assertTrue(reply.startswith("您好，欢迎来到酒店。"))
+        self.assertTrue(_has_required_response_format(reply))
+
+    def test_roleplay_turn_without_knowledge_still_calls_model(self):
+        valid_reply = (
+            "我想办理登机手续。\n"
+            "Pinyin: Wǒ xiǎng bànlǐ dēngjī shǒuxù.\n"
+            "Tiếng Việt: Tôi muốn làm thủ tục lên máy bay."
+        )
+
+        class FakeTokenizer:
+            eos_token_id = 0
+
+            def apply_chat_template(self, *_args, **_kwargs):
+                return "prompt"
+
+            def __call__(self, *_args, **_kwargs):
+                return {"input_ids": torch.tensor([[1, 2, 3]])}
+
+            def decode(self, *_args, **_kwargs):
+                return valid_reply
+
+        class FakeModel:
+            def __init__(self):
+                self.generation_count = 0
+
+            def generate(self, input_ids, **_kwargs):
+                self.generation_count += 1
+                return torch.tensor([[1, 2, 3, 4]])
+
+        model = FakeModel()
+        with patch(
+            "app.services.conversation_model._load_model",
+            return_value=(model, FakeTokenizer(), "cpu"),
+        ):
+            reply = generate_reply(
+                {"mode": "topic", "scenario": "airport", "messages": []},
+                "我想办理登机手续。",
+                knowledge_context=[],
+            )
+        self.assertEqual(reply, valid_reply)
+        self.assertEqual(model.generation_count, 1)
+
+    def test_stream_greeting_yields_direct_reply_without_model(self):
+        with patch("app.services.conversation_model._load_model") as load:
+            events = list(
+                generate_reply_stream(
+                    {"mode": "topic", "scenario": "airport", "messages": []},
+                    "你好",
+                    knowledge_context=[],
+                )
+            )
+        load.assert_not_called()
+        self.assertEqual(events[0][0], "delta")
+        self.assertEqual(events[-1][0], "final")
+        self.assertTrue(events[-1][1].startswith("您好，欢迎来到机场。"))
+
+    def test_ticket_question_uses_travel_intent_reply_without_model(self):
+        with patch("app.services.conversation_model._load_model") as load:
+            reply = generate_reply(
+                {"mode": "topic", "scenario": "airport", "messages": []},
+                "请问，哪里可以取票？",
+                knowledge_context=[],
+            )
+        load.assert_not_called()
+        self.assertIn("取票处", reply)
+        self.assertTrue(_has_required_response_format(reply))
+        self.assertFalse(is_fallback_reply(reply))
+
+    def test_stream_yields_deltas_then_final(self):
+        valid_reply = (
+            "我想办理登机手续。\n"
+            "Pinyin: Wǒ xiǎng bànlǐ dēngjī shǒuxù.\n"
+            "Tiếng Việt: Tôi muốn làm thủ tục lên máy bay."
+        )
+
+        class FakeTokenizer:
+            eos_token_id = 0
+
+            def apply_chat_template(self, *_args, **_kwargs):
+                return "prompt"
+
+            def __call__(self, *_args, **_kwargs):
+                return {"input_ids": torch.tensor([[1, 2, 3]])}
+
+            def decode(self, *_args, **_kwargs):
+                return valid_reply
+
+        class FakeModel:
+            def generate(self, input_ids=None, **kwargs):
+                streamer = kwargs.get("streamer")
+                if streamer is not None:
+                    streamer.on_finalized_text("我想")
+                    streamer.on_finalized_text("办理登机手续。\n")
+                return torch.tensor([[1, 2, 3, 4]])
+
+        with patch(
+            "app.services.conversation_model._load_model",
+            return_value=(FakeModel(), FakeTokenizer(), "cpu"),
+        ):
+            events = list(
+                generate_reply_stream(
+                    {"mode": "topic", "scenario": "airport", "messages": []},
+                    "我想办理登机手续。",
+                    knowledge_context=[],
+                )
+            )
+        deltas = [payload for kind, payload in events if kind == "delta"]
+        self.assertEqual("".join(deltas), "我想办理登机手续。\n")
+        self.assertEqual(events[-1], ("final", valid_reply))
 
     def test_model_unavailable_returns_service_unavailable_without_saving(self):
         conversation_id = UUID("a329f543-c0a6-4713-8872-8d55ae2e9a1f")

@@ -13,7 +13,6 @@ import {
   Mic,
   MicOff,
   Plus,
-  Sparkles,
   Volume2,
 } from 'lucide-react';
 import {
@@ -27,8 +26,8 @@ import {
   getConversation,
   listConversations,
   listTTSVoices,
-  sendConversationTurn,
-  sendVoiceTurn,
+  sendConversationTurnStream,
+  sendVoiceTurnStream,
   startConversation,
   synthesizeSpeech,
   updateAIUserPreferences,
@@ -36,7 +35,7 @@ import {
   warmupSpeechRecognition,
 } from '../services/ai.api';
 import TransferProgress from '../../../components/common/TransferProgress';
-import { createTransferProgressReporter } from '../../../services/api/transferProgress';
+import HanMateAvatar from './HanMateAvatar';
 import './AIExperience.css';
 
 const screens = {
@@ -76,7 +75,7 @@ const DEFAULT_READING_SPEED = 0.8;
 const HISTORY_PAGE_SIZE = 100;
 
 const expressionLabels = {
-  greeting: 'Xin chào! 你好！',
+  greeting: 'Xin chào · 你好',
   idle: 'Sẵn sàng trò chuyện',
   listening: 'Đang lắng nghe bạn',
   thinking: 'Đang suy nghĩ',
@@ -133,10 +132,14 @@ const defaultVoiceProfiles = {
   male: {
     name: 'Vương Lâm: 王林 (Wáng Lín)',
     ttsVoiceId: '',
+    voiceSource: 'server',
+    browserVoiceURI: '',
   },
   female: {
     name: 'Lý Mộ Uyển: 李慕婉 (Lǐ Mùwǎn)',
     ttsVoiceId: '',
+    voiceSource: 'server',
+    browserVoiceURI: '',
   },
 };
 
@@ -175,6 +178,10 @@ function loadVoiceSettings() {
       : fallback.name,
     ttsVoiceId: typeof profile?.ttsVoiceId === 'string'
       ? profile.ttsVoiceId
+      : '',
+    voiceSource: profile?.voiceSource === 'browser' ? 'browser' : 'server',
+    browserVoiceURI: typeof profile?.browserVoiceURI === 'string'
+      ? profile.browserVoiceURI
       : '',
   });
 
@@ -324,7 +331,7 @@ function findSpeakingWordIndex(tokens, progress) {
   return index < 0 ? tokens.length - 1 : index;
 }
 
-function renderHighlightedChinese(text, speechHighlight) {
+function renderHighlightedChinese(text, speechHighlight, onWordClick = null) {
   const tokens = getChineseWordTokens(text);
   if (!tokens.length) return text;
 
@@ -340,6 +347,10 @@ function renderHighlightedChinese(text, speechHighlight) {
               ? 'ai-spoken-word ai-spoken-word-active'
               : 'ai-spoken-word'}
             data-ai-word-index={index}
+            onClick={onWordClick ? (event) => {
+              event.stopPropagation();
+              onWordClick(index, token);
+            } : undefined}
             aria-label={`Nghe riêng từ ${token.text}`}
             title="Bấm để nghe riêng từ này"
           >
@@ -392,6 +403,7 @@ export default function AIExperience({
   const [showPinyin, setShowPinyin] = useState(loadPinyinVisibility);
   const [readingSpeed, setReadingSpeed] = useState(loadReadingSpeed);
   const [ttsVoices, setTTSVoices] = useState([]);
+  const [browserVoices, setBrowserVoices] = useState([]);
   const [ttsVoicesLoaded, setTTSVoicesLoaded] = useState(false);
   const [textModelReady, setTextModelReady] = useState(false);
   const [settingsSaved, setSettingsSaved] = useState(false);
@@ -426,6 +438,10 @@ export default function AIExperience({
   const selectedVoiceId = selectedVoice
     ? String(selectedVoice.id)
     : '';
+  const useBrowserVoice = activeProfile.voiceSource === 'browser';
+  const selectedBrowserVoice = browserVoices.find(
+    (voice) => voice.voiceURI === activeProfile.browserVoiceURI,
+  ) || browserVoices[0];
   const character = voiceSettings.activeProfile === 'female'
     ? 'li-muwan'
     : 'wang-lin';
@@ -606,6 +622,19 @@ export default function AIExperience({
       active = false;
     };
   }, [accessToken, historyReloadKey, screen]);
+
+  useEffect(() => {
+    if (!('speechSynthesis' in window)) return undefined;
+    const loadBrowserVoices = () => {
+      setBrowserVoices(
+        window.speechSynthesis.getVoices()
+          .filter((voice) => voice.lang?.toLowerCase().startsWith('zh')),
+      );
+    };
+    loadBrowserVoices();
+    window.speechSynthesis.addEventListener('voiceschanged', loadBrowserVoices);
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', loadBrowserVoices);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -890,6 +919,50 @@ export default function AIExperience({
     }
   }
 
+  async function runStreamedTurn({ pendingUserId = null, startStreaming }) {
+    pendingSequenceRef.current += 1;
+    const draftId = `streaming-${pendingSequenceRef.current}`;
+    setMessages((previous) => [
+      ...previous,
+      { id: draftId, role: 'assistant', content: '' },
+    ]);
+    let accumulated = '';
+    let firstLineSpeechStarted = false;
+    try {
+      const done = await startStreaming((text) => {
+        accumulated += text;
+        setMessages((previous) => previous.map(
+          (message) => (message.id === draftId
+            ? { ...message, content: accumulated }
+            : message),
+        ));
+        if (!firstLineSpeechStarted && accumulated.includes('\n')) {
+          firstLineSpeechStarted = true;
+          const firstLine = accumulated.split('\n')[0];
+          if (selectedVoiceId && !useBrowserVoice) {
+            // Bắt đầu tổng hợp giọng khi câu chữ Hán đầu tiên đã đủ: âm thanh
+            // sẵn sàng gần như cùng lúc mô hình sinh xong các dòng còn lại.
+            getPreparedSpeechEntry(firstLine, selectedVoiceId)?.promise.catch(() => {});
+          }
+        }
+      });
+      const assistantMessage = done.assistant_message;
+      setMessages((previous) => {
+        const withoutDraft = previous.filter((message) => message.id !== draftId);
+        const base = pendingUserId
+          ? withoutDraft.filter((message) => message.id !== pendingUserId)
+          : withoutDraft;
+        return [...base, done.user_message, assistantMessage];
+      });
+      setPendingAutoSpeech(assistantMessage);
+      await refreshAddressPreferencesAfterMessage(assistantMessage);
+      return done;
+    } catch (streamError) {
+      setMessages((previous) => previous.filter((message) => message.id !== draftId));
+      throw streamError;
+    }
+  }
+
   async function submitTurn(conversationId, content) {
     cancelAutoSpeech();
     primeAudioPlayback();
@@ -903,18 +976,15 @@ export default function AIExperience({
     ]);
 
     try {
-      const result = await sendConversationTurn(
-        conversationId,
-        content,
-        accessToken,
-      );
-      setMessages((previous) => [
-        ...previous.filter((message) => message.id !== pendingId),
-        result.user_message,
-        result.assistant_message,
-      ]);
-      setPendingAutoSpeech(result.assistant_message);
-      await refreshAddressPreferencesAfterMessage(result.assistant_message);
+      await runStreamedTurn({
+        pendingUserId: pendingId,
+        startStreaming: (onDelta) => sendConversationTurnStream(
+          conversationId,
+          content,
+          accessToken,
+          { onDelta },
+        ),
+      });
       return true;
     } catch (requestError) {
       setMessages((previous) => previous.filter(
@@ -980,22 +1050,14 @@ export default function AIExperience({
     });
     setVoiceUploadComplete(false);
     try {
-      const result = await sendVoiceTurn(
-        conversation.id,
-        audio,
-        accessToken,
-        {
-          onUploadProgress: createTransferProgressReporter(setVoiceUploadProgress),
-          onUploadComplete: () => setVoiceUploadComplete(true),
-        },
-      );
-      setMessages((previous) => [
-        ...previous,
-        result.user_message,
-        result.assistant_message,
-      ]);
-      setPendingAutoSpeech(result.assistant_message);
-      await refreshAddressPreferencesAfterMessage(result.assistant_message);
+      await runStreamedTurn({
+        startStreaming: (onDelta) => sendVoiceTurnStream(
+          conversation.id,
+          audio,
+          accessToken,
+          { onDelta },
+        ),
+      });
     } catch (requestError) {
       setError(getUserFacingAIError(requestError));
     } finally {
@@ -1061,6 +1123,63 @@ export default function AIExperience({
     if (recorder && recorder.state !== 'inactive') recorder.stop();
   }
 
+  function speakWithBrowserVoice(
+    content,
+    messageId = null,
+    highlightTokens = null,
+    highlightedWordIndex = 0,
+  ) {
+    if (!('speechSynthesis' in window)) {
+      setError('Trình duyệt không hỗ trợ đọc giọng nói.');
+      return;
+    }
+    const text = getChineseSpeechText(content);
+    if (!text) return;
+    stopSpeech();
+    const requestId = speechRequestRef.current;
+    const tokens = highlightTokens || getChineseWordTokens(text);
+    if (messageId !== null && tokens.length) {
+      setSpeechHighlight({ messageId, tokens, wordIndex: highlightedWordIndex });
+    }
+    const utterance = new SpeechSynthesisUtterance(text);
+    const voice = browserVoices.find(
+      (item) => item.voiceURI === voiceSettings.profiles[voiceSettings.activeProfile].browserVoiceURI,
+    ) || browserVoices.find((item) => /xiaoxiao|yunyang|yunjian|xiaoyi/i.test(item.name))
+      || browserVoices[0];
+    if (voice) {
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+    } else {
+      utterance.lang = 'zh-CN';
+    }
+    utterance.rate = readingSpeed;
+    utterance.pitch = 1;
+    utterance.onboundary = (event) => {
+      if (requestId !== speechRequestRef.current || !tokens.length
+        || typeof event.charIndex !== 'number') return;
+      const wordIndex = tokens.findIndex(
+        (token) => event.charIndex >= token.start && event.charIndex < token.end,
+      );
+      if (wordIndex >= 0) {
+        setSpeechHighlight((current) => (current?.messageId === messageId && current.wordIndex !== wordIndex
+          ? { ...current, wordIndex }
+          : current));
+      }
+    };
+    utterance.onend = () => {
+      if (requestId === speechRequestRef.current) setSpeechHighlight(null);
+    };
+    utterance.onerror = (event) => {
+      if (requestId !== speechRequestRef.current
+        || event.error === 'interrupted' || event.error === 'canceled') return;
+      setSpeechHighlight(null);
+      setError('Không thể phát giọng trình duyệt. Hãy thử lại.');
+    };
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+    setError('');
+  }
+
   async function speakChinese(
     content,
     messageId = null,
@@ -1068,6 +1187,10 @@ export default function AIExperience({
     highlightedWordIndex = 0,
   ) {
     const profile = voiceSettings.activeProfile;
+    if (voiceSettings.profiles[profile].voiceSource === 'browser') {
+      speakWithBrowserVoice(content, messageId, highlightTokens, highlightedWordIndex);
+      return;
+    }
     if (!selectedVoiceId) {
       setError(
         profile === 'male'
@@ -1159,7 +1282,21 @@ export default function AIExperience({
             : current
         ));
       };
-      await audio.play();
+      try {
+        await audio.play();
+      } catch (playError) {
+        if (playError?.name !== 'NotAllowedError') throw playError;
+        // Phần tử audio mở khóa từ bước trước có thể bị trình duyệt từ chối
+        // phát lại: thử bằng một Audio mới tạo trực tiếp từ cú bấm này.
+        const retryAudio = new Audio(audioUrl);
+        retryAudio.playbackRate = readingSpeed;
+        retryAudio.onended = audio.onended;
+        retryAudio.onerror = audio.onerror;
+        retryAudio.ontimeupdate = audio.ontimeupdate;
+        audio = retryAudio;
+        audioRef.current = retryAudio;
+        await retryAudio.play();
+      }
       setError('');
     } catch (speechError) {
       if (requestId !== speechRequestRef.current) return;
@@ -1261,32 +1398,30 @@ export default function AIExperience({
     let active = true;
 
     async function preloadSpeechAssets() {
-      if (selectedVoiceId) {
-        try {
-          const audioUrl = await synthesizeSpeech(
-            '你好。',
-            Number(selectedVoiceId),
-            controller.signal,
-          );
-          URL.revokeObjectURL(audioUrl);
-        } catch (preloadError) {
-          if (!active || preloadError.name === 'AbortError') return;
-          setError(getUserFacingAIError(preloadError));
-        }
+      // Nạp TTS và ASR song song thay vì tuần tự: thời gian chờ bằng
+      // max(TTS, ASR) thay vì tổng hai thời gian nạp model.
+      const tasks = [];
+      if (selectedVoiceId && !useBrowserVoice) {
+        tasks.push(
+          synthesizeSpeech('你好。', Number(selectedVoiceId), controller.signal)
+            .then((audioUrl) => URL.revokeObjectURL(audioUrl)),
+        );
       }
-
-      if (!active) return;
       if (!asrWarmupRef.current) {
         asrWarmupRef.current = warmupSpeechRecognition(accessToken);
       }
-      try {
-        await asrWarmupRef.current;
-      } catch (preloadError) {
-        asrWarmupRef.current = null;
-        if (active && preloadError.name !== 'AbortError') {
-          setError(getUserFacingAIError(preloadError));
-        }
-      }
+      tasks.push(
+        asrWarmupRef.current.catch((preloadError) => {
+          asrWarmupRef.current = null;
+          throw preloadError;
+        }),
+      );
+      const results = await Promise.allSettled(tasks);
+      if (!active) return;
+      const failed = results.find(
+        (result) => result.status === 'rejected' && result.reason?.name !== 'AbortError',
+      );
+      if (failed) setError(getUserFacingAIError(failed.reason));
     }
 
     void preloadSpeechAssets();
@@ -1295,10 +1430,25 @@ export default function AIExperience({
       active = false;
       controller.abort();
     };
-  }, [accessToken, selectedVoiceId, textModelReady, ttsVoicesLoaded]);
+  }, [accessToken, selectedVoiceId, textModelReady, ttsVoicesLoaded, useBrowserVoice]);
+
+  // Tải trước âm thanh câu mở đầu khi người học đang ở màn hình tình huống,
+  // trước khi họ xác nhận bắt đầu: bấm bắt đầu là phát ngay, không chờ tổng hợp giọng.
+  useEffect(() => {
+    if (screen !== screens.story || !conversation?.scenario || !selectedVoiceId || useBrowserVoice) {
+      return undefined;
+    }
+    const scenario = findScenario(conversation.scenario);
+    const entry = scenario?.openingChinese
+      ? getPreparedSpeechEntry(scenario.openingChinese, selectedVoiceId)
+      : null;
+    if (!entry) return undefined;
+    entry.promise.catch(() => {});
+    return undefined;
+  }, [screen, conversation?.id, conversation?.scenario, selectedVoiceId, useBrowserVoice]);
 
   useEffect(() => {
-    if (!selectedVoiceId) return undefined;
+    if (!selectedVoiceId || useBrowserVoice) return undefined;
     const latestAssistantMessage = [...messages]
       .reverse()
       .find((message) => message.role === 'assistant');
@@ -1318,17 +1468,16 @@ export default function AIExperience({
     return () => {
       active = false;
     };
-  }, [messages, selectedVoiceId]);
+  }, [messages, selectedVoiceId, useBrowserVoice]);
 
   useEffect(() => {
     if (!pendingAutoSpeech) return undefined;
-    if (!selectedVoiceId) return undefined;
+    if (!selectedVoiceId && !useBrowserVoice) return undefined;
 
     const requestId = ++autoSpeechRequestRef.current;
-    const entry = getPreparedSpeechEntry(
-      pendingAutoSpeech.content,
-      selectedVoiceId,
-    );
+    const entry = useBrowserVoice
+      ? { promise: Promise.resolve('') }
+      : getPreparedSpeechEntry(pendingAutoSpeech.content, selectedVoiceId);
     if (!entry) return undefined;
 
     let active = true;
@@ -1354,9 +1503,10 @@ export default function AIExperience({
       active = false;
       window.clearTimeout(timer);
     };
-  }, [pendingAutoSpeech, selectedVoiceId]);
+  }, [pendingAutoSpeech, selectedVoiceId, useBrowserVoice]);
 
-  const voicePlaybackError = pendingAutoSpeech
+  const voicePlaybackError = !useBrowserVoice
+    && pendingAutoSpeech
     && ttsVoicesLoaded
     && !selectedVoiceId
     ? voiceSettings.activeProfile === 'male'
@@ -1409,6 +1559,8 @@ export default function AIExperience({
             || (showPinyin && assistantContent?.pinyin)
             || (showVietnamese && assistantContent?.vietnamese),
           );
+          const isLatestAssistantMessage = isAssistant
+            && message.id === [...messages].reverse().find((item) => item.role === 'assistant')?.id;
 
           return (
             <div
@@ -1452,29 +1604,20 @@ export default function AIExperience({
                     {assistantContent.chinese && (
                       <span
                         className="ai-translation-line ai-chinese-line"
-                        onClick={(event) => {
-                          const wordButton = event.target.closest(
-                            'button[data-ai-word-index]',
-                          );
-                          if (!wordButton) return;
-                          const tokens = getChineseWordTokens(
-                            assistantContent.chinese,
-                          );
-                          const index = Number(wordButton.dataset.aiWordIndex);
-                          const token = tokens[index];
-                          if (!token) return;
-                          cancelAutoSpeech();
-                          void speakChinese(
-                            token.text,
-                            message.id,
-                            tokens,
-                            index,
-                          );
-                        }}
+                        lang="zh-Hans"
                       >
                         {renderHighlightedChinese(
                           assistantContent.chinese,
                           isHighlightedMessage ? speechHighlight : null,
+                          (index, token) => {
+                            cancelAutoSpeech();
+                            void speakChinese(
+                              token.text,
+                              message.id,
+                              getChineseWordTokens(assistantContent.chinese),
+                              index,
+                            );
+                          },
                         )}
                       </span>
                     )}
@@ -1517,6 +1660,7 @@ export default function AIExperience({
                   )}
                 {isAssistant && (
                   <div className="ai-speech-controls">
+                    {isLatestAssistantMessage && (
                     <label className="ai-reading-speed-control">
                       <span>Tốc độ đọc</span>
                       <select
@@ -1531,6 +1675,7 @@ export default function AIExperience({
                         ))}
                       </select>
                     </label>
+                    )}
                     <button
                       type="button"
                       className="ai-speak-button"
@@ -1547,7 +1692,7 @@ export default function AIExperience({
                         ? 'Dừng đọc câu trả lời'
                         : 'Nghe câu trả lời bằng tiếng Trung'}
                     >
-                      <Volume2 aria-hidden="true" size={15} />
+                      <Volume2 aria-hidden="true" size={16} strokeWidth={1.5} />
                       <span>{isHighlightedMessage ? 'Dừng' : 'Nghe cả câu'}</span>
                     </button>
                   </div>
@@ -1632,7 +1777,7 @@ export default function AIExperience({
       <header className="ai-topbar">
         <div className="ai-topbar-inner">
           <button type="button" className="ai-back-button" onClick={goBack}>
-            <ArrowLeft aria-hidden="true" size={16} />
+            <ArrowLeft aria-hidden="true" size={16} strokeWidth={1.5} />
             <span>Quay lại</span>
           </button>
           {showStudentHeader && (
@@ -1668,8 +1813,8 @@ export default function AIExperience({
               title={showPinyin ? 'Ẩn pinyin' : 'Hiện pinyin'}
             >
               {showPinyin
-                ? <EyeOff aria-hidden="true" size={15} />
-                : <Eye aria-hidden="true" size={15} />}
+                ? <EyeOff aria-hidden="true" size={16} strokeWidth={1.5} />
+                : <Eye aria-hidden="true" size={16} strokeWidth={1.5} />}
               <span>Pinyin</span>
             </button>
             <button
@@ -1681,9 +1826,9 @@ export default function AIExperience({
               title={showVietnamese ? 'Ẩn tiếng Việt' : 'Hiện tiếng Việt'}
             >
               {showVietnamese
-                ? <EyeOff aria-hidden="true" size={15} />
-                : <Eye aria-hidden="true" size={15} />}
-              <span>{showVietnamese ? 'Ẩn VI' : 'Hiện VI'}</span>
+                ? <EyeOff aria-hidden="true" size={16} strokeWidth={1.5} />
+                : <Eye aria-hidden="true" size={16} strokeWidth={1.5} />}
+              <span>Tiếng Việt</span>
             </button>
             {showConversationAction && screen !== screens.history && (
               <button
@@ -1692,7 +1837,7 @@ export default function AIExperience({
                 onClick={openConversationHistory}
                 disabled={busy || historyLoading}
               >
-                <Clock3 aria-hidden="true" size={15} />
+                <Clock3 aria-hidden="true" size={16} strokeWidth={1.5} />
                 <span>Lịch sử</span>
               </button>
             )}
@@ -1706,7 +1851,7 @@ export default function AIExperience({
                   setScreen(screens.chooseMode);
                 }}
               >
-                <MessageCircle aria-hidden="true" size={15} />
+                <MessageCircle aria-hidden="true" size={16} strokeWidth={1.5} />
                 <span>{isConversation ? 'Hội thoại mới' : 'Luyện nói'}</span>
               </button>
             )}
@@ -1771,7 +1916,6 @@ export default function AIExperience({
         <section className="ai-stage">
           <div className="ai-panel ai-home-panel">
             <p className="ai-home-prompt">
-              <span aria-hidden="true">🐼</span>
               Hôm nay bạn muốn học gì?
             </p>
             <div className="ai-home-actions">
@@ -1799,7 +1943,7 @@ export default function AIExperience({
       {screen === screens.chooseMode && (
         <section className="ai-stage">
           <div className="ai-panel ai-choice-panel">
-            <h1><span aria-hidden="true">🐼</span> Chọn cách luyện nói</h1>
+            <h1>Chọn cách luyện nói</h1>
             <div className="ai-choice-content">
               <EmotionIllustration
                 activeProfile={voiceSettings.activeProfile}
@@ -1833,7 +1977,7 @@ export default function AIExperience({
       {screen === screens.chooseScenario && (
         <section className="ai-stage">
           <div className="ai-panel ai-scenario-panel">
-            <h1><span aria-hidden="true">🐼</span> Chọn tình huống du lịch</h1>
+            <h1>Chọn tình huống du lịch</h1>
             <div className="ai-scenario-options">
               {AI_SCENARIOS.map((scenario) => (
                 <button
@@ -1876,7 +2020,7 @@ export default function AIExperience({
                 </button>
               )}
               {renderMessages()}
-              {renderComposer('Trả lời bằng tiếng Trung hoặc tiếng Việt')}
+              {renderComposer('Nói hoặc nhập bằng tiếng Trung')}
             </div>
           </div>
         </section>
@@ -1890,6 +2034,7 @@ export default function AIExperience({
                 activeProfile={voiceSettings.activeProfile}
                 chatbotName={chatbotName}
                 expression={currentExpression}
+                showFullBody
               />
               <div className="ai-story-content">
                 <p className="ai-story-kicker">Luyện nói theo tình huống</p>
@@ -1947,7 +2092,7 @@ export default function AIExperience({
                 </div>
               )}
               {renderMessages()}
-              {renderComposer('Nhập câu trả lời hoặc dùng micro để luyện nói')}
+              {renderComposer('Nhập câu trả lời')}
             </div>
           </div>
         </section>
@@ -2019,39 +2164,74 @@ export default function AIExperience({
               />
             </div>
             <div className="ai-settings-field">
-              <label htmlFor="ai-speech-voice">Giọng TTS tiếng Trung</label>
+              <label htmlFor="ai-voice-source">Nguồn giọng đọc</label>
               <select
-                id="ai-speech-voice"
-                value={selectedVoiceId}
-                onChange={(event) => updateActiveVoiceProfile('ttsVoiceId', event.target.value)}
-                disabled={!selectableTTSVoices.length}
+                id="ai-voice-source"
+                value={activeProfile.voiceSource || 'server'}
+                onChange={(event) => updateActiveVoiceProfile('voiceSource', event.target.value)}
               >
-                {!selectableTTSVoices.length && (
-                  <option value="">
-                    {expectedVoiceGender === 'male'
-                      ? 'Admin chưa thêm giọng nam tiếng Trung'
-                      : 'Admin chưa thêm giọng nữ tiếng Trung'}
-                  </option>
-                )}
-                {selectableTTSVoices.map((voice) => (
-                  <option key={voice.id} value={String(voice.id)}>
-                    {voice.display_name} ({voice.voice_id})
-                  </option>
-                ))}
+                <option value="server">Giọng máy chủ (admin quản lý)</option>
+                <option value="browser">Giọng trình duyệt (có sẵn trên thiết bị)</option>
               </select>
-              <p className="ai-settings-note">
-                Giọng được quản lý tập trung bởi admin và tổng hợp trên AI local; hồ sơ nam không thể chọn giọng nữ, và ngược lại.
-              </p>
             </div>
+            {useBrowserVoice ? (
+              <div className="ai-settings-field">
+                <label htmlFor="ai-browser-voice">Giọng tiếng Trung của trình duyệt</label>
+                <select
+                  id="ai-browser-voice"
+                  value={selectedBrowserVoice?.voiceURI || ''}
+                  onChange={(event) => updateActiveVoiceProfile('browserVoiceURI', event.target.value)}
+                  disabled={!browserVoices.length}
+                >
+                  {!browserVoices.length && (
+                    <option value="">Thiết bị chưa có giọng tiếng Trung</option>
+                  )}
+                  {browserVoices.map((voice) => (
+                    <option key={`${voice.voiceURI}-${voice.name}`} value={voice.voiceURI}>
+                      {voice.name} ({voice.lang})
+                    </option>
+                  ))}
+                </select>
+                <p className="ai-settings-note">
+                  Dùng giọng đọc tích hợp sẵn của trình duyệt/thiết bị (ví dụ Xiaoxiao, Yunjian trong Edge/Chrome) với phát âm tiếng Trung phổ thông chuẩn; không cần máy chủ tổng hợp. Giọng nam/nữ tùy thuộc giọng đã cài trên thiết bị.
+                </p>
+              </div>
+            ) : (
+              <div className="ai-settings-field">
+                <label htmlFor="ai-speech-voice">Giọng TTS tiếng Trung</label>
+                <select
+                  id="ai-speech-voice"
+                  value={selectedVoiceId}
+                  onChange={(event) => updateActiveVoiceProfile('ttsVoiceId', event.target.value)}
+                  disabled={!selectableTTSVoices.length}
+                >
+                  {!selectableTTSVoices.length && (
+                    <option value="">
+                      {expectedVoiceGender === 'male'
+                        ? 'Admin chưa thêm giọng nam tiếng Trung'
+                        : 'Admin chưa thêm giọng nữ tiếng Trung'}
+                    </option>
+                  )}
+                  {selectableTTSVoices.map((voice) => (
+                    <option key={voice.id} value={String(voice.id)}>
+                      {voice.display_name} ({voice.voice_id})
+                    </option>
+                  ))}
+                </select>
+                <p className="ai-settings-note">
+                  Giọng được quản lý tập trung bởi admin và tổng hợp trên AI local; hồ sơ nam không thể chọn giọng nữ, và ngược lại.
+                </p>
+              </div>
+            )}
             <div className="ai-settings-actions">
               <button type="submit">Lưu cài đặt</button>
               <button
                 type="button"
                 className="ai-settings-preview"
                 onClick={() => speakChinese('你好，很高兴认识你。')}
-                disabled={!selectedVoiceId}
+                disabled={useBrowserVoice ? !browserVoices.length : !selectedVoiceId}
               >
-                <Volume2 aria-hidden="true" size={16} />
+                <Volume2 aria-hidden="true" size={16} strokeWidth={1.5} />
                 Nghe thử giọng
               </button>
             </div>
@@ -2100,7 +2280,7 @@ function Composer({
           onClick={onMode}
           disabled={disabled || recording}
         >
-          <Plus aria-hidden="true" size={17} />
+          <Plus aria-hidden="true" size={16} strokeWidth={1.5} />
         </button>
         <input
           className="ai-composer-input"
@@ -2119,8 +2299,8 @@ function Composer({
             disabled={disabled}
           >
             {recording
-              ? <MicOff aria-hidden="true" size={17} />
-              : <Mic aria-hidden="true" size={17} />}
+              ? <MicOff aria-hidden="true" size={16} strokeWidth={1.5} />
+              : <Mic aria-hidden="true" size={16} strokeWidth={1.5} />}
           </button>
         )}
         <button
@@ -2129,45 +2309,41 @@ function Composer({
           aria-label="Gửi tin nhắn"
           disabled={disabled || !draft.trim()}
         >
-          <ArrowUp aria-hidden="true" size={19} />
+          <ArrowUp aria-hidden="true" size={16} strokeWidth={1.5} />
         </button>
       </form>
     </>
   );
 }
 
-function EmotionIllustration({ activeProfile, chatbotName, expression }) {
+function EmotionIllustration({ activeProfile, chatbotName, expression, showFullBody = false }) {
   const character = activeProfile === 'female' ? 'li-muwan' : 'wang-lin';
   const expressionLabel = expressionLabels[expression] || expressionLabels.idle;
-  const expressionImage = getExpressionImage(expression);
-  const portraitImage = expression === 'speaking'
-    ? getExpressionImage('idle')
-    : expressionImage;
 
   return (
     <div className="ai-emotion-illustration" data-expression={expression}>
       <div className="ai-character-stage" aria-hidden="true">
-        <img
-          className="ai-character-portrait"
-          src={`/characters/expressions/${character}-${portraitImage}.jpg`}
-          alt=""
+        <HanMateAvatar
+          character={character}
+          emotion={expression === 'greeting' ? 'waving' : expression}
+          talking={expression === 'speaking'}
         />
-        {expression === 'speaking' && (
-          <img
-            className="ai-character-portrait ai-character-portrait--talking"
-            src={`/characters/expressions/${character}-${expressionImage}.jpg`}
-            alt=""
-          />
-        )}
       </div>
+      {showFullBody && (
+        <img
+          className="ai-character-fullbody"
+          src={`/characters/${character}-3d.jpg`}
+          alt=""
+          loading="lazy"
+        />
+      )}
       <strong className="ai-character-status" aria-live="polite">
         {expressionLabel}
       </strong>
       {expression === 'greeting' && (
-        <p className="ai-character-greeting">你好！Hôm nay bạn muốn luyện chủ đề nào?</p>
+        <p className="ai-character-greeting"><span lang="zh-Hans">你好！</span>Hôm nay bạn muốn luyện chủ đề nào?</p>
       )}
       <p>{chatbotName} đồng hành cùng bạn trong hội thoại</p>
-      <Sparkles className="ai-emotion-sparkle" aria-hidden="true" size={14} />
     </div>
   );
 }

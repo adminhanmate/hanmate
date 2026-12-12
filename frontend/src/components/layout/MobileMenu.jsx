@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
+import { LockKeyhole, LogOut, UserRound } from 'lucide-react';
 import { useAuth } from '../../features/auth/AuthContext';
 import { getHomePathForRole } from '../../app/routing/roleHome';
 
@@ -139,7 +140,7 @@ export default function MobileMenu({
                                     className="mobile-menu__link"
                                     onClick={onClose}
                                 >
-                                    <span>👤</span>
+                                    <span aria-hidden="true"><UserRound size={16} strokeWidth={1.5} /></span>
                                     <span>{t('header.dashboard')}</span>
                                 </Link>
 
@@ -148,7 +149,7 @@ export default function MobileMenu({
                                     className="mobile-menu__link mobile-menu__logout"
                                     onClick={handleLogout}
                                 >
-                                    <span>🚪</span>
+                                    <span aria-hidden="true"><LogOut size={16} strokeWidth={1.5} /></span>
                                     <span>{t('dashboard.logout')}</span>
                                 </button>
                             </>
@@ -166,7 +167,7 @@ export default function MobileMenu({
                                     }
                                 }}
                             >
-                                <span>🔐</span>
+                                <span aria-hidden="true"><LockKeyhole size={16} strokeWidth={1.5} /></span>
                                 <span>{t('header.login')}</span>
                             </button>
                         )}

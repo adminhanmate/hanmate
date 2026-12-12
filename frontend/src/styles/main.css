@@ -6,10 +6,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background:
-    radial-gradient(circle at 20% 15%, rgba(var(--primary-rgb), .10), transparent 45%),
-    radial-gradient(circle at 80% 85%, rgba(var(--primary-strong-rgb), .08), transparent 45%),
-    var(--background-color);
+  background: var(--background-color);
   transition: background-color .25s ease;
 }
 
@@ -83,20 +80,19 @@
   width: 100%;
   padding: 12px;
   border-radius: var(--radius-sm);
-  background: var(--primary);
+  background: var(--primary-strong);
   border: none;
-  color: #fff;
+  color: var(--body-color);
   font-size: 1.5rem;
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
-  transition: all .25s;
-  margin: 6px 0 4px;
+  transition: background-color .25s ease;
+  margin: 8px 0 4px;
 }
 
 .auth-form>button[type="submit"]:hover:not(:disabled) {
-  background: var(--primary-strong);
-  transform: translateY(-1px);
+  background: var(--primary);
 }
 
 .auth-form>button[type="submit"]:disabled {
@@ -145,7 +141,7 @@
   justify-content: center;
   gap: 8px;
   padding: 8px 13px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
   background: var(--surface-2);
   color: var(--text-color);
@@ -274,7 +270,7 @@
   cursor: pointer;
   text-align: left;
   text-decoration: none;
-  transition: all .2s;
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease;
 }
 
 .user-nav-item:hover {
@@ -332,7 +328,7 @@
   gap: 9px;
   padding: 6px 10px 6px 6px;
   border: 1px solid var(--border-color);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--body-color);
   color: var(--text-color);
   text-decoration: none;
@@ -359,7 +355,7 @@
   background: var(--primary);
   color: #fff;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 600;
   overflow: hidden;
 }
 
@@ -453,7 +449,7 @@
   background: rgba(var(--primary-rgb), .05);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  padding: 24px;
+  padding: 20px;
   margin-bottom: 16px;
   transition: background-color .25s ease, border-color .25s ease;
 }
@@ -467,23 +463,21 @@
 /* ---------- Chip / badge / status pill ---------- */
 
 .role-chip {
-  padding: 6px 16px;
-  border-radius: 20px;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
   background: rgba(var(--primary-rgb), .14);
   border: 1px solid rgba(var(--primary-rgb), .35);
   color: var(--primary-strong);
   font-size: 1.3rem;
-  font-weight: 700;
-  letter-spacing: .04em;
-  text-transform: uppercase;
+  font-weight: 600;
 }
 
 .badge {
   display: inline-block;
   padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 1.15rem;
-  font-weight: 600;
+  border-radius: var(--radius-sm);
+  font-size: 1.2rem;
+  font-weight: 500;
   border: 1px solid transparent;
 }
 
@@ -548,7 +542,7 @@
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  transition: all .2s;
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease;
 }
 
 .btn:hover {
@@ -557,9 +551,11 @@
 }
 
 .btn-primary {
-  width: 105px;
-  height: 40px;
-  border-radius: 999px;
+  width: auto;
+  min-width: 105px;
+  min-height: 40px;
+  white-space: nowrap;
+  border-radius: var(--radius-sm);
   background: rgba(var(--primary-rgb), .14);
   border-color: rgba(var(--primary-rgb), .45);
   color: var(--primary-strong);
@@ -607,14 +603,14 @@
 .data-table td {
   padding: 12px 14px;
   text-align: left;
+  vertical-align: middle;
   border-bottom: 1px solid var(--border-color);
 }
 
 .data-table th {
   background: rgba(var(--primary-rgb), .07);
-  font-size: 1.25rem;
-  text-transform: uppercase;
-  letter-spacing: .04em;
+  font-size: 1.3rem;
+  font-weight: 500;
   color: var(--text-muted);
 }
 
@@ -628,6 +624,38 @@
 
 .data-table tr.is-you td {
   background: rgba(var(--primary-rgb), .08);
+}
+
+/* Bảng khóa học: cột chia rõ ràng, nội dung căn giữa ô theo chiều ngang và dọc. */
+.course-data-table {
+  table-layout: fixed;
+}
+
+.course-data-table th:nth-child(1) {
+  width: 36%;
+}
+
+.course-data-table th:nth-child(2) {
+  width: 15%;
+}
+
+.course-data-table th:nth-child(3) {
+  width: 17%;
+}
+
+.course-data-table th:nth-child(4) {
+  width: 32%;
+}
+
+.course-data-table th,
+.course-data-table td {
+  padding: 16px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.course-data-table .row-actions {
+  justify-content: center;
 }
 
 .row-actions {
@@ -1363,7 +1391,7 @@
   background: var(--surface-2);
   color: var(--text-color);
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: background-color .2s, border-color .2s, transform .2s;
 }
@@ -1770,18 +1798,6 @@ a {
   .skills-demo:hover {
     border-color: var(--border-strong);
     box-shadow: 0 14px 34px var(--shadow-color);
-  }
-
-  .btn:hover:not(:disabled),
-  .landing-button:hover,
-  .dashboard-profile-button:hover {
-    transform: translateY(-2px);
-  }
-
-  .user-nav-item:hover,
-  .theme-toggle:hover,
-  .language-switcher-wrap:hover {
-    transform: translateX(2px);
   }
 
   .hsk-card:hover,
