@@ -283,14 +283,9 @@ function getChineseSpeechText(content) {
     .trim();
 }
 
+// Lỗi từ ai.api.js đã được chuyển sang câu phù hợp với vai trò (xem services/aiErrors.js).
 function getUserFacingAIError(error) {
-  const message = error?.message || 'Đã xảy ra lỗi khi kết nối với AI.';
-  if (message.includes(
-    'The AI could not produce a response with Chinese, pinyin, and Vietnamese',
-  )) {
-    return 'AI chưa thể tạo câu trả lời đầy đủ. Hãy thử gửi lại câu ngắn hơn.';
-  }
-  return message;
+  return error?.message || 'Đã xảy ra lỗi khi kết nối với AI.';
 }
 
 function getChineseWordTokens(text) {
@@ -1263,7 +1258,7 @@ export default function AIExperience({
       audio.onerror = () => {
         if (requestId !== speechRequestRef.current) return;
         releaseAudio();
-        setError('Không thể phát âm thanh TTS. Hãy thử lại hoặc báo admin kiểm tra model.');
+        setError('Không thể phát giọng đọc. Hãy thử lại hoặc liên hệ quản trị viên nếu lỗi vẫn tiếp diễn.');
       };
       audio.ontimeupdate = () => {
         if (
@@ -2220,7 +2215,7 @@ export default function AIExperience({
                   ))}
                 </select>
                 <p className="ai-settings-note">
-                  Giọng được quản lý tập trung bởi admin và tổng hợp trên AI local; hồ sơ nam không thể chọn giọng nữ, và ngược lại.
+                  Danh sách giọng do quản trị viên cung cấp; hồ sơ nam không thể chọn giọng nữ, và ngược lại.
                 </p>
               </div>
             )}

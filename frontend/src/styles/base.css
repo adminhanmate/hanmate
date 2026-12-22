@@ -106,6 +106,31 @@
   box-sizing: border-box;
 }
 
+/* ---------- Chuyển sáng/tối dạng vòng tròn lan ra (ThemeContext.toggleTheme) ----------
+   Ảnh chụp giao diện cũ nằm dưới, giao diện mới nằm trên và được JS mở rộng
+   clip-path hình tròn từ nút bấm. Bỏ hiệu ứng mờ chéo mặc định của trình duyệt. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* Trong lúc chuyển theme, tắt transition màu của từng phần tử để giao diện mới
+   hiện ra hoàn chỉnh bên trong vòng tròn. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
 html {
   font-size: 62.5%;
   line-height: 1.6;

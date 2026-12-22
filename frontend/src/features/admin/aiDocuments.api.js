@@ -3,7 +3,11 @@ import {
   refreshApi,
 } from '../auth/auth.api';
 import { xhrRequestWithProgress } from '../../services/api/xhrRequest';
-import { createAIUnreachableError } from '../ai/services/aiUnavailable';
+import {
+  createAIInvalidResponseError,
+  createAIResponseError,
+  createAIUnreachableError,
+} from '../ai/services/aiErrors';
 
 const API_BASE = (
   import.meta.env.VITE_AI_API_BASE_URL || 'http://127.0.0.1:8000'
@@ -84,12 +88,10 @@ async function request(path, accessToken, options = {}) {
   }
 
   if (!response.ok) {
-    throw new Error(
-      payload?.detail || `AI service returned HTTP ${response.status}`,
-    );
+    throw createAIResponseError({ status: response.status, detail: payload?.detail });
   }
   if (!payload) {
-    throw new Error('AI service returned an empty response');
+    throw createAIInvalidResponseError('AI service returned an empty response');
   }
   return payload;
 }
@@ -127,14 +129,12 @@ async function requestAudio(path, accessToken, body, signal) {
         if (!(error instanceof SyntaxError)) throw error;
       }
     }
-    throw new Error(
-      payload?.detail || `AI service returned HTTP ${response.status}`,
-    );
+    throw createAIResponseError({ status: response.status, detail: payload?.detail });
   }
 
   const audio = await response.blob();
   if (!audio.size || audio.type !== 'audio/wav') {
-    throw new Error('AI service returned an invalid speech audio file.');
+    throw createAIInvalidResponseError('AI service returned an invalid speech audio file.');
   }
   return URL.createObjectURL(audio);
 }

@@ -114,6 +114,12 @@
   width: min(380px, 75%);
 }
 
+/* logo.svg được tô đen (#000): trên nền tối (theme mặc định) gần như biến mất,
+   nên đảo màu thành logo trắng khi ở theme tối. */
+html[data-theme='dark'] .landing-hero__visual img {
+  filter: invert(1);
+}
+
 .hero-card {
   position: absolute;
   z-index: 4;

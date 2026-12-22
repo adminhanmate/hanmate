@@ -9,11 +9,20 @@ export default function ThemeToggle({ className = '' }) {
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === 'dark';
 
+  // Hiệu ứng lan tròn bắt đầu từ tâm nút (kể cả khi bấm bằng bàn phím).
+  function handleClick(event) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    toggleTheme({
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    });
+  }
+
   return (
     <button
       type="button"
       className={`theme-toggle ${className}`.trim()}
-      onClick={toggleTheme}
+      onClick={handleClick}
       aria-label={isDark ? t('theme.switchToLight') : t('theme.switchToDark')}
       title={isDark ? t('theme.switchToLight') : t('theme.switchToDark')}
     >
