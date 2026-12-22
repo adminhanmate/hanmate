@@ -704,10 +704,10 @@
       "retake": "重新测验",
       "submit": "提交",
       "submitting": "正在提交...",
-      "backToUser": "← 返回学员主页"
+      "backToUser": "返回学员主页"
     },
     "courseDetail": {
-      "backToList": "← 返回课程列表",
+      "backToList": "返回课程列表",
       "loading": "加载中...",
       "noLessons": "该课程暂时没有小课。",
       "sortLessons": "排序小课",
@@ -718,7 +718,7 @@
       "oldestFirst": "最早创建优先"
     },
     "lessonRead": {
-      "backTo": "← 返回{{name}}",
+      "backTo": "返回{{name}}",
       "backToLessonList": "课程列表",
       "loading": "加载中...",
       "noContent": "该小课暂无阅读内容。",

@@ -2674,3 +2674,33 @@
     order: 2;
   }
 }
+
+/* ── Điện thoại: dùng thanh tab đáy giống trang học viên/giáo viên ──
+   Ẩn menu cuộn ngang ở header (đã chuyển xuống đáy), giữ nút tài khoản → Bảo mật ở trên. */
+@media (max-width: 768px) {
+  .admin-page.has-mobile-tabbar .admin-header .admin-main-nav {
+    display: none;
+  }
+
+  .admin-page.has-mobile-tabbar {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Header chỉ còn một hàng (nút tài khoản) → bỏ phần cao thêm 47px dành cho menu cũ. */
+  .admin-page.has-mobile-tabbar .admin-header {
+    height: auto;
+    min-height: var(--header-height);
+  }
+
+  .admin-page.has-mobile-tabbar .box-admin {
+    align-content: center;
+  }
+
+  .admin-page.has-mobile-tabbar .admin-body {
+    min-height: calc(100vh - var(--header-height));
+  }
+
+  .admin-page.has-mobile-tabbar .admin-sub-sidebar {
+    top: var(--header-height);
+  }
+}

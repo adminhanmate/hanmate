@@ -704,10 +704,10 @@
       "retake": "Retake",
       "submit": "Submit",
       "submitting": "Submitting...",
-      "backToUser": "← Back to student page"
+      "backToUser": "Back to student page"
     },
     "courseDetail": {
-      "backToList": "← Back to course list",
+      "backToList": "Back to course list",
       "loading": "Loading...",
       "noLessons": "This course has no lessons yet.",
       "sortLessons": "Sort lessons",
@@ -718,7 +718,7 @@
       "oldestFirst": "Oldest first"
     },
     "lessonRead": {
-      "backTo": "← Back to {{name}}",
+      "backTo": "Back to {{name}}",
       "backToLessonList": "lesson list",
       "loading": "Loading...",
       "noContent": "This lesson has no reading content yet.",

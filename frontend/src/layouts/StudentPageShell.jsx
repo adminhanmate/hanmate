@@ -1,0 +1,56 @@
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { ArrowLeft } from 'lucide-react';
+import DashboardShell from './DashboardShell';
+import { buildUserMobileTabs, buildUserNavItems } from '../components/dashboard/dashboard.config';
+import { useAuth } from '../features/auth/AuthContext';
+import '../pages/user/UserPage.css';
+
+/**
+ * Khung chung cho các trang con của học viên (chi tiết khóa học, đọc bài, làm bài thi)
+ * để giống hệt trang /user: cùng header + menu trên máy tính, cùng thanh tab đáy trên điện thoại.
+ * activeKey: mục menu đang chọn ('lessons' | 'exam').
+ */
+export default function StudentPageShell({ activeKey, children }) {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const role = user?.role;
+
+  return (
+    <div className="user-page">
+      <DashboardShell
+        brandSubtitle={t('dashboard.user.brandSubtitle')}
+        navItems={buildUserNavItems({ t, role, activeKey })}
+        mobileTabs={buildUserMobileTabs({ t, role, activeKey })}
+        mobileTabsLabel={t('header.menu')}
+      >
+        {children}
+      </DashboardShell>
+    </div>
+  );
+}
+
+/**
+ * Thẻ tiêu đề đầu trang, cùng kiểu với thẻ "Bài học" ở /user.
+ * back: { to, label } — link quay lại hiển thị phía trên tiêu đề.
+ */
+export function StudentPageHeader({ back, title, subtitle }) {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+
+  return (
+    <div className="dashboard-header user-dashboard-header">
+      <div className="user-dashboard-header-copy">
+        {back && (
+          <Link to={back.to} className="user-dashboard-back">
+            <ArrowLeft aria-hidden="true" />
+            <span>{back.label}</span>
+          </Link>
+        )}
+        <h2>{title}</h2>
+        {subtitle && <p className="dashboard-subtitle">{subtitle}</p>}
+      </div>
+      {user?.role && <span className="role-chip">{t(`common.roles.${user.role}`)}</span>}
+    </div>
+  );
+}

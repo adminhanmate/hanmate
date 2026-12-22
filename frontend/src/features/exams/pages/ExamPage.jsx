@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext';
 import { getExamApi, submitExamApi } from '../exams.api';
 import DataLoader from '../../../components/common/DataLoader';
 import LoginActivity from '../../../pages/security/LoginActivity';
+import StudentPageShell, { StudentPageHeader } from '../../../layouts/StudentPageShell';
 
 export default function ExamPage() {
   const { t } = useTranslation();
-  const { user, accessToken, logout } = useAuth();
+  const { user, accessToken } = useAuth();
   const [exam, setExam] = useState(null);
   const [answers, setAnswers] = useState({});
   const [result, setResult] = useState(null);
@@ -75,17 +75,13 @@ export default function ExamPage() {
     await loadExam();
   }
 
-  const backPath = user?.role === 'TEACHER' ? '/teacher' : '/user';
-
   return (
-    <div className="dashboard">
-      <div className="dashboard-header">
-        <div>
-          <h2>{t('dashboard.exam.title')}</h2>
-          <p className="dashboard-subtitle">{t('dashboard.exam.greeting', { name: user.fullName })}</p>
-        </div>
-        <span className="role-chip">{user.role}</span>
-      </div>
+    <StudentPageShell activeKey="exam">
+      <StudentPageHeader
+        back={{ to: '/user?tab=exam', label: t('dashboard.exam.backToUser') }}
+        title={t('dashboard.exam.title')}
+        subtitle={t('dashboard.exam.greeting', { name: user.fullName })}
+      />
 
       {error && <p className="auth-error">{error}</p>}
       {['MULTIPLE_ACTIVE_SESSIONS', 'EXAM_IN_PROGRESS', 'EXAM_DEVICE_SUPERSEDED'].includes(errorCode) && (
@@ -104,7 +100,7 @@ export default function ExamPage() {
       {loading ? (
         <DataLoader label={t('dashboard.exam.loading')} />
       ) : !exam ? null : result ? (
-        <div className="dashboard-card" style={{ padding: 20 }}>
+        <div className="dashboard-card user-subpage-card">
           <h3 style={{ marginTop: 0 }}>{t('dashboard.exam.resultTitle')}</h3>
           <p style={{ fontSize: 32, fontWeight: 700, margin: '4px 0 16px' }}>
             {result.score.toFixed(1)} / 10
@@ -147,7 +143,7 @@ export default function ExamPage() {
           </div>
         </div>
       ) : (
-        <form className="dashboard-card" style={{ padding: 20 }} onSubmit={handleSubmit}>
+        <form className="dashboard-card user-subpage-card" onSubmit={handleSubmit}>
           <h3 style={{ marginTop: 0 }}>{exam.title}</h3>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -182,14 +178,6 @@ export default function ExamPage() {
         </form>
       )}
 
-      <div className="dashboard-footer">
-        <Link to={backPath} className="btn">
-          {t('dashboard.exam.backToUser')}
-        </Link>
-        <button type="button" className="btn" onClick={logout}>
-          {t('dashboard.logout')}
-        </button>
-      </div>
-    </div>
+    </StudentPageShell>
   );
 }

@@ -4,11 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext';
 import { getCourseDetailApi } from '../courses.api';
 import DataLoader from '../../../components/common/DataLoader';
+import StudentPageShell, { StudentPageHeader } from '../../../layouts/StudentPageShell';
 
 export default function UserCourseDetailPage() {
   const { t, i18n } = useTranslation();
   const { courseId } = useParams();
-  const { user, accessToken, logout } = useAuth();
+  const { accessToken } = useAuth();
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -59,25 +60,19 @@ export default function UserCourseDetailPage() {
   }, [accessToken, courseId]);
 
   return (
-    <div className="dashboard">
-      <p className="breadcrumb">
-        <Link to="/user">{t('dashboard.courseDetail.backToList')}</Link>
-      </p>
-
-      <div className="dashboard-header">
-        <div>
-          <h2>{loading ? '' : course?.title}</h2>
-          {course?.description && <p className="dashboard-subtitle">{course.description}</p>}
-        </div>
-        <span className="role-chip">{user.role}</span>
-      </div>
+    <StudentPageShell activeKey="lessons">
+      <StudentPageHeader
+        back={{ to: '/user', label: t('dashboard.courseDetail.backToList') }}
+        title={loading ? '' : course?.title}
+        subtitle={course?.description}
+      />
 
       {error && <p className="auth-error">{error}</p>}
 
       {loading && <DataLoader label={t('dashboard.courseDetail.loading')} />}
 
       {!loading && course && (
-        <div className="dashboard-card" style={{ padding: 20 }}>
+        <div className="dashboard-card user-subpage-card">
           {course.lessons.length === 0 ? (
             <p className="empty-state">{t('dashboard.courseDetail.noLessons')}</p>
           ) : (
@@ -114,12 +109,6 @@ export default function UserCourseDetailPage() {
           )}
         </div>
       )}
-
-      <div className="dashboard-footer">
-        <button type="button" className="btn" onClick={logout}>
-          {t('dashboard.logout')}
-        </button>
-      </div>
-    </div>
+    </StudentPageShell>
   );
 }

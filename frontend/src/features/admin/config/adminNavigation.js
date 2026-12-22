@@ -26,6 +26,23 @@ export const ADMIN_MAIN_NAV = [
   },
 ];
 
+// Nhãn ngắn cho thanh tab đáy màn hình (điện thoại); mục nào không có thì dùng labelKey.
+const ADMIN_MOBILE_LABELS = {
+  courses: 'dashboard.teacher.tabCourses',
+  preview: 'dashboard.teacher.tabPreview',
+};
+
+/** Tab của thanh đáy màn hình (điện thoại) cho admin — cùng kiểu với trang học viên/giáo viên. */
+export function buildAdminMobileTabs({ t, activeKey, onSelect }) {
+  return ADMIN_MAIN_NAV.map((item) => ({
+    key: item.key,
+    label: t(ADMIN_MOBILE_LABELS[item.key] || item.labelKey),
+    icon: item.icon,
+    active: activeKey === item.key,
+    onClick: () => onSelect(item.key),
+  }));
+}
+
 export const ADMIN_USER_TABS = [
   { key: 'all', labelKey: 'dashboard.admin.all', icon: 'users' },
   { key: 'online', labelKey: 'dashboard.admin.online', icon: 'online' },

@@ -53,7 +53,7 @@
     align-items: center;
     justify-content: center;
     gap: 4px;
-    padding: 6px 4px;
+    padding: 6px 2px;
     border: 0;
     border-radius: 22px;
     background: transparent;
@@ -92,6 +92,7 @@
     overflow: hidden;
     font-size: 1.2rem;
     font-weight: 500;
+    letter-spacing: -.01em;
     line-height: 1.2;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -137,5 +138,29 @@
 
   .mobile-tabbar-item:active {
     transform: none;
+  }
+}
+
+/* Màn hình hẹp (≤380px, vd. iPhone SE / Android nhỏ): thu gọn để 5 nhãn không bị cắt chữ. */
+@media (max-width: 380px) {
+  .mobile-tabbar {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .mobile-tabbar-inner {
+    padding: 4px;
+  }
+
+  /* Chia chỗ theo độ dài nhãn thay vì chia đều, để nhãn dài (vd. "Người dùng" in đậm) vẫn đủ chỗ. */
+  .mobile-tabbar-item {
+    flex: 1 1 auto;
+    padding-right: 1px;
+    padding-left: 1px;
+  }
+
+  .mobile-tabbar-label {
+    font-size: 1.1rem;
+    letter-spacing: -.02em;
   }
 }

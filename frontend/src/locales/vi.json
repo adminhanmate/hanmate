@@ -704,10 +704,10 @@
       "retake": "Làm lại",
       "submit": "Nộp bài",
       "submitting": "Đang nộp bài...",
-      "backToUser": "← Quay lại trang học viên"
+      "backToUser": "Quay lại trang học viên"
     },
     "courseDetail": {
-      "backToList": "← Quay lại danh sách khóa học",
+      "backToList": "Quay lại danh sách khóa học",
       "loading": "Đang tải...",
       "noLessons": "Chưa có bài học nhỏ nào trong bài học lớn này.",
       "sortLessons": "Sắp xếp bài học",
@@ -718,7 +718,7 @@
       "oldestFirst": "Cũ nhất trước"
     },
     "lessonRead": {
-      "backTo": "← Quay lại {{name}}",
+      "backTo": "Quay lại {{name}}",
       "backToLessonList": "danh sách bài học",
       "loading": "Đang tải...",
       "noContent": "Bài học này chưa có nội dung đọc tài liệu.",

@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import DashboardShell from '../../layouts/DashboardShell';
-import { USER_DASHBOARD_NAV, buildUserMobileTabs } from '../../components/dashboard/dashboard.config';
+import { buildUserMobileTabs, buildUserNavItems } from '../../components/dashboard/dashboard.config';
 import UserDashboardContent from '../../features/dashboard/user/UserDashboardContent';
 import AIExperience from '../../features/ai/components/AIExperience';
 import { useAuth } from '../../features/auth/AuthContext';
@@ -32,15 +32,7 @@ export default function UserPage() {
     });
   }
 
-  const navItems = USER_DASHBOARD_NAV
-    .filter((item) => item.key !== 'ai' || user?.role === 'USER')
-    .map((item) => ({
-      ...item,
-      label: t(item.labelKey),
-      status: item.statusKey ? t(item.statusKey) : undefined,
-      active: activeTab === item.key,
-      onClick: () => selectTab(item.key),
-    }));
+  const navItems = buildUserNavItems({ t, role: user?.role, activeKey: activeTab, onSelect: selectTab });
 
   const mobileTabs = buildUserMobileTabs({ t, role: user?.role, activeKey: activeTab, onSelect: selectTab });
 

@@ -9,6 +9,25 @@ export const USER_DASHBOARD_NAV = [
 ];
 
 /**
+ * Menu ở header (máy tính) cho trang học viên: Bài học · Bài thi · AI (chỉ USER).
+ * onSelect(key) dùng khi đang ở /user (đổi tab tại chỗ); không có onSelect thì
+ * mỗi mục là link về /user?tab=... (dùng cho trang con: khóa học, bài đọc, bài thi).
+ */
+export function buildUserNavItems({ t, role, activeKey, onSelect }) {
+  return USER_DASHBOARD_NAV
+    .filter((item) => item.key !== 'ai' || role === 'USER')
+    .map((item) => ({
+      ...item,
+      label: t(item.labelKey),
+      status: item.statusKey ? t(item.statusKey) : undefined,
+      active: activeKey === item.key,
+      ...(onSelect
+        ? { onClick: () => onSelect(item.key) }
+        : { to: item.key === 'lessons' ? '/user' : `/user?tab=${item.key}` }),
+    }));
+}
+
+/**
  * Tab của thanh đáy màn hình (điện thoại) cho học viên: Bài học · Bài thi · AI · Cá nhân.
  * activeKey: 'lessons' | 'exam' | 'ai' | 'profile'. onSelect(key) dùng khi đang ở trang /user
  * (đổi tab tại chỗ); không có onSelect thì các tab là link sang /user?tab=...

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../features/auth/AuthContext';
 import AdminHeader from '../../features/admin/components/AdminHeader';
 import AdminLayout from '../../features/admin/components/AdminLayout';
+import { buildAdminMobileTabs } from '../../features/admin/config/adminNavigation';
 import useAdminUsers from '../../features/admin/hooks/useAdminUsers';
 import DataLoader from '../../components/common/DataLoader';
 import '../../features/admin/styles/AdminPage.css';
@@ -90,6 +91,8 @@ export default function AdminPage() {
   return (
     <AdminLayout
       header={<AdminHeader activeSection={activeSection} onSelectSection={selectSection} />}
+      mobileTabs={buildAdminMobileTabs({ t, activeKey: activeSection, onSelect: selectSection })}
+      mobileTabsLabel={t('header.menu')}
     >
       <Suspense fallback={<DataLoader label={t('dashboard.admin.loadingData')} />}>
         {content}
