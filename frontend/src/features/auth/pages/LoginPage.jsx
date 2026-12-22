@@ -77,6 +77,7 @@ export default function Login({ onSwitch }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
+          autoComplete="username"
         />
       </label>
 
