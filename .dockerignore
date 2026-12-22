@@ -1,0 +1,15 @@
+# Only include the Spring Boot backend source needed by the root Dockerfile.
+*
+!backend
+backend/*
+!backend/backend
+backend/backend/*
+!backend/backend/pom.xml
+!backend/backend/src
+!backend/backend/.mvn
+!backend/backend/mvnw
+backend/backend/target
+**/*.log
+**/.git
+**/.vscode
+**/.idea

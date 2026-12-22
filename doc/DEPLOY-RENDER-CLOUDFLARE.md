@@ -34,6 +34,8 @@ duyệt gửi trong các request POST cross-site, làm hỏng luồng refresh to
 | Health Check Path | `/healthz` |
 | Region/Plan | tùy chọn (Free sẽ sleep sau ~15 phút không dùng — lần gọi đầu lạnh ~1 phút) |
 
+> Dự phòng: ở gốc repo cũng đã có [`Dockerfile`](../Dockerfile) + [`.dockerignore`](../.dockerignore) chỉ đóng gói `backend/backend/`. Nếu lỡ để trống *Root Directory* trên Render thì build vẫn chạy được backend, nhưng cấu hình khuyến nghị vẫn là `Root Directory = backend/backend` và `Dockerfile Path = ./Dockerfile`.
+
 Không cần khai báo port: Render cấp biến môi trường `PORT`, ứng dụng đã đọc
 `server.port=${PORT:8080}`.
 
