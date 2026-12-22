@@ -233,7 +233,9 @@
       "submit": "注册",
       "submitting": "正在注册...",
       "haveAccount": "已经有账号？",
-      "loginNow": "登录"
+      "loginNow": "登录",
+      "sendingOtpHint": "正在向您的邮箱发送验证码……可能需要几秒钟，请不要关闭页面。",
+      "verifyingOtpHint": "正在验证并创建账号，请稍候……"
     },
     "forgotPassword": {
       "title": "忘记密码",
@@ -265,7 +267,10 @@
       "backHome": "返回首页"
     },
     "google": {
-      "error": "无法获取 Google 登录信息"
+      "error": "无法获取 Google 登录信息",
+      "loadingButton": "正在加载 Google 登录...",
+      "verifying": "正在验证 Google 账号...",
+      "redirecting": "登录成功，正在跳转..."
     }
   },
   "dashboard": {

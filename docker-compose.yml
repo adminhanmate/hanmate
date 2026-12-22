@@ -88,7 +88,7 @@ services:
       AI_DB_PASSWORD: ${AI_DB_PASSWORD:?Set AI_DB_PASSWORD in .env}
       AI_TEXT_MODEL: ${AI_TEXT_MODEL:-Qwen/Qwen2.5-0.5B-Instruct}
       AI_ASR_MODEL: ${AI_ASR_MODEL:-openai/whisper-base}
-      AI_CORS_ORIGINS: ${AI_CORS_ORIGINS:-http://localhost:5174,http://127.0.0.1:5174}
+      AI_CORS_ORIGINS: ${AI_CORS_ORIGINS:-http://localhost:5174,http://127.0.0.1:5174,https://hanmate.pages.dev}
       AI_ENV: ${AI_ENV:-production}
       AI_TTS_MODEL_DIR: /data/tts
       AI_PRELOAD_MODELS: "1"

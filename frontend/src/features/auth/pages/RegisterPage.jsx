@@ -47,39 +47,47 @@ export default function Register({ onSwitch }) {
 
   if (step === 'otp') {
     return (
-      <form className="auth-form" onSubmit={handleVerifyOtp}>
+      <form className="auth-form" onSubmit={handleVerifyOtp} aria-busy={submitting}>
         <h2>Xác minh email</h2>
         <p>Mã OTP gồm 6 chữ số đã được gửi tới <b>{email}</b>. Mã có hiệu lực trong 5 phút.</p>
         {error && <p className="auth-error">{error}</p>}
         <label>Mã OTP
           <input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
-            value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} required />
+            value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} disabled={submitting} required />
         </label>
-        <button type="submit" disabled={submitting || otp.length !== 6}>{submitting ? 'Đang xác minh...' : 'Xác minh và tạo tài khoản'}</button>
-        <p className="auth-switch"><button type="button" className="auth-link-button" onClick={() => setStep('details')}>Quay lại</button></p>
+        <button type="submit" disabled={submitting || otp.length !== 6}>
+          {submitting && <span className="auth-spinner" aria-hidden="true" />}
+          {submitting ? 'Đang xác minh...' : 'Xác minh và tạo tài khoản'}
+        </button>
+        {submitting && <p className="auth-status" role="status">{t('auth.register.verifyingOtpHint')}</p>}
+        <p className="auth-switch"><button type="button" className="auth-link-button" onClick={() => setStep('details')} disabled={submitting}>Quay lại</button></p>
       </form>
     );
   }
 
   return (
-    <form className="auth-form" onSubmit={handleRequestOtp}>
+    <form className="auth-form" onSubmit={handleRequestOtp} aria-busy={submitting}>
       <h2>{t('auth.register.title')}</h2>
       {error && <p className="auth-error">{error}</p>}
       <label>{t('auth.register.fullName')}
-        <input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={150} required />
+        <input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={150} disabled={submitting} required />
       </label>
       <label>{t('auth.register.email')}
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={submitting} required />
       </label>
       <label>{t('auth.register.password')}
-        <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} autoComplete="new-password" required />
+        <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} autoComplete="new-password" disabled={submitting} required />
       </label>
       <label>{t('auth.register.confirmPassword')}
-        <PasswordInput value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} minLength={8} autoComplete="new-password" required />
+        <PasswordInput value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} minLength={8} autoComplete="new-password" disabled={submitting} required />
       </label>
-      <button type="submit" disabled={submitting}>{submitting ? 'Đang gửi OTP...' : 'Gửi mã xác minh'}</button>
+      <button type="submit" disabled={submitting}>
+        {submitting && <span className="auth-spinner" aria-hidden="true" />}
+        {submitting ? 'Đang gửi OTP...' : 'Gửi mã xác minh'}
+      </button>
+      {submitting && <p className="auth-status" role="status">{t('auth.register.sendingOtpHint')}</p>}
       <p className="auth-switch">{t('auth.register.haveAccount')}{' '}
-        <button type="button" className="auth-link-button" onClick={switchToLogin}>{t('auth.register.loginNow')}</button>
+        <button type="button" className="auth-link-button" onClick={switchToLogin} disabled={submitting}>{t('auth.register.loginNow')}</button>
       </p>
     </form>
   );

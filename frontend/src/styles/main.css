@@ -77,6 +77,10 @@
 }
 
 .auth-form>button[type="submit"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
   padding: 12px;
   border-radius: var(--radius-sm);
@@ -98,6 +102,25 @@
 .auth-form>button[type="submit"]:disabled {
   opacity: .6;
   cursor: not-allowed;
+}
+
+.auth-form[aria-busy="true"]>button[type="submit"]:disabled {
+  opacity: .8;
+  cursor: progress;
+}
+
+.auth-form .auth-link-button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
+/* Dòng trạng thái hiển thị dưới nút khi đang chờ backend xử lý */
+.auth-status {
+  text-align: center;
+  font-size: 1.25rem;
+  color: var(--text-muted);
+  margin: 2px 0 6px;
 }
 
 .auth-error {
@@ -126,6 +149,77 @@
 .auth-form iframe,
 .auth-form>div>div {
   margin: 0 auto;
+}
+
+.google-login {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.google-login-button {
+  justify-content: center;
+}
+
+.google-login-placeholder,
+.google-login-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 1.3rem;
+  font-weight: 500;
+}
+
+.google-login-placeholder {
+  width: 100%;
+  max-width: 320px;
+  min-height: 44px;
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+}
+
+.google-login-overlay {
+  position: absolute;
+  inset: 0;
+  margin: 0 auto !important;
+  max-width: 320px;
+  border-radius: var(--radius-sm);
+  background: var(--body-color);
+  border: 1px solid rgba(var(--primary-rgb), .45);
+  color: var(--text-color);
+  cursor: progress;
+  z-index: 1;
+}
+
+/* Vòng xoay dùng chung cho các trạng thái đang xử lý ở trang xác thực.
+   Lấy màu theo currentColor để dùng được cả trong nút chính lẫn nền sáng. */
+.auth-spinner {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: auth-spin .8s linear infinite;
+}
+
+.google-login-placeholder .auth-spinner,
+.google-login-overlay .auth-spinner {
+  color: var(--primary);
+}
+
+@keyframes auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.auth-form input:disabled {
+  opacity: .6;
+  cursor: not-allowed;
 }
 
 /* ---------- Điều khiển giao diện sáng/tối + ngôn ngữ ---------- */

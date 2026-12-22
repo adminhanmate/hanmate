@@ -233,7 +233,9 @@
       "submit": "Đăng ký",
       "submitting": "Đang đăng ký...",
       "haveAccount": "Đã có tài khoản?",
-      "loginNow": "Đăng nhập"
+      "loginNow": "Đăng nhập",
+      "sendingOtpHint": "Đang gửi mã xác minh tới email của bạn... Việc này có thể mất vài giây, vui lòng không đóng trang.",
+      "verifyingOtpHint": "Đang xác minh mã và tạo tài khoản, vui lòng chờ trong giây lát..."
     },
     "forgotPassword": {
       "title": "Quên mật khẩu",
@@ -265,7 +267,10 @@
       "backHome": "Quay lại trang chủ"
     },
     "google": {
-      "error": "Không lấy được thông tin đăng nhập từ Google"
+      "error": "Không lấy được thông tin đăng nhập từ Google",
+      "loadingButton": "Đang tải đăng nhập Google...",
+      "verifying": "Đang xác thực tài khoản Google...",
+      "redirecting": "Đăng nhập thành công, đang chuyển trang..."
     }
   },
   "dashboard": {

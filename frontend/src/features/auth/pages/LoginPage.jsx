@@ -24,6 +24,11 @@ export default function Login({ onSwitch }) {
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  // Trạng thái đăng nhập Google: '' (rảnh) | 'verifying' (đang gửi token lên backend)
+  // | 'redirecting' (đã đăng nhập, đang chuyển trang)
+  const [googleStatus, setGoogleStatus] = useState('');
+  const googleBusy = googleStatus !== '';
+  const formBusy = submitting || googleBusy;
 
   // Nếu phiên trước bị kết thúc do tài khoản bị khóa, hiển thị thông báo đó
   // ngay khi vào trang login, rồi dọn dẹp để không hiện lại ở lần sau.
@@ -55,17 +60,26 @@ export default function Login({ onSwitch }) {
   }
 
   async function handleGoogleSuccess(idToken) {
+    if (googleBusy) return;
     setError('');
+    setGoogleStatus('verifying');
     try {
       const data = await loginWithGoogle(idToken);
+      setGoogleStatus('redirecting');
       navigate(getHomePathForRole(data.role), { replace: true });
     } catch (err) {
       setError(err.message);
+      setGoogleStatus('');
     }
   }
 
+  function handleGoogleError(message) {
+    setGoogleStatus('');
+    setError(message);
+  }
+
   return (
-    <form className="auth-form" onSubmit={handleSubmit}>
+    <form className="auth-form" onSubmit={handleSubmit} aria-busy={formBusy}>
       <h2>{t('auth.login.title')}</h2>
 
       {error && <p className="auth-error">{error}</p>}
@@ -77,6 +91,7 @@ export default function Login({ onSwitch }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
+          disabled={googleBusy}
           autoComplete="username"
         />
       </label>
@@ -87,6 +102,7 @@ export default function Login({ onSwitch }) {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
+          disabled={googleBusy}
           autoComplete="current-password"
         />
       </label>
@@ -100,7 +116,7 @@ export default function Login({ onSwitch }) {
         {t('auth.login.rememberMe')}
       </label>
 
-      <button type="submit" disabled={submitting}>
+      <button type="submit" disabled={formBusy}>
         {submitting ? t('auth.login.submitting') : t('auth.login.submit')}
       </button>
 
@@ -114,7 +130,18 @@ export default function Login({ onSwitch }) {
         {t('common.or')}
       </div>
 
-      <GoogleLoginButton onSuccess={handleGoogleSuccess} onError={setError} />
+      <GoogleLoginButton
+        onSuccess={handleGoogleSuccess}
+        onError={handleGoogleError}
+        loading={googleBusy || submitting}
+        loadingText={
+          googleStatus === 'redirecting'
+            ? t('auth.google.redirecting')
+            : googleStatus === 'verifying'
+              ? t('auth.google.verifying')
+              : t('auth.login.submitting')
+        }
+      />
 
       <p className="auth-switch">
         {t('auth.login.noAccount')}{' '}

@@ -233,7 +233,9 @@
       "submit": "Sign up",
       "submitting": "Signing up...",
       "haveAccount": "Already have an account?",
-      "loginNow": "Log in"
+      "loginNow": "Log in",
+      "sendingOtpHint": "Sending the verification code to your email... This may take a few seconds, please keep this page open.",
+      "verifyingOtpHint": "Verifying the code and creating your account, please wait..."
     },
     "forgotPassword": {
       "title": "Forgot password",
@@ -265,7 +267,10 @@
       "backHome": "Back to home"
     },
     "google": {
-      "error": "Could not get sign-in information from Google"
+      "error": "Could not get sign-in information from Google",
+      "loadingButton": "Loading Google sign-in...",
+      "verifying": "Verifying your Google account...",
+      "redirecting": "Signed in, redirecting..."
     }
   },
   "dashboard": {
