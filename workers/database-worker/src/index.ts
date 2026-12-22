@@ -1,7 +1,7 @@
 import { handleProfileAndCourseRoutes } from "./courses";
 import { handleAdminRoutes } from "./admin";
 import { hasUserExamLockColumn } from "./database-schema";
-import { migrateLegacyAvatar } from "./avatars";
+import { migrateLegacyAvatar, parseAvatarDataUrl, publicAvatarKey } from "./avatars";
 
 interface Env extends Cloudflare.Env {
   API_SECRET: string;
@@ -98,6 +98,7 @@ async function getPublicUser(env: Env, userId: string): Promise<Record<string, u
     const migratedKey = await migrateLegacyAvatar(env, userId, user.avatar_key);
     if (migratedKey) user.avatar_key = migratedKey;
   }
+  user.avatar_key = await publicAvatarKey(env, userId, user.avatar_key);
 
   const roles = await env.DB.prepare(`
     SELECT r.name
@@ -274,6 +275,19 @@ export default {
         if (typeof user?.avatar_key === "string" && user.avatar_key.startsWith("data:image/")) {
           const migratedKey = await migrateLegacyAvatar(env, userId, user.avatar_key);
           if (migratedKey) user.avatar_key = migratedKey;
+        }
+        // Ảnh lưu thẳng trong D1 (tài khoản chưa bật R2).
+        const inline = typeof user?.avatar_key === "string" && user.avatar_key.startsWith("data:image/")
+          ? parseAvatarDataUrl(user.avatar_key)
+          : null;
+        if (inline) {
+          return new Response(inline.bytes, {
+            headers: {
+              "Content-Type": inline.contentType,
+              "Cache-Control": "public, max-age=31536000, immutable",
+              "X-Content-Type-Options": "nosniff",
+            },
+          });
         }
         if (!user?.avatar_key?.startsWith(`avatars/${userId}/`)) {
           return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
@@ -503,6 +517,7 @@ export default {
           const migratedKey = await migrateLegacyAvatar(env, String(user.id), user.avatar_key);
           if (migratedKey) user.avatar_key = migratedKey;
         }
+        user.avatar_key = await publicAvatarKey(env, String(user.id), user.avatar_key);
 
         const userId = String(user.id);
         const roles = await env.DB.prepare(`

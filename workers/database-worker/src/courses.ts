@@ -1,7 +1,7 @@
 // Profile, credential, course and lesson routes used by the Spring Boot backend.
 // Called from index.ts after the shared-secret check, so every route here is trusted-backend only.
 
-import { migrateLegacyAvatar } from "./avatars";
+import { MAX_INLINE_AVATAR_LENGTH, publicAvatarKey, toAvatarDataUrl } from "./avatars";
 
 type Db = { DB: D1Database; AVATARS?: R2Bucket };
 type Row = Record<string, unknown>;
@@ -146,15 +146,27 @@ export async function handleProfileAndCourseRoutes(
           if (imageBytes.byteLength > 5 * 1024 * 1024) return json({ success: false, message: "Avatar is too large" }, 413);
         }
 
-        if (!env.AVATARS) {
-          return json({ success: false, message: "Avatar storage is not configured" }, 503);
-        }
-        const extension = contentType === "image/jpeg" ? "jpg" : contentType.slice(6);
-        const newKey = `avatars/${userId}/${crypto.randomUUID()}.${extension}`;
         const existing = await env.DB.prepare(`
           SELECT avatar_key FROM users WHERE id = ? AND deleted_at IS NULL LIMIT 1
         `).bind(userId).first<{ avatar_key: string | null }>();
         if (!existing) return json({ success: false, message: "User not found" }, 404);
+
+        // Tài khoản Cloudflare chưa bật R2: lưu ảnh (đã nhỏ) thẳng trong D1 dưới dạng data URL.
+        if (!env.AVATARS) {
+          const dataUrl = imageMatch ? avatarKey : toAvatarDataUrl(contentType, imageBytes);
+          if (dataUrl.length > MAX_INLINE_AVATAR_LENGTH) {
+            return json({ success: false, message: "Avatar is too large" }, 413);
+          }
+          const result = await env.DB.prepare(`
+            UPDATE users SET avatar_key = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ? AND deleted_at IS NULL
+          `).bind(dataUrl, userId).run();
+          if (!result.meta.changes) return json({ success: false, message: "User not found" }, 404);
+          return json({ success: true, avatarKey: await publicAvatarKey(env, userId, dataUrl) });
+        }
+
+        const extension = contentType === "image/jpeg" ? "jpg" : contentType.slice(6);
+        const newKey = `avatars/${userId}/${crypto.randomUUID()}.${extension}`;
 
         await env.AVATARS.put(newKey, imageBytes, {
           httpMetadata: { contentType, cacheControl: "public, max-age=31536000, immutable" },
@@ -186,7 +198,12 @@ export async function handleProfileAndCourseRoutes(
         `).bind(userId).all<{ name: string }>();
         return json({
           success: true,
-          profile: { ...user, fullName: user.full_name, roles: roles.results.map((r) => r.name) },
+          profile: {
+            ...user,
+            avatar_key: await publicAvatarKey(env, userId, user.avatar_key),
+            fullName: user.full_name,
+            roles: roles.results.map((r) => r.name),
+          },
         });
       }
 

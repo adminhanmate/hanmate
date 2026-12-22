@@ -98,6 +98,21 @@ mục *Build variables* của Cloudflare và deploy lại sau khi đổi:
 > `index.html` — login sẽ lỗi khó hiểu. Đây là lỗi cấu hình thường gặp nhất
 > ở bước này.
 
+### Cloudflare Pages: proxy `/api` cùng domain (bắt buộc cho iPhone)
+
+Khi build trên **Cloudflare Pages** (biến `CF_PAGES=1` do Pages tự đặt),
+`vite.config.js` cho bundle gọi `/api` cùng domain, còn
+[`frontend/functions/api/[[path]].js`](../frontend/functions/api/[[path]].js)
+(Pages Function) chuyển tiếp sang backend trong `VITE_API_BASE_URL`
+(hoặc `API_UPSTREAM_URL` nếu đặt). `VITE_API_BASE_URL` vẫn để
+`https://<service>.onrender.com/api` — giờ nó là **đích của proxy**.
+
+Lý do: refresh cookie của backend Render là cookie bên thứ ba với domain
+frontend; Safari/iOS (mọi trình duyệt trên iPhone) chặn nên **tải lại trang
+là bị đăng xuất**. Qua proxy, cookie thuộc chính domain frontend. Proxy cũng
+đặt `X-Real-IP` = IP thật của người dùng để rate limit và danh sách thiết bị
+đúng. Muốn gọi thẳng backend như cũ: đặt build variable `VITE_API_DIRECT=true`.
+
 ### Google OAuth
 
 Trong Google Cloud Console → Client của Web application, thêm
