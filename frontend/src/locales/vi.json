@@ -889,6 +889,7 @@
     "devicesTitle": "Quản lý thiết bị",
     "devicesDescription": "Xem các thiết bị đang đăng nhập vào tài khoản, đăng xuất từ xa thiết bị lạ hoặc không còn dùng.",
     "devicesShortcut": "Xem và đăng xuất các thiết bị đang đăng nhập",
+    "activityShortcut": "Lần đăng nhập gần nhất, lần hoạt động cuối và trạng thái online",
     "activeGroupTitle": "Đang đăng nhập",
     "historyGroupTitle": "Lịch sử gần đây",
     "revokeOthers": "Đăng xuất thiết bị khác",

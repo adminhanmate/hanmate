@@ -290,6 +290,16 @@ export default function SecurityPage() {
                   <span><strong>{t('security.passwordTitle')}</strong><small>{t('security.passwordDescription')}</small></span>
                   <b>›</b>
                 </button>
+                <button type="button" className="security-option" onClick={() => setActiveSection('devices')}>
+                  <span className="security-option-icon" aria-hidden="true"><NavIcon icon="devices" /></span>
+                  <span><strong>{t('security.devicesTitle')}</strong><small>{t('security.devicesShortcut')}</small></span>
+                  <b>›</b>
+                </button>
+                <button type="button" className="security-option" onClick={() => setActiveSection('activity')}>
+                  <span className="security-option-icon" aria-hidden="true"><NavIcon icon="clock" /></span>
+                  <span><strong>{t('security.activityTitle')}</strong><small>{t('security.activityShortcut')}</small></span>
+                  <b>›</b>
+                </button>
                 <button type="button" className="security-option security-option-danger" onClick={() => setActiveSection('delete')}>
                   <span className="security-option-icon" aria-hidden="true"><NavIcon icon="trash" /></span>
                   <span><strong>{t('security.deleteTitle')}</strong><small>{t('security.deleteDescription')}</small></span>
@@ -366,11 +376,13 @@ export default function SecurityPage() {
           </section>
         ) : activeSection === 'devices' ? (
           <section className="security-card security-activity-card security-devices-card">
+            <button type="button" className="security-section-back" onClick={() => setActiveSection('account')}>← {t('security.backToSettings')}</button>
             <div className="security-card-title"><span aria-hidden="true"><NavIcon icon="devices" /></span><div><h2>{t('security.devicesTitle')}</h2><p>{t('security.devicesDescription')}</p></div></div>
             <LoginActivity accessToken={accessToken} onCurrentSessionRevoked={handleLogout} />
           </section>
         ) : (
           <section className="security-card security-activity-card">
+            <button type="button" className="security-section-back" onClick={() => setActiveSection('account')}>← {t('security.backToSettings')}</button>
             <div className="security-card-title"><span aria-hidden="true"><NavIcon icon="clock" /></span><div><h2>{t('security.activityTitle')}</h2><p>{t('security.activityDescription')}</p></div></div>
             <div className="security-info-grid">
               <div><span>{t('security.lastLogin')}</span><strong>{formatDateTime(user.lastLoginAt, i18n.language)}</strong></div>

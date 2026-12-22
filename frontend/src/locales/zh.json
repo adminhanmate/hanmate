@@ -890,6 +890,7 @@
     "devicesTitle": "设备管理",
     "devicesDescription": "查看当前登录您账号的设备，并远程退出陌生或不再使用的设备。",
     "devicesShortcut": "查看并退出已登录的设备",
+    "activityShortcut": "最近登录、最后活动时间和在线状态",
     "activeGroupTitle": "当前登录",
     "historyGroupTitle": "最近记录",
     "revokeOthers": "退出其他设备",

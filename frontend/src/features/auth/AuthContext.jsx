@@ -9,6 +9,7 @@ import {
   refreshApi,
   heartbeatApi,
 } from './auth.api';
+import { resolveAvatarUrl } from './avatarUrl';
 import { setCurrentUserRole } from './currentRole';
 import { getRefreshDelayMs, getTokenExpiryMs } from './tokenExpiry';
 
@@ -27,7 +28,10 @@ const SERVER_UNREACHABLE_NOTICE =
 function readCachedUser() {
   try {
     const cached = sessionStorage.getItem(SESSION_USER_KEY);
-    return cached ? JSON.parse(cached) : null;
+    if (!cached) return null;
+    const user = JSON.parse(cached);
+    // Bản lưu từ phiên cũ có thể còn đường dẫn avatar tương đối.
+    return user ? { ...user, avatarUrl: resolveAvatarUrl(user.avatarUrl) } : null;
   } catch {
     return null;
   }
@@ -38,7 +42,7 @@ function toSessionUser(data) {
     id: data.id,
     fullName: data.fullName,
     email: data.email,
-    avatarUrl: data.avatarUrl,
+    avatarUrl: resolveAvatarUrl(data.avatarUrl),
     role: data.role,
     examLocked: data.examLocked,
     authProvider: data.authProvider,
@@ -267,7 +271,12 @@ export function AuthProvider({ children }) {
         clearLocalSession,
         sessionNotice,
         clearSessionNotice,
-        updateUser: (patch) => setUser((current) => current ? { ...current, ...patch } : current),
+        updateUser: (patch) => setUser((current) => {
+          if (!current) return current;
+          const next = { ...current, ...patch };
+          if ('avatarUrl' in patch) next.avatarUrl = resolveAvatarUrl(patch.avatarUrl);
+          return next;
+        }),
       }}
     >
       {children}

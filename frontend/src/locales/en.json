@@ -889,6 +889,7 @@
     "devicesTitle": "Device management",
     "devicesDescription": "See which devices are signed in to your account and remotely sign out devices you don't recognize or no longer use.",
     "devicesShortcut": "View and sign out signed-in devices",
+    "activityShortcut": "Last sign-in, last activity and online status",
     "activeGroupTitle": "Signed in",
     "historyGroupTitle": "Recent history",
     "revokeOthers": "Sign out other devices",
