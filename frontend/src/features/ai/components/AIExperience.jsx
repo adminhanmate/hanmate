@@ -35,6 +35,7 @@ import {
   warmupSpeechRecognition,
 } from '../services/ai.api';
 import TransferProgress from '../../../components/common/TransferProgress';
+import { dismissComposerKeyboard, useComposerKeyboardFix } from '../mobileKeyboard';
 import HanMateAvatar from './HanMateAvatar';
 import './AIExperience.css';
 
@@ -366,6 +367,7 @@ export default function AIExperience({
 }) {
   const navigateRoute = useRouterNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  useComposerKeyboardFix();
   const [restoreConversationId] = useState(
     () => searchParams.get(AI_CONVERSATION_PARAM) || '',
   );
@@ -1021,6 +1023,9 @@ export default function AIExperience({
     const content = draft.trim();
     if (!content || busy) return;
 
+    // Điện thoại: ô nhập sắp bị khoá trong lúc chờ AI → đóng bàn phím và cho giao diện
+    // lấp đầy lại màn hình (không để khoảng trống của bàn phím).
+    dismissComposerKeyboard();
     primeAudioPlayback();
 
     if (conversation) {

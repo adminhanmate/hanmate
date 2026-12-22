@@ -32,6 +32,16 @@
     -webkit-backdrop-filter: blur(16px) saturate(1.4);
     backdrop-filter: blur(16px) saturate(1.4);
     pointer-events: auto;
+    transition: opacity .28s ease, transform .28s ease, filter .28s ease;
+    will-change: opacity, transform;
+  }
+
+  /* Đang lướt xem nội dung: thanh tab mờ dần và trượt khuất xuống dưới (giống Facebook). */
+  .mobile-tabbar.is-hidden .mobile-tabbar-inner {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(calc(100% + 16px));
+    pointer-events: none;
   }
 
   .mobile-tabbar-item {
@@ -119,6 +129,7 @@
 }
 
 @media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .mobile-tabbar-inner,
   .mobile-tabbar-item,
   .mobile-tabbar-icon svg {
     transition: none;

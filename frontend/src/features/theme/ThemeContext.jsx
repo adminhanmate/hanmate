@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 const ThemeContext = createContext(null);
@@ -25,8 +25,65 @@ function prefersReducedMotion() {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 }
 
+// Trình duyệt cũ (chưa có View Transitions, vd. Safari iOS < 18): hiệu ứng đơn giản hơn -
+// một lớp phủ màu nền của theme mới lan ra hình tròn từ nút bấm, phủ kín thì đổi theme
+// bên dưới rồi lớp phủ mờ dần. Chỉ cần clip-path + CSS transition (có từ rất lâu).
+const FALLBACK_EXPAND_MS = 450;
+const FALLBACK_FADE_MS = 260;
+
+function supportsClipPathCircle() {
+  const css = window.CSS;
+  if (!css || typeof css.supports !== 'function') return false;
+  return css.supports('clip-path', 'circle(1px at 1px 1px)')
+    || css.supports('-webkit-clip-path', 'circle(1px at 1px 1px)');
+}
+
+function setClipPath(element, value) {
+  element.style.webkitClipPath = value;
+  element.style.clipPath = value;
+}
+
+function overlayReveal({ x, y, endRadius, nextTheme, applyTheme, onDone }) {
+  const root = document.documentElement;
+  const overlay = document.createElement('div');
+  overlay.className = 'theme-reveal-overlay';
+  // Mang data-theme của theme mới nên var(--background-color) là màu nền mới.
+  overlay.setAttribute('data-theme', nextTheme);
+  overlay.setAttribute('aria-hidden', 'true');
+  setClipPath(overlay, `circle(0px at ${x}px ${y}px)`);
+  document.body.appendChild(overlay);
+
+  // Ép trình duyệt vẽ trạng thái đầu rồi mới đặt trạng thái cuối để transition chạy.
+  overlay.getBoundingClientRect();
+  overlay.style.transition = `clip-path ${FALLBACK_EXPAND_MS}ms cubic-bezier(0.4, 0, 0.2, 1), -webkit-clip-path ${FALLBACK_EXPAND_MS}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+  setClipPath(overlay, `circle(${endRadius}px at ${x}px ${y}px)`);
+
+  let switched = false;
+  const switchTheme = () => {
+    if (switched) return;
+    switched = true;
+    root.classList.add('theme-switching');
+    applyTheme();
+    window.requestAnimationFrame(() => {
+      // Đặt inline: transition inline của clip-path ở trên sẽ đè transition của class.
+      overlay.style.transition = `opacity ${FALLBACK_FADE_MS}ms ease`;
+      overlay.style.opacity = '0';
+      window.setTimeout(() => {
+        overlay.remove();
+        root.classList.remove('theme-switching');
+        onDone();
+      }, FALLBACK_FADE_MS + 60);
+    });
+  };
+  overlay.addEventListener('transitionend', switchTheme, { once: true });
+  // Dự phòng nếu transitionend không bắn (tab bị ẩn, trình duyệt lạ...).
+  window.setTimeout(switchTheme, FALLBACK_EXPAND_MS + 120);
+}
+
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(getInitialTheme);
+  // Đang chạy hiệu ứng dự phòng thì bỏ qua lần bấm tiếp (tránh chồng lớp phủ).
+  const fallbackRunning = useRef(false);
 
   // Đồng bộ thuộc tính data-theme trên <html> mỗi khi theme đổi,
   // để toàn bộ CSS (base.css/main.css) tự động áp bảng màu tương ứng.
@@ -42,8 +99,8 @@ export function ThemeProvider({ children }) {
   /**
    * Đổi sáng/tối. Nếu truyền `origin` ({ x, y } theo toạ độ viewport, thường là tâm
    * nút bấm), giao diện mới sẽ lan ra theo hình tròn từ điểm đó tới hết màn hình.
-   * Trình duyệt không hỗ trợ View Transitions hoặc người dùng bật "giảm chuyển động"
-   * thì đổi ngay như cũ.
+   * Trình duyệt chưa có View Transitions dùng hiệu ứng lớp phủ đơn giản (overlayReveal);
+   * người dùng bật "giảm chuyển động" hoặc trình duyệt quá cũ thì đổi ngay.
    */
   function toggleTheme(origin) {
     const root = document.documentElement;
@@ -55,7 +112,8 @@ export function ThemeProvider({ children }) {
       root.setAttribute('data-theme', nextTheme);
     };
 
-    if (typeof document.startViewTransition !== 'function' || prefersReducedMotion()) {
+    if (fallbackRunning.current) return;
+    if (prefersReducedMotion()) {
       applyTheme();
       return;
     }
@@ -67,6 +125,19 @@ export function ThemeProvider({ children }) {
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y),
     );
+
+    if (typeof document.startViewTransition !== 'function') {
+      if (!supportsClipPathCircle()) {
+        applyTheme();
+        return;
+      }
+      fallbackRunning.current = true;
+      overlayReveal({
+        x, y, endRadius, nextTheme, applyTheme,
+        onDone: () => { fallbackRunning.current = false; },
+      });
+      return;
+    }
 
     // Tắt các transition màu nền/viền của từng phần tử trong lúc chuyển,
     // để vòng tròn lộ ra giao diện mới hoàn chỉnh thay vì đang mờ dần giữa chừng.

@@ -125,10 +125,24 @@
 
 /* Trong lúc chuyển theme, tắt transition màu của từng phần tử để giao diện mới
    hiện ra hoàn chỉnh bên trong vòng tròn. */
-html.theme-switching *,
+html.theme-switching *:not(.theme-reveal-overlay),
 html.theme-switching *::before,
 html.theme-switching *::after {
   transition: none !important;
+}
+
+/* Hiệu ứng đổi theme dự phòng cho trình duyệt chưa có View Transitions
+   (xem overlayReveal trong ThemeContext.jsx): lớp phủ màu nền theme mới. */
+.theme-reveal-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2147483647;
+  background: var(--background-color);
+  pointer-events: none;
+  will-change: clip-path, opacity;
 }
 
 html {
