@@ -192,6 +192,7 @@ export default function LoginActivity({
               {activeCount >= maxActiveSessions && ` ${t('security.deviceLimitReached')}`}
             </p>
           )}
+          {!activeOnly && <p className="login-activity-notice">{t('security.historyLimitNote')}</p>}
           <p className="login-activity-notice">{t('security.macAddressUnavailable')}</p>
         </div>
         {targetUser ? (

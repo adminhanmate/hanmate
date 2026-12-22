@@ -885,6 +885,7 @@
     "signOutCurrentDevice": "Đăng xuất thiết bị này",
     "deviceUsage": "Đang đăng nhập trên {{count}}/{{max}} thiết bị.",
     "deviceLimitReached": "Đã đạt giới hạn - hãy đăng xuất bớt thiết bị để đăng nhập ở nơi khác.",
+    "historyLimitNote": "Lịch sử chỉ hiển thị 5 phiên đã đăng xuất hoặc hết hạn gần nhất.",
     "revokeOthers": "Đăng xuất thiết bị khác",
     "revokeSessionConfirm": "Bạn chắc chắn muốn đăng xuất thiết bị này?",
     "revokeCurrentConfirm": "Đăng xuất thiết bị hiện tại và kết thúc phiên đăng nhập này?",

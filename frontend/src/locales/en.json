@@ -885,6 +885,7 @@
     "signOutCurrentDevice": "Sign out this device",
     "deviceUsage": "Signed in on {{count}}/{{max}} devices.",
     "deviceLimitReached": "Limit reached - sign out a device to sign in somewhere else.",
+    "historyLimitNote": "History shows only the 5 most recent signed-out or expired sessions.",
     "revokeOthers": "Sign out other devices",
     "revokeSessionConfirm": "Are you sure you want to sign out this device?",
     "revokeCurrentConfirm": "Sign out the current device and end this login session?",

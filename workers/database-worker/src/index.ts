@@ -161,6 +161,9 @@ async function revokeSession(env: Env, sessionId: string, reason: string): Promi
  */
 const REFRESH_REUSE_GRACE_SECONDS = 60;
 
+/** Số phiên đã kết thúc (đăng xuất/hết hạn) gần nhất hiển thị trong lịch sử thiết bị. */
+const SESSION_HISTORY_LIMIT = 5;
+
 async function issueGraceRefreshToken(
   env: Env,
   sessionId: string,
@@ -1484,19 +1487,34 @@ export default {
             return json({ success: false, message: "Student account was not found" }, 404);
           }
         }
+        // Trả về MỌI thiết bị đang đăng nhập (tối đa 5, để còn quản lý được) cộng với
+        // SESSION_HISTORY_LIMIT phiên đã kết thúc (đăng xuất/hết hạn) gần nhất.
+        // Chỉ giới hạn khi đọc, không xóa: exam_attempts tham chiếu user_sessions với
+        // ON DELETE CASCADE, xóa phiên cũ sẽ xóa luôn lượt thi và điểm của học viên.
         const result = await env.DB.prepare(`
-          SELECT s.id, s.device_info, s.ip_address, s.login_provider,
-            s.created_at, s.last_used_at, s.expires_at, s.revoked_at, s.revoke_reason,
-            CASE WHEN s.revoked_at IS NULL
-              AND julianday(s.expires_at) > julianday('now') THEN 1 ELSE 0 END AS active,
-            CASE WHEN ea.id IS NULL THEN 0 ELSE 1 END AS exam_in_progress
-          FROM user_sessions s
-          LEFT JOIN exam_attempts ea
-            ON ea.user_id = s.user_id AND ea.session_id = s.id AND ea.ended_at IS NULL
-          WHERE s.user_id = ?
-          ORDER BY s.created_at DESC
-          LIMIT 50
-        `).bind(userId).all<Record<string, unknown>>();
+          WITH ranked AS (
+            SELECT s.id, s.device_info, s.ip_address, s.login_provider,
+              s.created_at, s.last_used_at, s.expires_at, s.revoked_at, s.revoke_reason,
+              CASE WHEN s.revoked_at IS NULL
+                AND julianday(s.expires_at) > julianday('now') THEN 1 ELSE 0 END AS active,
+              CASE WHEN EXISTS (
+                SELECT 1 FROM exam_attempts ea
+                WHERE ea.user_id = s.user_id AND ea.session_id = s.id AND ea.ended_at IS NULL
+              ) THEN 1 ELSE 0 END AS exam_in_progress
+            FROM user_sessions s
+            WHERE s.user_id = ?
+          ),
+          numbered AS (
+            SELECT ranked.*,
+              ROW_NUMBER() OVER (PARTITION BY active ORDER BY created_at DESC) AS position
+            FROM ranked
+          )
+          SELECT id, device_info, ip_address, login_provider, created_at, last_used_at,
+            expires_at, revoked_at, revoke_reason, active, exam_in_progress
+          FROM numbered
+          WHERE active = 1 OR position <= ?
+          ORDER BY active DESC, created_at DESC
+        `).bind(userId, SESSION_HISTORY_LIMIT).all<Record<string, unknown>>();
         return json({ success: true, sessions: result.results });
       } catch {
         return json({ success: false, message: "Unable to list sessions" }, 500);
