@@ -8,6 +8,7 @@ import {
   refreshApi,
   heartbeatApi,
 } from './auth.api';
+import { setCurrentUserRole } from './currentRole';
 
 const AuthContext = createContext(null);
 const SESSION_USER_KEY = 'hanmate-session-user';
@@ -32,6 +33,7 @@ export function AuthProvider({ children }) {
   const [sessionNotice, setSessionNotice] = useState('');
 
   useEffect(() => {
+    setCurrentUserRole(user?.role);
     try {
       if (user) sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(user));
       else sessionStorage.removeItem(SESSION_USER_KEY);

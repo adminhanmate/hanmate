@@ -3,6 +3,7 @@ import {
   refreshApi,
 } from '../auth/auth.api';
 import { xhrRequestWithProgress } from '../../services/api/xhrRequest';
+import { createAIUnreachableError } from '../ai/services/aiUnavailable';
 
 const API_BASE = (
   import.meta.env.VITE_AI_API_BASE_URL || 'http://127.0.0.1:8000'
@@ -65,9 +66,7 @@ async function request(path, accessToken, options = {}) {
     });
   } catch (error) {
     if (error instanceof TypeError) {
-      throw new Error(
-        'Không kết nối được AI local. Hãy khởi động FastAPI tại 127.0.0.1:8000.',
-      );
+      throw createAIUnreachableError(error);
     }
     throw error;
   }
@@ -113,9 +112,7 @@ async function requestAudio(path, accessToken, body, signal) {
     );
   } catch (error) {
     if (error instanceof TypeError) {
-      throw new Error(
-        'Không kết nối được AI local. Hãy khởi động FastAPI tại 127.0.0.1:8000.',
-      );
+      throw createAIUnreachableError(error);
     }
     throw error;
   }

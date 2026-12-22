@@ -1,4 +1,5 @@
 import { xhrRequestWithProgress } from '../../../services/api/xhrRequest';
+import { createAIUnreachableError } from './aiUnavailable';
 
 const API_BASE = (
   import.meta.env.VITE_AI_API_BASE_URL || 'http://127.0.0.1:8000'
@@ -23,9 +24,7 @@ async function request(path, options = {}, accessToken) {
       : await fetch(`${API_BASE}${path}`, requestOptions);
   } catch (error) {
     if (error instanceof TypeError) {
-      throw new Error(
-        'Không kết nối được AI local. Hãy khởi động FastAPI tại 127.0.0.1:8000.',
-      );
+      throw createAIUnreachableError(error);
     }
     throw error;
   }
@@ -129,9 +128,7 @@ export async function synthesizeSpeech(text, voiceId, signal) {
     });
   } catch (error) {
     if (error instanceof TypeError) {
-      throw new Error(
-        'Không kết nối được AI local. Hãy khởi động FastAPI tại 127.0.0.1:8000.',
-      );
+      throw createAIUnreachableError(error);
     }
     throw error;
   }
@@ -193,9 +190,7 @@ async function streamTurnRequest(path, options, accessToken, handlers = {}) {
     });
   } catch (error) {
     if (error instanceof TypeError) {
-      throw new Error(
-        'Không kết nối được AI local. Hãy khởi động FastAPI tại 127.0.0.1:8000.',
-      );
+      throw createAIUnreachableError(error);
     }
     throw error;
   }
