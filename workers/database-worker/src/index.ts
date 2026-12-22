@@ -5,7 +5,7 @@ import { migrateLegacyAvatar } from "./avatars";
 
 interface Env extends Cloudflare.Env {
   API_SECRET: string;
-  AVATARS: R2Bucket;
+  AVATARS?: R2Bucket;
 }
 
 function json(data: unknown, status = 200): Response {
@@ -206,6 +206,9 @@ export default {
           if (migratedKey) user.avatar_key = migratedKey;
         }
         if (!user?.avatar_key?.startsWith(`avatars/${userId}/`)) {
+          return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+        }
+        if (!env.AVATARS) {
           return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
         }
         const object = await env.AVATARS.get(user.avatar_key);

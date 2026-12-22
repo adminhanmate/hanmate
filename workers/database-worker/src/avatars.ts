@@ -1,10 +1,11 @@
-type AvatarEnv = { DB: D1Database; AVATARS: R2Bucket };
+type AvatarEnv = { DB: D1Database; AVATARS?: R2Bucket };
 
 export async function migrateLegacyAvatar(
   env: AvatarEnv,
   userId: string,
   avatarData: string,
 ): Promise<string | null> {
+  if (!env.AVATARS) return null;
   const match = avatarData.match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
   if (!match || avatarData.length > 350_000) return null;
   const key = `avatars/${userId}/legacy-${crypto.randomUUID()}.${match[1]}`;

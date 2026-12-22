@@ -10,12 +10,5 @@
             "migrations_dir": "migrations",
             "remote": true
         }
-    ],
-    "r2_buckets": [
-        {
-            "binding": "AVATARS",
-            "bucket_name": "hanmate-user-avatars",
-            "preview_bucket_name": "hanmate-user-avatars"
-        }
     ]
 }

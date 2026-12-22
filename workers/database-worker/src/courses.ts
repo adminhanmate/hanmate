@@ -3,7 +3,7 @@
 
 import { migrateLegacyAvatar } from "./avatars";
 
-type Db = { DB: D1Database; AVATARS: R2Bucket };
+type Db = { DB: D1Database; AVATARS?: R2Bucket };
 type Row = Record<string, unknown>;
 
 const SMALL_BODY_LIMIT = 16_384;
@@ -146,6 +146,9 @@ export async function handleProfileAndCourseRoutes(
           if (imageBytes.byteLength > 5 * 1024 * 1024) return json({ success: false, message: "Avatar is too large" }, 413);
         }
 
+        if (!env.AVATARS) {
+          return json({ success: false, message: "Avatar storage is not configured" }, 503);
+        }
         const extension = contentType === "image/jpeg" ? "jpg" : contentType.slice(6);
         const newKey = `avatars/${userId}/${crypto.randomUUID()}.${extension}`;
         const existing = await env.DB.prepare(`
