@@ -8,6 +8,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 
@@ -41,5 +43,18 @@ class SecurityConfigCorsTest {
         CorsConfiguration cors = source.getCorsConfiguration(request);
         // checkOrigin returns null for unlisted origins.
         assertTrue(cors.checkOrigin("https://evil.example") == null);
+    }
+
+    @Test
+    void unauthenticatedRequestsGet401JsonSoTheFrontendRefreshesTheToken() throws Exception {
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        SecurityConfig.unauthenticatedEntryPoint().commence(
+                new MockHttpServletRequest("GET", "/api/user/courses"),
+                response,
+                new InsufficientAuthenticationException("expired"));
+
+        assertEquals(401, response.getStatus());
+        assertTrue(response.getContentType().startsWith("application/json"));
+        assertTrue(response.getContentAsString().contains("\"code\":\"UNAUTHENTICATED\""));
     }
 }

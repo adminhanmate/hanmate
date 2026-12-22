@@ -2,9 +2,8 @@ import { lazy, Suspense } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../features/auth/AuthContext';
-import AdminHeader from '../../features/admin/components/AdminHeader';
-import AdminLayout from '../../features/admin/components/AdminLayout';
-import { buildAdminMobileTabs } from '../../features/admin/config/adminNavigation';
+import DashboardShell from '../../layouts/DashboardShell';
+import { buildAdminMobileTabs, buildAdminNavItems } from '../../features/admin/config/adminNavigation';
 import useAdminUsers from '../../features/admin/hooks/useAdminUsers';
 import DataLoader from '../../components/common/DataLoader';
 import '../../features/admin/styles/AdminPage.css';
@@ -89,14 +88,21 @@ export default function AdminPage() {
   }[activeSection] || null;
 
   return (
-    <AdminLayout
-      header={<AdminHeader activeSection={activeSection} onSelectSection={selectSection} />}
+    // Cùng khung với trang học viên/giáo viên: header + menu trên máy tính, thanh tab đáy trên điện thoại.
+    <DashboardShell
+      className="admin-shell"
+      brandSubtitle={t('dashboard.admin.brandSubtitle')}
+      navItems={buildAdminNavItems({ t, activeKey: activeSection, onSelect: selectSection })}
       mobileTabs={buildAdminMobileTabs({ t, activeKey: activeSection, onSelect: selectSection })}
       mobileTabsLabel={t('header.menu')}
     >
-      <Suspense fallback={<DataLoader label={t('dashboard.admin.loadingData')} />}>
-        {content}
-      </Suspense>
-    </AdminLayout>
+      <div className="admin-page">
+        <main className="admin-content">
+          <Suspense fallback={<DataLoader label={t('dashboard.admin.loadingData')} />}>
+            {content}
+          </Suspense>
+        </main>
+      </div>
+    </DashboardShell>
   );
 }

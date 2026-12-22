@@ -9,12 +9,17 @@ import {
   Clock3,
   Eye,
   EyeOff,
+  BookCheck,
+  Gauge,
+  ListTree,
   MessageCircle,
   Mic,
   MicOff,
   Plus,
   Volume2,
 } from 'lucide-react';
+import { getReplyBadge } from '../replyConfidence';
+import SentenceStructure from './SentenceStructure';
 import {
   AI_EXAMPLES,
   AI_SCENARIOS,
@@ -201,6 +206,11 @@ function loadVietnameseVisibility() {
 
 function loadPinyinVisibility() {
   return window.localStorage.getItem('aiShowPinyin') !== 'false';
+}
+
+// Phần tách câu theo cấu trúc câu: tắt mặc định, người học bật khi cần.
+function loadStructureVisibility() {
+  return window.localStorage.getItem('aiShowStructure') === 'true';
 }
 
 function loadReadingSpeed() {
@@ -398,6 +408,7 @@ export default function AIExperience({
   const [voiceSettings, setVoiceSettings] = useState(loadVoiceSettings);
   const [showVietnamese, setShowVietnamese] = useState(loadVietnameseVisibility);
   const [showPinyin, setShowPinyin] = useState(loadPinyinVisibility);
+  const [showStructure, setShowStructure] = useState(loadStructureVisibility);
   const [readingSpeed, setReadingSpeed] = useState(loadReadingSpeed);
   const [ttsVoices, setTTSVoices] = useState([]);
   const [browserVoices, setBrowserVoices] = useState([]);
@@ -829,6 +840,16 @@ export default function AIExperience({
       setShowPinyin(nextVisibility);
     } catch {
       setError('Không thể lưu lựa chọn hiển thị pinyin trong trình duyệt này.');
+    }
+  }
+
+  function toggleStructureVisibility() {
+    const nextVisibility = !showStructure;
+    try {
+      window.localStorage.setItem('aiShowStructure', String(nextVisibility));
+      setShowStructure(nextVisibility);
+    } catch {
+      setError('Không thể lưu lựa chọn hiển thị cấu trúc câu trong trình duyệt này.');
     }
   }
 
@@ -1562,6 +1583,8 @@ export default function AIExperience({
           );
           const isLatestAssistantMessage = isAssistant
             && message.id === [...messages].reverse().find((item) => item.role === 'assistant')?.id;
+          const replyBadge = isAssistant ? getReplyBadge(message) : null;
+          const structure = showStructure ? message.metadata?.structure : null;
 
           return (
             <div
@@ -1635,6 +1658,21 @@ export default function AIExperience({
                   </p>
                 ) : (
                   <p>{message.content}</p>
+                )}
+                {structure && (
+                  <SentenceStructure structure={structure} showPinyin={showPinyin} />
+                )}
+                {replyBadge && (
+                  <span
+                    className={`ai-confidence ai-confidence-${replyBadge.kind}`}
+                    title={replyBadge.help}
+                    aria-label={`${replyBadge.label}. ${replyBadge.help}`}
+                  >
+                    {replyBadge.kind === 'template' || replyBadge.kind === 'moderation'
+                      ? <BookCheck aria-hidden="true" />
+                      : <Gauge aria-hidden="true" />}
+                    <span>{replyBadge.label}</span>
+                  </span>
                 )}
                 {isAssistant
                   && Array.isArray(message.citations)
@@ -1831,6 +1869,17 @@ export default function AIExperience({
                 : <Eye aria-hidden="true" size={16} strokeWidth={1.5} />}
               <span>Tiếng Việt</span>
             </button>
+            <button
+              type="button"
+              className="ai-topbar-link ai-translation-toggle"
+              onClick={toggleStructureVisibility}
+              aria-label={showStructure ? 'Ẩn cấu trúc câu' : 'Hiện cấu trúc câu'}
+              aria-pressed={showStructure}
+              title={showStructure ? 'Ẩn cấu trúc câu' : 'Hiện cấu trúc câu'}
+            >
+              <ListTree aria-hidden="true" size={16} strokeWidth={1.5} />
+              <span>Cấu trúc</span>
+            </button>
             {showConversationAction && screen !== screens.history && (
               <button
                 type="button"
@@ -1853,7 +1902,15 @@ export default function AIExperience({
                 }}
               >
                 <MessageCircle aria-hidden="true" size={16} strokeWidth={1.5} />
-                <span>{isConversation ? 'Hội thoại mới' : 'Luyện nói'}</span>
+                {isConversation ? (
+                  <>
+                    {/* Điện thoại hẹp chỉ đủ chỗ cho nhãn ngắn khi có 5 nút. */}
+                    <span className="ai-topbar-label-long">Hội thoại mới</span>
+                    <span className="ai-topbar-label-short" aria-hidden="true">Mới</span>
+                  </>
+                ) : (
+                  <span>Luyện nói</span>
+                )}
               </button>
             )}
           </div>

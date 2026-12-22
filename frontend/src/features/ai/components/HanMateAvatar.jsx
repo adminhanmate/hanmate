@@ -6,13 +6,11 @@ import wangMap from '../characters3d/assets/wang-lin-map.png';
 import wangBg from '../characters3d/assets/wang-lin-bg.jpg';
 import wangLid from '../characters3d/assets/wang-lin-lid.jpg';
 import wangLash from '../characters3d/assets/wang-lin-lash.png';
-import wangMatte from '../characters3d/assets/wang-lin-matte.png';
 import liImage from '../characters3d/assets/li-muwan-idle.jpg';
 import liMap from '../characters3d/assets/li-muwan-map.png';
 import liBg from '../characters3d/assets/li-muwan-bg.jpg';
 import liLid from '../characters3d/assets/li-muwan-lid.jpg';
 import liLash from '../characters3d/assets/li-muwan-lash.png';
-import liMatte from '../characters3d/assets/li-muwan-matte.png';
 
 const CHARACTER_ASSETS = {
   'wang-lin': {
@@ -21,7 +19,6 @@ const CHARACTER_ASSETS = {
     bg: wangBg,
     lid: wangLid,
     lash: wangLash,
-    matte: wangMatte,
   },
   'li-muwan': {
     image: liImage,
@@ -29,7 +26,6 @@ const CHARACTER_ASSETS = {
     bg: liBg,
     lid: liLid,
     lash: liLash,
-    matte: liMatte,
   },
 };
 
@@ -44,9 +40,9 @@ function isWebGLSupported() {
 }
 
 /**
- * Nhân vật AI 3D hiển thị bằng Three.js (WebGL):
- * không gian phối cảnh 3D, ánh sáng 3 điểm, tượng bán thân nổi khối với rig mặt động
- * (chớp mắt, cử động môi khi nói), chuyển mượt giữa 9 biểu cảm 3D và xoay góc nhìn bằng chuột.
+ * Nhân vật AI 3D hiển thị bằng Three.js (WebGL): chân dung đúng thiết kế trên bề mặt cong nhẹ,
+ * rig mặt động (chớp mắt, cử động môi khi nói), chuyển mượt giữa 9 biểu cảm
+ * và xoay nhẹ góc nhìn bằng chuột.
  */
 export default function HanMateAvatar({ character = 'wang-lin', emotion = 'idle', talking = false }) {
   const stageRef = useRef(null);

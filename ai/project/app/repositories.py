@@ -199,10 +199,7 @@ def get_conversation(
             )
             messages = cursor.fetchall()
             for message in messages:
-                for field in ("citations", "metadata"):
-                    value = message[field]
-                    if isinstance(value, str):
-                        message[field] = json.loads(value)
+                _decode_json_fields(message)
             conversation["messages"] = messages
             return conversation
         finally:
@@ -256,6 +253,17 @@ def set_random_conversation_scenario(
         connection.close()
 
 
+def _decode_json_fields(message: dict[str, Any]) -> dict[str, Any]:
+    """Cột JSON của MySQL trả về dạng chuỗi: giải mã citations/metadata thành object."""
+    for field in ("citations", "metadata"):
+        value = message.get(field)
+        if isinstance(value, (bytes, bytearray)):
+            value = value.decode("utf-8")
+        if isinstance(value, str):
+            message[field] = json.loads(value)
+    return message
+
+
 def add_user_message(
     conversation_id: str,
     data: UserMessageCreate,
@@ -295,6 +303,28 @@ def add_assistant_message(
     return messages[0] if messages else None
 
 
+def assistant_metadata(
+    model_name: str,
+    confidence: float | None = None,
+    structure: dict[str, Any] | None = None,
+    source: str | None = None,
+) -> dict[str, Any]:
+    """Metadata của tin nhắn AI.
+
+    confidence (0–1) chỉ có khi câu do mô hình sinh; structure là phần tách câu theo
+    cấu trúc câu khớp (nếu có); source cho biết câu do mô hình sinh ("model"), soạn sẵn
+    ("template") hay là thông báo kiểm duyệt ("moderation") để giao diện ghi nhãn đúng.
+    """
+    metadata: dict[str, Any] = {"model": model_name}
+    if source:
+        metadata["source"] = source
+    if confidence is not None:
+        metadata["confidence"] = round(confidence, 4)
+    if structure:
+        metadata["structure"] = structure
+    return metadata
+
+
 def add_conversation_turn(
     conversation_id: str,
     user_content: str,
@@ -303,6 +333,10 @@ def add_conversation_turn(
     model_name: str,
     citations: list[dict[str, Any]] | None = None,
     assistant_task_type: str | None = None,
+    assistant_confidence: float | None = None,
+    user_structure: dict[str, Any] | None = None,
+    assistant_structure: dict[str, Any] | None = None,
+    assistant_source: str | None = None,
 ) -> list[dict[str, Any]] | None:
     return append_messages(
         conversation_id,
@@ -311,12 +345,16 @@ def add_conversation_turn(
                 "role": "user",
                 "task_type": task_type,
                 "content": user_content,
+                "metadata": {"structure": user_structure} if user_structure else None,
             },
             {
                 "role": "assistant",
                 "task_type": assistant_task_type or task_type,
                 "content": assistant_content,
-                "metadata": {"model": model_name},
+                "metadata": assistant_metadata(
+                    model_name, assistant_confidence, assistant_structure,
+                    assistant_source,
+                ),
                 "citations": citations,
             },
         ],
@@ -409,7 +447,9 @@ def append_messages(
                 message = cursor.fetchone()
                 if message is None:
                     raise RuntimeError("Inserted message could not be loaded")
-                inserted_messages.append(message)
+                # Tin vừa lưu cũng phải trả citations/metadata dạng object như khi đọc lại,
+                # nếu không giao diện không thấy độ tin cậy/nguồn ngay sau khi AI trả lời.
+                inserted_messages.append(_decode_json_fields(message))
 
             connection.commit()
             committed = True

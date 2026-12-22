@@ -109,3 +109,20 @@ def require_user(
             detail="User role is required",
         )
     return claims
+
+
+def require_teacher_or_admin(
+    claims: dict[str, Any] = Depends(_decode_access_token),
+) -> dict[str, Any]:
+    """Giáo viên hoặc admin (quản lý cấu trúc câu theo khóa học/bài học)."""
+    roles = claims["roles"]
+    if (
+        not any(role in roles for role in ("TEACHER", "ADMIN"))
+        or not isinstance(claims.get("sub"), str)
+        or not claims["sub"]
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Teacher or admin role is required",
+        )
+    return claims

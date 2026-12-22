@@ -3,8 +3,9 @@ import DashboardSidebar from '../components/dashboard/DashboardSidebar';
 import MobileTabBar from '../components/dashboard/MobileTabBar';
 
 // mobileTabs: các tab hiện ở thanh đáy màn hình trên điện thoại (thay cho menu ở header).
-export default function DashboardShell({ brandSubtitle, navItems = [], children, securityMode = false, onBack, mobileTabs = [], mobileTabsLabel }) {
-  const tabbarClass = mobileTabs.length > 0 ? ' has-mobile-tabbar' : '';
+// className: class thêm cho khung ngoài (vd. 'admin-shell') để từng trang tinh chỉnh riêng.
+export default function DashboardShell({ brandSubtitle, navItems = [], children, securityMode = false, onBack, mobileTabs = [], mobileTabsLabel, className = '' }) {
+  const tabbarClass = `${mobileTabs.length > 0 ? ' has-mobile-tabbar' : ''}${className ? ` ${className}` : ''}`;
 
   if (securityMode) {
     return (

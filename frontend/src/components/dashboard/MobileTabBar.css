@@ -44,9 +44,11 @@
     pointer-events: none;
   }
 
+  /* flex-basis auto: chia chỗ theo độ dài nhãn (phần dư vẫn chia đều) để nhãn dài như
+     "Người dùng" in đậm không bị cắt khi có 5 tab. */
   .mobile-tabbar-item {
     display: flex;
-    flex: 1 1 0;
+    flex: 1 1 auto;
     min-width: 0;
     min-height: 58px;
     flex-direction: column;
@@ -152,9 +154,7 @@
     padding: 4px;
   }
 
-  /* Chia chỗ theo độ dài nhãn thay vì chia đều, để nhãn dài (vd. "Người dùng" in đậm) vẫn đủ chỗ. */
   .mobile-tabbar-item {
-    flex: 1 1 auto;
     padding-right: 1px;
     padding-left: 1px;
   }

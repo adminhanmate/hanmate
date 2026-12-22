@@ -1,10 +1,11 @@
 import logging
+import math
 import os
 import re
 import threading
 import unicodedata
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 logger = logging.getLogger(__name__)
 
@@ -47,6 +48,65 @@ _model = None
 _tokenizer = None
 _device = None
 _served_model_b_adapter: str | None = None
+
+
+class ModelReply(str):
+    """Câu trả lời do mô hình sinh ra, kèm độ tin cậy của mô hình (0–1).
+
+    Là str nên mọi chỗ đang dùng câu trả lời như chuỗi vẫn chạy bình thường.
+    Câu soạn sẵn/fallback/thông báo kiểm duyệt là str thường → không có độ tin cậy.
+    Lưu ý: độ tin cậy là xác suất mô hình tự gán cho các token nó sinh ra,
+    KHÔNG phải độ chính xác đã được kiểm chứng bằng benchmark.
+    """
+
+    confidence: float | None
+
+    def __new__(cls, text: str, confidence: float | None = None):
+        reply = super().__new__(cls, text)
+        reply.confidence = confidence
+        return reply
+
+
+def reply_source(reply: Any) -> str:
+    """Nguồn câu trả lời: "model" (mô hình sinh) hoặc "template" (câu soạn sẵn/fallback)."""
+    return "model" if isinstance(reply, ModelReply) else "template"
+
+
+def reply_confidence(reply: Any) -> float | None:
+    """Độ tin cậy (0–1) nếu câu trả lời do mô hình sinh, ngược lại None."""
+    confidence = getattr(reply, "confidence", None)
+    if confidence is None or not math.isfinite(confidence):
+        return None
+    return min(max(float(confidence), 0.0), 1.0)
+
+
+def mean_token_confidence(token_logprobs: Sequence[float]) -> float | None:
+    """Trung bình nhân xác suất các token = exp(trung bình log-xác suất).
+
+    Dùng trung bình nhân (thay vì trung bình cộng) để một token mô hình rất
+    không chắc chắn kéo điểm xuống rõ rệt, đúng với cảm nhận "câu này có chỗ đoán".
+    """
+    if not token_logprobs:
+        return None
+    return math.exp(sum(token_logprobs) / len(token_logprobs))
+
+
+def _generated_token_logprobs(step_logits, token_ids, skip_token_ids) -> list[float]:
+    """Log-xác suất của từng token đã sinh, tính trên logits gốc của mô hình.
+
+    Logits gốc (output_logits) là trước temperature/top-p/repetition penalty,
+    nên phản ánh phân phối thật của mô hình chứ không phải phân phối đã nắn
+    để lấy mẫu. Bỏ qua token đặc biệt (EOS/PAD) vì không thuộc nội dung trả lời.
+    """
+    import torch
+
+    values: list[float] = []
+    for logits, token_id in zip(step_logits, token_ids.tolist()):
+        if token_id in skip_token_ids:
+            continue
+        logprobs = torch.log_softmax(logits[0].float(), dim=-1)
+        values.append(float(logprobs[token_id]))
+    return values
 
 
 class AIModelError(RuntimeError):
@@ -402,7 +462,7 @@ def _generate_text(
     messages: list[dict[str, str]],
     max_new_tokens: int,
     on_delta=None,
-) -> str:
+) -> ModelReply:
     prompt = tokenizer.apply_chat_template(
         messages,
         tokenize=False,
@@ -438,7 +498,7 @@ def _generate_text(
         streamer = _DeltaStreamer(tokenizer, skip_prompt=True)
 
     with torch.inference_mode():
-        output_ids = model.generate(
+        output = model.generate(
             input_ids=input_ids,
             max_new_tokens=max_new_tokens,
             do_sample=True,
@@ -447,11 +507,32 @@ def _generate_text(
             repetition_penalty=1.08,
             pad_token_id=tokenizer.eos_token_id,
             streamer=streamer,
+            return_dict_in_generate=True,
+            output_logits=True,
         )
-    return tokenizer.decode(
-        output_ids[0, input_ids.shape[-1]:],
+        # Một số wrapper mô hình bỏ qua return_dict_in_generate và trả thẳng tensor:
+        # khi đó vẫn lấy được câu trả lời, chỉ không có độ tin cậy.
+        sequences = getattr(output, "sequences", output)
+        step_logits = getattr(output, "logits", None)
+        generated_ids = sequences[0, input_ids.shape[-1]:]
+        confidence = None
+        try:
+            if step_logits:
+                special_ids = set(
+                    getattr(tokenizer, "all_special_ids", None)
+                    or [tokenizer.eos_token_id]
+                )
+                confidence = mean_token_confidence(
+                    _generated_token_logprobs(step_logits, generated_ids, special_ids)
+                )
+        except (RuntimeError, ValueError, TypeError):
+            # Không tính được độ tin cậy thì vẫn trả câu trả lời, chỉ ẩn phần trăm.
+            logger.warning("Could not compute reply confidence", exc_info=True)
+    text = tokenizer.decode(
+        generated_ids,
         skip_special_tokens=True,
     ).strip()
+    return ModelReply(text, confidence)
 
 
 def _load_model():

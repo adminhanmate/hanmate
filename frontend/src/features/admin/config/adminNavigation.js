@@ -32,6 +32,17 @@ const ADMIN_MOBILE_LABELS = {
   preview: 'dashboard.teacher.tabPreview',
 };
 
+/** Menu ở header (máy tính) cho admin — dùng chung header với trang học viên/giáo viên. */
+export function buildAdminNavItems({ t, activeKey, onSelect }) {
+  return ADMIN_MAIN_NAV.map((item) => ({
+    key: item.key,
+    label: t(item.labelKey),
+    icon: item.icon,
+    active: activeKey === item.key,
+    onClick: () => onSelect(item.key),
+  }));
+}
+
 /** Tab của thanh đáy màn hình (điện thoại) cho admin — cùng kiểu với trang học viên/giáo viên. */
 export function buildAdminMobileTabs({ t, activeKey, onSelect }) {
   return ADMIN_MAIN_NAV.map((item) => ({

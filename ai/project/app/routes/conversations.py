@@ -20,6 +20,7 @@ from ..repositories import (
     add_assistant_message,
     add_conversation_turn,
     add_user_message,
+    assistant_metadata,
     create_conversation,
     get_conversation,
     get_ai_user_preferences,
@@ -28,6 +29,12 @@ from ..repositories import (
     update_ai_user_preferences,
 )
 from ..scenarios import SCENARIOS
+from ..sentence_pattern_repositories import get_enabled_sentence_patterns
+from ..services.sentence_patterns import (
+    analyze_sentence,
+    chinese_line,
+    prompt_guidance,
+)
 from ..services.moderation import contains_prohibited_term
 from ..services.conversation_model import (
     AIInputTooLongError,
@@ -40,6 +47,8 @@ from ..services.conversation_model import (
     has_cited_learning_history,
     is_explicit_chinese_translation_request,
     is_fallback_reply,
+    reply_confidence,
+    reply_source,
     resolve_random_setup_turn,
 )
 from ..services.knowledge_base import retrieve_relevant_knowledge
@@ -268,6 +277,34 @@ def _raise_generation_input_error(exc: AIInputTooLongError) -> NoReturn:
     ) from exc
 
 
+def _load_sentence_patterns() -> list[dict]:
+    """Cấu trúc câu đang bật; lỗi đọc DB thì bỏ qua (tách câu chỉ là phần phụ)."""
+    try:
+        return get_enabled_sentence_patterns()
+    except (DatabaseConfigurationError, mysql.connector.Error):
+        logger.warning("Could not load sentence patterns", exc_info=True)
+        return []
+
+
+def _with_pattern_guidance(admin_instructions: str, user_text: str | None, patterns: list[dict]) -> str:
+    guidance = prompt_guidance(user_text, patterns)
+    return "\n\n".join(part for part in (admin_instructions, guidance) if part)
+
+
+def _message_structures(
+    user_text: str | None,
+    answer: str,
+    patterns: list[dict],
+    moderated: bool,
+) -> tuple[dict | None, dict | None]:
+    """Tách câu người dùng và dòng chữ Hán của câu AI theo cấu trúc câu khớp nhất."""
+    if not patterns:
+        return None, None
+    user_structure = analyze_sentence(user_text or "", patterns)
+    assistant_structure = None if moderated else analyze_sentence(chinese_line(answer), patterns)
+    return user_structure, assistant_structure
+
+
 def _training_example_reply(content: str) -> str | None:
     """Tra cứu câu trả lời huấn luyện; lỗi DB không được chặn hội thoại thường."""
     try:
@@ -306,6 +343,7 @@ def _generate_and_save_turn(
     except (DatabaseConfigurationError, mysql.connector.Error) as exc:
         _raise_database_error(exc)
     conversation["user_preferences"] = preferences
+    sentence_patterns = _load_sentence_patterns()
 
     if is_address_preference_request(request.content):
         requested_preferences = extract_address_preferences(request.content)
@@ -344,6 +382,7 @@ def _generate_and_save_turn(
                 MODEL_NAME,
                 [],
                 assistant_task_type=assistant_task_type,
+                assistant_source="template",
             )
         except (DatabaseConfigurationError, mysql.connector.Error) as exc:
             _raise_database_error(exc)
@@ -419,7 +458,9 @@ def _generate_and_save_turn(
             ):
                 answer = fallback_for_missing_knowledge(conversation)
             else:
-                admin_instructions = get_ai_runtime_instructions()
+                admin_instructions = _with_pattern_guidance(
+                    get_ai_runtime_instructions(), request.content, sentence_patterns,
+                )
                 answer = generate_reply(
                     conversation,
                     request.content,
@@ -433,9 +474,16 @@ def _generate_and_save_turn(
     except (DatabaseConfigurationError, mysql.connector.Error) as exc:
         _raise_database_error(exc)
 
+    # Đọc độ tin cậy sau bước kiểm duyệt: câu bị thay bằng thông báo kiểm duyệt
+    # (hoặc câu soạn sẵn/fallback) là str thường nên không có độ tin cậy.
     moderated_reply = contains_prohibited_term(answer, prohibited_terms)
     if moderated_reply:
         answer = MODERATION_NOTICE
+    confidence = reply_confidence(answer)
+    source = "moderation" if moderated_reply else reply_source(answer)
+    user_structure, assistant_structure = _message_structures(
+        request.content, answer, sentence_patterns, moderated_reply,
+    )
 
     try:
         saved_messages = add_conversation_turn(
@@ -454,6 +502,10 @@ def _generate_and_save_turn(
                 if moderated_reply
                 else assistant_task_type
             ),
+            assistant_confidence=confidence,
+            assistant_source=source,
+            user_structure=user_structure,
+            assistant_structure=assistant_structure,
         )
     except (DatabaseConfigurationError, mysql.connector.Error) as exc:
         _raise_database_error(exc)
@@ -553,6 +605,7 @@ async def _stream_turn_events(
     assistant_task_type = None
     knowledge_context: list[dict] = []
     answer: str | None = None
+    sentence_patterns = await run_in_threadpool(_load_sentence_patterns)
     if common_translation is not None:
         answer = common_translation
         assistant_task_type = "common_translation"
@@ -584,8 +637,10 @@ async def _stream_turn_events(
             answer = fallback_for_missing_knowledge(conversation)
         else:
             try:
-                admin_instructions = await run_in_threadpool(
-                    get_ai_runtime_instructions
+                admin_instructions = _with_pattern_guidance(
+                    await run_in_threadpool(get_ai_runtime_instructions),
+                    content,
+                    sentence_patterns,
                 )
             except (DatabaseConfigurationError, mysql.connector.Error):
                 yield _sse_event({"type": "error", "detail": "AI MySQL database is unavailable"})
@@ -628,6 +683,11 @@ async def _stream_turn_events(
     moderated_reply = contains_prohibited_term(answer, prohibited_terms)
     if moderated_reply:
         answer = MODERATION_NOTICE
+    confidence = reply_confidence(answer)
+    source = "moderation" if moderated_reply else reply_source(answer)
+    user_structure, assistant_structure = _message_structures(
+        content, answer, sentence_patterns, moderated_reply,
+    )
 
     try:
         saved_messages = await run_in_threadpool(
@@ -643,6 +703,10 @@ async def _stream_turn_events(
             assistant_task_type=(
                 "moderation_notice" if moderated_reply else assistant_task_type
             ),
+            assistant_confidence=confidence,
+            assistant_source=source,
+            user_structure=user_structure,
+            assistant_structure=assistant_structure,
         )
     except (DatabaseConfigurationError, mysql.connector.Error):
         yield _sse_event({"type": "error", "detail": "AI MySQL database is unavailable"})
@@ -813,7 +877,14 @@ def start_conversation_endpoint(
                 if conversation["mode"] == "random"
                 else "conversation_opening"
             ),
-            {"model": MODEL_NAME},
+            assistant_metadata(
+                MODEL_NAME,
+                reply_confidence(opening),
+                None
+                if moderated_opening
+                else analyze_sentence(chinese_line(opening), _load_sentence_patterns()),
+                "moderation" if moderated_opening else reply_source(opening),
+            ),
             (
                 []
                 if moderated_opening or is_fallback_reply(opening)
@@ -915,7 +986,7 @@ async def create_voice_turn_endpoint(
         ) from exc
 
     turn = await run_in_threadpool(
-        _generate_and_save_turn,
+        _generate_and_save_turn,    
         str(conversation_id),
         UserMessageCreate(content=transcript, task_type="speaking"),
         current_user["sub"],

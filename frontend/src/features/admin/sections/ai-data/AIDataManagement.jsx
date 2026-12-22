@@ -43,6 +43,7 @@ import {
   updateAITestCaseApi,
 } from '../../aiDocuments.api';
 import TTSVoiceManagement from './TTSVoiceManagement';
+import SentencePatternManager from '../../../sentence-patterns/SentencePatternManager';
 import DatasetPairplot from './DatasetPairplot';
 import './AIDataManagement.css';
 
@@ -157,6 +158,7 @@ export default function AIDataManagement({ accessToken }) {
   const isProhibitedTermsTab = activeTab === 'prohibitedTerms';
   const isCsvImportTab = activeTab === 'csvImport';
   const isDatasetTab = activeTab === 'dataset';
+  const isPatternsTab = activeTab === 'sentencePatterns';
   const isSessionExpiredError = /phiên.*hết hạn/i.test(error || '');
 
   useEffect(() => {
@@ -196,7 +198,7 @@ export default function AIDataManagement({ accessToken }) {
   }, [accessToken, activeTab, isOverviewTab]);
 
   useEffect(() => {
-    if (isVoiceTab || isInstructionsTab || isProhibitedTermsTab || isCsvImportTab || isDatasetTab) {
+    if (isVoiceTab || isInstructionsTab || isProhibitedTermsTab || isCsvImportTab || isDatasetTab || isPatternsTab) {
       return undefined;
     }
 
@@ -233,6 +235,7 @@ export default function AIDataManagement({ accessToken }) {
     isDatasetTab,
     isInstructionsTab,
     isOverviewTab,
+    isPatternsTab,
     isProhibitedTermsTab,
     isVoiceTab,
   ]);
@@ -453,6 +456,7 @@ export default function AIDataManagement({ accessToken }) {
         && tab !== 'instructions'
         && tab !== 'csvImport'
         && tab !== 'dataset'
+        && tab !== 'sentencePatterns'
         && tab !== 'prohibitedTerms',
     );
     setInstructionsLoading(tab === 'instructions');
@@ -854,6 +858,7 @@ export default function AIDataManagement({ accessToken }) {
       { key: 'voices', label: t('dashboard.admin.aiData.tts.tab') },
       { key: 'csvImport', label: t('dashboard.admin.aiData.csvImport.tab') },
       { key: 'dataset', label: t('dashboard.admin.aiData.dataset.tab') },
+      { key: 'sentencePatterns', label: t('sentencePatterns.adminTab') },
       {
         key: 'instructions',
         label: t('dashboard.admin.aiData.instructions.tab'),
@@ -1209,6 +1214,25 @@ export default function AIDataManagement({ accessToken }) {
             )}
           </section>
         )}
+      </section>
+    );
+  }
+
+  if (isPatternsTab) {
+    return (
+      <section className="admin-users-section ai-data-management">
+        <SessionExpiredNotice open={isSessionExpiredError} />
+        <div className="admin-page-heading compact">
+          <div>
+            <span className="admin-eyebrow">{t('dashboard.admin.aiData.eyebrow')}</span>
+            <h1>{t('dashboard.admin.aiData.title')}</h1>
+            <p>{t('dashboard.admin.aiData.description')}</p>
+          </div>
+        </div>
+        <div className="ai-data-standalone-tabs">{renderTabs()}</div>
+        <div className="dashboard-card" style={{ padding: 20 }}>
+          <SentencePatternManager accessToken={accessToken} isAdmin canExport />
+        </div>
       </section>
     );
   }

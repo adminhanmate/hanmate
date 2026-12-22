@@ -121,6 +121,7 @@ export default function AdminOverview({
     <section className="admin-overview">
       <div className="admin-page-heading">
         <div>
+          <span className="admin-eyebrow">{t('dashboard.admin.brandSubtitle')}</span>
           <h1>
             {t('dashboard.admin.hello', {
               name: user?.fullName || 'Admin',
@@ -129,7 +130,7 @@ export default function AdminOverview({
           <p>{t('dashboard.admin.systemDesc')}</p>
         </div>
 
-        <span className="admin-role-chip">
+        <span className="role-chip">
           {t('common.roles.ADMIN')}
         </span>
       </div>

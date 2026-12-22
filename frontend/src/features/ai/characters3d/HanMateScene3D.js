@@ -2,43 +2,34 @@ import * as THREE from 'three';
 
 import { CHARACTERS, createHanMateFace } from './HanMateFace';
 
-const PORTRAIT_ASPECT = 1536 / 1451;
 const IMAGE_WIDTH = 1536;
 const IMAGE_HEIGHT = 1451;
+const PORTRAIT_ASPECT = IMAGE_WIDTH / IMAGE_HEIGHT;
+const CAMERA_DISTANCE = 4.35;
+const CAMERA_FOV = 30;
+// Tấm chân dung luôn phủ kín khung hình, chừa thêm biên để khi xoay/thở không lộ mép ảnh.
+const COVER_MARGIN = 1.15;
 
+// Biên độ nhỏ: ảnh chân dung là ảnh vẽ phẳng, xoay mạnh sẽ làm méo mặt.
 const EMOTION_MOTION = {
-  idle: { roll: 0, pitch: 0, yaw: 0, bob: 0.014 },
-  happy: { roll: 0.032, pitch: -0.02, yaw: 0.03, bob: 0.02 },
-  thinking: { roll: -0.048, pitch: 0.025, yaw: -0.09, bob: 0.01 },
-  surprised: { roll: 0, pitch: -0.055, yaw: 0, bob: 0.026 },
-  sad: { roll: 0.035, pitch: 0.085, yaw: -0.03, bob: 0.006 },
-  encouraging: { roll: 0.02, pitch: -0.028, yaw: 0.04, bob: 0.02 },
-  speaking: { roll: 0, pitch: -0.01, yaw: 0, bob: 0.016 },
-  listening: { roll: 0.055, pitch: 0.015, yaw: 0.075, bob: 0.015 },
-  waving: { roll: -0.028, pitch: -0.018, yaw: 0.04, bob: 0.022 },
+  idle: { roll: 0, pitch: 0, yaw: 0, bob: 0.008 },
+  happy: { roll: 0.012, pitch: -0.008, yaw: 0.012, bob: 0.01 },
+  thinking: { roll: -0.016, pitch: 0.01, yaw: -0.03, bob: 0.006 },
+  surprised: { roll: 0, pitch: -0.018, yaw: 0, bob: 0.012 },
+  sad: { roll: 0.012, pitch: 0.025, yaw: -0.012, bob: 0.004 },
+  encouraging: { roll: 0.008, pitch: -0.01, yaw: 0.015, bob: 0.01 },
+  speaking: { roll: 0, pitch: -0.004, yaw: 0, bob: 0.008 },
+  listening: { roll: 0.018, pitch: 0.006, yaw: 0.025, bob: 0.008 },
+  waving: { roll: -0.01, pitch: -0.006, yaw: 0.015, bob: 0.01 },
 };
 
-const CHARACTER_COLORS = {
-  'wang-lin': {
-    bg: 0x0d1526,
-    fog: 0x101c33,
-    rim: 0x7cb3ff,
-    key: 0xffe9d2,
-    particle: 0x9ec9ff,
-    pedestal: 0x1d2b45,
-  },
-  'li-muwan': {
-    bg: 0x10192b,
-    fog: 0x16243d,
-    rim: 0x9bd7ff,
-    key: 0xfff0e4,
-    particle: 0xd4ecff,
-    pedestal: 0x263956,
-  },
+const CHARACTER_BACKGROUND = {
+  'wang-lin': 0x0d1526,
+  'li-muwan': 0x10192b,
 };
 
-// Các biểu cảm có tư thế/bàn tay riêng biệt trong bộ ảnh 3D (expressions-3d)
-// sẽ hiển thị đúng ảnh biểu cảm 3D trên lưới cong chiều sâu để không bị mất tay vẫy / tay dưới cằm.
+// Các biểu cảm có tư thế/bàn tay riêng trong bộ ảnh biểu cảm sẽ hiển thị đúng ảnh đó
+// (tay vẫy, tay dưới cằm...) thay cho rig mặt của ảnh idle.
 const POSE_EXPRESSIONS = new Set([
   'happy',
   'thinking',
@@ -55,158 +46,41 @@ function gaussian(dx, dy, rx, ry) {
   return Math.exp(-(x * x + y * y));
 }
 
-function createSculptedPortraitGeometry(width, height, characterId, segmentsX = 72, segmentsY = 68) {
+/**
+ * Bề mặt chân dung cong nhẹ, liền mạch (không đắp thêm mũi/má/cằm):
+ * chi tiết khuôn mặt đã có sẵn trong ảnh vẽ, chỉ cần độ cong tổng thể của khối đầu và vai
+ * để khi xoay có chiều sâu mà không biến dạng nét mặt.
+ */
+function createPortraitGeometry(width, height, characterId, segmentsX = 64, segmentsY = 60) {
   const geometry = new THREE.PlaneGeometry(width, height, segmentsX, segmentsY);
   const pos = geometry.attributes.position;
   const uv = geometry.attributes.uv;
   const c = CHARACTERS[characterId] || CHARACTERS['wang-lin'];
-
-  // Chuyển tọa độ tâm mặt (pixel ảnh 1536x1451) sang UV (y hướng lên).
   const faceX = c.mid[0] / IMAGE_WIDTH;
-  const faceY = 1 - c.mid[1] / IMAGE_HEIGHT;
-  const cos = Math.cos(c.angle);
-  const sin = Math.sin(c.angle);
+  const faceY = c.mid[1] / IMAGE_HEIGHT;
 
   for (let i = 0; i < pos.count; i += 1) {
     const u = uv.getX(i);
-    const v = uv.getY(i);
-
-    // Tọa độ xoay theo trục nghiêng đầu của nhân vật để mũi/má/trán nổi đúng vị trí.
-    const rawX = (u - faceX) * (IMAGE_WIDTH / c.dist);
-    const rawY = ((1 - v) - (1 - faceY)) * (IMAGE_HEIGHT / c.dist);
-    const lx = rawX * cos + rawY * sin;
-    const ly = rawY * cos - rawX * sin;
-
-    // Khối đầu 3D (hình cầu thuôn nhẹ ở cằm).
-    const headDome = 0.56 * gaussian(lx, ly - 0.12, 0.92, 1.15);
-    // Vùng trán hơi nhô.
-    const forehead = 0.08 * gaussian(lx, ly + 0.56, 0.58, 0.42);
-    // Sống mũi và chóp mũi nổi bật để ánh sáng & parallax 3D rõ nét.
-    const noseBridge = 0.14 * gaussian(lx, ly - 0.22, 0.12, 0.34);
-    const noseTip = 0.17 * gaussian(lx, ly - 0.54, 0.13, 0.14);
-    // Gò má hai bên.
-    const cheekL = 0.11 * gaussian(lx + 0.42, ly - 0.42, 0.32, 0.26);
-    const cheekR = 0.11 * gaussian(lx - 0.42, ly - 0.42, 0.32, 0.26);
-    // Hốc mắt lõm nhẹ tạo chiều sâu hốc mắt.
-    const eyeSocketL = -0.055 * gaussian(lx + 0.46, ly - 0.04, 0.26, 0.18);
-    const eyeSocketR = -0.055 * gaussian(lx - 0.46, ly - 0.04, 0.26, 0.18);
-    // Vùng môi và cằm.
-    const lips = 0.075 * gaussian(lx - c.mouth[0], ly - c.mouth[1], 0.28, 0.16);
-    const chin = 0.095 * gaussian(lx, ly - 1.38, 0.32, 0.24);
-    // Cổ lùi vào, vai cong tròn hai bên về phía trước.
-    const neckRecess = -0.14 * gaussian(lx, ly - 1.85, 0.44, 0.48);
-    const chestCurve = 0.34 * gaussian(u - 0.5, v - 0.04, 0.62, 0.24);
-    // Độ cong tổng thể dạng tượng bán thân để khi xoay không bị phẳng như tờ giấy.
-    const macroDome = 0.16 * (1 - Math.min(1, ((u - 0.5) * 1.65) ** 2 + ((v - 0.46) * 1.5) ** 2));
-
-    const z = headDome + forehead + noseBridge + noseTip + cheekL + cheekR
-      + eyeSocketL + eyeSocketR + lips + chin + neckRecess + chestCurve + macroDome - 0.28;
-
-    pos.setZ(i, z);
+    const v = 1 - uv.getY(i);
+    // Khoảng cách tới tâm mặt theo đơn vị "cỡ khuôn mặt" của từng nhân vật.
+    const dx = (u - faceX) * (IMAGE_WIDTH / c.dist);
+    const dy = (v - faceY) * (IMAGE_HEIGHT / c.dist);
+    const head = 0.16 * gaussian(dx, dy - 0.2, 1.5, 1.9);
+    const sideCurve = -0.09 * ((u - 0.5) * 2) ** 2;
+    pos.setZ(i, head + sideCurve);
   }
 
   geometry.computeVertexNormals();
   return geometry;
-}
-
-function createCurvedStageGeometry(width, height, segmentsX = 48, segmentsY = 44) {
-  const geometry = new THREE.PlaneGeometry(width, height, segmentsX, segmentsY);
-  const pos = geometry.attributes.position;
-  const uv = geometry.attributes.uv;
-
-  for (let i = 0; i < pos.count; i += 1) {
-    const u = uv.getX(i);
-    const v = uv.getY(i);
-    const nx = (u - 0.5) * 2;
-    const ny = (v - 0.5) * 2;
-    const r2 = nx * nx * 0.65 + ny * ny * 0.45;
-    // Bề mặt cong lồi nhẹ ở trung tâm khuôn mặt để nhận ánh sáng 3D tự nhiên.
-    const centerBulge = 0.24 * gaussian(nx, ny - 0.04, 0.78, 0.85);
-    const z = centerBulge - r2 * 0.14;
-    pos.setZ(i, z);
-  }
-
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
-function createSoftParticleTexture() {
-  const size = 64;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  const gradient = ctx.createRadialGradient(
-    size / 2,
-    size / 2,
-    0,
-    size / 2,
-    size / 2,
-    size / 2,
-  );
-  gradient.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-  gradient.addColorStop(0.35, 'rgba(200, 230, 255, 0.5)');
-  gradient.addColorStop(1, 'rgba(120, 175, 255, 0)');
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, size, size);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
-
-function createParticleLayer(count, spread, zMin, zMax, size, opacity, color, texture) {
-  const positions = new Float32Array(count * 3);
-  const phases = new Float32Array(count);
-  for (let i = 0; i < count; i += 1) {
-    positions[i * 3] = (Math.random() - 0.5) * spread.x;
-    positions[i * 3 + 1] = (Math.random() - 0.5) * spread.y;
-    positions[i * 3 + 2] = zMin + Math.random() * (zMax - zMin);
-    phases[i] = Math.random() * Math.PI * 2;
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  const material = new THREE.PointsMaterial({
-    color,
-    size,
-    map: texture,
-    transparent: true,
-    opacity,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    sizeAttenuation: true,
-  });
-  const points = new THREE.Points(geometry, material);
-  points.userData = { basePositions: new Float32Array(positions), phases };
-  return points;
-}
-
-function createBackdropTexture(img) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
-  const ctx = canvas.getContext('2d');
-  // Làm mờ nhẹ nền inpaint để khi nhìn góc nghiêng 3D trông như độ sâu trường ảnh (DoF).
-  ctx.filter = 'blur(12px) saturate(1.08) brightness(0.9)';
-  ctx.drawImage(img, -24, -24, 560, 560);
-  ctx.filter = 'none';
-  const vignette = ctx.createRadialGradient(256, 230, 80, 256, 256, 360);
-  vignette.addColorStop(0, 'rgba(130, 175, 235, 0.08)');
-  vignette.addColorStop(1, 'rgba(8, 14, 28, 0.48)');
-  ctx.fillStyle = vignette;
-  ctx.fillRect(0, 0, 512, 512);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
 }
 
 /**
- * Sân khấu nhân vật 3D WebGL bằng Three.js cho HanMate AI:
- * - Không gian 3D có camera phối cảnh, sương mù chiều sâu, ánh sáng 3 điểm & rim light động.
- * - Tượng bán thân 3D (sculpted relief mesh) tách nền bằng matte.png kết hợp rig mặt động
- *   (chớp mắt, cử động môi khi nói, lông mày, ánh nhìn) từ HanMateFace.
- * - Chuyển mượt sang lưới cong 3D hiển thị đúng ảnh biểu cảm gốc (expressions-3d) đối với các
- *   tư thế có động tác tay (vẫy tay, suy nghĩ, động viên, vui vẻ, buồn, ngạc nhiên, lắng nghe).
- * - Kéo chuột / vuốt chạm để xoay góc nhìn 3D, parallax theo con trỏ chuột và hạt linh khí 3D.
+ * Sân khấu nhân vật 3D WebGL (Three.js) cho HanMate AI:
+ * - Chân dung đúng thiết kế (không đánh đèn, không tone-map, không cắt nền) trên bề mặt cong nhẹ.
+ * - Rig mặt động HanMateFace: chớp mắt, cử động môi khi nói, biểu cảm nhẹ.
+ * - Biểu cảm có động tác tay chuyển mờ sang ảnh biểu cảm gốc trên cùng bề mặt, cùng độ sâu
+ *   để hai khuôn mặt trùng khít khi chuyển.
+ * - Kéo chuột / vuốt để xoay nhẹ góc nhìn, parallax theo con trỏ.
  */
 export function createHanMateScene3D(container, assets, options = {}) {
   const {
@@ -216,12 +90,10 @@ export function createHanMateScene3D(container, assets, options = {}) {
   } = options;
 
   const scene = new THREE.Scene();
-  const initialPalette = CHARACTER_COLORS['wang-lin'];
-  scene.background = new THREE.Color(initialPalette.bg);
-  scene.fog = new THREE.FogExp2(initialPalette.fog, 0.075);
+  scene.background = new THREE.Color(CHARACTER_BACKGROUND['wang-lin']);
 
-  const camera = new THREE.PerspectiveCamera(31, 1, 0.1, 30);
-  camera.position.set(0, 0, 4.35);
+  const camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 30);
+  camera.position.set(0, 0, CAMERA_DISTANCE);
   camera.lookAt(0, 0, 0);
 
   const renderer = new THREE.WebGLRenderer({
@@ -230,8 +102,6 @@ export function createHanMateScene3D(container, assets, options = {}) {
     powerPreference: 'high-performance',
   });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.96;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.domElement.className = 'hanmate-avatar-canvas';
   renderer.domElement.setAttribute('aria-hidden', 'true');
@@ -247,46 +117,11 @@ export function createHanMateScene3D(container, assets, options = {}) {
   renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
   renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
 
-  // Hệ thống ánh sáng 3 điểm
-  const hemiLight = new THREE.HemisphereLight(0xdceaff, 0x162238, 1.15);
-  scene.add(hemiLight);
-
-  const keyLight = new THREE.DirectionalLight(initialPalette.key, 0.95);
-  keyLight.position.set(-2.2, 2.4, 3.6);
-  scene.add(keyLight);
-
-  const fillLight = new THREE.DirectionalLight(0x88b4ef, 0.42);
-  fillLight.position.set(2.4, 0.6, 2.2);
-  scene.add(fillLight);
-
-  const rimLight = new THREE.PointLight(initialPalette.rim, 4.2, 12, 1.5);
-  rimLight.position.set(1.6, 1.35, 1.65);
-  scene.add(rimLight);
-
-  // Nhóm nền núi sương mù 3D phía sau tạo parallax sâu
-  const backdropGroup = new THREE.Group();
-  backdropGroup.position.set(0, 0, -1.9);
-  scene.add(backdropGroup);
-
-  const backdropGeo = new THREE.PlaneGeometry(6.8, 6.4, 24, 20);
-  const bPos = backdropGeo.attributes.position;
-  for (let i = 0; i < bPos.count; i += 1) {
-    const x = bPos.getX(i);
-    const y = bPos.getY(i);
-    bPos.setZ(i, -(x * x + y * y) * 0.035);
-  }
-  backdropGeo.computeVertexNormals();
-
-  const backdropMat = new THREE.MeshBasicMaterial({
-    color: 0xffffff,
-    fog: true,
-  });
-  const backdropMesh = new THREE.Mesh(backdropGeo, backdropMat);
-  backdropGroup.add(backdropMesh);
-
-  // Nhóm nhân vật 3D có thể xoay / nghiêng / thở
+  // framing: phóng to vừa khung; pivot: xoay / nghiêng / thở.
+  const framing = new THREE.Group();
+  scene.add(framing);
   const characterPivot = new THREE.Group();
-  scene.add(characterPivot);
+  framing.add(characterPivot);
 
   const portraitHeight = 2.46;
   const portraitWidth = portraitHeight * PORTRAIT_ASPECT;
@@ -307,137 +142,44 @@ export function createHanMateScene3D(container, assets, options = {}) {
     onError: (err) => onError?.(err),
   });
 
-  // Lưới 3D bán thân riêng cho từng nhân vật (mũi, mắt, gò má, vai đúng tỉ lệ từng người)
-  const bustGeometries = {
-    'wang-lin': createSculptedPortraitGeometry(portraitWidth, portraitHeight, 'wang-lin'),
-    'li-muwan': createSculptedPortraitGeometry(portraitWidth, portraitHeight, 'li-muwan'),
+  const portraitGeometries = {
+    'wang-lin': createPortraitGeometry(portraitWidth, portraitHeight, 'wang-lin'),
+    'li-muwan': createPortraitGeometry(portraitWidth, portraitHeight, 'li-muwan'),
   };
 
-  const bustMaterial = new THREE.MeshStandardMaterial({
+  // Ảnh hiển thị đúng màu thiết kế: không chịu ánh sáng, sương mù hay tone-mapping.
+  const portraitMaterial = new THREE.MeshBasicMaterial({
     map: faceTexture,
-    roughness: 0.72,
-    metalness: 0.06,
-    transparent: true,
-    alphaTest: 0.05,
-    side: THREE.FrontSide,
-    depthWrite: true,
-    opacity: 1,
+    toneMapped: false,
+    fog: false,
   });
+  const portraitMesh = new THREE.Mesh(portraitGeometries['wang-lin'], portraitMaterial);
+  portraitMesh.visible = false;
+  characterPivot.add(portraitMesh);
 
-  const bustMesh = new THREE.Mesh(bustGeometries['wang-lin'], bustMaterial);
-  bustMesh.position.set(0, -0.02, 0.14);
-  characterPivot.add(bustMesh);
-
-  // Lưới 3D cong hiển thị đúng ảnh biểu cảm gốc (giữ bàn tay vẫy, tay dưới cằm...)
-  const expressionGeo = createCurvedStageGeometry(portraitWidth * 1.01, portraitHeight * 1.01);
-  const expressionMaterial = new THREE.MeshStandardMaterial({
-    roughness: 0.74,
-    metalness: 0.04,
+  // Ảnh biểu cảm: cùng bề mặt và cùng vị trí với chân dung, phủ lên khi chuyển biểu cảm.
+  const expressionMaterial = new THREE.MeshBasicMaterial({
+    toneMapped: false,
+    fog: false,
     transparent: true,
     opacity: 0,
     depthWrite: false,
+    depthFunc: THREE.LessEqualDepth,
   });
-  const expressionMesh = new THREE.Mesh(expressionGeo, expressionMaterial);
-  expressionMesh.position.set(0, -0.02, 0.02);
+  const expressionMesh = new THREE.Mesh(portraitGeometries['wang-lin'], expressionMaterial);
+  expressionMesh.renderOrder = 1;
   expressionMesh.visible = false;
   characterPivot.add(expressionMesh);
 
-  // Khung hào quang tinh tế phía sau nhân vật (chỉ hiện nhẹ khi ở chế độ tượng bán thân 3D)
-  const haloGeo = new THREE.RingGeometry(1.06, 1.38, 64);
-  const haloMat = new THREE.MeshBasicMaterial({
-    color: initialPalette.rim,
-    transparent: true,
-    opacity: 0.08,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-  });
-  const haloMesh = new THREE.Mesh(haloGeo, haloMat);
-  haloMesh.position.set(0, 0.08, -0.55);
-  characterPivot.add(haloMesh);
-
-  // Hai lớp hạt linh khí 3D (xa & gần) tạo cảm giác chiều sâu rõ ràng
-  const particleTexture = createSoftParticleTexture();
-  const backParticles = createParticleLayer(
-    42,
-    { x: 5.2, y: 4.4 },
-    -1.5,
-    -0.3,
-    0.095,
-    0.45,
-    initialPalette.particle,
-    particleTexture,
-  );
-  const frontParticles = createParticleLayer(
-    18,
-    { x: 3.4, y: 3.1 },
-    0.55,
-    1.35,
-    0.065,
-    0.32,
-    0xffffff,
-    particleTexture,
-  );
-  scene.add(backParticles);
-  scene.add(frontParticles);
-
-  // Nạp matte alphaMap & backdrop mờ cho cả 2 nhân vật
   const textureLoader = new THREE.TextureLoader();
-  const matteTextures = {};
-  const backdropTextures = {};
   const expressionCache = new Map();
   let destroyed = false;
-
-  const loadImage = (url) => new Promise((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error(`Không tải được ảnh: ${url}`));
-    img.src = url;
-  });
-
-  Object.entries(assets).forEach(([id, urls]) => {
-    textureLoader.load(
-      urls.matte,
-      (tex) => {
-        if (destroyed) {
-          tex.dispose();
-          return;
-        }
-        tex.colorSpace = THREE.NoColorSpace;
-        tex.minFilter = THREE.LinearFilter;
-        tex.magFilter = THREE.LinearFilter;
-        matteTextures[id] = tex;
-        if (id === activeCharacter) {
-          bustMaterial.alphaMap = tex;
-          bustMaterial.needsUpdate = true;
-        }
-      },
-      undefined,
-      (err) => {
-        if (!destroyed) onError?.(err);
-      },
-    );
-
-    loadImage(urls.bg)
-      .then((img) => {
-        if (destroyed) return;
-        const tex = createBackdropTexture(img);
-        backdropTextures[id] = tex;
-        if (id === activeCharacter) {
-          backdropMat.map = tex;
-          backdropMat.needsUpdate = true;
-        }
-      })
-      .catch((err) => {
-        if (!destroyed) onError?.(err);
-      });
-  });
 
   let activeCharacter = 'wang-lin';
   let activeEmotion = 'idle';
   let talking = false;
   let wantExpressionOverlay = false;
-  let overlayBlend = 0; // 0 = tượng bán thân 3D rig động, 1 = ảnh biểu cảm 3D trên lưới cong
+  let overlayBlend = 0; // 0 = chân dung rig động, 1 = ảnh biểu cảm
   let expressionRequestId = 0;
   let expressionCharacter = null;
 
@@ -466,16 +208,6 @@ export function createHanMateScene3D(container, assets, options = {}) {
     });
   }
 
-  function applyPalette(characterId) {
-    const palette = CHARACTER_COLORS[characterId] || CHARACTER_COLORS['wang-lin'];
-    scene.background.setHex(palette.bg);
-    scene.fog.color.setHex(palette.fog);
-    keyLight.color.setHex(palette.key);
-    rimLight.color.setHex(palette.rim);
-    haloMat.color.setHex(palette.rim);
-    backParticles.material.color.setHex(palette.particle);
-  }
-
   function syncMode() {
     const usePoseOverlay = !talking && POSE_EXPRESSIONS.has(activeEmotion);
     wantExpressionOverlay = usePoseOverlay;
@@ -491,15 +223,16 @@ export function createHanMateScene3D(container, assets, options = {}) {
         expressionMaterial.needsUpdate = true;
         expressionCharacter = requestedCharacter;
       })
-      .catch(() => {
+      .catch((err) => {
         if (destroyed || reqId !== expressionRequestId) return;
-        // Nếu tải ảnh biểu cảm riêng thất bại, giữ nguyên tượng bán thân 3D rig động.
+        // Không tải được ảnh biểu cảm: giữ chân dung rig động.
         wantExpressionOverlay = false;
+        onError?.(err);
       });
   }
 
   function setCharacter(id) {
-    if (!bustGeometries[id] || id === activeCharacter) return;
+    if (!portraitGeometries[id] || id === activeCharacter) return;
     activeCharacter = id;
     expressionCharacter = null;
     expressionMaterial.map = null;
@@ -507,14 +240,9 @@ export function createHanMateScene3D(container, assets, options = {}) {
     expressionMesh.visible = false;
     overlayBlend = 0;
     faceRig.setCharacter(id);
-    bustMesh.geometry = bustGeometries[id];
-    bustMaterial.alphaMap = matteTextures[id] || null;
-    bustMaterial.needsUpdate = true;
-    if (backdropTextures[id]) {
-      backdropMat.map = backdropTextures[id];
-      backdropMat.needsUpdate = true;
-    }
-    applyPalette(id);
+    portraitMesh.geometry = portraitGeometries[id];
+    expressionMesh.geometry = portraitGeometries[id];
+    scene.background.setHex(CHARACTER_BACKGROUND[id] || CHARACTER_BACKGROUND['wang-lin']);
     syncMode();
   }
 
@@ -534,7 +262,7 @@ export function createHanMateScene3D(container, assets, options = {}) {
     syncMode();
   }
 
-  // Tương tác kéo xoay 3D & parallax con trỏ
+  // Tương tác kéo xoay & parallax con trỏ (biên độ nhỏ để không méo mặt)
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
@@ -565,12 +293,12 @@ export function createHanMateScene3D(container, assets, options = {}) {
     if (rect.width > 0 && rect.height > 0) {
       const nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
       const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-      hoverYaw = THREE.MathUtils.clamp(nx * 0.14, -0.14, 0.14);
-      hoverPitch = THREE.MathUtils.clamp(ny * 0.08, -0.08, 0.08);
+      hoverYaw = THREE.MathUtils.clamp(nx * 0.05, -0.05, 0.05);
+      hoverPitch = THREE.MathUtils.clamp(ny * 0.03, -0.03, 0.03);
     }
     if (!dragging) return;
-    dragYaw = THREE.MathUtils.clamp(dragYaw + (event.clientX - lastX) * 0.0065, -0.34, 0.34);
-    dragPitch = THREE.MathUtils.clamp(dragPitch + (event.clientY - lastY) * 0.0045, -0.18, 0.18);
+    dragYaw = THREE.MathUtils.clamp(dragYaw + (event.clientX - lastX) * 0.003, -0.16, 0.16);
+    dragPitch = THREE.MathUtils.clamp(dragPitch + (event.clientY - lastY) * 0.002, -0.08, 0.08);
     lastX = event.clientX;
     lastY = event.clientY;
   };
@@ -597,28 +325,17 @@ export function createHanMateScene3D(container, assets, options = {}) {
     renderer.setPixelRatio(dpr);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    // Giữ khung hình đẹp trên cả ô vuông và khung chữ nhật.
-    const targetFov = camera.aspect < 0.9 ? 36 : 31;
-    camera.fov = targetFov;
     camera.updateProjectionMatrix();
+    // Phóng tấm chân dung vừa phủ kín khung (như object-fit: cover) ở mọi tỉ lệ khung.
+    const visibleHeight = 2 * CAMERA_DISTANCE * Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2));
+    const visibleWidth = visibleHeight * camera.aspect;
+    const cover = Math.max(visibleHeight / portraitHeight, visibleWidth / portraitWidth) * COVER_MARGIN;
+    framing.scale.setScalar(cover);
   }
 
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(container);
   resize();
-
-  function updateParticles(points, time, speed, driftX) {
-    if (reduceMotion) return;
-    const attr = points.geometry.attributes.position;
-    const { basePositions, phases } = points.userData;
-    for (let i = 0; i < phases.length; i += 1) {
-      const idx = i * 3;
-      const p = phases[i];
-      attr.array[idx] = basePositions[idx] + Math.sin(time * speed * 0.7 + p) * driftX;
-      attr.array[idx + 1] = ((basePositions[idx + 1] + time * speed * 0.22 + 2.2) % 4.4) - 2.2;
-    }
-    attr.needsUpdate = true;
-  }
 
   let rafId = 0;
   let lastMs = performance.now();
@@ -631,29 +348,24 @@ export function createHanMateScene3D(container, assets, options = {}) {
     const dt = Math.min(Math.max((now - lastMs) * 0.001, 0), 0.05);
     lastMs = now;
 
-    // Cập nhật rig khuôn mặt động (chớp mắt + môi nói) khi tượng bán thân hiển thị.
+    // Cập nhật rig khuôn mặt (chớp mắt + môi nói) khi chân dung còn hiển thị.
     if (overlayBlend < 0.98) {
       const updated = faceRig.update(now);
       if (updated) faceTexture.needsUpdate = true;
     }
 
-    // Chuyển mờ mượt giữa tượng bán thân 3D rig động và lưới cong ảnh biểu cảm 3D.
+    // Chuyển mờ giữa chân dung rig động và ảnh biểu cảm (ảnh biểu cảm phủ lên trên).
     const hasValidOverlay = Boolean(
       expressionMaterial.map && expressionCharacter === activeCharacter,
     );
     const targetBlend = wantExpressionOverlay && hasValidOverlay ? 1 : 0;
-    const blendEase = 1 - Math.exp(-dt * 8);
+    // Ảnh biểu cảm có vị trí đầu hơi khác ảnh gốc: chuyển nhanh để không thấy bóng mặt kép.
+    const blendEase = 1 - Math.exp(-dt * 18);
     overlayBlend += (targetBlend - overlayBlend) * blendEase;
 
-    const bustOpacity = Math.max(0, 1 - overlayBlend);
-    const hasAlphaMap = Boolean(bustMaterial.alphaMap);
-    bustMesh.visible = hasAlphaMap && faceRig.isReady(activeCharacter) && bustOpacity > 0.01;
-    bustMaterial.opacity = bustOpacity;
-    bustMaterial.depthWrite = bustOpacity > 0.5;
-
-    expressionMesh.visible = hasValidOverlay && overlayBlend > 0.01;
+    portraitMesh.visible = faceRig.isReady(activeCharacter) && overlayBlend < 0.995;
+    expressionMesh.visible = hasValidOverlay && overlayBlend > 0.005;
     expressionMaterial.opacity = overlayBlend;
-    haloMesh.material.opacity = 0.085 * bustOpacity;
 
     // Đàn hồi nhẹ khi thả kéo chuột.
     if (!dragging) {
@@ -665,22 +377,22 @@ export function createHanMateScene3D(container, assets, options = {}) {
     const motion = EMOTION_MOTION[activeEmotion] || EMOTION_MOTION.idle;
     const animScale = reduceMotion ? 0 : 1;
     const breath = Math.sin(t * 1.35) * motion.bob * animScale;
-    const idleYaw = Math.sin(t * 0.55) * 0.04 * animScale;
-    const idlePitch = Math.sin(t * 0.85) * 0.014 * animScale;
-    const talkNod = talking && !reduceMotion ? Math.sin(t * 7.2) * 0.022 : 0;
-    const talkBob = talking && !reduceMotion ? Math.abs(Math.sin(t * 4.5)) * 0.012 : 0;
+    const idleYaw = Math.sin(t * 0.55) * 0.02 * animScale;
+    const idlePitch = Math.sin(t * 0.85) * 0.008 * animScale;
+    // Gật đầu khi nói: chậm, biên độ nhỏ (không rung giật).
+    const talkNod = talking && !reduceMotion ? Math.sin(t * 2.6) * 0.008 : 0;
     const listenNod = activeEmotion === 'listening' && !reduceMotion
-      ? Math.max(0, Math.sin(t * 2.2)) * 0.028
+      ? Math.max(0, Math.sin(t * 2.2)) * 0.012
       : 0;
     const waveSway = activeEmotion === 'waving' && !reduceMotion
-      ? Math.sin(t * 3.1) * 0.026
+      ? Math.sin(t * 3.1) * 0.01
       : 0;
 
     const targetYaw = dragYaw + hoverYaw + idleYaw + motion.yaw * animScale;
     const targetPitch = dragPitch + hoverPitch + idlePitch + motion.pitch * animScale + talkNod + listenNod;
     const targetRoll = (motion.roll * animScale) + waveSway;
 
-    const rotEase = 1 - Math.exp(-dt * 7.5);
+    const rotEase = 1 - Math.exp(-dt * 6);
     curYaw += (targetYaw - curYaw) * rotEase;
     curPitch += (targetPitch - curPitch) * rotEase;
     curRoll += (targetRoll - curRoll) * rotEase;
@@ -688,28 +400,13 @@ export function createHanMateScene3D(container, assets, options = {}) {
     characterPivot.rotation.y = curYaw;
     characterPivot.rotation.x = curPitch;
     characterPivot.rotation.z = curRoll;
-    characterPivot.position.y = breath + talkBob;
-    const breathScale = 1 + breath * 0.55;
+    characterPivot.position.y = breath;
+    const breathScale = 1 + breath * 0.4;
     characterPivot.scale.set(breathScale, breathScale, 1);
-
-    // Nền núi sương mù dịch chuyển ngược chiều tạo hiệu ứng parallax chiều sâu 3D.
-    backdropGroup.position.x = -curYaw * 0.72;
-    backdropGroup.position.y = curPitch * 0.48;
-    backdropGroup.rotation.y = curYaw * 0.14;
-    backdropMesh.visible = true;
-
-    // Ánh sáng rim di chuyển theo góc nhìn giúp nổi khối mũi, gò má và vai.
-    rimLight.position.x = 1.5 - curYaw * 3.2;
-    rimLight.position.y = 1.2 - curPitch * 2.1;
-
-    updateParticles(backParticles, t, 0.35, 0.16);
-    updateParticles(frontParticles, t, 0.52, 0.12);
 
     renderer.render(scene, camera);
   }
 
-  // Khởi tạo chế độ ban đầu
-  applyPalette(activeCharacter);
   syncMode();
   rafId = requestAnimationFrame(animate);
 
@@ -733,24 +430,12 @@ export function createHanMateScene3D(container, assets, options = {}) {
       faceRig.destroy();
       faceTexture.dispose();
 
-      Object.values(bustGeometries).forEach((g) => g.dispose());
-      Object.values(matteTextures).forEach((t) => t.dispose());
-      Object.values(backdropTextures).forEach((t) => t.dispose());
-      expressionCache.forEach((t) => t.dispose());
+      Object.values(portraitGeometries).forEach((g) => g.dispose());
+      expressionCache.forEach((tex) => tex.dispose());
       expressionCache.clear();
 
-      bustMaterial.dispose();
-      expressionGeo.dispose();
+      portraitMaterial.dispose();
       expressionMaterial.dispose();
-      backdropGeo.dispose();
-      backdropMat.dispose();
-      haloGeo.dispose();
-      haloMat.dispose();
-      backParticles.geometry.dispose();
-      backParticles.material.dispose();
-      frontParticles.geometry.dispose();
-      frontParticles.material.dispose();
-      particleTexture.dispose();
 
       renderer.dispose();
       renderer.domElement.remove();

@@ -26,6 +26,7 @@ import DocumentViewer from '../../../components/common/DocumentViewer';
 import DataLoader from '../../../components/common/DataLoader';
 import TransferProgress from '../../../components/common/TransferProgress';
 import { createTransferProgressReporter } from '../../../services/api/transferProgress';
+import SentencePatternManager from '../../sentence-patterns/SentencePatternManager';
 
 const EMPTY_COURSE_FORM = { title: '', description: '' };
 const EMPTY_LESSON_FORM = { title: '', content: '' };
@@ -98,6 +99,7 @@ export default function CourseManagementPage({ embedded = false }) {
   const [savingLesson, setSavingLesson] = useState(false);
 
   // ---------- Tài liệu nghe/nói/đọc/viết đính kèm 1 bài học nhỏ ----------
+  const [patternsLessonId, setPatternsLessonId] = useState(null); // id bài học đang mở panel cấu trúc câu
   const [materialsLessonId, setMaterialsLessonId] = useState(null); // id bài học nhỏ đang mở panel tài liệu
   const [materials, setMaterials] = useState([]);
   const [loadingMaterials, setLoadingMaterials] = useState(false);
@@ -181,6 +183,7 @@ export default function CourseManagementPage({ embedded = false }) {
     setView('list');
     setActiveCourse(null);
     setLessonForm(null);
+    setPatternsLessonId(null);
     closeMaterialsPanel();
     loadCourses();
   }
@@ -620,11 +623,34 @@ export default function CourseManagementPage({ embedded = false }) {
                                 ? t('dashboard.courseManagement.closeMaterials')
                                 : t('dashboard.courseManagement.openMaterials')}
                             </button>
+                            <button
+                              type="button"
+                              className="btn"
+                              aria-expanded={patternsLessonId === l.id}
+                              onClick={() => setPatternsLessonId((current) => (current === l.id ? null : l.id))}
+                            >
+                              {patternsLessonId === l.id
+                                ? t('sentencePatterns.lessonButtonClose')
+                                : t('sentencePatterns.lessonButton')}
+                            </button>
                             <button type="button" className="btn btn-danger" onClick={() => handleDeleteLesson(l)}>
                               {t('common.delete')}
                             </button>
                           </div>
                         </div>
+
+                        {patternsLessonId === l.id && (
+                          <div className="dashboard-card" style={{ padding: 16, margin: '8px 0 4px' }}>
+                            <SentencePatternManager
+                              accessToken={accessToken}
+                              isAdmin={user.role === 'ADMIN'}
+                              courseId={activeCourse.id}
+                              courseTitle={activeCourse.title}
+                              lessonId={l.id}
+                              lessonTitle={l.title}
+                            />
+                          </div>
+                        )}
 
                         {materialsLessonId === l.id && (
                           <div className="dashboard-card" style={{ padding: 16, margin: '8px 0 4px' }}>

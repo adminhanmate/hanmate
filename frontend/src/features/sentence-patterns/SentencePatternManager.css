@@ -1,0 +1,170 @@
+.sentence-patterns {
+  display: grid;
+  gap: 12px;
+}
+
+.sentence-patterns-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.sentence-patterns-header h4 {
+  margin: 0;
+}
+
+.sentence-patterns-header p {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 1.3rem;
+  line-height: 1.5;
+}
+
+.sentence-patterns-notice {
+  margin: 0;
+  color: var(--success, #1f8f55);
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.sentence-patterns-muted {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 1.3rem;
+}
+
+.sentence-patterns-form {
+  max-width: 860px;
+  padding: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--background-color);
+}
+
+.sentence-patterns-help {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.sentence-patterns-example-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sentence-patterns-checkbox {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px;
+}
+
+.sentence-patterns-checkbox input {
+  width: auto;
+}
+
+.sentence-patterns-preview {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px dashed var(--border-color);
+  border-radius: 12px;
+}
+
+.sentence-patterns-preview-row {
+  display: flex;
+  gap: 8px;
+}
+
+.sentence-patterns-preview-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sentence-patterns-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sentence-patterns-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--body-color);
+}
+
+/* Chỉ làm mờ nội dung, các nút vẫn rõ để bật lại hoặc xóa. */
+.sentence-patterns-item.is-disabled .sentence-patterns-item-main {
+  opacity: .65;
+}
+
+.sentence-patterns-item-main {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.sentence-patterns-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.sentence-patterns-item-main p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 1.3rem;
+  line-height: 1.5;
+}
+
+.sentence-patterns-example span[lang='zh-Hans'] {
+  color: var(--text-color);
+  font-weight: 600;
+}
+
+.sentence-patterns-scope {
+  font-size: 1.2rem !important;
+}
+
+.sentence-patterns-trained {
+  background: rgba(47, 191, 113, .12);
+  color: #1f8f55;
+}
+
+[data-theme='dark'] .sentence-patterns-trained {
+  color: #5fd796;
+}
+
+@media (max-width: 760px) {
+  .sentence-patterns-example-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sentence-patterns-preview-row {
+    flex-direction: column;
+  }
+
+  .sentence-patterns-item > .row-actions {
+    width: 100%;
+  }
+
+  .sentence-patterns-item > .row-actions .btn {
+    flex: 1 1 auto;
+  }
+}

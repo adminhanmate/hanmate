@@ -1,5 +1,6 @@
 package com.example.backend.config;
 
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.Arrays;
 import java.util.List;
 
@@ -16,6 +17,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.header.writers.StaticHeadersWriter;
@@ -79,10 +81,29 @@ public class SecurityConfig {
                                 "camera=(), microphone=(), geolocation=(), payment=()"))
                         .addHeaderWriter(new StaticHeadersWriter(
                                 "Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")))
+                // Chưa xác thực (không token, token hết hạn, phiên đã bị thu hồi) → 401 để
+                // frontend tự làm mới access token rồi gửi lại; sai quyền vẫn là 403.
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint(unauthenticatedEntryPoint()))
                 .httpBasic(httpBasic -> httpBasic.disable())
                 .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
+    }
+
+    /**
+     * 401 JSON cho request chưa xác thực. Mặc định Spring trả 403 (Http403ForbiddenEntryPoint),
+     * khiến frontend không phân biệt được "token hết hạn" với "không đủ quyền" và không tự
+     * làm mới token.
+     */
+    static AuthenticationEntryPoint unauthenticatedEntryPoint() {
+        return (request, response, exception) -> {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write(
+                    "{\"success\":false,\"code\":\"UNAUTHENTICATED\","
+                            + "\"message\":\"Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.\"}");
+        };
     }
 
     /**

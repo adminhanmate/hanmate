@@ -403,3 +403,50 @@ export function deleteAITTSVoiceApi(accessToken, voiceId) {
     { method: 'DELETE' },
   );
 }
+
+// ── Cấu trúc câu (admin + giáo viên) ──
+export function listSentencePatternsApi(accessToken, { courseId, lessonId } = {}) {
+  const query = new URLSearchParams();
+  if (courseId) query.set('course_id', courseId);
+  if (lessonId) query.set('lesson_id', lessonId);
+  const suffix = query.toString() ? `?${query}` : '';
+  return request(`/api/v1/sentence-patterns${suffix}`, accessToken);
+}
+
+export function createSentencePatternApi(accessToken, pattern) {
+  return request('/api/v1/sentence-patterns', accessToken, {
+    method: 'POST',
+    body: JSON.stringify(pattern),
+  });
+}
+
+export function updateSentencePatternApi(accessToken, patternId, pattern) {
+  return request(
+    `/api/v1/sentence-patterns/${encodeURIComponent(patternId)}`,
+    accessToken,
+    { method: 'PUT', body: JSON.stringify(pattern) },
+  );
+}
+
+export function deleteSentencePatternApi(accessToken, patternId) {
+  return request(
+    `/api/v1/sentence-patterns/${encodeURIComponent(patternId)}`,
+    accessToken,
+    { method: 'DELETE' },
+  );
+}
+
+export function analyzeSentenceApi(accessToken, text, pattern) {
+  return request('/api/v1/sentence-patterns/analyze', accessToken, {
+    method: 'POST',
+    body: JSON.stringify(pattern ? { text, pattern } : { text }),
+  });
+}
+
+export function exportSentencePatternTrainingApi(accessToken, patternId) {
+  return request(
+    `/api/v1/sentence-patterns/${encodeURIComponent(patternId)}/training-record`,
+    accessToken,
+    { method: 'POST' },
+  );
+}

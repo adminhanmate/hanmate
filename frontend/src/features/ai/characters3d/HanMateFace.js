@@ -65,7 +65,7 @@ const LEVEL = 0.85;
 const VS = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x+1.,1.-a.y)*.5;gl_Position=vec4(a,0,1);}';
 const FS = `precision highp float;varying vec2 v;uniform sampler2D tex,mapTex,bgTex,lidTex,lashTex;
 uniform vec2 mid,mouth;uniform float dist,angle,time,eyeRotL,eyeRotR;uniform vec4 eyeL,eyeR;
-uniform float smile,cheek,open,round,lid,wide,brow,inner,asym,roll,nod,yaw,gx,gy;
+uniform float smile,cheek,open,round,lid,wide,brow,inner,asym,roll,nod,yaw,gx,gy,rigid;
 const vec2 SIZE=vec2(1536.,1451.);
 mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
 float g(vec2 d,vec2 r){d/=r;return exp(-dot(d,d));}
@@ -133,8 +133,10 @@ void main(){
  cav=mix(cav,vec3(.74,.68,.68),teeth*.85);
  cav=mix(cav,vec3(.42,.16,.18),smoothstep(.5,1.,m.y/max(gap,.001))*.6);
  col=mix(col,cav,inside*smoothstep(0.,.008,m.y));
- // nen dung yen tuyet doi
- gl_FragColor=vec4(mix(texture2D(bgTex,v).rgb,col,M.b),1.);
+ // nen dung yen tuyet doi. Dau co dinh (rigid): nen lay tu anh goc de mep toc khong lan
+ // bong mo cua anh nen da va (bgTex chi can khi dau xoay lam lo phan phia sau).
+ vec3 back=mix(texture2D(bgTex,v).rgb,texture2D(tex,v).rgb,rigid);
+ gl_FragColor=vec4(mix(back,col,M.b),1.);
 }`;
 
 export function createHanMateFace(canvas, images, options = {}) {
@@ -228,7 +230,7 @@ export function createHanMateFace(canvas, images, options = {}) {
       if (!rigidHead) p.nod += Math.sin(t * 3.1) * 0.008;
     }
     if (rigidHead) {
-      // Để không gian 3D (Three.js) xử lý xoay/nghiêng/gật đầu mà không lệch mặt nạ matte.
+      // Để Three.js xử lý xoay/nghiêng/gật đầu cho cả tấm chân dung, rig chỉ cử động mắt và môi.
       p.roll = 0;
       p.nod = 0;
       p.yaw = 0;
@@ -254,6 +256,7 @@ export function createHanMateFace(canvas, images, options = {}) {
       gl.uniform1f(U(i ? 'eyeRotR' : 'eyeRotL'), a);
     });
     gl.uniform1f(U('time'), t);
+    gl.uniform1f(U('rigid'), rigidHead ? 1 : 0);
     for (const k in BASE) gl.uniform1f(U(k), p[k]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (drawHairStrands && out) {

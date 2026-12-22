@@ -1,0 +1,99 @@
+/* Phần tách câu theo cấu trúc câu: mỗi thành phần là một ô (chữ Hán · pinyin · nhãn). */
+.sentence-structure {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px dashed rgba(var(--primary-rgb), .35);
+  border-radius: 14px;
+  background: rgba(var(--primary-rgb), .05);
+  text-align: left;
+}
+
+.sentence-structure-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 1.25rem;
+}
+
+.sentence-structure-formula {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(var(--primary-rgb), .12);
+  color: var(--primary-strong);
+  font-family: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sentence-structure-title {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.sentence-structure-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sentence-structure-part {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 52px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--body-color);
+  line-height: 1.25;
+}
+
+.sentence-structure-part.is-fixed {
+  border-color: rgba(var(--primary-rgb), .45);
+  background: rgba(var(--primary-rgb), .1);
+}
+
+.sentence-structure-text {
+  color: var(--text-color);
+  font-size: 1.7rem;
+  font-weight: 600;
+}
+
+.sentence-structure-pinyin {
+  color: var(--text-muted);
+  font-size: 1.2rem;
+}
+
+.sentence-structure-label {
+  color: var(--primary-strong);
+  font-size: 1.1rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sentence-structure-part.is-fixed .sentence-structure-label {
+  color: var(--text-muted);
+}
+
+.sentence-structure-explanation {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.sentence-structure.is-compact {
+  margin-top: 6px;
+  padding: 8px 10px;
+}
+
+/* Tin nhắn người dùng (nền màu): khối tách câu vẫn đọc rõ. */
+.ai-user-message .sentence-structure {
+  background: var(--body-color);
+}
