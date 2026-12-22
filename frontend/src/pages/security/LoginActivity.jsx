@@ -68,7 +68,12 @@ export default function LoginActivity({
   const [revokingOthers, setRevokingOthers] = useState(false);
   const [error, setError] = useState('');
   const visibleSessions = activeOnly ? sessions.filter((session) => session.active) : sessions;
-  const activeCount = sessions.filter((session) => session.active).length;
+  // Thiết bị hiện tại luôn đứng đầu nhóm đang đăng nhập.
+  const activeSessions = sessions
+    .filter((session) => session.active)
+    .sort((a, b) => Number(Boolean(b.current)) - Number(Boolean(a.current)));
+  const endedSessions = sessions.filter((session) => !session.active);
+  const activeCount = activeSessions.length;
   const hasOtherActiveSessions = sessions.some((session) => session.active && !session.current);
 
   const fetchSessions = useCallback(() => {
@@ -172,20 +177,61 @@ export default function LoginActivity({
     }
   }
 
+  function renderSession(session) {
+    return (
+      <article className={`login-session ${session.current ? 'is-current' : ''} ${session.revoked ? 'is-revoked' : ''}`} key={session.id}>
+        <div className="login-session-icon">{deviceIcon(session.deviceInfo)}</div>
+        <div className="login-session-main">
+          <div className="login-session-heading">
+            <div>
+              <strong>{deviceName(session, t('security.unknownDevice'))}</strong>
+              {session.current && <span className="login-session-current">{t('security.currentDevice')}</span>}
+              {session.revoked && <span className="login-session-revoked">{t('security.revoked')}</span>}
+              {!session.active && !session.revoked && <span className="login-session-revoked">{t('security.expired')}</span>}
+              {session.examInProgress && <span className="login-session-exam">{t('security.examInProgress')}</span>}
+            </div>
+            {session.active && (
+              <button type="button" className="login-session-revoke" onClick={() => handleRevoke(session)} disabled={workingId !== null}>
+                {workingId === session.id
+                  ? t('security.processing')
+                  : session.current ? t('security.signOutCurrentDevice') : t('security.signOutDevice')}
+              </button>
+            )}
+          </div>
+          <div className="login-session-details">
+            <span><Globe size={16} strokeWidth={1.5} aria-hidden="true" /> {session.browser || browserName(session.deviceInfo) || t('security.unknownDevice')}</span>
+            <span><Settings size={16} strokeWidth={1.5} aria-hidden="true" /> {session.operatingSystem || operatingSystem(session.deviceInfo) || t('security.unknownDevice')}</span>
+            <span><MapPin size={16} strokeWidth={1.5} aria-hidden="true" /> {session.ipAddress || '—'}</span>
+            <span><KeyRound size={16} strokeWidth={1.5} aria-hidden="true" /> {session.loginProvider === 'GOOGLE'
+              ? 'Google'
+              : session.loginProvider === 'LOCAL'
+                ? t('security.emailPassword')
+                : t('security.unknownProvider')}</span>
+          </div>
+          <div className="login-session-times">
+            <span>{t('security.loginAt')}: {formatDateTime(session.loginAt, i18n.language)}</span>
+            <span>{t('security.lastActiveAt')}: {formatDateTime(session.lastActiveAt, i18n.language)}</span>
+          </div>
+        </div>
+      </article>
+    );
+  }
+
   return (
     <div className="login-activity">
       <div className="login-activity-toolbar">
         <div>
-          <h3>{activeOnly
-            ? t('security.activeDevicesTitle')
-            : targetUser
-              ? t('security.studentSessionsTitle', { name: targetUser.fullName })
-              : t('security.loginHistoryTitle')}</h3>
-          <p>{activeOnly
-            ? t('security.activeDevicesDescription')
-            : targetUser
-              ? t('security.studentSessionsDescription')
-              : t('security.loginHistoryDescription')}</p>
+          {/* Trang Bảo mật đã có tiêu đề "Quản lý thiết bị" ở thẻ bao ngoài. */}
+          {(activeOnly || targetUser) && (
+            <>
+              <h3>{activeOnly
+                ? t('security.activeDevicesTitle')
+                : t('security.studentSessionsTitle', { name: targetUser.fullName })}</h3>
+              <p>{activeOnly
+                ? t('security.activeDevicesDescription')
+                : t('security.studentSessionsDescription')}</p>
+            </>
+          )}
           {!loading && (
             <p className={`login-activity-usage ${activeCount >= maxActiveSessions ? 'is-full' : ''}`}>
               {t('security.deviceUsage', { count: activeCount, max: maxActiveSessions })}
@@ -212,50 +258,27 @@ export default function LoginActivity({
 
       {loading ? (
         <DataLoader className="login-activity-empty" label={t('security.loading')} />
-      ) : visibleSessions.length === 0 ? (
-        <div className="login-activity-empty">
-          {t(activeOnly ? 'security.noActiveDevices' : 'security.noLoginHistory')}
-        </div>
+      ) : activeOnly ? (
+        visibleSessions.length === 0
+          ? <div className="login-activity-empty">{t('security.noActiveDevices')}</div>
+          : <div className="login-session-list">{visibleSessions.map(renderSession)}</div>
       ) : (
-        <div className="login-session-list">
-          {visibleSessions.map((session) => (
-            <article className={`login-session ${session.current ? 'is-current' : ''} ${session.revoked ? 'is-revoked' : ''}`} key={session.id}>
-              <div className="login-session-icon">{deviceIcon(session.deviceInfo)}</div>
-              <div className="login-session-main">
-                <div className="login-session-heading">
-                  <div>
-                    <strong>{deviceName(session, t('security.unknownDevice'))}</strong>
-                    {session.current && <span className="login-session-current">{t('security.currentDevice')}</span>}
-                    {session.revoked && <span className="login-session-revoked">{t('security.revoked')}</span>}
-                    {!session.active && !session.revoked && <span className="login-session-revoked">{t('security.expired')}</span>}
-                    {session.examInProgress && <span className="login-session-exam">{t('security.examInProgress')}</span>}
-                  </div>
-                  {session.active && (
-                    <button type="button" className="login-session-revoke" onClick={() => handleRevoke(session)} disabled={workingId !== null}>
-                      {workingId === session.id
-                        ? t('security.processing')
-                        : session.current ? t('security.signOutCurrentDevice') : t('security.signOutDevice')}
-                    </button>
-                  )}
-                </div>
-                <div className="login-session-details">
-                  <span><Globe size={16} strokeWidth={1.5} aria-hidden="true" /> {session.browser || browserName(session.deviceInfo) || t('security.unknownDevice')}</span>
-                  <span><Settings size={16} strokeWidth={1.5} aria-hidden="true" /> {session.operatingSystem || operatingSystem(session.deviceInfo) || t('security.unknownDevice')}</span>
-                  <span><MapPin size={16} strokeWidth={1.5} aria-hidden="true" /> {session.ipAddress || '—'}</span>
-                  <span><KeyRound size={16} strokeWidth={1.5} aria-hidden="true" /> {session.loginProvider === 'GOOGLE'
-                    ? 'Google'
-                    : session.loginProvider === 'LOCAL'
-                      ? t('security.emailPassword')
-                      : t('security.unknownProvider')}</span>
-                </div>
-                <div className="login-session-times">
-                  <span>{t('security.loginAt')}: {formatDateTime(session.loginAt, i18n.language)}</span>
-                  <span>{t('security.lastActiveAt')}: {formatDateTime(session.lastActiveAt, i18n.language)}</span>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+        <>
+          <section className="login-session-group" aria-labelledby="login-group-active">
+            <h4 id="login-group-active">
+              {t('security.activeGroupTitle')} <span>{activeSessions.length}/{maxActiveSessions}</span>
+            </h4>
+            {activeSessions.length === 0
+              ? <div className="login-activity-empty">{t('security.noActiveDevices')}</div>
+              : <div className="login-session-list">{activeSessions.map(renderSession)}</div>}
+          </section>
+          <section className="login-session-group" aria-labelledby="login-group-history">
+            <h4 id="login-group-history">{t('security.historyGroupTitle')}</h4>
+            {endedSessions.length === 0
+              ? <div className="login-activity-empty">{t('security.noLoginHistory')}</div>
+              : <div className="login-session-list">{endedSessions.map(renderSession)}</div>}
+          </section>
+        </>
       )}
     </div>
   );

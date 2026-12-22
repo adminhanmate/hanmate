@@ -135,6 +135,30 @@
   gap: 12px;
 }
 
+/* Nhóm: đang đăng nhập / lịch sử gần đây */
+.login-session-group + .login-session-group {
+  margin-top: 24px;
+}
+
+.login-session-group h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--text-color);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.login-session-group h4 span {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
 /* Card thiết bị */
 .login-session {
   display: flex;

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../features/auth/AuthContext';
 import { isRecentlyOnline, parsePresenceTimestamp } from '../../features/auth/presence';
@@ -48,7 +48,11 @@ export default function SecurityPage() {
   const { t, i18n } = useTranslation();
   const { user, accessToken, logout, clearLocalSession, updateUser } = useAuth();
   const navigate = useNavigate();
-  const [activeSection, setActiveSection] = useState('account');
+  const [searchParams] = useSearchParams();
+  // Cho phép mở thẳng một mục qua link, ví dụ /security?section=devices.
+  const [activeSection, setActiveSection] = useState(() => (
+    ['activity', 'devices'].includes(searchParams.get('section')) ? searchParams.get('section') : 'account'
+  ));
   const [fullName, setFullName] = useState(user?.fullName || '');
   const [fullNameSubmitting, setFullNameSubmitting] = useState(false);
   const [fullNameError, setFullNameError] = useState('');
@@ -84,6 +88,7 @@ export default function SecurityPage() {
   const hasPassword = user.authProvider === 'LOCAL' || user.authProvider === 'BOTH';
   const navItems = [
     { key: 'account', label: t('security.accountSettings'), icon: 'settings', onClick: () => setActiveSection('account'), active: activeSection === 'account' },
+    { key: 'devices', label: t('security.devicesTitle'), icon: 'devices', onClick: () => setActiveSection('devices'), active: activeSection === 'devices' },
     { key: 'activity', label: t('security.activityTitle'), icon: 'clock', onClick: () => setActiveSection('activity'), active: activeSection === 'activity' },
   ];
 
@@ -359,6 +364,11 @@ export default function SecurityPage() {
               {deleteSubmitting && <p className="security-google-note">{t('security.deleting')}</p>}
             </div>
           </section>
+        ) : activeSection === 'devices' ? (
+          <section className="security-card security-activity-card security-devices-card">
+            <div className="security-card-title"><span aria-hidden="true"><NavIcon icon="devices" /></span><div><h2>{t('security.devicesTitle')}</h2><p>{t('security.devicesDescription')}</p></div></div>
+            <LoginActivity accessToken={accessToken} onCurrentSessionRevoked={handleLogout} />
+          </section>
         ) : (
           <section className="security-card security-activity-card">
             <div className="security-card-title"><span aria-hidden="true"><NavIcon icon="clock" /></span><div><h2>{t('security.activityTitle')}</h2><p>{t('security.activityDescription')}</p></div></div>
@@ -368,7 +378,13 @@ export default function SecurityPage() {
               <div><span>{t('security.status')}</span><strong className={status.online ? 'text-online' : 'text-offline'}>{status.online ? `● ${t('security.online')}` : `○ ${t('security.offline')}`}</strong></div>
               <div><span>{t('security.offlineFor')}</span><strong>{status.online ? '—' : formatOfflineDuration(user.lastSeenAt, t)}</strong></div>
             </div>
-            <LoginActivity accessToken={accessToken} onCurrentSessionRevoked={handleLogout} />
+            <div className="security-option-list">
+              <button type="button" className="security-option" onClick={() => setActiveSection('devices')}>
+                <span className="security-option-icon" aria-hidden="true"><NavIcon icon="devices" /></span>
+                <span><strong>{t('security.devicesTitle')}</strong><small>{t('security.devicesShortcut')}</small></span>
+                <b>›</b>
+              </button>
+            </div>
           </section>
         )}
       </DashboardShell>
