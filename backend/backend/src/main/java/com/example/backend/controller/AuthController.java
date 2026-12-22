@@ -754,7 +754,10 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
                 "success", false,
                 "code", "MAX_ACTIVE_SESSIONS",
-                "message", "Tài khoản đã đạt giới hạn 3 thiết bị. Vui lòng đăng xuất một thiết bị trước."));
+                "message", "Tài khoản đã đăng nhập trên tối đa "
+                        + DatabaseWorkerClient.MAX_ACTIVE_SESSIONS
+                        + " thiết bị. Hãy đăng xuất một thiết bị trong mục Bảo mật,"
+                        + " hoặc liên hệ quản trị viên để được hỗ trợ."));
     }
 
     private static Map<String, Object> publicUser(

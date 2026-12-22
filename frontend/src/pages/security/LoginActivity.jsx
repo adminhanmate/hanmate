@@ -62,24 +62,32 @@ export default function LoginActivity({
 }) {
   const { t, i18n } = useTranslation();
   const [sessions, setSessions] = useState([]);
+  const [maxActiveSessions, setMaxActiveSessions] = useState(5);
   const [loading, setLoading] = useState(true);
   const [workingId, setWorkingId] = useState(null);
   const [revokingOthers, setRevokingOthers] = useState(false);
   const [error, setError] = useState('');
   const visibleSessions = activeOnly ? sessions.filter((session) => session.active) : sessions;
+  const activeCount = sessions.filter((session) => session.active).length;
+  const hasOtherActiveSessions = sessions.some((session) => session.active && !session.current);
 
   const fetchSessions = useCallback(() => {
-    if (!accessToken) return Promise.resolve([]);
+    if (!accessToken) return Promise.resolve({ sessions: [], maxActiveSessions: 5 });
     return targetUser
         ? managedStudentSessionsApi(accessToken, targetUser.id, viewerRole)
         : loginSessionsApi(accessToken);
   }, [accessToken, targetUser, viewerRole]);
 
+  function applySessionList(list) {
+    setSessions(list.sessions);
+    setMaxActiveSessions(list.maxActiveSessions);
+  }
+
   const loadSessions = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      setSessions(await fetchSessions());
+      applySessionList(await fetchSessions());
     } catch (err) {
       setError(err.message || t('security.loginHistoryLoadFailed'));
     } finally {
@@ -91,7 +99,8 @@ export default function LoginActivity({
     let active = true;
     async function loadInitialSessions() {
       try {
-        setSessions(await fetchSessions());
+        const list = await fetchSessions();
+        if (active) applySessionList(list);
       } catch (err) {
         if (active) setError(err.message || t('security.loginHistoryLoadFailed'));
       } finally {
@@ -107,6 +116,13 @@ export default function LoginActivity({
       session.current ? t('security.revokeCurrentConfirm') : t('security.revokeSessionConfirm')
     );
     if (!confirmed) return;
+
+    // Thiết bị đang dùng của chính mình: đăng xuất đầy đủ (xóa cookie, về trang chủ).
+    if (session.current && !targetUser) {
+      setWorkingId(session.id);
+      await onCurrentSessionRevoked?.();
+      return;
+    }
 
     setWorkingId(session.id);
     setError('');
@@ -170,6 +186,12 @@ export default function LoginActivity({
             : targetUser
               ? t('security.studentSessionsDescription')
               : t('security.loginHistoryDescription')}</p>
+          {!loading && (
+            <p className={`login-activity-usage ${activeCount >= maxActiveSessions ? 'is-full' : ''}`}>
+              {t('security.deviceUsage', { count: activeCount, max: maxActiveSessions })}
+              {activeCount >= maxActiveSessions && ` ${t('security.deviceLimitReached')}`}
+            </p>
+          )}
           <p className="login-activity-notice">{t('security.macAddressUnavailable')}</p>
         </div>
         {targetUser ? (
@@ -179,7 +201,7 @@ export default function LoginActivity({
             </button>
           )
         ) : (
-          <button type="button" className="login-activity-revoke-all" onClick={handleRevokeOthers} disabled={loading || revokingOthers}>
+          <button type="button" className="login-activity-revoke-all" onClick={handleRevokeOthers} disabled={loading || revokingOthers || !hasOtherActiveSessions}>
             {revokingOthers ? t('security.processing') : t('security.revokeOthers')}
           </button>
         )}
@@ -207,9 +229,11 @@ export default function LoginActivity({
                     {!session.active && !session.revoked && <span className="login-session-revoked">{t('security.expired')}</span>}
                     {session.examInProgress && <span className="login-session-exam">{t('security.examInProgress')}</span>}
                   </div>
-                  {session.active && (!session.current || targetUser) && (
-                    <button type="button" className="login-session-revoke" onClick={() => handleRevoke(session)} disabled={workingId === session.id}>
-                      {workingId === session.id ? t('security.processing') : t('security.signOutDevice')}
+                  {session.active && (
+                    <button type="button" className="login-session-revoke" onClick={() => handleRevoke(session)} disabled={workingId !== null}>
+                      {workingId === session.id
+                        ? t('security.processing')
+                        : session.current ? t('security.signOutCurrentDevice') : t('security.signOutDevice')}
                     </button>
                   )}
                 </div>

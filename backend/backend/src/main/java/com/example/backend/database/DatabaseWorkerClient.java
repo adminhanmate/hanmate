@@ -11,6 +11,12 @@ import org.springframework.web.client.RestClient;
 @Component
 public class DatabaseWorkerClient {
 
+    /**
+     * Số thiết bị đăng nhập đồng thời tối đa của một tài khoản. Giá trị thực thi nằm ở
+     * trigger trg_user_sessions_max_active trong D1 (migration 0010) - giữ hai nơi đồng bộ.
+     */
+    public static final int MAX_ACTIVE_SESSIONS = 5;
+
     private static final ParameterizedTypeReference<Map<String, Object>> MAP_TYPE = new ParameterizedTypeReference<>() {
     };
     private final RestClient restClient;
@@ -433,7 +439,7 @@ public class DatabaseWorkerClient {
                     return mapped;
                 })
                 .toList();
-        return Map.of("success", true, "sessions", sessions);
+        return Map.of("success", true, "sessions", sessions, "maxActiveSessions", MAX_ACTIVE_SESSIONS);
     }
 
     public void revokeSession(String userId, String sessionId) {

@@ -7,6 +7,7 @@ export default function StudentSessionsDialog({
   accessToken,
   viewerRole,
   onClose,
+  onCurrentSessionRevoked,
 }) {
   const { t } = useTranslation();
 
@@ -41,6 +42,7 @@ export default function StudentSessionsDialog({
           accessToken={accessToken}
           targetUser={student}
           viewerRole={viewerRole}
+          onCurrentSessionRevoked={onCurrentSessionRevoked}
         />
       </section>
     </div>

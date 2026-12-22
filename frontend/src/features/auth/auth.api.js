@@ -177,12 +177,22 @@ export async function logoutApi() {
   return null;
 }
 
+const DEFAULT_MAX_ACTIVE_SESSIONS = 5;
+
+/** { sessions, maxActiveSessions } - giới hạn thiết bị do backend trả về. */
+function normalizeSessionList(data) {
+  const max = Number(data?.maxActiveSessions);
+  return {
+    sessions: Array.isArray(data?.sessions) ? data.sessions : [],
+    maxActiveSessions: Number.isFinite(max) && max > 0 ? max : DEFAULT_MAX_ACTIVE_SESSIONS,
+  };
+}
+
 export async function loginSessionsApi(accessToken) {
   const res = await fetch(`${BASE_URL}/sessions`, {
     method: 'GET', headers: { Authorization: `Bearer ${accessToken}`, 'X-Requested-With': 'HanMate' }, credentials: 'include',
   });
-  const data = await handleResponse(res);
-  return data.sessions || [];
+  return normalizeSessionList(await handleResponse(res));
 }
 
 export async function revokeLoginSessionApi(accessToken, sessionId) {
@@ -209,8 +219,7 @@ export async function managedStudentSessionsApi(accessToken, userId, viewerRole)
       credentials: 'include',
     },
   );
-  const data = await handleResponse(res);
-  return data.sessions || [];
+  return normalizeSessionList(await handleResponse(res));
 }
 
 export async function revokeManagedStudentSessionApi(accessToken, userId, sessionId, viewerRole) {

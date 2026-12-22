@@ -34,6 +34,23 @@
   font-size: 11px;
 }
 
+/* Số thiết bị đang đăng nhập / giới hạn */
+.login-activity-toolbar .login-activity-usage {
+  margin-top: 6px;
+  color: var(--text-color);
+  font-weight: 600;
+}
+
+.login-activity-toolbar .login-activity-usage.is-full {
+  color: var(--danger);
+}
+
+.login-session-revoke:disabled,
+.login-activity-revoke-all:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
 /* Nút đăng xuất các thiết bị khác */
 .login-activity-revoke-all,
 .login-session-revoke,

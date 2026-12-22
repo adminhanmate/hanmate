@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CircleDot, GraduationCap, LockKeyhole, RefreshCw, Search, UsersRound } from 'lucide-react';
 import {
@@ -8,6 +9,7 @@ import {
 } from '../../hooks/useAdminUsers';
 import DataLoader from '../../../../components/common/DataLoader';
 import StudentSessionsDialog from '../../../../pages/security/StudentSessionsDialog';
+import { useAuth } from '../../../auth/AuthContext';
 
 const AUTH_PROVIDERS = {
   LOCAL: 'authLocal',
@@ -38,6 +40,13 @@ export default function UserManagement({
   handleToggleExamLock,
 }) {
   const { t, i18n } = useTranslation();
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+
+  // Admin tự đăng xuất thiết bị đang dùng của chính mình trong hộp thoại thiết bị.
+  async function handleOwnCurrentSessionRevoked() {
+    try { await logout(); } finally { navigate('/', { replace: true }); }
+  }
   const [selectedStudent, setSelectedStudent] = useState(null);
 
   return (
@@ -361,15 +370,14 @@ export default function UserManagement({
                                 : t('dashboard.admin.lockExam')}
                             </button>
                           ) : null}
-                          {item.role === 'USER' && (
-                            <button
-                              type="button"
-                              className="table-action"
-                              onClick={() => setSelectedStudent(item)}
-                            >
-                              {t('security.viewDevices')}
-                            </button>
-                          )}
+                          {/* Admin quản lý thiết bị của mọi tài khoản, kể cả giảng viên/quản trị viên. */}
+                          <button
+                            type="button"
+                            className="table-action"
+                            onClick={() => setSelectedStudent(item)}
+                          >
+                            {t('security.viewDevices')}
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -385,6 +393,7 @@ export default function UserManagement({
         accessToken={accessToken}
         viewerRole="ADMIN"
         onClose={() => setSelectedStudent(null)}
+        onCurrentSessionRevoked={handleOwnCurrentSessionRevoked}
       />
     </section>
   );

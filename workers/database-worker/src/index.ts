@@ -905,7 +905,7 @@ export default {
       } catch (error) {
         const message = error instanceof Error ? error.message : "";
         if (message.includes("MAX_ACTIVE_SESSIONS")) {
-          return json({ success: false, code: "MAX_ACTIVE_SESSIONS", message: "Maximum 3 active devices allowed" }, 409);
+          return json({ success: false, code: "MAX_ACTIVE_SESSIONS", message: "Maximum 5 active devices allowed" }, 409);
         }
         if (message.includes("EXAM_IN_PROGRESS")) {
           return json({ success: false, code: "EXAM_IN_PROGRESS", message: "Login is blocked while an exam attempt is active" }, 409);

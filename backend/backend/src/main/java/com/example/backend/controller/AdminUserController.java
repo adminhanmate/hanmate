@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.backend.database.DatabaseWorkerClient;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 @RestController
 @RequestMapping("/api/admin/users")
 @PreAuthorize("hasRole('ADMIN')")
@@ -87,17 +89,38 @@ public class AdminUserController {
         return ResponseEntity.ok(Map.of("success", true));
     }
 
+    /** Admin xem thiết bị của mọi tài khoản (học viên, giảng viên, quản trị viên). */
     @GetMapping("/{userId}/sessions")
-    public ResponseEntity<?> listSessions(@PathVariable String userId) {
-        return ResponseEntity.ok(databaseWorkerClient.listStudentSessions(userId));
+    public ResponseEntity<?> listSessions(
+            @PathVariable String userId,
+            Authentication authentication,
+            HttpServletRequest request) {
+        return ResponseEntity.ok(databaseWorkerClient.listSessions(
+                userId, ownCurrentSessionId(userId, authentication, request)));
     }
 
+    /**
+     * Đăng xuất một thiết bị của tài khoản bất kỳ. Nếu admin đăng xuất chính thiết bị
+     * đang dùng, trả {@code current=true} để frontend kết thúc phiên ở trình duyệt.
+     */
     @DeleteMapping("/{userId}/sessions/{sessionId}")
-    public ResponseEntity<Void> revokeSession(
+    public ResponseEntity<?> revokeSession(
             @PathVariable String userId,
-            @PathVariable String sessionId) {
-        databaseWorkerClient.revokeStudentSession(userId, sessionId);
-        return ResponseEntity.noContent().build();
+            @PathVariable String sessionId,
+            Authentication authentication,
+            HttpServletRequest request) {
+        databaseWorkerClient.revokeSession(userId, sessionId);
+        boolean current = sessionId.equals(ownCurrentSessionId(userId, authentication, request));
+        return ResponseEntity.ok(Map.of("success", true, "current", current));
+    }
+
+    private static String ownCurrentSessionId(
+            String userId, Authentication authentication, HttpServletRequest request) {
+        if (authentication == null || !userId.equals(authentication.getName())) {
+            return null;
+        }
+        Object sessionId = request.getAttribute("hanmate.sessionId");
+        return sessionId instanceof String id ? id : null;
     }
 
     @PostMapping("/{userId}/exam/end")
