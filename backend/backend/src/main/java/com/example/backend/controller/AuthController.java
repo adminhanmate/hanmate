@@ -48,6 +48,11 @@ public class AuthController {
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     private static final String INITIAL_PASSWORD_ALPHABET =
             "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+    // Structurally valid cost-12 BCrypt hash of a random unknown preimage.
+    // Login always runs one BCrypt comparison (against this hash when the
+    // account does not exist or has no password) so response timing does not
+    // reveal whether an email is registered.
+    private static final String DUMMY_PASSWORD_HASH = "$2a$12$" + "A".repeat(53);
 
     private final JwtService jwtService;
     private final GoogleTokenVerifier googleTokenVerifier;
@@ -55,6 +60,7 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final List<String> allowedOrigins;
     private final boolean cookieSecure;
+    private final String cookieSameSite;
     private final ObjectProvider<JavaMailSender> mailSenderProvider;
     private final String mailFrom;
     private final String otpPepper;
@@ -66,6 +72,7 @@ public class AuthController {
             PasswordEncoder passwordEncoder,
             @Value("${security.auth.allowed-origins:http://localhost:5174}") String origins,
             @Value("${security.auth.cookie-secure:false}") boolean cookieSecure,
+            @Value("${security.auth.cookie-same-site:Lax}") String cookieSameSite,
             ObjectProvider<JavaMailSender> mailSenderProvider,
             @Value("${spring.mail.username:}") String mailFrom,
             @Value("${OTP_PEPPER:}") String otpPepper) {
@@ -78,6 +85,7 @@ public class AuthController {
                 .filter(value -> !value.isEmpty())
                 .toList();
         this.cookieSecure = cookieSecure;
+        this.cookieSameSite = normalizeSameSite(cookieSameSite);
         this.mailSenderProvider = mailSenderProvider;
         this.mailFrom = mailFrom;
         this.otpPepper = otpPepper;
@@ -148,8 +156,17 @@ public class AuthController {
         // Không tiết lộ email nào đã đăng ký.
         if (user != null && "ACTIVE".equals(stringValue(user.get("status")))) {
             String otp = newOtp();
-            databaseWorkerClient.requestOtp(Map.of("email", email, "purpose", "PASSWORD_RESET", "codeHash", otpHash(email, "PASSWORD_RESET", otp),
-                    "expiresAt", Instant.now().plus(Duration.ofMinutes(5)).toString()));
+            try {
+                databaseWorkerClient.requestOtp(Map.of("email", email, "purpose", "PASSWORD_RESET", "codeHash", otpHash(email, "PASSWORD_RESET", otp),
+                        "expiresAt", Instant.now().plus(Duration.ofMinutes(5)).toString()));
+            } catch (RestClientResponseException exception) {
+                // Rate-limited by the worker (cooldown): keep the generic
+                // response so this endpoint never reveals account existence.
+                if (exception.getStatusCode().value() != HttpStatus.TOO_MANY_REQUESTS.value()) {
+                    throw exception;
+                }
+                return ResponseEntity.ok(Map.of("success", true, "message", "Nếu email tồn tại, mã OTP sẽ được gửi tới hộp thư của bạn"));
+            }
             sendOtp(email, otp, "khôi phục mật khẩu HanMate");
         }
         return ResponseEntity.ok(Map.of("success", true, "message", "Nếu email tồn tại, mã OTP sẽ được gửi tới hộp thư của bạn"));
@@ -234,13 +251,20 @@ public class AuthController {
         if (request == null || request.email() == null || request.password() == null
                 || request.email().isBlank() || request.password().isBlank()
                 || request.email().length() > 254
+                || request.password().length() > 128
                 || !request.email().trim().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
             return ResponseEntity.badRequest().body(Map.of(
                     "success", false, "message", "Email hoặc mật khẩu không hợp lệ"));
         }
 
         Map<String, Object> user = databaseWorkerClient.findUserByEmail(request.email().trim());
-        if (user == null) {
+        // Verify the password first — against a dummy hash when the account
+        // is missing or passwordless — so neither timing nor the locked /
+        // unverified branches reveal account state to unauthenticated callers.
+        String passwordHash = user == null ? null : stringValue(user.get("password_hash"));
+        boolean passwordMatches = passwordEncoder.matches(
+                request.password(), passwordHash == null ? DUMMY_PASSWORD_HASH : passwordHash);
+        if (passwordHash == null || !passwordMatches) {
             return unauthorized();
         }
 
@@ -251,11 +275,6 @@ public class AuthController {
         if (!isTrue(user.get("email_verified"))) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
                     "success", false, "message", "Vui lòng xác minh email trước khi đăng nhập"));
-        }
-
-        String passwordHash = stringValue(user.get("password_hash"));
-        if (passwordHash == null || !passwordEncoder.matches(request.password(), passwordHash)) {
-            return unauthorized();
         }
 
         String userId = stringValue(user.get("id"));
@@ -618,11 +637,22 @@ public class AuthController {
                 && "HanMate".equals(customHeader);
     }
 
+    private static String normalizeSameSite(String value) {
+        if (value == null) {
+            return "Lax";
+        }
+        return switch (value.trim().toLowerCase(Locale.ROOT)) {
+            case "none" -> "None";
+            case "strict" -> "Strict";
+            default -> "Lax";
+        };
+    }
+
     private ResponseCookie refreshCookie(String token) {
         return ResponseCookie.from(REFRESH_COOKIE, token)
                 .httpOnly(true)
                 .secure(cookieSecure)
-                .sameSite("Lax")
+                .sameSite(cookieSameSite)
                 .path("/api/v1/auth")
                 .maxAge(REFRESH_TTL)
                 .build();
@@ -634,7 +664,7 @@ public class AuthController {
             DeviceIdentity device) {
         response.header(HttpHeaders.SET_COOKIE, refreshCookie(refreshToken).toString());
         if (device.setCookie()) {
-            response.header(HttpHeaders.SET_COOKIE, DeviceCookie.create(device.id(), cookieSecure).toString());
+            response.header(HttpHeaders.SET_COOKIE, DeviceCookie.create(device.id(), cookieSecure, cookieSameSite).toString());
         }
         return response;
     }
@@ -647,14 +677,14 @@ public class AuthController {
         ResponseCookie expired = ResponseCookie.from(REFRESH_COOKIE, "")
                 .httpOnly(true)
                 .secure(cookieSecure)
-                .sameSite("Lax")
+                .sameSite(cookieSameSite)
                 .path("/api/v1/auth")
                 .maxAge(Duration.ZERO)
                 .build();
         ResponseEntity.BodyBuilder builder = ResponseEntity.status(response.getStatusCode())
                 .header(HttpHeaders.SET_COOKIE, expired.toString());
         if (device != null && device.setCookie()) {
-            builder.header(HttpHeaders.SET_COOKIE, DeviceCookie.create(device.id(), cookieSecure).toString());
+            builder.header(HttpHeaders.SET_COOKIE, DeviceCookie.create(device.id(), cookieSecure, cookieSameSite).toString());
         }
         return builder.body(response.getBody());
     }

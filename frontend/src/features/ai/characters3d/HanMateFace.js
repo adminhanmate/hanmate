@@ -137,48 +137,81 @@ void main(){
  gl_FragColor=vec4(mix(texture2D(bgTex,v).rgb,col,M.b),1.);
 }`;
 
-export function createHanMateFace(canvas, images) {
-  const out = canvas.getContext('2d');
-  const buffer = document.createElement('canvas');
-  buffer.width = canvas.width; buffer.height = canvas.height;
-  const gl = buffer.getContext('webgl');
+export function createHanMateFace(canvas, images, options = {}) {
+  const {
+    rigidHead = false,
+    drawHairStrands = true,
+    onReady,
+    onError,
+  } = options;
+  const out = drawHairStrands ? canvas.getContext('2d') : null;
+  const buffer = drawHairStrands ? document.createElement('canvas') : canvas;
+  if (drawHairStrands) {
+    buffer.width = canvas.width;
+    buffer.height = canvas.height;
+  }
+  const gl = buffer.getContext('webgl', { antialias: true, preserveDrawingBuffer: true });
   if (!gl) throw new Error('Trình duyệt không hỗ trợ WebGL');
   const prog = gl.createProgram();
+  const shaders = [];
   for (const [type, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
     const s = gl.createShader(type);
     gl.shaderSource(s, src); gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      const msg = gl.getShaderInfoLog(s);
+      gl.deleteShader(s);
+      gl.deleteProgram(prog);
+      throw new Error(msg);
+    }
     gl.attachShader(prog, s);
+    shaders.push(s);
   }
-  gl.linkProgram(prog); gl.useProgram(prog);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    const msg = gl.getProgramInfoLog(prog);
+    shaders.forEach((s) => gl.deleteShader(s));
+    gl.deleteProgram(prog);
+    throw new Error(msg);
+  }
+  gl.useProgram(prog);
+  const quadBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const U = (n) => gl.getUniformLocation(prog, n);
   const textures = {};
+  let destroyed = false;
   const load = (url) => new Promise((resolve, reject) => {
     const img = new Image();
-    img.onload = () => resolve(img); img.onerror = reject; img.src = url;
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`Không tải được ảnh: ${url}`));
+    img.src = url;
   });
   for (const [id, urls] of Object.entries(images)) {
-    Promise.all([urls.image, urls.map, urls.bg, urls.lid, urls.lash].map(load)).then((imgs) => {
-      textures[id] = imgs.map((img) => {
-        const t = gl.createTexture();
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, t);
-        for (const [k, val] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]])
-          gl.texParameteri(gl.TEXTURE_2D, k, val);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
-        return t;
+    Promise.all([urls.image, urls.map, urls.bg, urls.lid, urls.lash].map(load))
+      .then((imgs) => {
+        if (destroyed) return;
+        textures[id] = imgs.map((img) => {
+          const t = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, t);
+          for (const [k, val] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]])
+            gl.texParameteri(gl.TEXTURE_2D, k, val);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+          return t;
+        });
+        if (id === who) onReady?.(id);
+      })
+      .catch((err) => {
+        if (!destroyed) onError?.(err, id);
       });
-    });
   }
-  let who = 'wang-lin', state = 'idle', talking = false, raf, last = 0, nextBlink = 2;
+  let who = 'wang-lin', state = 'idle', talking = false, raf = 0, last = 0, nextBlink = 2;
   const cur = { ...BASE };
-  function frame(ms) {
-    raf = requestAnimationFrame(frame);
-    const t = ms / 1000, dt = Math.min(t - last, 0.05); last = t;
+  function renderFrame(ms) {
+    if (destroyed) return false;
+    const t = ms / 1000, dt = Math.min(Math.max(t - last, 0), 0.05); last = t;
     const target = { ...BASE, ...STATES[state] };
     const ease = 1 - Math.exp(-dt * 7);
     for (const k in BASE) cur[k] += (target[k] - cur[k]) * ease;
@@ -192,15 +225,22 @@ export function createHanMateFace(canvas, images) {
     if (talking || state === 'speaking') {
       p.open += Math.abs(Math.sin(t * 9) * Math.sin(t * 3.7 + 1)) * 0.55;
       p.round += Math.max(0, Math.sin(t * 4.3)) * 0.5;
-      p.nod += Math.sin(t * 3.1) * 0.008;
+      if (!rigidHead) p.nod += Math.sin(t * 3.1) * 0.008;
     }
-    if (state === 'listening' || state === 'encouraging') p.nod += Math.max(0, Math.sin(t * 2.4)) * 0.022;
-    if (state === 'waving') p.roll += Math.sin(t * 3) * 0.035;
-    p.yaw += Math.sin(t * 0.5) * 0.12;
-    p.roll += Math.sin(t * 0.43 + 1) * 0.01;
-    p.nod += Math.sin(t * 0.8) * 0.006;
-    if (!textures[who]) return;
-    p.roll -= CHARACTERS[who].angle * LEVEL;
+    if (rigidHead) {
+      // Để không gian 3D (Three.js) xử lý xoay/nghiêng/gật đầu mà không lệch mặt nạ matte.
+      p.roll = 0;
+      p.nod = 0;
+      p.yaw = 0;
+    } else {
+      if (state === 'listening' || state === 'encouraging') p.nod += Math.max(0, Math.sin(t * 2.4)) * 0.022;
+      if (state === 'waving') p.roll += Math.sin(t * 3) * 0.035;
+      p.yaw += Math.sin(t * 0.5) * 0.12;
+      p.roll += Math.sin(t * 0.43 + 1) * 0.01;
+      p.nod += Math.sin(t * 0.8) * 0.006;
+    }
+    if (!textures[who]) return false;
+    if (!rigidHead) p.roll -= CHARACTERS[who].angle * LEVEL;
     gl.viewport(0, 0, buffer.width, buffer.height);
     textures[who].forEach((tex, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex); });
     ['tex', 'mapTex', 'bgTex', 'lidTex', 'lashTex'].forEach((n, i) => gl.uniform1i(U(n), i));
@@ -216,14 +256,34 @@ export function createHanMateFace(canvas, images) {
     gl.uniform1f(U('time'), t);
     for (const k in BASE) gl.uniform1f(U(k), p[k]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    out.drawImage(buffer, 0, 0);
-    drawStrands(out, c, who, p, t);
+    if (drawHairStrands && out) {
+      out.drawImage(buffer, 0, 0);
+      drawStrands(out, c, who, p, t);
+    }
+    return true;
   }
-  raf = requestAnimationFrame(frame);
+  function frame(ms) {
+    if (destroyed) return;
+    raf = requestAnimationFrame(frame);
+    renderFrame(ms);
+  }
+  if (!options.manualLoop) {
+    raf = requestAnimationFrame(frame);
+  }
   return {
     setCharacter: (id) => { if (CHARACTERS[id]) who = id; },
     setState: (s) => { if (STATES[s]) state = s; },
     setTalking: (v) => { talking = v; },
-    destroy: () => cancelAnimationFrame(raf),
+    isReady: (id = who) => Boolean(textures[id]),
+    update: (ms) => renderFrame(ms),
+    destroy: () => {
+      destroyed = true;
+      cancelAnimationFrame(raf);
+      Object.values(textures).forEach((list) => list.forEach((tex) => gl.deleteTexture(tex)));
+      gl.deleteBuffer(quadBuffer);
+      shaders.forEach((s) => gl.deleteShader(s));
+      gl.deleteProgram(prog);
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    },
   };
 }

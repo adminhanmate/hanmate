@@ -1,6 +1,9 @@
 .env
 .env.*
 !.env.example
+# Database dumps contain real user rows and password hashes — never commit.
+*-db-backup*.sql
+*.sql.bak
 **/.dev.vars
 **/.wrangler/
 **/node_modules/

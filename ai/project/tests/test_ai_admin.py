@@ -164,6 +164,45 @@ class AdminAuthorizationTests(unittest.TestCase):
         self.assertEqual(deleted.status_code, 204)
         delete.assert_called_once_with(7)
 
+    def test_admin_can_save_human_evaluation_score(self):
+        token, secret = make_token("ADMIN")
+        row = {
+            "id": 3,
+            "record_id": "travel-0001",
+            "model": "baseline",
+            "grammar_correctness": 2,
+            "semantic_correctness": 1,
+            "context_fit": 2,
+            "naturalness": 1,
+            "usefulness": 2,
+            "grounding": None,
+            "scored_by": "test-user",
+            "created_at": "2026-12-12T00:00:00",
+            "updated_at": "2026-12-12T00:00:00",
+        }
+        with (
+            patch.dict(os.environ, {"JWT_SECRET": secret}),
+            patch(
+                "app.routes.admin_ai.upsert_evaluation_human_score",
+                return_value=row,
+            ) as upsert,
+        ):
+            response = TestClient(app).put(
+                "/api/v1/admin/evaluation-results/scores/travel-0001/baseline",
+                headers={"Authorization": f"Bearer {token}"},
+                json={
+                    "grammar_correctness": 2,
+                    "semantic_correctness": 1,
+                    "context_fit": 2,
+                    "naturalness": 1,
+                    "usefulness": 2,
+                    "grounding": None,
+                },
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["grammar_correctness"], 2)
+        upsert.assert_called_once()
+
     def test_admin_can_load_and_save_runtime_instructions(self):
         token, secret = make_token("ADMIN")
         with (

@@ -48,6 +48,7 @@ class AuthControllerSessionHeartbeatTest {
                 new BCryptPasswordEncoder(),
                 "http://localhost:5174",
                 false,
+                "Lax",
                 mailSenderProvider,
                 "noreply@example.com",
                 "test-pepper-with-at-least-thirty-two-characters");

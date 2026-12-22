@@ -84,9 +84,14 @@
 
 .ai-research-status {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
   gap: 16px;
   margin: 16px 24px 24px;
+}
+
+.ai-research-status--top {
+  margin: 0 0 16px;
 }
 
 .ai-research-card {
@@ -229,8 +234,61 @@
   }
 }
 
-.ai-data-table-card {
+.ai-data-pairplot {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
+  background: #fff;
+}
+
+.ai-data-pairplot-wrap {
+  margin-top: 16px;
+}
+
+.ai-data-pairplot-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 1.25rem;
+}
+
+.ai-data-pairplot-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ai-data-pairplot-cell {
+  fill: none;
+  stroke: rgba(15, 23, 42, .18);
+  stroke-width: 1;
+}
+
+.ai-data-pairplot-hist {
+  fill: #4d9fff;
+  opacity: .75;
+}
+
+.ai-data-pairplot-axis {
+  fill: #33405a;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ai-data-table-card {
+  max-height: 640px;
+  overflow: auto;
+  border-radius: var(--radius-md);
+}
+
+.ai-data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--body-color);
 }
 
 .ai-data-table {
@@ -262,6 +320,16 @@
 .ai-data-pill.split-test {
   border-color: var(--warning-border, var(--border-color));
   color: var(--warning, var(--text-color));
+}
+
+.ai-data-pill.split-train {
+  border-color: rgba(var(--primary-rgb), .45);
+  color: var(--primary-strong);
+}
+
+.ai-data-pill.split-validation {
+  border-color: rgba(124, 92, 255, .4);
+  color: var(--teacher);
 }
 
 .ai-data-row-actions {
@@ -504,6 +572,12 @@
   accent-color: var(--primary);
 }
 
+/* Căn hàng với ô nhập 42px bên trái (Thứ tự ưu tiên) trong lưới form. */
+.ai-training-enabled {
+  align-self: end;
+  min-height: 42px;
+}
+
 .ai-data-form-footer {
   display: flex;
   justify-content: flex-end;
@@ -575,4 +649,191 @@
   .ai-data-secondary-button {
     transition: none;
   }
+}
+
+.ai-dataset-add-button {
+  min-height: 44px;
+  padding: 10px 20px;
+  border-color: var(--primary-strong);
+  background: var(--primary-strong);
+  color: var(--body-color);
+  font-size: 1.45rem;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(var(--primary-rgb), .35);
+}
+
+.ai-dataset-add-button:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+/* Thanh phân trang cố định đáy màn hình như header: luôn thấy khi xem bộ dữ liệu. */
+.ai-dataset-pagination {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 900;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  border-top: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.admin-panel:has(> .ai-dataset-pagination) {
+  padding-bottom: 84px;
+}
+
+.ai-dataset-pagination button {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text-color);
+  font: inherit;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.ai-dataset-pagination button:first-child {
+  cursor: default;
+  color: var(--text-muted);
+}
+
+.ai-dataset-pagination button.is-active {
+  border-color: var(--primary-strong);
+  background: var(--primary-strong);
+  color: var(--body-color);
+  font-weight: 600;
+}
+
+.ai-dataset-pagination button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.ai-data-distribution-chart {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+
+.ai-data-distribution-donut {
+  width: min(100%, 150px);
+}
+
+@media (max-width: 560px) {
+  .ai-data-distribution-chart {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ai-data-distribution-donut {
+    margin-inline: auto;
+  }
+}
+
+.ai-evaluation-results {
+  margin: 0 20px 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+.ai-evaluation-table-wrap {
+  overflow-x: auto;
+}
+
+.ai-evaluation-table {
+  min-width: 560px;
+}
+
+.ai-evaluation-records {
+  display: grid;
+  gap: 8px;
+  max-height: 560px;
+  overflow-y: auto;
+  margin-top: 14px;
+  padding-right: 4px;
+}
+
+.ai-evaluation-record {
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.ai-evaluation-record summary {
+  cursor: pointer;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.ai-evaluation-expected {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 1.25rem;
+}
+
+.ai-evaluation-answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.ai-evaluation-answers p {
+  margin: 6px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 1.3rem;
+  line-height: 1.55;
+}
+
+.ai-evaluation-answers small {
+  color: var(--text-muted);
+}
+
+@media (max-width: 720px) {
+  .ai-evaluation-answers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ai-evaluation-scores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ai-evaluation-scores label {
+  display: grid;
+  gap: 4px;
+  color: var(--text-muted);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.ai-evaluation-scores select {
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--input-color);
+  color: var(--text-color);
+  font: inherit;
+  font-size: 1.3rem;
+}
+
+.ai-evaluation-save-score {
+  grid-column: 1 / -1;
+  justify-self: end;
+  min-height: 36px;
 }

@@ -1,10 +1,13 @@
 package com.example.backend.controller;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+// Smoke-test endpoints only. Absent entirely under the "prod" profile.
+@Profile("!prod")
 @RestController
 @RequestMapping("/api/v1/test")
 public class TestController {

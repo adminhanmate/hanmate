@@ -2,6 +2,7 @@ package com.example.backend.security;
 
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 import javax.crypto.SecretKey;
 
@@ -16,20 +17,36 @@ import io.jsonwebtoken.security.Keys;
 @Service
 public class JwtService {
 
+    private static final long CLOCK_SKEW_SECONDS = 60;
+
     private final SecretKey key;
     private final long expiration;
+    private final String issuer;
+    private final String audience;
 
     public JwtService(
             @Value("${security.jwt.secret}") String secret,
-            @Value("${security.jwt.access-token-expiration}") long expiration) {
-        this.key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
+            @Value("${security.jwt.access-token-expiration}") long expiration,
+            @Value("${security.jwt.issuer:hanmate}") String issuer,
+            @Value("${security.jwt.audience:hanmate-api}") String audience) {
+        byte[] keyBytes = Decoders.BASE64.decode(secret);
+        if (keyBytes.length < 32) {
+            throw new IllegalStateException(
+                    "JWT_SECRET must decode to at least 32 bytes (256 bits) for HS256");
+        }
+        this.key = Keys.hmacShaKeyFor(keyBytes);
         this.expiration = expiration;
+        this.issuer = issuer;
+        this.audience = audience;
     }
 
     public String generateToken(String userId, String email, List<String> roles, String sessionId) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + expiration);
         return Jwts.builder()
+                .id(UUID.randomUUID().toString())
+                .issuer(issuer)
+                .audience().add(audience).and()
                 .subject(userId)
                 .claim("email", email)
                 .claim("roles", roles)
@@ -68,7 +85,12 @@ public class JwtService {
     }
 
     private Claims extractClaims(String token) {
-        return Jwts.parser().verifyWith(key).build()
+        return Jwts.parser()
+                .verifyWith(key)
+                .requireIssuer(issuer)
+                .requireAudience(audience)
+                .clockSkewSeconds(CLOCK_SKEW_SECONDS)
+                .build()
                 .parseSignedClaims(token).getPayload();
     }
 }

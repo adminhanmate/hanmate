@@ -1,0 +1,14 @@
+{
+  "model": "baseline",
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "adapter": null,
+  "test_records": 17,
+  "seconds": 133.0,
+  "records": 17,
+  "format_rate": 1.0,
+  "avg_format_three_lines": 2.0,
+  "avg_semantic_proxy": 0.353,
+  "avg_semantic_char_f1": 0.247,
+  "avg_scope_handling": 2.0,
+  "scope_records": 6
+}

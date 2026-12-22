@@ -163,7 +163,7 @@
 
 .landing-stats {
   width: min(1120px, calc(100% - 40px));
-  margin: 0 auto 95px;
+  margin: 0 auto 48px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   background: var(--body-color);
@@ -174,7 +174,7 @@
 }
 
 .landing-stats div {
-  padding: 26px;
+  padding: 20px;
   text-align: center;
   border-right: 1px solid var(--border-color)
 }
@@ -197,7 +197,7 @@
 
 .landing-section {
   width: min(1120px, calc(100% - 40px));
-  margin: 0 auto 125px
+  margin: 0 auto 64px
 }
 
 .section-heading {
@@ -241,7 +241,7 @@
 .intro-note {
   border: 1px solid var(--border-color);
   border-radius: 16px;
-  padding: 32px;
+  padding: 24px;
   background: var(--body-color)
 }
 
@@ -280,7 +280,7 @@
   border-radius: 20px;
   padding: 24px;
   background: var(--body-color);
-  min-height: 260px;
+  min-height: 200px;
   box-shadow: 0 12px 35px var(--shadow-color);
   transition: transform .25s, border-color .25s
 }
@@ -514,9 +514,9 @@
 
 .landing-quote {
   width: min(900px, calc(100% - 40px));
-  margin: 0 auto 125px;
+  margin: 0 auto 64px;
   text-align: center;
-  padding: 65px 30px;
+  padding: 40px 24px;
   border-top: 1px solid var(--border-color);
   border-bottom: 1px solid var(--border-color)
 }
@@ -543,9 +543,9 @@
 
 .landing-final {
   width: min(950px, calc(100% - 40px));
-  margin: 0 auto 100px;
+  margin: 0 auto 64px;
   text-align: center;
-  padding: 80px 32px;
+  padding: 48px 24px;
   border-radius: 20px;
   background: var(--surface-2);
   border: 1px solid var(--border-color)
@@ -597,7 +597,6 @@
   place-items: center;
   padding: 20px;
   background: rgba(0, 0, 0, .55);
-  backdrop-filter: blur(5px)
 }
 
 .landing-login-modal {
@@ -884,8 +883,6 @@ body.login-modal-open {
   padding: 20px;
   box-sizing: border-box;
   background: rgba(0, 0, 0, .55);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
 }
 
 .landing-login-modal {

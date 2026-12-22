@@ -37,10 +37,14 @@ public final class DeviceCookie {
     }
 
     public static ResponseCookie create(String id, boolean secure) {
+        return create(id, secure, "Lax");
+    }
+
+    public static ResponseCookie create(String id, boolean secure, String sameSite) {
         return ResponseCookie.from(NAME, id)
                 .httpOnly(true)
                 .secure(secure)
-                .sameSite("Lax")
+                .sameSite(sameSite)
                 .path("/")
                 .maxAge(Duration.ofDays(365))
                 .build();

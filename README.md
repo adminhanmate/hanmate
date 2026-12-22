@@ -8,18 +8,18 @@
 **Update** : sẽ được cập nhật tại thư mục doc/update
 ---
 
-## Trạng thái đồ án AI (cập nhật 11/12/2026)
+## Trạng thái đồ án AI (cập nhật 12/12/2026)
 
 Bảng chi tiết nằm ở [ai/doc/README.md](ai/doc/README.md). Tóm tắt:
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Dịch vụ AI FastAPI + MySQL riêng, chat Qwen, voice ASR/TTS, RAG từ khóa, admin Tài liệu AI | ✅ Đã làm |
-| Dataset v1 + v2 (Tatoeba), pipeline chia tập chống rò rỉ, rubric v1 | ✅ Đã làm |
-| Mô hình A (Transformer từ đầu) và Mô hình B (Qwen + LoRA) đã train, có checkpoint/log | ✅ Đã làm |
-| Hội thoại đóng vai: chào hỏi/mở đầu trong vai đã sửa; chuẩn hóa tên/xưng hô còn thiếu | 🔄 Đang làm |
-| So sánh A/B/baseline bằng rubric, mở rộng tập test 40–60 câu, rà soát pinyin Tatoeba | ⬜ Chưa làm |
-| Nối adapter Mô hình B vào chat, RAG embedding, benchmark CER/WER | ⬜ Chưa làm |
+| Dịch vụ AI FastAPI + MySQL riêng, chat streaming bằng adapter Mô hình B, voice ASR/TTS đúng thanh điệu (+ giọng trình duyệt), RAG từ khóa với 6 tài liệu v2 trong kho tri thức, admin Tài liệu AI (quản lý dữ liệu/chỉ dẫn/câu trả lời huấn luyện/điểm rubric trên trình duyệt) | ✅ Đã làm |
+| Dataset v1 + v2 (Tatoeba), pipeline chia tập chống rò rỉ, nhập dữ liệu CSV, rubric v1 | ✅ Đã làm |
+| Mô hình A (Transformer từ đầu) và Mô hình B (Qwen + LoRA) đã train, có checkpoint/log; adapter B đang phục vụ thật trong Docker | ✅ Đã làm |
+| Hội thoại đóng vai: chào hỏi/mở đầu/mẫu câu quen thuộc trong vai đã sửa; chuẩn hóa tên/xưng hô còn thiếu | 🔄 Đang làm |
+| So sánh A/B/baseline: đã chạy và chấm tự động cả 3 trên 17 câu test, nhập điểm tay trên admin đã có công cụ — chờ chấm thực tế; mở rộng tập test 40–60 câu, rà soát pinyin Tatoeba | 🔄 Đang làm |
+| RAG embedding, benchmark CER/WER | ⬜ Chưa làm |
 | Báo cáo 3 chương + slide bảo vệ | ⬜ Chưa làm |
 
 ## 1. Tổng quan dự án

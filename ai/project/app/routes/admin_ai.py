@@ -51,6 +51,23 @@ from ..training_example_repositories import (
 )
 from ..csv_import import merge_with_base, read_csv_records
 from ..dataset_pipeline import load_jsonl, write_jsonl
+from ..admin_schemas import DatasetRecordPayload, DatasetRecordsResponse
+from ..admin_schemas import HumanScorePayload, HumanScoreResponse
+from ..evaluation_score_repositories import (
+    list_evaluation_human_scores,
+    upsert_evaluation_human_score,
+)
+from ..services.evaluation import load_evaluation_results
+from ..services.dataset_admin import (
+    build_topic_documents,
+    dataset_pairplot_features,
+    create_dataset_record,
+    delete_dataset_record,
+    list_dataset_records,
+    list_dataset_versions,
+    search_dataset_records,
+    update_dataset_record,
+)
 from ..database import DatabaseConfigurationError
 from ..services.conversation_model import (
     AIInputTooLongError,
@@ -352,6 +369,135 @@ def delete_ai_training_example_endpoint(example_id: int) -> None:
         )
 
 
+DATASETS_DIR = Path(__file__).resolve().parents[2] / "datasets"
+
+
+def _dataset_error(exc: Exception) -> HTTPException:
+    if isinstance(exc, KeyError):
+        return HTTPException(status_code=404, detail="Dataset record not found")
+    if isinstance(exc, FileNotFoundError):
+        return HTTPException(status_code=404, detail="Dataset version not found")
+    return HTTPException(status_code=422, detail=str(exc))
+
+
+@router.get("/dataset-records/versions", response_model=dict)
+def list_dataset_versions_endpoint() -> dict:
+    return {"versions": list_dataset_versions(DATASETS_DIR)}
+
+
+@router.get("/dataset-pairplot", response_model=dict)
+def dataset_pairplot_endpoint(version: str = Query("v2")) -> dict:
+    try:
+        features = dataset_pairplot_features(DATASETS_DIR, version)
+    except (ValueError, FileNotFoundError) as exc:
+        raise _dataset_error(exc) from exc
+    return {"version": version, "total": len(features), "features": features}
+
+
+@router.get("/dataset-records", response_model=DatasetRecordsResponse)
+def list_dataset_records_endpoint(
+    version: str = Query("v3"),
+    split: str = Query("test"),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    q: str = Query(""),
+) -> DatasetRecordsResponse:
+    try:
+        items, total = search_dataset_records(
+            DATASETS_DIR, version, split, query=q, page=page, page_size=page_size
+        )
+    except (ValueError, FileNotFoundError) as exc:
+        raise _dataset_error(exc) from exc
+    total_pages = max((total + page_size - 1) // page_size, 1)
+    return DatasetRecordsResponse(
+        version=version,
+        split=split,
+        total=total,
+        items=items,
+        page=page,
+        page_size=page_size,
+        total_pages=total_pages,
+    )
+
+
+@router.post(
+    "/dataset-records",
+    response_model=dict,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_dataset_record_endpoint(
+    payload: DatasetRecordPayload,
+    version: str = Query("v3"),
+) -> dict:
+    try:
+        return create_dataset_record(DATASETS_DIR, version, payload.model_dump())
+    except (ValueError, FileNotFoundError, KeyError) as exc:
+        raise _dataset_error(exc) from exc
+
+
+@router.put("/dataset-records/{version}/{record_id}", response_model=dict)
+def update_dataset_record_endpoint(
+    version: str,
+    record_id: str,
+    payload: DatasetRecordPayload,
+) -> dict:
+    try:
+        return update_dataset_record(
+            DATASETS_DIR, version, record_id, payload.model_dump()
+        )
+    except (ValueError, FileNotFoundError, KeyError) as exc:
+        raise _dataset_error(exc) from exc
+
+
+@router.delete(
+    "/dataset-records/{version}/{record_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def delete_dataset_record_endpoint(version: str, record_id: str) -> None:
+    try:
+        delete_dataset_record(DATASETS_DIR, version, record_id)
+    except (ValueError, FileNotFoundError, KeyError) as exc:
+        raise _dataset_error(exc) from exc
+
+
+@router.post("/dataset-documents/import-built", response_model=dict)
+def import_built_dataset_documents_endpoint(
+    version: str = Query("v3"),
+) -> dict:
+    """Gom mẫu train của một phiên bản dataset theo chủ đề -> tài liệu kho tri thức."""
+    try:
+        records = list_dataset_records(DATASETS_DIR, version, "train")
+    except (ValueError, FileNotFoundError) as exc:
+        raise _dataset_error(exc) from exc
+
+    documents = build_topic_documents(records, version)
+    created = 0
+    updated = 0
+    try:
+        existing = {
+            (doc["source_name"], doc["topic"]): doc
+            for doc in list_knowledge_documents(500, 0)
+        }
+        for document in documents:
+            payload = KnowledgeDocumentPayload(**document)
+            key = (document["source_name"], document["topic"])
+            if key in existing:
+                update_knowledge_document(existing[key]["id"], payload)
+                updated += 1
+            else:
+                create_knowledge_document(payload)
+                created += 1
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+    return {
+        "created": created,
+        "updated": updated,
+        "topics": [doc["topic"] for doc in documents],
+        "records": len(records),
+        "version": version,
+    }
+
+
 @router.post(
     "/dataset-csv-import",
     response_model=CsvImportResponse,
@@ -401,6 +547,38 @@ async def import_dataset_csv(
         errors=errors,
         output_file=v3_path.name,
     )
+
+
+@router.get("/evaluation-results", response_model=dict)
+def evaluation_results_endpoint() -> dict:
+    evaluation_dir = Path(__file__).resolve().parents[2] / "datasets" / "evaluation"
+    try:
+        human_scores = list_evaluation_human_scores()
+    except (DatabaseConfigurationError, mysql.connector.Error):
+        logger.warning("Human evaluation scores unavailable; showing auto scores only", exc_info=True)
+        human_scores = []
+    return load_evaluation_results(evaluation_dir, human_scores=human_scores)
+
+
+@router.put(
+    "/evaluation-results/scores/{record_id}/{model}",
+    response_model=HumanScoreResponse,
+)
+def upsert_evaluation_score_endpoint(
+    record_id: str,
+    model: str,
+    payload: HumanScorePayload,
+    current_user: dict = Depends(require_admin),
+) -> HumanScoreResponse:
+    if model not in {"baseline", "model-b"}:
+        raise HTTPException(status_code=422, detail="Model must be baseline or model-b")
+    try:
+        result = upsert_evaluation_human_score(
+            record_id, model, payload.model_dump(), current_user.get("sub")
+        )
+    except (DatabaseConfigurationError, mysql.connector.Error) as exc:
+        _raise_database_error(exc)
+    return HumanScoreResponse(**result)
 
 
 @router.get(

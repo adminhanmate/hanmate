@@ -39,6 +39,7 @@ RUN pip uninstall -y onnxruntime \
     && python -c "import onnxruntime as ort; providers = ort.get_available_providers(); assert ort.__version__ == '1.20.2', f'Unexpected ONNX Runtime version: {ort.__version__}'; assert 'CUDAExecutionProvider' in providers, f'CUDAExecutionProvider missing from {providers}'"
 
 COPY app ./app
+COPY sql ./sql
 # Manifest dataset + kết quả thực nghiệm để endpoint research-status hiển thị trên admin.
 COPY datasets/built ./datasets/built
 COPY models/model_a/v2/result.json ./models/model_a/v2/result.json

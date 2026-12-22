@@ -53,14 +53,6 @@ export default function UserPreviewPage({ embedded = false }) {
 
   const content = (
     <div className="user-preview-page">
-        <div className="preview-banner">
-          <div>
-            <strong><NavIcon icon="eye" /> {t('common.nav.userPreview')}</strong>
-            <p>{t('dashboard.userPreview.banner')}</p>
-          </div>
-          <span className="preview-badge">Preview · User</span>
-        </div>
-
         <div className="dashboard-header">
           <div>
             <h2>{activeTab === 'lessons' ? t('dashboard.user.navLessons') : activeTab === 'exam' ? t('dashboard.user.navExam') : t('dashboard.user.navProfile')}</h2>

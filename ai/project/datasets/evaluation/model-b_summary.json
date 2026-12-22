@@ -1,0 +1,14 @@
+{
+  "model": "model-b",
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "adapter": "D:\\Do_an\\hanmate\\ai\\project\\models\\model_b\\v1\\adapter",
+  "test_records": 17,
+  "seconds": 165.2,
+  "records": 17,
+  "format_rate": 1.0,
+  "avg_format_three_lines": 2.0,
+  "avg_semantic_proxy": 0.529,
+  "avg_semantic_char_f1": 0.265,
+  "avg_scope_handling": 0.667,
+  "scope_records": 6
+}

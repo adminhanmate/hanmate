@@ -63,6 +63,7 @@ services:
       - ./ai/project/sql/005_ai_prohibited_terms.sql:/docker-entrypoint-initdb.d/005_ai_prohibited_terms.sql:ro
       - ./ai/project/sql/006_ai_user_preferences.sql:/docker-entrypoint-initdb.d/006_ai_user_preferences.sql:ro
       - ./ai/project/sql/007_ai_training_examples.sql:/docker-entrypoint-initdb.d/007_ai_training_examples.sql:ro
+      - ./ai/project/sql/008_ai_evaluation_human_scores.sql:/docker-entrypoint-initdb.d/008_ai_evaluation_human_scores.sql:ro
     healthcheck:
       test:
         - CMD-SHELL
@@ -88,6 +89,7 @@ services:
       AI_TEXT_MODEL: ${AI_TEXT_MODEL:-Qwen/Qwen2.5-0.5B-Instruct}
       AI_ASR_MODEL: ${AI_ASR_MODEL:-openai/whisper-base}
       AI_CORS_ORIGINS: ${AI_CORS_ORIGINS:-http://localhost:5174,http://127.0.0.1:5174}
+      AI_ENV: ${AI_ENV:-production}
       AI_TTS_MODEL_DIR: /data/tts
       AI_PRELOAD_MODELS: "1"
       AI_SERVE_MODEL_B: "1"
@@ -124,7 +126,13 @@ services:
       DATABASE_WORKER_SECRET: ${DATABASE_WORKER_SECRET:?Set DATABASE_WORKER_SECRET in .env}
       AUTH_ALLOWED_ORIGINS: ${AUTH_ALLOWED_ORIGINS:-http://localhost:5174}
       GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:?Set VITE_GOOGLE_CLIENT_ID in .env}
-      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      # Deliberately no AUTH_COOKIE_SECURE passthrough: the prod profile
+      # (application-prod.properties) forces Secure cookies, and a stale
+      # AUTH_COOKIE_SECURE=false in .env must not silently downgrade that.
+      # Localhost is a trustworthy origin, so Secure cookies still work on
+      # http://localhost. For plain-HTTP LAN-IP dev, run the backend
+      # outside the prod profile or terminate TLS.
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
       OTP_PEPPER: ${OTP_PEPPER:?Set OTP_PEPPER in .env}
       MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
       MAIL_PORT: ${MAIL_PORT:-587}
@@ -132,7 +140,9 @@ services:
       MAIL_PASSWORD: ${MAIL_PASSWORD:?Set MAIL_PASSWORD in .env}
       COURSE_MATERIALS_DIR: /data/course-files
     ports:
-      - "8081:8080"
+      # Loopback only: external traffic must enter via the frontend nginx,
+      # which overwrites X-Real-IP. Direct exposure would let callers spoof it.
+      - "127.0.0.1:8081:8080"
     volumes:
       - hanmate-course-files:/data/course-files
     depends_on:

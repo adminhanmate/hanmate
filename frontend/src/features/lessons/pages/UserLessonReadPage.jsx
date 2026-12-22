@@ -90,7 +90,7 @@ export default function UserLessonReadPage() {
 
       {!loading && lesson && (
         <>
-          <div className="dashboard-card" style={{ padding: 24 }}>
+          <div className="dashboard-card" style={{ padding: 20 }}>
             {lesson.content ? (
               <div className="lesson-content">{lesson.content}</div>
             ) : (
@@ -99,7 +99,7 @@ export default function UserLessonReadPage() {
           </div>
 
           {materials.some((m) => m.fileType === 'VIDEO') && (
-            <div className="dashboard-card" style={{ padding: 24, marginTop: 16 }}>
+            <div className="dashboard-card" style={{ padding: 20, marginTop: 16 }}>
               <h3 style={{ marginTop: 0 }}>{t('dashboard.lessonRead.video')}</h3>
               {materials
                 .filter((m) => m.fileType === 'VIDEO')
@@ -116,7 +116,7 @@ export default function UserLessonReadPage() {
           )}
 
           {materials.some((m) => m.skillType) && (
-            <div className="dashboard-card" style={{ padding: 24, marginTop: 16 }}>
+            <div className="dashboard-card" style={{ padding: 20, marginTop: 16 }}>
               <h3 style={{ marginTop: 0 }}>{t('dashboard.lessonRead.materials')}</h3>
               {SKILL_ORDER.map((skill) => {
                 const items = materials.filter((m) => m.skillType === skill);

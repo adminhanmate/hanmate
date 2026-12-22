@@ -5,6 +5,7 @@ import {
   FilePlus2,
   Pencil,
   Play,
+  Plus,
   RefreshCw,
   Trash2,
   Upload,
@@ -20,20 +21,29 @@ import {
   getAIRuntimeInstructionsApi,
   getAIDocumentApi,
   createAITrainingExampleApi,
+  createDatasetRecordApi,
   deleteAITrainingExampleApi,
+  deleteDatasetRecordApi,
+  getEvaluationResultsApi,
   getResearchStatusApi,
+  putEvaluationScoreApi,
   importDatasetCsvApi,
+  importDatasetDocumentsApi,
   listAITrainingExamplesApi,
   listAIDocumentsApi,
+  listDatasetRecordsApi,
+  listDatasetVersionsApi,
   listAITestCasesApi,
   runAITestCaseApi,
   updateAIDocumentApi,
+  updateDatasetRecordApi,
   updateAITrainingExampleApi,
   updateAIProhibitedTermsApi,
   updateAIRuntimeInstructionsApi,
   updateAITestCaseApi,
 } from '../../aiDocuments.api';
 import TTSVoiceManagement from './TTSVoiceManagement';
+import DatasetPairplot from './DatasetPairplot';
 import './AIDataManagement.css';
 
 const EMPTY_DOCUMENT = {
@@ -64,6 +74,15 @@ function formatResearchMetric(value, digits = 2) {
   const number = Number(value);
   return Number.isFinite(number) ? number.toFixed(digits) : '—';
 }
+
+const HUMAN_SCORE_FIELDS = [
+  'grammar_correctness',
+  'semantic_correctness',
+  'context_fit',
+  'naturalness',
+  'usefulness',
+  'grounding',
+];
 
 const TEST_CATEGORIES = [
   'qa',
@@ -100,12 +119,32 @@ export default function AIDataManagement({ accessToken }) {
   const [instructionsLoading, setInstructionsLoading] = useState(false);
   const [instructionsSaving, setInstructionsSaving] = useState(false);
   const [researchStatus, setResearchStatus] = useState(null);
+  const [evaluationData, setEvaluationData] = useState(null);
+  const [humanScoreDrafts, setHumanScoreDrafts] = useState({});
+  const [savingHumanScoreKey, setSavingHumanScoreKey] = useState(null);
   const [csvFile, setCsvFile] = useState(null);
   const [csvSource, setCsvSource] = useState('');
   const [csvLicense, setCsvLicense] = useState('');
   const [csvSplit, setCsvSplit] = useState('train');
   const [csvImporting, setCsvImporting] = useState(false);
   const [csvResult, setCsvResult] = useState(null);
+  const [datasetVersions, setDatasetVersions] = useState([]);
+  const [datasetVersion, setDatasetVersion] = useState('v3');
+  const [datasetSplit, setDatasetSplit] = useState('test');
+  const [datasetRecords, setDatasetRecords] = useState([]);
+  const [datasetPage, setDatasetPage] = useState(1);
+  const [datasetTotalPages, setDatasetTotalPages] = useState(1);
+  const [datasetTotal, setDatasetTotal] = useState(0);
+  const [datasetLoading, setDatasetLoading] = useState(false);
+  const [datasetSearch, setDatasetSearch] = useState('');
+  const [datasetForm, setDatasetForm] = useState({
+    user_text: '', assistant_zh: '', assistant_pinyin: '', assistant_vi: '',
+    category: 'qa', topic: 'general_travel', split: 'train',
+  });
+  const [editingDatasetRecordId, setEditingDatasetRecordId] = useState(null);
+  const [showDatasetForm, setShowDatasetForm] = useState(false);
+  const [savingDatasetRecord, setSavingDatasetRecord] = useState(false);
+  const [importingKnowledge, setImportingKnowledge] = useState(false);
   const [prohibitedTerms, setProhibitedTerms] = useState('');
   const [termsLoading, setTermsLoading] = useState(false);
   const [termsSaving, setTermsSaving] = useState(false);
@@ -117,21 +156,37 @@ export default function AIDataManagement({ accessToken }) {
   const isInstructionsTab = activeTab === 'instructions';
   const isProhibitedTermsTab = activeTab === 'prohibitedTerms';
   const isCsvImportTab = activeTab === 'csvImport';
+  const isDatasetTab = activeTab === 'dataset';
   const isSessionExpiredError = /phiên.*hết hạn/i.test(error || '');
+
+  useEffect(() => {
+    if (!evaluationData?.records) return;
+    const drafts = {};
+    evaluationData.records.forEach((record) => {
+      [['baseline', record.baseline], ['model-b', record.model_b]].forEach(([model, segment]) => {
+        if (segment?.human_scores) {
+          drafts[`${record.id}:${model}`] = { ...segment.human_scores };
+        }
+      });
+    });
+    setHumanScoreDrafts(drafts);
+  }, [evaluationData]);
   const items = isDocumentTab ? documents : testCases;
 
   const fetchItems = useCallback(async () => {
     if (isOverviewTab) {
-      const [documentResult, testCaseResult, researchResult] = await Promise.all([
+      const [documentResult, testCaseResult, researchResult, evaluationResult] = await Promise.all([
         listAIDocumentsApi(accessToken, { limit: 500 }),
         listAITestCasesApi(accessToken, { limit: 500 }),
         // Trạng thái nghiên cứu là dữ liệu bổ sung: lỗi không chặn tổng quan.
         getResearchStatusApi(accessToken).catch(() => null),
+        getEvaluationResultsApi(accessToken).catch(() => null),
       ]);
       return {
         documents: documentResult.items,
         testCases: testCaseResult.items,
         researchStatus: researchResult,
+        evaluationData: evaluationResult,
       };
     }
 
@@ -141,7 +196,7 @@ export default function AIDataManagement({ accessToken }) {
   }, [accessToken, activeTab, isOverviewTab]);
 
   useEffect(() => {
-    if (isVoiceTab || isInstructionsTab || isProhibitedTermsTab || isCsvImportTab) {
+    if (isVoiceTab || isInstructionsTab || isProhibitedTermsTab || isCsvImportTab || isDatasetTab) {
       return undefined;
     }
 
@@ -153,6 +208,7 @@ export default function AIDataManagement({ accessToken }) {
           setDocuments(result.documents);
           setTestCases(result.testCases);
           setResearchStatus(result.researchStatus || null);
+          setEvaluationData(result.evaluationData || null);
         } else if (activeTab === 'documents') {
           setDocuments(result.items);
         } else {
@@ -174,6 +230,7 @@ export default function AIDataManagement({ accessToken }) {
     activeTab,
     fetchItems,
     isCsvImportTab,
+    isDatasetTab,
     isInstructionsTab,
     isOverviewTab,
     isProhibitedTermsTab,
@@ -395,6 +452,7 @@ export default function AIDataManagement({ accessToken }) {
       tab !== 'voices'
         && tab !== 'instructions'
         && tab !== 'csvImport'
+        && tab !== 'dataset'
         && tab !== 'prohibitedTerms',
     );
     setInstructionsLoading(tab === 'instructions');
@@ -526,6 +584,23 @@ export default function AIDataManagement({ accessToken }) {
   const maxChartValue = Math.max(0, ...chartRows.map((row) => row.value));
   const chartTotal = chartRows.reduce((total, row) => total + row.value, 0);
   const chartAnimationKey = chartRows.map((row) => row.value).join(':');
+  const visibleChartRows = chartRows.filter((row) => row.value > 0);
+  const donutCircumference = 2 * Math.PI * 43;
+  let donutOffset = 0;
+  const donutSegments = splitStats
+    .map((split) => ({
+      ...split,
+      total: split.documents + split.testCases,
+      color: split.split === 'train'
+        ? 'var(--admin-chart-blue)'
+        : split.split === 'validation' ? 'var(--admin-chart-violet)' : 'var(--admin-chart-teal)',
+    }))
+    .filter((split) => split.total > 0)
+    .map((split) => {
+      const segment = { ...split, offset: donutOffset };
+      donutOffset += (split.total / chartTotal) * donutCircumference;
+      return segment;
+    });
 
   useEffect(() => {
     const chartRoot = chartMotionRef.current;
@@ -547,6 +622,205 @@ export default function AIDataManagement({ accessToken }) {
       chartRoot.classList.remove('is-ready');
     };
   }, [chartAnimationKey, chartTotal, isOverviewTab, loading]);
+
+  useEffect(() => {
+    if (!isDatasetTab) return undefined;
+    let active = true;
+    listDatasetVersionsApi(accessToken)
+      .then((result) => {
+        if (!active) return;
+        setDatasetVersions(result.versions);
+        if (result.versions.length && !result.versions.includes(datasetVersion)) {
+          setDatasetVersion(result.versions[result.versions.length - 1]);
+        }
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [accessToken, datasetVersion, isDatasetTab]);
+
+  useEffect(() => {
+    if (!isDatasetTab || !datasetVersions.includes(datasetVersion)) return undefined;
+    let active = true;
+    setDatasetLoading(true);
+    listDatasetRecordsApi(accessToken, {
+      version: datasetVersion, split: datasetSplit, page: datasetPage, pageSize: 20, q: datasetSearch,
+    })
+      .then((result) => {
+        if (!active) return;
+        setDatasetRecords(result.items);
+        setDatasetTotal(result.total);
+        setDatasetTotalPages(result.total_pages);
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.message);
+      })
+      .finally(() => {
+        if (active) setDatasetLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [accessToken, datasetPage, datasetSearch, datasetSplit, datasetVersion, datasetVersions, isDatasetTab]);
+
+  async function reloadDatasetRecords() {
+    const result = await listDatasetRecordsApi(accessToken, {
+      version: datasetVersion,
+      split: datasetSplit,
+      page: datasetPage,
+      pageSize: 20,
+      q: datasetSearch,
+    });
+    setDatasetTotal(result.total);
+    setDatasetTotalPages(result.total_pages);
+    if (!result.items.length && result.total > 0 && datasetPage > 1) {
+      setDatasetPage(datasetPage - 1);
+      return;
+    }
+    setDatasetRecords(result.items);
+  }
+
+  async function saveDatasetRecord(event) {
+    event.preventDefault();
+    setSavingDatasetRecord(true);
+    setError('');
+    setNotice('');
+    try {
+      if (editingDatasetRecordId) {
+        await updateDatasetRecordApi(accessToken, datasetVersion, editingDatasetRecordId, datasetForm);
+      } else {
+        await createDatasetRecordApi(accessToken, datasetVersion, datasetForm);
+      }
+      setEditingDatasetRecordId(null);
+      setShowDatasetForm(false);
+      setDatasetForm({
+        user_text: '', assistant_zh: '', assistant_pinyin: '', assistant_vi: '',
+        category: 'qa', topic: 'general_travel', split: 'train',
+      });
+      await reloadDatasetRecords();
+      setNotice(t('dashboard.admin.aiData.dataset.saved'));
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setSavingDatasetRecord(false);
+    }
+  }
+
+  function editDatasetRecord(record) {
+    setShowDatasetForm(true);
+    setEditingDatasetRecordId(record.id);
+    setDatasetForm({
+      user_text: record.user_text || '',
+      assistant_zh: record.assistant_zh || '',
+      assistant_pinyin: record.assistant_pinyin || '',
+      assistant_vi: record.assistant_vi || '',
+      category: record.category || 'qa',
+      topic: record.topic || 'general_travel',
+      split: record.split || datasetSplit,
+    });
+    setError('');
+  }
+
+  async function deleteDatasetRecord(record) {
+    if (!window.confirm(t('dashboard.admin.aiData.dataset.confirmDelete'))) return;
+    setError('');
+    try {
+      await deleteDatasetRecordApi(accessToken, datasetVersion, record.id);
+      await reloadDatasetRecords();
+      setNotice(t('dashboard.admin.aiData.dataset.deleted'));
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }
+
+  async function saveHumanScore(recordId, model) {
+    const key = `${recordId}:${model}`;
+    const draft = humanScoreDrafts[key] || {};
+    const payload = {};
+    HUMAN_SCORE_FIELDS.forEach((field) => {
+      const value = draft[field];
+      payload[field] = value === '' || value === null || value === undefined ? null : Number(value);
+    });
+    setSavingHumanScoreKey(key);
+    setError('');
+    setNotice('');
+    try {
+      const saved = await putEvaluationScoreApi(accessToken, recordId, model, payload);
+      setEvaluationData((previous) => (previous ? {
+        ...previous,
+        records: previous.records.map((record) => (record.id === recordId
+          ? {
+            ...record,
+            [model === 'baseline' ? 'baseline' : 'model_b']: {
+              ...record[model === 'baseline' ? 'baseline' : 'model_b'],
+              human_scores: saved,
+            },
+          }
+          : record)),
+      } : previous));
+      setNotice(t('dashboard.admin.aiData.evaluation.savedScore'));
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setSavingHumanScoreKey(null);
+    }
+  }
+
+  function renderHumanScores(recordId, model) {
+    const key = `${recordId}:${model}`;
+    const draft = humanScoreDrafts[key] || {};
+    return (
+      <div className="ai-evaluation-scores">
+        {HUMAN_SCORE_FIELDS.map((field) => (
+          <label key={field}>
+            {t(`dashboard.admin.aiData.evaluation.dim_${field}`)}
+            <select
+              value={draft[field] ?? ''}
+              onChange={(event) => setHumanScoreDrafts((prev) => ({
+                ...prev,
+                [key]: { ...(prev[key] || {}), [field]: event.target.value },
+              }))}
+            >
+              <option value="">—</option>
+              <option value="0">0</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+            </select>
+          </label>
+        ))}
+        <button
+          type="button"
+          className="ai-data-primary-button ai-evaluation-save-score"
+          disabled={savingHumanScoreKey === key}
+          aria-busy={savingHumanScoreKey === key}
+          onClick={() => void saveHumanScore(recordId, model)}
+        >
+          {t('dashboard.admin.aiData.evaluation.saveScore')}
+        </button>
+      </div>
+    );
+  }
+
+  async function importDatasetToKnowledge() {
+    setImportingKnowledge(true);
+    setError('');
+    setNotice('');
+    try {
+      const result = await importDatasetDocumentsApi(accessToken, datasetVersion);
+      setNotice(t('dashboard.admin.aiData.dataset.importKnowledgeDone', {
+        created: result.created,
+        updated: result.updated,
+        topics: result.topics?.length || 0,
+      }));
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setImportingKnowledge(false);
+    }
+  }
 
   async function handleCsvImport(event) {
     event.preventDefault();
@@ -579,6 +853,7 @@ export default function AIDataManagement({ accessToken }) {
       { key: 'tests', label: t('dashboard.admin.aiData.testsTab') },
       { key: 'voices', label: t('dashboard.admin.aiData.tts.tab') },
       { key: 'csvImport', label: t('dashboard.admin.aiData.csvImport.tab') },
+      { key: 'dataset', label: t('dashboard.admin.aiData.dataset.tab') },
       {
         key: 'instructions',
         label: t('dashboard.admin.aiData.instructions.tab'),
@@ -611,6 +886,233 @@ export default function AIDataManagement({ accessToken }) {
     i18n.language,
     { dateStyle: 'medium' },
   ).format(new Date(value));
+
+  if (isDatasetTab) {
+    const filteredRecords = datasetRecords;
+    return (
+      <section className="admin-users-section ai-data-management">
+        <SessionExpiredNotice open={isSessionExpiredError} />
+        <div className="admin-page-heading compact">
+          <div>
+            <span className="admin-eyebrow">{t('dashboard.admin.aiData.eyebrow')}</span>
+            <h1>{t('dashboard.admin.aiData.title')}</h1>
+            <p>{t('dashboard.admin.aiData.description')}</p>
+          </div>
+        </div>
+        <div className="ai-data-standalone-tabs">{renderTabs()}</div>
+        {notice && <p className="ai-data-success" role="status">{notice}</p>}
+        {error && !isSessionExpiredError && <p className="admin-error" role="alert">{error}</p>}
+
+        <div className="admin-panel ai-data-distribution">
+          <div className="admin-panel-heading">
+            <div>
+              <h2>{t('dashboard.admin.aiData.dataset.title')}</h2>
+              <p>{t('dashboard.admin.aiData.dataset.description')}</p>
+            </div>
+            <button
+              type="button"
+              className={showDatasetForm ? 'ai-data-secondary-button' : 'ai-data-primary-button ai-dataset-add-button'}
+              onClick={() => {
+                setShowDatasetForm((prev) => !prev);
+                if (showDatasetForm) {
+                  setEditingDatasetRecordId(null);
+                  setDatasetForm({
+                    user_text: '', assistant_zh: '', assistant_pinyin: '', assistant_vi: '',
+                    category: 'qa', topic: 'general_travel', split: 'train',
+                  });
+                }
+              }}
+            >
+              {!showDatasetForm && <Plus size={16} strokeWidth={2} aria-hidden="true" />}
+              {showDatasetForm
+                ? t('dashboard.admin.aiData.trainingExamples.cancelEdit')
+                : t('dashboard.admin.aiData.dataset.add')}
+            </button>
+          </div>
+          <div className="ai-data-form-grid">
+            <Field label={t('dashboard.admin.aiData.dataset.version')}>
+              <select
+                value={datasetVersion}
+                onChange={(event) => {
+                  setDatasetVersion(event.target.value);
+                  setDatasetPage(1);
+                  setEditingDatasetRecordId(null);
+                }}
+              >
+                {datasetVersions.map((version) => (
+                  <option key={version} value={version}>{version}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t('dashboard.admin.aiData.dataset.split')}>
+              <SplitSelect
+                value={datasetSplit}
+                onChange={(event) => {
+                  setDatasetSplit(event.target.value);
+                  setDatasetPage(1);
+                }}
+                t={t}
+              />
+            </Field>
+            <Field label={t('dashboard.admin.aiData.dataset.search')} wide>
+              <input
+                value={datasetSearch}
+                onChange={(event) => {
+                  setDatasetSearch(event.target.value);
+                  setDatasetPage(1);
+                }}
+                placeholder={t('dashboard.admin.aiData.dataset.searchPlaceholder')}
+              />
+            </Field>
+          </div>
+          <p className="ai-data-rubric-help">
+            {t('dashboard.admin.aiData.dataset.count', { count: datasetTotal })}
+          </p>
+          <button
+            type="button"
+            className="ai-data-secondary-button"
+            disabled={importingKnowledge}
+            aria-busy={importingKnowledge}
+            onClick={() => void importDatasetToKnowledge()}
+          >
+            <Database size={15} aria-hidden="true" />
+            {t('dashboard.admin.aiData.dataset.importKnowledge')}
+          </button>
+
+          {showDatasetForm && (
+          <form onSubmit={saveDatasetRecord}>
+            <div className="ai-data-form-grid">
+              <Field label={t('dashboard.admin.aiData.dataset.userText')} wide>
+                <input required value={datasetForm.user_text} maxLength={2000}
+                  onChange={(event) => setDatasetForm((prev) => ({ ...prev, user_text: event.target.value }))} />
+              </Field>
+              <Field label={t('dashboard.admin.aiData.trainingExamples.answerZh')} wide>
+                <input required value={datasetForm.assistant_zh} maxLength={500}
+                  onChange={(event) => setDatasetForm((prev) => ({ ...prev, assistant_zh: event.target.value }))} />
+              </Field>
+              <Field label={t('dashboard.admin.aiData.trainingExamples.answerPinyin')} wide>
+                <input required value={datasetForm.assistant_pinyin} maxLength={500}
+                  onChange={(event) => setDatasetForm((prev) => ({ ...prev, assistant_pinyin: event.target.value }))} />
+              </Field>
+              <Field label={t('dashboard.admin.aiData.trainingExamples.answerVi')} wide>
+                <input required value={datasetForm.assistant_vi} maxLength={1000}
+                  onChange={(event) => setDatasetForm((prev) => ({ ...prev, assistant_vi: event.target.value }))} />
+              </Field>
+              <Field label={t('dashboard.admin.aiData.dataset.category')}>
+                <select value={datasetForm.category}
+                  onChange={(event) => setDatasetForm((prev) => ({ ...prev, category: event.target.value }))}>
+                  {['qa', 'vocabulary', 'grammar', 'correction', 'generation', 'missing_evidence', 'out_of_scope'].map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </Field>
+              <Field label={t('dashboard.admin.aiData.dataset.topic')}>
+                <select value={datasetForm.topic}
+                  onChange={(event) => setDatasetForm((prev) => ({ ...prev, topic: event.target.value }))}>
+                  {['airport', 'hotel', 'restaurant', 'shopping', 'directions', 'transport', 'general_travel'].map((tp) => (
+                    <option key={tp} value={tp}>{tp}</option>
+                  ))}
+                </select>
+              </Field>
+              {!editingDatasetRecordId && (
+                <Field label={t('dashboard.admin.aiData.dataset.split')}>
+                  <SplitSelect
+                    value={datasetForm.split}
+                    onChange={(event) => setDatasetForm((prev) => ({ ...prev, split: event.target.value }))}
+                    t={t}
+                  />
+                </Field>
+              )}
+            </div>
+            <div className="ai-data-form-footer">
+              <button type="submit" className="ai-data-primary-button" disabled={savingDatasetRecord} aria-busy={savingDatasetRecord}>
+                {savingDatasetRecord
+                  ? t('dashboard.admin.aiData.trainingExamples.saving')
+                  : (editingDatasetRecordId
+                    ? t('dashboard.admin.aiData.trainingExamples.saveEdit')
+                    : t('dashboard.admin.aiData.dataset.add'))}
+              </button>
+              {editingDatasetRecordId && (
+                <button type="button" className="ai-data-secondary-button"
+                  onClick={() => {
+                    setEditingDatasetRecordId(null);
+                    setDatasetForm({
+                      user_text: '', assistant_zh: '', assistant_pinyin: '', assistant_vi: '',
+                      category: 'qa', topic: 'general_travel', split: 'train',
+                    });
+                  }}>
+                  {t('dashboard.admin.aiData.trainingExamples.cancelEdit')}
+                </button>
+              )}
+            </div>
+          </form>
+          )}
+
+          {datasetLoading ? (
+            <p className="ai-data-rubric-help">{t('dashboard.admin.loadingData')}</p>
+          ) : filteredRecords.length ? (
+            <div className="ai-data-table-card">
+              {filteredRecords.map((record) => (
+                <div key={record.id} className="admin-mini-row">
+                  <div>
+                    <strong>{record.user_text}</strong>
+                    <small>{record.id} · {record.category} · {record.topic}</small>
+                    <small><span lang="zh-Hans">{record.assistant_zh}</span> · {record.assistant_pinyin}</small>
+                    <small>{record.assistant_vi}</small>
+                  </div>
+                  <button type="button" className="table-action" onClick={() => editDatasetRecord(record)}>
+                    {t('dashboard.admin.aiData.trainingExamples.edit')}
+                  </button>
+                  <button type="button" className="table-action" onClick={() => void deleteDatasetRecord(record)}>
+                    {t('dashboard.admin.aiData.trainingExamples.delete')}
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="ai-data-rubric-help">{t('dashboard.admin.aiData.dataset.empty')}</p>
+          )}
+
+          {!datasetLoading && datasetTotalPages > 1 && (
+            <div className="ai-dataset-pagination" aria-label={t('dashboard.admin.aiData.dataset.pagination')}>
+              <button type="button" disabled>
+                {t('dashboard.admin.aiData.dataset.pageOf', { page: datasetPage, total: datasetTotalPages })}
+              </button>
+              {Array.from({ length: Math.min(5, datasetTotalPages) }, (_, index) => {
+                const start = Math.max(1, Math.min(datasetPage - 2, datasetTotalPages - 4));
+                const pageNo = start + index;
+                return (
+                  <button
+                    key={pageNo}
+                    type="button"
+                    className={pageNo === datasetPage ? 'is-active' : ''}
+                    aria-current={pageNo === datasetPage ? 'page' : undefined}
+                    onClick={() => setDatasetPage(pageNo)}
+                  >
+                    {pageNo}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                disabled={datasetPage >= datasetTotalPages}
+                onClick={() => setDatasetPage((prev) => Math.min(datasetTotalPages, prev + 1))}
+              >
+                {t('dashboard.admin.aiData.dataset.next')}
+              </button>
+              <button
+                type="button"
+                disabled={datasetPage >= datasetTotalPages}
+                onClick={() => setDatasetPage(datasetTotalPages)}
+              >
+                {t('dashboard.admin.aiData.dataset.lastPage')}
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
 
   if (isCsvImportTab) {
     return (
@@ -839,7 +1341,7 @@ export default function AIDataManagement({ accessToken }) {
                   onChange={(event) => setTrainingExampleForm((prev) => ({ ...prev, sort_order: event.target.value }))}
                 />
               </Field>
-              <label className="ai-settings-field">
+              <label className="ai-data-checkbox ai-training-enabled">
                 <span>{t('dashboard.admin.aiData.trainingExamples.enabled')}</span>
                 <input
                   type="checkbox"
@@ -960,6 +1462,90 @@ export default function AIDataManagement({ accessToken }) {
     );
   }
 
+  const researchStatusBar = researchStatus?.dataset_available || researchStatus?.model_a_available || researchStatus?.model_b_available ? (
+  <div className="ai-research-status ai-research-status--top">
+    {researchStatus.dataset_available && (
+      <div className="ai-research-card">
+        <strong>{t('dashboard.admin.aiData.researchDataset')}</strong>
+        <span>
+          {researchStatus.dataset.dataset_version}
+          {' · '}
+          {t('dashboard.admin.aiData.researchTotal')}:{' '}
+          {researchStatus.dataset.total_records}
+        </span>
+        <span>
+          {t('dashboard.admin.aiData.researchTrain')}:{' '}
+          {researchStatus.dataset.by_split?.train ?? '—'}
+          {' · '}
+          {t('dashboard.admin.aiData.researchValidation')}:{' '}
+          {researchStatus.dataset.by_split?.validation ?? '—'}
+          {' · '}
+          {t('dashboard.admin.aiData.researchTest')}:{' '}
+          {researchStatus.dataset.by_split?.test ?? '—'}
+        </span>
+        {researchStatus.dataset.content_sha256 && (
+          <span className="ai-research-hash">
+            sha256 {String(researchStatus.dataset.content_sha256).slice(0, 12)}…
+          </span>
+        )}
+      </div>
+    )}
+    {researchStatus.model_a_available && (
+      <div className="ai-research-card">
+        <strong>{t('dashboard.admin.aiData.researchModelA')}</strong>
+        <span>
+          {researchStatus.model_a.status}
+          {' · '}
+          {researchStatus.model_a.device}
+          {' · '}
+          {t('dashboard.admin.aiData.researchEpochs')}:{' '}
+          {researchStatus.model_a.epochs_completed}
+        </span>
+        <span>
+          {t('dashboard.admin.aiData.researchParameters')}:{' '}
+          {researchStatus.model_a.parameters}
+        </span>
+        <span>
+          {t('dashboard.admin.aiData.researchValPerplexity')}:{' '}
+          {formatResearchMetric(researchStatus.model_a.final_val_perplexity)}
+          {' · '}
+          {t('dashboard.admin.aiData.researchTrainPerplexity')}:{' '}
+          {formatResearchMetric(researchStatus.model_a.final_train_perplexity)}
+        </span>
+        <span className="ai-research-note">
+          {t('dashboard.admin.aiData.researchPerplexityNote')}
+        </span>
+      </div>
+    )}
+    {researchStatus.model_b_available && (
+      <div className="ai-research-card">
+        <strong>{t('dashboard.admin.aiData.researchModelB')}</strong>
+        <span>
+          {researchStatus.model_b.base_model}
+          {' · '}
+          {researchStatus.model_b.status}
+          {' · '}
+          {t('dashboard.admin.aiData.researchEpochs')}:{' '}
+          {researchStatus.model_b.epochs}
+        </span>
+        <span>
+          {t('dashboard.admin.aiData.researchTrain')}:{' '}
+          {researchStatus.model_b.train_records}
+          {' · '}
+          {t('dashboard.admin.aiData.researchTrainLoss')}:{' '}
+          {formatResearchMetric(researchStatus.model_b.avg_train_loss, 3)}
+        </span>
+        <span>
+          {t('dashboard.admin.aiData.researchTestFormatRate')}:{' '}
+          {Number.isFinite(Number(researchStatus.model_b.test_format_rate))
+            ? `${Math.round(Number(researchStatus.model_b.test_format_rate) * 100)}%`
+            : '—'}
+        </span>
+      </div>
+    )}
+  </div>
+  ) : null;
+
   if (isOverviewTab) {
     return (
       <section className="admin-users-section ai-data-management">
@@ -987,6 +1573,7 @@ export default function AIDataManagement({ accessToken }) {
         <div className="ai-data-toolbar ai-data-overview-toolbar">
           {renderTabs()}
         </div>
+        {researchStatusBar}
         <div className="ai-data-notice" role="note">
           <Database size={19} aria-hidden="true" />
           <p>{t('dashboard.admin.aiData.currentModelNotice')}</p>
@@ -995,7 +1582,7 @@ export default function AIDataManagement({ accessToken }) {
 
         <div
           ref={chartMotionRef}
-          className="admin-chart-grid chart-motion admin-overview ai-data-chart-grid"
+          className="admin-chart-grid chart-motion admin-overview"
           aria-busy={loading}
         >
           <section className="admin-panel admin-chart-panel">
@@ -1020,8 +1607,38 @@ export default function AIDataManagement({ accessToken }) {
               </p>
             ) : (
               <div className="admin-status-charts ai-data-distribution">
+                <div className="ai-data-distribution-chart">
+                  <div className="admin-donut-wrap ai-data-distribution-donut">
+                    <svg className="admin-donut" viewBox="0 0 120 120" role="img" aria-label={t('dashboard.admin.aiData.dataDistributionTitle')}>
+                      <circle className="admin-donut-track" cx="60" cy="60" r="43" />
+                      <g transform="rotate(-90 60 60)">
+                        {donutSegments.map((segment, index) => {
+                          const dash = (segment.total / chartTotal) * donutCircumference;
+                          return (
+                            <circle
+                              key={segment.split}
+                              className="admin-donut-segment"
+                              cx="60"
+                              cy="60"
+                              r="43"
+                              stroke={segment.color}
+                              style={{
+                                '--donut-circumference': donutCircumference,
+                                '--donut-dash': dash,
+                                '--donut-gap': donutCircumference - dash,
+                                '--donut-offset': -segment.offset,
+                                '--chart-order': index,
+                              }}
+                            />
+                          );
+                        })}
+                      </g>
+                      <text className="admin-donut-total" x="60" y="57">{chartTotal}</text>
+                      <text className="admin-donut-caption" x="60" y="73">{t('dashboard.admin.aiData.dataDistributionTotal')}</text>
+                    </svg>
+                  </div>
                 <div className="admin-chart-breakdown">
-                  {chartRows.map((row, index) => {
+                  {visibleChartRows.map((row, index) => {
                     const percent = maxChartValue
                       ? Math.round((row.value / maxChartValue) * 100)
                       : 0;
@@ -1053,10 +1670,15 @@ export default function AIDataManagement({ accessToken }) {
                     );
                   })}
                 </div>
+                </div>
                 <p className="admin-chart-note">
                   {t('dashboard.admin.aiData.dataDistributionNote', {
                     total: chartTotal,
                   })}
+                </p>
+                <DatasetPairplot accessToken={accessToken} />
+                <p className="admin-chart-note">
+                  {t('dashboard.admin.aiData.dataDistributionPairplot')}
                 </p>
               </div>
             )}
@@ -1069,92 +1691,97 @@ export default function AIDataManagement({ accessToken }) {
                 <p>{t('dashboard.admin.aiData.modelEvaluationDescription')}</p>
               </div>
             </div>
-            {researchStatus?.dataset_available || researchStatus?.model_a_available || researchStatus?.model_b_available ? (
-              <div className="ai-research-status">
-                {researchStatus.dataset_available && (
-                  <div className="ai-research-card">
-                    <strong>{t('dashboard.admin.aiData.researchDataset')}</strong>
-                    <span>
-                      {researchStatus.dataset.dataset_version}
-                      {' · '}
-                      {t('dashboard.admin.aiData.researchTotal')}:{' '}
-                      {researchStatus.dataset.total_records}
-                    </span>
-                    <span>
-                      {t('dashboard.admin.aiData.researchTrain')}:{' '}
-                      {researchStatus.dataset.by_split?.train ?? '—'}
-                      {' · '}
-                      {t('dashboard.admin.aiData.researchValidation')}:{' '}
-                      {researchStatus.dataset.by_split?.validation ?? '—'}
-                      {' · '}
-                      {t('dashboard.admin.aiData.researchTest')}:{' '}
-                      {researchStatus.dataset.by_split?.test ?? '—'}
-                    </span>
-                    {researchStatus.dataset.content_sha256 && (
-                      <span className="ai-research-hash">
-                        sha256 {String(researchStatus.dataset.content_sha256).slice(0, 12)}…
-                      </span>
-                    )}
-                  </div>
-                )}
-                {researchStatus.model_a_available && (
-                  <div className="ai-research-card">
-                    <strong>{t('dashboard.admin.aiData.researchModelA')}</strong>
-                    <span>
-                      {researchStatus.model_a.status}
-                      {' · '}
-                      {researchStatus.model_a.device}
-                      {' · '}
-                      {t('dashboard.admin.aiData.researchEpochs')}:{' '}
-                      {researchStatus.model_a.epochs_completed}
-                    </span>
-                    <span>
-                      {t('dashboard.admin.aiData.researchParameters')}:{' '}
-                      {researchStatus.model_a.parameters}
-                    </span>
-                    <span>
-                      {t('dashboard.admin.aiData.researchValPerplexity')}:{' '}
-                      {formatResearchMetric(researchStatus.model_a.final_val_perplexity)}
-                      {' · '}
-                      {t('dashboard.admin.aiData.researchTrainPerplexity')}:{' '}
-                      {formatResearchMetric(researchStatus.model_a.final_train_perplexity)}
-                    </span>
-                    <span className="ai-research-note">
-                      {t('dashboard.admin.aiData.researchPerplexityNote')}
-                    </span>
-                  </div>
-                )}
-                {researchStatus.model_b_available && (
-                  <div className="ai-research-card">
-                    <strong>{t('dashboard.admin.aiData.researchModelB')}</strong>
-                    <span>
-                      {researchStatus.model_b.base_model}
-                      {' · '}
-                      {researchStatus.model_b.status}
-                      {' · '}
-                      {t('dashboard.admin.aiData.researchEpochs')}:{' '}
-                      {researchStatus.model_b.epochs}
-                    </span>
-                    <span>
-                      {t('dashboard.admin.aiData.researchTrain')}:{' '}
-                      {researchStatus.model_b.train_records}
-                      {' · '}
-                      {t('dashboard.admin.aiData.researchTrainLoss')}:{' '}
-                      {formatResearchMetric(researchStatus.model_b.avg_train_loss, 3)}
-                    </span>
-                    <span>
-                      {t('dashboard.admin.aiData.researchTestFormatRate')}:{' '}
-                      {Number.isFinite(Number(researchStatus.model_b.test_format_rate))
-                        ? `${Math.round(Number(researchStatus.model_b.test_format_rate) * 100)}%`
-                        : '—'}
-                    </span>
-                  </div>
-                )}
-              </div>
-            ) : (
+            {!evaluationData?.summaries?.baseline && !evaluationData?.summaries?.['model-b'] && (
               <div className="ai-model-evaluation-placeholder" role="note">
                 <strong>{t('dashboard.admin.aiData.modelEvaluationPending')}</strong>
                 <p>{t('dashboard.admin.aiData.researchNotAvailable')}</p>
+              </div>
+            )}
+
+            {evaluationData && (evaluationData.summaries?.baseline || evaluationData.summaries?.['model-b']) && (
+              <div className="ai-evaluation-results">
+                <div className="ai-evaluation-table-wrap">
+                  <table className="data-table ai-evaluation-table">
+                    <thead>
+                      <tr>
+                        <th>{t('dashboard.admin.aiData.evaluation.model')}</th>
+                        <th>{t('dashboard.admin.aiData.evaluation.formatRate')}</th>
+                        <th>{t('dashboard.admin.aiData.evaluation.semantic')}</th>
+                        <th>{t('dashboard.admin.aiData.evaluation.charF1')}</th>
+                        <th>{t('dashboard.admin.aiData.evaluation.scope')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {['baseline', 'model-b'].map((name) => {
+                        const s = evaluationData.summaries[name];
+                        if (!s) return null;
+                        return (
+                          <tr key={name}>
+                            <td>{name === 'baseline' ? t('dashboard.admin.aiData.evaluation.baseline') : t('dashboard.admin.aiData.evaluation.modelB')}</td>
+                            <td>{Number.isFinite(Number(s.format_rate)) ? `${Math.round(Number(s.format_rate) * 100)}%` : '—'}</td>
+                            <td>{formatResearchMetric(s.avg_semantic_proxy)}</td>
+                            <td>{formatResearchMetric(s.avg_semantic_char_f1, 3)}</td>
+                            <td>{formatResearchMetric(s.avg_scope_handling)}</td>
+                          </tr>
+                        );
+                      })}
+                      {evaluationData.summaries['model-a'] && (
+                        <tr>
+                          <td>{t('dashboard.admin.aiData.evaluation.modelA')}</td>
+                          <td colSpan={4}>
+                            {t('dashboard.admin.aiData.evaluation.modelAPerplexity', {
+                              value: formatResearchMetric(evaluationData.summaries['model-a'].test_perplexity),
+                            })}
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
+                {evaluationData.records?.length > 0 && (
+                  <div className="ai-evaluation-records">
+                    {evaluationData.records.map((record) => (
+                      <details key={record.id} className="ai-evaluation-record">
+                        <summary>
+                          {record.id} · {record.category} — {record.user_text}
+                        </summary>
+                        <p className="ai-evaluation-expected">
+                          {t('dashboard.admin.aiData.evaluation.expected')}: <span lang="zh-Hans">{record.expected_zh}</span>
+                        </p>
+                        <div className="ai-evaluation-answers">
+                          <div>
+                            <strong>{t('dashboard.admin.aiData.evaluation.baseline')}</strong>
+                            <p>{record.baseline?.answer || '—'}</p>
+                            {record.baseline?.auto_scores && (
+                              <small>
+                                {t('dashboard.admin.aiData.evaluation.semantic')}: {record.baseline.auto_scores.semantic_correctness_proxy}
+                                {' · '}F1: {formatResearchMetric(record.baseline.auto_scores.semantic_char_f1, 3)}
+                              </small>
+                            )}
+                            {record.baseline && renderHumanScores(record.id, 'baseline')}
+                          </div>
+                          <div>
+                            <strong>{t('dashboard.admin.aiData.evaluation.modelB')}</strong>
+                            <p>{record.model_b?.answer || '—'}</p>
+                            {record.model_b?.auto_scores && (
+                              <small>
+                                {t('dashboard.admin.aiData.evaluation.semantic')}: {record.model_b.auto_scores.semantic_correctness_proxy}
+                                {' · '}F1: {formatResearchMetric(record.model_b.auto_scores.semantic_char_f1, 3)}
+                              </small>
+                            )}
+                            {record.model_b && renderHumanScores(record.id, 'model-b')}
+                          </div>
+                        </div>
+                        {record.model_a_continuation && (
+                          <p className="ai-evaluation-expected">
+                            {t('dashboard.admin.aiData.evaluation.modelA')}: <span lang="zh-Hans">{record.model_a_continuation}</span>
+                          </p>
+                        )}
+                      </details>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </section>

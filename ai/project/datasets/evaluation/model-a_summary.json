@@ -1,0 +1,10 @@
+{
+  "model": "model-a",
+  "checkpoint": "D:\\Do_an\\hanmate\\ai\\project\\models\\model_a\\v2\\checkpoint.pt",
+  "test_records": 17,
+  "test_loss": 4.320844650268555,
+  "test_perplexity": 75.25216321572006,
+  "vocab_size": 343,
+  "parameters": 845440,
+  "note": "Model A is a character LM: evaluated by test perplexity + continuation, not chat format."
+}

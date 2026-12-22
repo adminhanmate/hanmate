@@ -218,6 +218,54 @@ class TrainingExampleListResponse(BaseModel):
     items: list[TrainingExampleResponse]
 
 
+class DatasetRecordPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str | None = Field(default=None, max_length=64)
+    user_text: str = Field(min_length=1, max_length=2000)
+    assistant_zh: str = Field(min_length=1, max_length=500)
+    assistant_pinyin: str = Field(min_length=1, max_length=500)
+    assistant_vi: str = Field(min_length=1, max_length=1000)
+    category: str = Field(default="qa", max_length=64)
+    topic: str = Field(default="general_travel", max_length=64)
+    split: str | None = Field(default=None, max_length=32)
+    split_group: str | None = Field(default=None, max_length=128)
+    source_name: str | None = Field(default=None, max_length=255)
+    source_uri: str | None = Field(default=None, max_length=1024)
+    license: str | None = Field(default=None, max_length=255)
+    usage: str | None = Field(default=None, max_length=32)
+
+
+class DatasetRecordsResponse(BaseModel):
+    version: str
+    split: str
+    total: int
+    items: list[dict]
+    page: int = 1
+    page_size: int = 20
+    total_pages: int = 1
+
+
+class HumanScorePayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    grammar_correctness: int | None = Field(default=None, ge=0, le=2)
+    semantic_correctness: int | None = Field(default=None, ge=0, le=2)
+    context_fit: int | None = Field(default=None, ge=0, le=2)
+    naturalness: int | None = Field(default=None, ge=0, le=2)
+    usefulness: int | None = Field(default=None, ge=0, le=2)
+    grounding: int | None = Field(default=None, ge=0, le=2)
+
+
+class HumanScoreResponse(HumanScorePayload):
+    id: int
+    record_id: str
+    model: str
+    scored_by: str | None = None
+    created_at: datetime
+    updated_at: datetime
+
+
 class CsvImportResponse(BaseModel):
     imported_rows: int
     output_records: int

@@ -1,56 +1,83 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { createHanMateFace } from '../characters3d/HanMateFace';
+import { createHanMateScene3D } from '../characters3d/HanMateScene3D';
 import wangImage from '../characters3d/assets/wang-lin-idle.jpg';
 import wangMap from '../characters3d/assets/wang-lin-map.png';
 import wangBg from '../characters3d/assets/wang-lin-bg.jpg';
 import wangLid from '../characters3d/assets/wang-lin-lid.jpg';
 import wangLash from '../characters3d/assets/wang-lin-lash.png';
+import wangMatte from '../characters3d/assets/wang-lin-matte.png';
 import liImage from '../characters3d/assets/li-muwan-idle.jpg';
 import liMap from '../characters3d/assets/li-muwan-map.png';
 import liBg from '../characters3d/assets/li-muwan-bg.jpg';
 import liLid from '../characters3d/assets/li-muwan-lid.jpg';
 import liLash from '../characters3d/assets/li-muwan-lash.png';
+import liMatte from '../characters3d/assets/li-muwan-matte.png';
 
 const CHARACTER_ASSETS = {
-  'wang-lin': { image: wangImage, map: wangMap, bg: wangBg, lid: wangLid, lash: wangLash },
-  'li-muwan': { image: liImage, map: liMap, bg: liBg, lid: liLid, lash: liLash },
+  'wang-lin': {
+    image: wangImage,
+    map: wangMap,
+    bg: wangBg,
+    lid: wangLid,
+    lash: wangLash,
+    matte: wangMatte,
+  },
+  'li-muwan': {
+    image: liImage,
+    map: liMap,
+    bg: liBg,
+    lid: liLid,
+    lash: liLash,
+    matte: liMatte,
+  },
 };
 
+function isWebGLSupported() {
+  if (typeof document === 'undefined') return false;
+  try {
+    const canvas = document.createElement('canvas');
+    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Nhân vật chuyển động từ rig khuôn mặt 2.5D (WebGL) trong hanmate-3d/rig:
- * chớp mắt, thở, nghiêng/gật đầu, tóc lay theo gió và miệng chuyển động khi nói.
+ * Nhân vật AI 3D hiển thị bằng Three.js (WebGL):
+ * không gian phối cảnh 3D, ánh sáng 3 điểm, tượng bán thân nổi khối với rig mặt động
+ * (chớp mắt, cử động môi khi nói), chuyển mượt giữa 9 biểu cảm 3D và xoay góc nhìn bằng chuột.
  */
 export default function HanMateAvatar({ character = 'wang-lin', emotion = 'idle', talking = false }) {
-  const canvasRef = useRef(null);
-  const faceRef = useRef(null);
-  const [webglFailed, setWebglFailed] = useState(
-    () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false,
-  );
+  const stageRef = useRef(null);
+  const sceneRef = useRef(null);
+  const [webglFailed, setWebglFailed] = useState(() => !isWebGLSupported());
 
   useEffect(() => {
-    if (webglFailed || !canvasRef.current) return undefined;
+    if (webglFailed || !stageRef.current) return undefined;
     try {
-      faceRef.current = createHanMateFace(canvasRef.current, CHARACTER_ASSETS);
+      sceneRef.current = createHanMateScene3D(stageRef.current, CHARACTER_ASSETS, {
+        onContextLost: () => setWebglFailed(true),
+      });
     } catch {
-      setWebglFailed(true);
+      queueMicrotask(() => setWebglFailed(true));
       return undefined;
     }
     return () => {
-      faceRef.current?.destroy();
-      faceRef.current = null;
+      sceneRef.current?.destroy();
+      sceneRef.current = null;
     };
   }, [webglFailed]);
 
   useEffect(() => {
-    if (!faceRef.current) return;
-    faceRef.current.setCharacter(character);
-    faceRef.current.setState(emotion);
-    faceRef.current.setTalking(talking);
+    if (!sceneRef.current) return;
+    sceneRef.current.setCharacter(character);
+    sceneRef.current.setState(emotion);
+    sceneRef.current.setTalking(talking);
   }, [character, emotion, talking]);
 
   if (webglFailed) {
-    // Không có WebGL (hoặc giảm chuyển động): dùng ảnh biểu cảm 3D tương ứng trong hanmate-3d.
+    // Chỉ fallback ảnh tĩnh khi trình duyệt thực sự không hỗ trợ hoặc mất ngữ cảnh WebGL.
     return (
       <img
         className="hanmate-avatar-canvas"
@@ -61,11 +88,11 @@ export default function HanMateAvatar({ character = 'wang-lin', emotion = 'idle'
   }
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="hanmate-avatar-canvas"
-      width={1152}
-      height={1088}
+    <div
+      ref={stageRef}
+      className="hanmate-avatar-stage"
+      data-renderer="three-3d"
+      title="Kéo chuột để xoay góc nhìn 3D"
       aria-hidden="true"
     />
   );

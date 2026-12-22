@@ -110,8 +110,19 @@ class ConversationFlowTests(unittest.TestCase):
                     "device": "cuda",
                 },
             ),
+            patch.dict(
+                os.environ,
+                {"JWT_SECRET": base64.b64encode(TEST_JWT_KEY).decode("ascii")},
+            ),
         ):
-            response = TestClient(app).post("/api/health/warmup")
+            client = TestClient(app)
+            self.assertEqual(client.post("/api/health/warmup").status_code, 401)
+            response = client.post(
+                "/api/health/warmup",
+                headers={
+                    "authorization": f"Bearer {make_user_access_token()}",
+                },
+            )
 
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json()["text_model_loaded"])
@@ -247,6 +258,34 @@ class ConversationFlowTests(unittest.TestCase):
 
         self.assertIsNone(reply)
         self.assertEqual(scenario, "hotel")
+        self.assertIsNone(task_type)
+
+    def test_random_flow_recovers_scenario_selection_after_desync(self):
+        desynced = {
+            "mode": "random",
+            "scenario": None,
+            "messages": [
+                {
+                    "role": "assistant",
+                    "task_type": "random_language_question",
+                    "content": "您想用中文还是越南语交流？",
+                },
+                {"role": "user", "content": "有"},
+                {
+                    "role": "assistant",
+                    "task_type": "conversation",
+                    "content": "您想用中文还是越南语交流？",
+                },
+            ],
+        }
+
+        reply, scenario, task_type = resolve_random_setup_turn(
+            desynced,
+            "ý tôi là bạn có thể giới thiệu về chủ đề sân bay cho tôi không",
+        )
+
+        self.assertIsNone(reply)
+        self.assertEqual(scenario, "airport")
         self.assertIsNone(task_type)
 
     def test_random_prompt_waits_for_a_selected_topic(self):

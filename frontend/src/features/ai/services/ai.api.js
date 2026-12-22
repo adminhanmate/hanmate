@@ -102,8 +102,8 @@ export function getConversation(accessToken, conversationId) {
   );
 }
 
-export function warmupAIModel() {
-  return request('/api/health/warmup', { method: 'POST' });
+export function warmupAIModel(accessToken) {
+  return request('/api/health/warmup', { method: 'POST' }, accessToken);
 }
 
 export function warmupSpeechRecognition(accessToken) {

@@ -214,6 +214,14 @@ def resolve_random_setup_turn(
     if last_message.get("role") != "assistant":
         return None, None, None
 
+    # Nếu luồng bị lệch khỏi các câu hỏi canned (task_type không còn đúng mẫu)
+    # nhưng người học nêu rõ một chủ đề bằng tiếng Việt/Tiếng Trung,
+    # vẫn nhận diện chủ đề đó thay vì để mô hình tự suy diễn lan man.
+    if not conversation.get("scenario") and last_message.get("task_type") != "random_language_question":
+        selected_scenario = match_scenario_selection(user_message)
+        if selected_scenario:
+            return None, selected_scenario, None
+
     if last_message.get("task_type") == "random_language_question":
         language_choice = _detect_language_choice(user_message)
         if language_choice is None:

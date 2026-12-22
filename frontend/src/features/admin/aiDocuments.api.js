@@ -239,6 +239,25 @@ export function deleteAITestCaseApi(accessToken, caseId) {
   );
 }
 
+export function getEvaluationResultsApi(accessToken) {
+  return request('/api/v1/admin/evaluation-results', accessToken);
+}
+
+export function putEvaluationScoreApi(accessToken, recordId, model, scores) {
+  return request(
+    `/api/v1/admin/evaluation-results/scores/${encodeURIComponent(recordId)}/${encodeURIComponent(model)}`,
+    accessToken,
+    { method: 'PUT', body: JSON.stringify(scores) },
+  );
+}
+
+export function getDatasetPairplotApi(accessToken, version = 'v2') {
+  return request(
+    `/api/v1/admin/dataset-pairplot?version=${encodeURIComponent(version)}`,
+    accessToken,
+  );
+}
+
 export function getResearchStatusApi(accessToken) {
   return request('/api/v1/admin/research-status', accessToken);
 }
@@ -267,6 +286,49 @@ export function deleteAITrainingExampleApi(accessToken, exampleId) {
     `/api/v1/admin/ai-training-examples/${encodeURIComponent(exampleId)}`,
     accessToken,
     { method: 'DELETE' },
+  );
+}
+
+export function listDatasetVersionsApi(accessToken) {
+  return request('/api/v1/admin/dataset-records/versions', accessToken);
+}
+
+export function listDatasetRecordsApi(accessToken, { version, split, page = 1, pageSize = 20, q = '' }) {
+  const query = new URLSearchParams({
+    version, split, page: String(page), page_size: String(pageSize), q,
+  });
+  return request(`/api/v1/admin/dataset-records?${query.toString()}`, accessToken);
+}
+
+export function createDatasetRecordApi(accessToken, version, record) {
+  return request(
+    `/api/v1/admin/dataset-records?version=${encodeURIComponent(version)}`,
+    accessToken,
+    { method: 'POST', body: JSON.stringify(record) },
+  );
+}
+
+export function updateDatasetRecordApi(accessToken, version, recordId, record) {
+  return request(
+    `/api/v1/admin/dataset-records/${encodeURIComponent(version)}/${encodeURIComponent(recordId)}`,
+    accessToken,
+    { method: 'PUT', body: JSON.stringify(record) },
+  );
+}
+
+export function deleteDatasetRecordApi(accessToken, version, recordId) {
+  return request(
+    `/api/v1/admin/dataset-records/${encodeURIComponent(version)}/${encodeURIComponent(recordId)}`,
+    accessToken,
+    { method: 'DELETE' },
+  );
+}
+
+export function importDatasetDocumentsApi(accessToken, version) {
+  return request(
+    `/api/v1/admin/dataset-documents/import-built?version=${encodeURIComponent(version)}`,
+    accessToken,
+    { method: 'POST' },
   );
 }
 

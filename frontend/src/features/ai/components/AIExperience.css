@@ -275,7 +275,7 @@
 .ai-choice-panel,
 .ai-scenario-panel {
   align-items: center;
-  padding: clamp(24px, 5vw, 48px);
+  padding: clamp(20px, 3vw, 32px);
 }
 
 .ai-choice-panel h1,
@@ -387,15 +387,32 @@
 .ai-random-panel {
   display: grid;
   height: min(820px, calc(100svh - var(--header-height) - 56px));
-  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 1fr) 300px;
   grid-template-rows: minmax(0, 1fr);
   align-content: stretch;
   align-items: stretch;
-  gap: 24px;
+  gap: 16px;
   max-height: calc(100svh - var(--header-height) - 56px);
   min-height: min(440px, calc(100svh - var(--header-height) - 56px));
   overflow: hidden;
-  padding: 32px;
+  padding: 20px;
+}
+
+/* Đồng bộ với khung chat: hội thoại rộng bên trái, chân dung gọn bên phải. */
+.ai-random-panel .ai-dialogue-area {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.ai-random-panel > .ai-emotion-illustration {
+  min-height: 0;
+  align-self: start;
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.ai-random-panel .ai-character-stage {
+  width: min(100%, 240px);
 }
 
 .ai-dialogue-area {
@@ -453,6 +470,14 @@
   border: 1px solid var(--border-color);
   border-radius: 20px;
   overflow: hidden;
+}
+
+.hanmate-avatar-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  user-select: none;
 }
 
 .hanmate-avatar-canvas {
@@ -524,7 +549,7 @@
 
 .ai-story-panel {
   justify-content: center;
-  padding: 32px;
+  padding: 24px;
 }
 
 .ai-story-row {
@@ -573,7 +598,7 @@
 .ai-example-panel {
   justify-content: center;
   gap: 18px;
-  padding: clamp(24px, 5vw, 48px);
+  padding: clamp(20px, 3vw, 32px);
 }
 
 .ai-example-panel > p {
@@ -986,7 +1011,7 @@
   align-items: stretch;
   justify-content: flex-start;
   gap: 20px;
-  padding: clamp(24px, 4vw, 40px);
+  padding: clamp(20px, 3vw, 32px);
 }
 
 .ai-settings-heading h1 {
@@ -1226,6 +1251,27 @@
     padding: 18px;
   }
 
+  .ai-random-panel .ai-dialogue-area {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .ai-random-panel > .ai-emotion-illustration {
+    min-height: 0;
+    flex-direction: row;
+    grid-column: 1;
+    grid-row: 2;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 8px 12px;
+  }
+
+  .ai-random-panel .ai-character-stage {
+    width: 64px;
+    flex: 0 0 64px;
+    border-radius: 12px;
+  }
+
   .ai-emotion-illustration {
     min-height: 240px;
     padding: 16px;
@@ -1407,7 +1453,7 @@
 
 .ai-history-panel {
   gap: 18px;
-  padding: clamp(22px, 4vw, 40px);
+  padding: clamp(20px, 3vw, 32px);
 }
 
 .ai-history-heading h1 {

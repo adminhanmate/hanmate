@@ -9,14 +9,10 @@
 
   transform: translate3d(0, 0, 0);
 
-  background: color-mix(in srgb,
-      var(--body-color) 90%,
-      transparent);
+  background: var(--body-color);
 
   border-bottom: 1px solid var(--border-color);
 
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
 
   /* Hiệu ứng trượt mượt */
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),

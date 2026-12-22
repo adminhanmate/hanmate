@@ -104,7 +104,7 @@ export default function ExamPage() {
       {loading ? (
         <DataLoader label={t('dashboard.exam.loading')} />
       ) : !exam ? null : result ? (
-        <div className="dashboard-card" style={{ padding: 24 }}>
+        <div className="dashboard-card" style={{ padding: 20 }}>
           <h3 style={{ marginTop: 0 }}>{t('dashboard.exam.resultTitle')}</h3>
           <p style={{ fontSize: 32, fontWeight: 700, margin: '4px 0 16px' }}>
             {result.score.toFixed(1)} / 10
@@ -147,7 +147,7 @@ export default function ExamPage() {
           </div>
         </div>
       ) : (
-        <form className="dashboard-card" style={{ padding: 24 }} onSubmit={handleSubmit}>
+        <form className="dashboard-card" style={{ padding: 20 }} onSubmit={handleSubmit}>
           <h3 style={{ marginTop: 0 }}>{exam.title}</h3>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>

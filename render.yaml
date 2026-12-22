@@ -1,0 +1,52 @@
+# Render Blueprint for the HanMate Spring Boot backend.
+# Apply via Render dashboard -> New -> Blueprint, or copy these settings
+# manually into the existing web service. Secrets marked sync:false are
+# prompted at creation time and must be pasted in the dashboard.
+# See doc/DEPLOY-RENDER-CLOUDFLARE.md for the full checklist.
+services:
+  - type: web
+    name: hanmate-backend
+    runtime: docker
+    rootDir: backend/backend
+    dockerfilePath: ./Dockerfile
+    # Free sleeps after inactivity (slow cold starts); change to starter
+    # (paid) if the demo must stay warm. Do not raise memory blindly:
+    # the app is started with -XX:MaxRAMPercentage=75.
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      # Cross-site cookies (Cloudflare frontend != onrender.com domain).
+      - key: AUTH_COOKIE_SAME_SITE
+        value: None
+      # Must be a base64 string decoding to >= 32 bytes:
+      #   openssl rand -base64 32
+      - key: JWT_SECRET
+        sync: false
+      # Public URL of the deployed Cloudflare database worker, e.g.
+      # https://database-worker.<subdomain>.workers.dev
+      - key: DATABASE_WORKER_URL
+        sync: false
+      # Must exactly match API_SECRET of that worker.
+      - key: DATABASE_WORKER_SECRET
+        sync: false
+      # At least 32 characters, independent random value.
+      - key: OTP_PEPPER
+        sync: false
+      # Exact Cloudflare frontend origin (scheme + host, no trailing
+      # slash), e.g. https://web-java.<subdomain>.workers.dev
+      - key: AUTH_ALLOWED_ORIGINS
+        sync: false
+      # Same Google OAuth Web Client ID as frontend VITE_GOOGLE_CLIENT_ID.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: MAIL_HOST
+        value: smtp.gmail.com
+      - key: MAIL_PORT
+        value: "587"
+      # Gmail address + Google App Password (needed for OTP mail).
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false

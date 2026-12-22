@@ -111,10 +111,23 @@ OPENING_LINES = {
 
 def match_scenario_selection(user_message: str) -> str | None:
     normalized = unicodedata.normalize("NFC", user_message).casefold().strip()
+    # Chỉ coi là từ chối khi phủ định đi kèm hành động chọn/chủ đề
+    # (ví dụ "không muốn sân bay") — câu hỏi kết thúc bằng "không?"
+    # như "bạn có thể giới thiệu chủ đề sân bay cho tôi không" không phải từ chối.
     if any(
         marker in normalized
-        for marker in ("không", "khong", "不想", "不要", "不是")
-    ) or re.search(r"\b(?:not|don't|do not)\b", normalized):
+        for marker in (
+            "không muốn",
+            "không chọn",
+            "không phải",
+            "không lấy",
+            "khong muon",
+            "khong chon",
+            "不想",
+            "不要",
+            "不是",
+        )
+    ) or re.search(r"\b(?:don't want|do not want|not this)\b", normalized):
         return None
 
     matches = [

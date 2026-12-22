@@ -637,8 +637,9 @@ export default function AIExperience({
   }, []);
 
   useEffect(() => {
+    if (!accessToken) return undefined;
     let active = true;
-    warmupAIModel()
+    warmupAIModel(accessToken)
       .then(() => {
         if (active) setTextModelReady(true);
       })
@@ -648,7 +649,7 @@ export default function AIExperience({
     return () => {
       active = false;
     };
-  }, []);
+  }, [accessToken]);
 
   useEffect(() => {
     let active = true;

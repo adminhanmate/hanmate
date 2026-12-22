@@ -38,6 +38,12 @@ allowed_origins = [
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    try:
+        from .migrations import run_pending_migrations
+
+        run_pending_migrations()
+    except Exception:
+        logger.warning("AI startup migrations failed; continuing", exc_info=True)
     if os.getenv("AI_PRELOAD_MODELS", "").strip().lower() in {"1", "true", "yes"}:
         from .services.preload import warmup_all_models
 
@@ -47,12 +53,31 @@ async def lifespan(_app: FastAPI):
     yield
 
 
+_is_production = os.getenv("AI_ENV", "").strip().lower() == "production"
+
 app = FastAPI(
     title="HanMate AI Service",
     description="AI service for Chinese learning platform",
     version="1.0.0",
     lifespan=lifespan,
+    # Interactive API docs disclose the full route/schema surface; only
+    # serve them outside production.
+    docs_url=None if _is_production else "/docs",
+    redoc_url=None if _is_production else "/redoc",
+    openapi_url=None if _is_production else "/openapi.json",
 )
+
+
+@app.middleware("http")
+async def security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
@@ -139,7 +164,9 @@ def model_health():
 
 
 @app.post("/api/health/warmup")
-def warmup_text_model():
+def warmup_text_model(
+    _current_user: dict = Depends(require_user),
+):
     try:
         return warmup_model()
     except AIModelError as exc:
