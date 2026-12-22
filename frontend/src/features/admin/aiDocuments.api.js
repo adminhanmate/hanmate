@@ -12,16 +12,8 @@ import {
 const API_BASE = (
   import.meta.env.VITE_AI_API_BASE_URL || 'http://127.0.0.1:8000'
 ).replace(/\/+$/, '');
-let refreshInFlight = null;
-
-function refreshAccessToken() {
-  if (!refreshInFlight) {
-    refreshInFlight = refreshApi().finally(() => {
-      refreshInFlight = null;
-    });
-  }
-  return refreshInFlight;
-}
+// refreshApi() đã tự gộp các lời gọi đồng thời (và khóa giữa các tab).
+const refreshAccessToken = () => refreshApi().catch(() => null);
 
 async function fetchWithAccessToken(url, accessToken, options) {
   const send = (token) => {

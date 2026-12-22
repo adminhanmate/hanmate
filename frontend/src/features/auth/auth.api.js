@@ -37,9 +37,16 @@ export async function loginApi({ email, password }) {
   return normalizeAuthResponse(await post('/login', { email, password }));
 }
 
-export async function refreshApi() {
+// Backend production chạy Render free: khi "ngủ" có thể mất 30-60s để khởi động.
+// Không được huỷ refresh quá sớm: nếu server vẫn xoay vòng token sau khi trình duyệt
+// đã huỷ request, cookie mới sẽ bị mất và lần refresh kế tiếp bị coi là dùng lại token.
+const REFRESH_TIMEOUT_MS = 60_000;
+const REFRESH_LOCK_NAME = 'hanmate-auth-refresh';
+let refreshInFlight = null;
+
+async function requestRefresh() {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 8000);
+  const timeoutId = setTimeout(() => controller.abort(), REFRESH_TIMEOUT_MS);
   let res;
   try {
     res = await fetch(`${BASE_URL}/refresh`, {
@@ -50,16 +57,48 @@ export async function refreshApi() {
     });
   } catch (error) {
     if (error.name === 'AbortError') {
-      const timeoutError = new Error('Kiểm tra phiên đăng nhập quá thời gian.');
+      const timeoutError = new Error('Máy chủ phản hồi quá lâu khi kiểm tra phiên đăng nhập.');
       timeoutError.status = 408;
       throw timeoutError;
     }
+    // Lỗi mạng (TypeError) - đánh dấu để phân biệt với "phiên không hợp lệ".
+    error.status = error.status ?? 0;
     throw error;
   } finally {
     clearTimeout(timeoutId);
   }
   if (res.status === 401) return null;
   return normalizeAuthResponse(await handleResponse(res));
+}
+
+/**
+ * Làm mới access token bằng refresh cookie.
+ *
+ * Refresh token chỉ dùng được MỘT lần (mỗi lần refresh sẽ cấp token mới); gửi cùng
+ * một token hai lần bị backend coi là dùng lại và có thể thu hồi phiên. Vì vậy:
+ * - Trong một tab: các lời gọi đồng thời dùng chung một request.
+ * - Giữa các tab: Web Locks bảo đảm lần lượt từng tab, tab sau dùng cookie mới của tab trước.
+ *
+ * Trả về null khi phiên không còn hợp lệ (401). Ném lỗi (có `status`) khi lỗi tạm thời
+ * (mạng, timeout, 429, 5xx) hoặc tài khoản bị khóa (403).
+ */
+export function refreshApi() {
+  if (!refreshInFlight) {
+    const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
+    const run = locks?.request
+      ? locks.request(REFRESH_LOCK_NAME, () => requestRefresh())
+      : requestRefresh();
+    refreshInFlight = run.finally(() => {
+      refreshInFlight = null;
+    });
+  }
+  return refreshInFlight;
+}
+
+/** Lỗi refresh tạm thời (không có nghĩa là phiên đăng nhập đã hết) - nên thử lại. */
+export function isTransientAuthError(error) {
+  const status = error?.status;
+  return status === undefined || status === 0 || status === 408 || status === 429 || status >= 500;
 }
 
 export async function googleLoginApi(idToken) {

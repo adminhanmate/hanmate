@@ -149,6 +149,73 @@ async function revokeSession(env: Env, sessionId: string, reason: string): Promi
   ]);
 }
 
+/**
+ * Khoảng ân hạn cho refresh token vừa được dùng hợp lệ.
+ *
+ * Một refresh token hợp lệ có thể bị gửi lại trong vài giây mà không phải do bị đánh cắp:
+ * hai tab cùng refresh, React StrictMode chạy effect hai lần, hoặc trình duyệt huỷ request
+ * (timeout khi Render đang khởi động) sau khi server đã xoay vòng token nên không nhận được
+ * cookie mới. Trước đây mọi trường hợp như vậy đều thu hồi cả phiên -> người dùng bị đăng xuất.
+ * Trong khoảng này ta cấp thêm một token mới cho CÙNG phiên thay vì thu hồi; quá khoảng này
+ * vẫn coi là dùng lại token và thu hồi phiên như cũ.
+ */
+const REFRESH_REUSE_GRACE_SECONDS = 60;
+
+async function issueGraceRefreshToken(
+  env: Env,
+  sessionId: string,
+  newTokenId: string,
+  newTokenHash: string,
+  newExpiresAt: string,
+): Promise<boolean> {
+  // Mỗi phiên chỉ được có MỘT refresh token còn hiệu lực (idx_refresh_tokens_one_active),
+  // nên token đang hiệu lực (vd: token mà request trước đã nhận nhưng trình duyệt có thể
+  // không lưu được) được đánh dấu "đã dùng" và nối sang token mới. Nếu nó bị gửi lại
+  // trong khoảng ân hạn thì vẫn đi theo nhánh này; quá khoảng ân hạn thì bị thu hồi.
+  const [, inserted] = await env.DB.batch([
+    env.DB.prepare(`
+      UPDATE refresh_tokens
+      SET used_at = CURRENT_TIMESTAMP
+      WHERE session_id = ?
+        AND used_at IS NULL
+        AND revoked_at IS NULL
+        AND EXISTS (
+          SELECT 1 FROM user_sessions s
+          WHERE s.id = refresh_tokens.session_id
+            AND s.revoked_at IS NULL
+            AND julianday(s.expires_at) > julianday('now')
+        )
+    `).bind(sessionId),
+    env.DB.prepare(`
+      INSERT INTO refresh_tokens (id, session_id, token_hash, expires_at)
+      SELECT ?, s.id, ?, ?
+      FROM user_sessions s
+      WHERE s.id = ?
+        AND s.revoked_at IS NULL
+        AND julianday(s.expires_at) > julianday('now')
+    `).bind(newTokenId, newTokenHash, newExpiresAt, sessionId),
+    env.DB.prepare(`
+      UPDATE refresh_tokens
+      SET replaced_by = ?
+      WHERE session_id = ?
+        AND id <> ?
+        AND used_at IS NOT NULL
+        AND replaced_by IS NULL
+        AND revoked_at IS NULL
+        AND EXISTS (SELECT 1 FROM refresh_tokens t WHERE t.id = ?)
+    `).bind(newTokenId, sessionId, newTokenId, newTokenId),
+    env.DB.prepare(`
+      UPDATE user_sessions
+      SET last_used_at = CURRENT_TIMESTAMP,
+          expires_at = ?
+      WHERE id = ?
+        AND revoked_at IS NULL
+        AND EXISTS (SELECT 1 FROM refresh_tokens WHERE id = ? AND session_id = user_sessions.id)
+    `).bind(newExpiresAt, sessionId, newTokenId),
+  ]);
+  return Number(inserted.meta?.changes ?? 0) === 1;
+}
+
 async function getSessionUser(env: Env, userId: string): Promise<Record<string, unknown> | null> {
   const user = await getPublicUser(env, userId);
   if (!user || user.deleted_at !== null || user.status !== "ACTIVE") return null;
@@ -904,6 +971,12 @@ export default {
             rt.id AS token_id,
             rt.session_id,
             rt.used_at,
+            rt.replaced_by,
+            CASE
+              WHEN rt.used_at IS NOT NULL
+                AND (julianday('now') - julianday(rt.used_at)) * 86400 <= ?
+              THEN 1 ELSE 0
+            END AS within_reuse_grace,
             rt.revoked_at AS token_revoked_at,
             rt.expires_at AS token_expires_at,
             s.user_id,
@@ -917,7 +990,7 @@ export default {
           INNER JOIN users u ON u.id = s.user_id
           WHERE rt.token_hash = ?
           LIMIT 1
-        `).bind(oldTokenHash).first<Record<string, unknown>>();
+        `).bind(REFRESH_REUSE_GRACE_SECONDS, oldTokenHash).first<Record<string, unknown>>();
 
         if (!record) return json({ success: false, code: "INVALID_REFRESH_TOKEN", message: "Refresh token is invalid" }, 401);
 
@@ -925,12 +998,35 @@ export default {
         if (record.device_id !== deviceId) {
           return json({ success: false, code: "SESSION_DEVICE_MISMATCH", message: "Refresh token belongs to another device" }, 401);
         }
+
+        const isExpired = (value: unknown) => typeof value !== "string" || !Number.isFinite(new Date(value).getTime()) || new Date(value).getTime() <= Date.now();
+        const accountActive = record.status === "ACTIVE" && record.deleted_at === null;
+
+        // Cấp token mới cho cùng phiên khi token vừa được dùng hợp lệ trong khoảng ân hạn.
+        const respondWithGraceToken = async () => {
+          const issued = await issueGraceRefreshToken(env, sessionId, newTokenId, newTokenHash, newExpiresAt);
+          if (!issued) {
+            return json({ success: false, code: "SESSION_EXPIRED", message: "Session is expired or revoked" }, 401);
+          }
+          const graceUser = await getSessionUser(env, String(record.user_id));
+          if (!graceUser) {
+            await revokeUserSessions(env, String(record.user_id), "account_unavailable");
+            return json({ success: false, code: "ACCOUNT_UNAVAILABLE", message: "Account is unavailable" }, 403);
+          }
+          return json({ success: true, sessionId, user: graceUser });
+        };
+
         if (record.used_at !== null && record.used_at !== undefined) {
+          const benignReuse = Number(record.within_reuse_grace) === 1
+            && record.replaced_by !== null && record.replaced_by !== undefined
+            && !record.session_revoked_at && !isExpired(record.session_expires_at)
+            && accountActive;
+          if (benignReuse) return respondWithGraceToken();
+
           await revokeSession(env, sessionId, "refresh_token_reuse");
           return json({ success: false, code: "REFRESH_TOKEN_REUSE", message: "Refresh token reuse detected" }, 401);
         }
 
-        const isExpired = (value: unknown) => typeof value !== "string" || !Number.isFinite(new Date(value).getTime()) || new Date(value).getTime() <= Date.now();
         if (record.token_revoked_at || record.session_revoked_at || isExpired(record.token_expires_at)
           || isExpired(record.session_expires_at)) {
           return json({ success: false, code: "SESSION_EXPIRED", message: "Session is expired or revoked" }, 401);
@@ -1023,7 +1119,13 @@ export default {
           changed(batchResults[2]) !== 1 ||
           changed(batchResults[3]) !== 1
         ) {
-          // Có thao tác không thành công hoặc phát hiện refresh đồng thời.
+          // Bước 1 không đổi dòng nào = một request khác (tab khác / request gửi lại) vừa
+          // dùng token này trước ta một chút -> refresh đồng thời hợp lệ, không thu hồi phiên.
+          // Batch D1 chạy như một transaction nên khi đó các bước sau cũng không ghi gì.
+          if (changed(batchResults[0]) === 0) {
+            return respondWithGraceToken();
+          }
+          // Các trường hợp bất thường khác: thu hồi phiên cho an toàn.
           await revokeSession(env, sessionId, "refresh_token_reuse");
 
           return json({
@@ -1048,7 +1150,8 @@ export default {
         }
 
         return json({ success: true, sessionId, user });
-      } catch {
+      } catch (error) {
+        console.error("Unable to rotate refresh token", error);
         return json({ success: false, message: "Unable to rotate refresh token" }, 500);
       }
     }

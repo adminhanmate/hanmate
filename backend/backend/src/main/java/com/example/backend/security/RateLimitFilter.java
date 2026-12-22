@@ -45,16 +45,24 @@ public class RateLimitFilter extends OncePerRequestFilter {
             Pattern.compile("\"email\"\\s*:\\s*\"([^\"]{1,254})\"");
     private static final Pattern IP_PATTERN = Pattern.compile("(?i)^[0-9a-f:.]{1,45}$");
 
-    /** path suffix -> {perIpLimit, perIpEmailLimit} per minute (0 = dimension disabled) */
+    /**
+     * path suffix -> {perIpLimit, perIpEmailLimit} per minute (0 = dimension disabled).
+     *
+     * <p>Per-IP limits must leave room for many users behind one public IP
+     * (school/office Wi-Fi, mobile carrier NAT). Brute-force protection for
+     * passwords comes from the per-IP+email bucket, which stays strict.
+     * Google login needs no password guard: the ID token is verified with Google.
+     * Refresh is called automatically by every open tab about every 14 minutes.
+     */
     private static final Map<String, int[]> RULES = Map.of(
-            "/api/v1/auth/login", new int[] {20, 5},
-            "/api/v1/auth/google", new int[] {10, 0},
+            "/api/v1/auth/login", new int[] {40, 5},
+            "/api/v1/auth/google", new int[] {40, 0},
             "/api/v1/auth/register/request-otp", new int[] {5, 2},
             "/api/v1/auth/forgot-password/request-otp", new int[] {5, 2},
             "/api/v1/auth/register/verify-otp", new int[] {20, 5},
             "/api/v1/auth/forgot-password/verify-otp", new int[] {20, 5},
             "/api/v1/auth/forgot-password/reset", new int[] {10, 0},
-            "/api/v1/auth/refresh", new int[] {60, 0});
+            "/api/v1/auth/refresh", new int[] {120, 0});
 
     private static final int HTTP_TOO_MANY_REQUESTS = 429;
     private static final String RATE_LIMITED_BODY =

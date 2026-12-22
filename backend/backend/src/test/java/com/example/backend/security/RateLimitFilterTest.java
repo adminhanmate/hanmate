@@ -60,6 +60,43 @@ class RateLimitFilterTest {
     }
 
     @Test
+    void sharedNetworkCanSignInManyUsersWithGoogleBeforeBeingLimited() throws Exception {
+        RateLimitFilter filter = new RateLimitFilter(true);
+        FilterChain chain = (req, res) -> {};
+
+        for (int attempt = 1; attempt <= 40; attempt++) {
+            MockHttpServletResponse response = new MockHttpServletResponse();
+            filter.doFilter(postFromSharedIp("/api/v1/auth/google"), response, chain);
+            assertEquals(200, response.getStatus(), "google login " + attempt + " should pass");
+        }
+        MockHttpServletResponse blocked = new MockHttpServletResponse();
+        filter.doFilter(postFromSharedIp("/api/v1/auth/google"), blocked, chain);
+        assertEquals(429, blocked.getStatus());
+        org.junit.jupiter.api.Assertions.assertNotNull(blocked.getHeader("Retry-After"));
+    }
+
+    @Test
+    void refreshAllowsManyOpenTabsOnOneNetwork() throws Exception {
+        RateLimitFilter filter = new RateLimitFilter(true);
+        FilterChain chain = (req, res) -> {};
+
+        for (int attempt = 1; attempt <= 120; attempt++) {
+            MockHttpServletResponse response = new MockHttpServletResponse();
+            filter.doFilter(postFromSharedIp("/api/v1/auth/refresh"), response, chain);
+            assertEquals(200, response.getStatus(), "refresh " + attempt + " should pass");
+        }
+        MockHttpServletResponse blocked = new MockHttpServletResponse();
+        filter.doFilter(postFromSharedIp("/api/v1/auth/refresh"), blocked, chain);
+        assertEquals(429, blocked.getStatus());
+    }
+
+    private static MockHttpServletRequest postFromSharedIp(String path) {
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", path);
+        request.setRemoteAddr("198.51.100.7");
+        return request;
+    }
+
+    @Test
     void nonAuthPathsAreNotFiltered() throws Exception {
         RateLimitFilter filter = new RateLimitFilter(true);
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/auth/me");
