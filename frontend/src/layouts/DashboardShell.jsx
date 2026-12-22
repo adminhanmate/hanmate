@@ -1,10 +1,14 @@
 import DashboardHeader from '../components/dashboard/DashboardHeader';
 import DashboardSidebar from '../components/dashboard/DashboardSidebar';
+import MobileTabBar from '../components/dashboard/MobileTabBar';
 
-export default function DashboardShell({ brandSubtitle, navItems = [], children, securityMode = false, onBack }) {
+// mobileTabs: các tab hiện ở thanh đáy màn hình trên điện thoại (thay cho menu ở header).
+export default function DashboardShell({ brandSubtitle, navItems = [], children, securityMode = false, onBack, mobileTabs = [], mobileTabsLabel }) {
+  const tabbarClass = mobileTabs.length > 0 ? ' has-mobile-tabbar' : '';
+
   if (securityMode) {
     return (
-      <div className="user-shell security-shell">
+      <div className={`user-shell security-shell${tabbarClass}`}>
         <div className="user-content">
           <DashboardHeader
             securityMode
@@ -13,12 +17,13 @@ export default function DashboardShell({ brandSubtitle, navItems = [], children,
           />
           <div className="dashboard-inner">{children}</div>
         </div>
+        <MobileTabBar items={mobileTabs} label={mobileTabsLabel} />
       </div>
     );
   }
 
   return (
-    <div className="user-shell">
+    <div className={`user-shell${tabbarClass}`}>
       <header className="dashboard-app-header">
         <div className="dashboard-app-header-inner">
           <DashboardSidebar
@@ -30,6 +35,7 @@ export default function DashboardShell({ brandSubtitle, navItems = [], children,
       <div className="user-content">
         <div className="dashboard-inner">{children}</div>
       </div>
+      <MobileTabBar items={mobileTabs} label={mobileTabsLabel} />
     </div>
   );
 }

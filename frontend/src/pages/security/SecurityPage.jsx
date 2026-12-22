@@ -5,6 +5,7 @@ import { useAuth } from '../../features/auth/AuthContext';
 import { isRecentlyOnline, parsePresenceTimestamp } from '../../features/auth/presence';
 import { changePasswordApi, changeFullNameApi, changeAvatarApi, deleteAccountApi } from '../../features/auth/auth.api';
 import LoginActivity from './LoginActivity';
+import { buildUserMobileTabs } from '../../components/dashboard/dashboard.config';
 import { getHomePathForRole } from '../../app/routing/roleHome';
 import DashboardShell from '../../layouts/DashboardShell';
 import './SecurityPage.css';
@@ -218,6 +219,8 @@ export default function SecurityPage() {
         onBack={handleBack}
         brandSubtitle={t(`dashboard.${roleKey}.brandSubtitle`)}
         navItems={navItems}
+        mobileTabs={user.role === 'USER' ? buildUserMobileTabs({ t, role: user.role, activeKey: 'profile' }) : []}
+        mobileTabsLabel={t('header.menu')}
       >
         <div className="security-header-card">
           <div className="security-icon" aria-hidden="true"><NavIcon icon="lock" /></div>

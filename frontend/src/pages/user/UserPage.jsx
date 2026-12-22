@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import DashboardShell from '../../layouts/DashboardShell';
-import { USER_DASHBOARD_NAV } from '../../components/dashboard/dashboard.config';
+import { USER_DASHBOARD_NAV, buildUserMobileTabs } from '../../components/dashboard/dashboard.config';
 import UserDashboardContent from '../../features/dashboard/user/UserDashboardContent';
 import AIExperience from '../../features/ai/components/AIExperience';
 import { useAuth } from '../../features/auth/AuthContext';
@@ -42,6 +42,8 @@ export default function UserPage() {
       onClick: () => selectTab(item.key),
     }));
 
+  const mobileTabs = buildUserMobileTabs({ t, role: user?.role, activeKey: activeTab, onSelect: selectTab });
+
   if (activeTab === 'ai') {
     return (
       <div className="user-page user-ai-fullscreen">
@@ -59,6 +61,8 @@ export default function UserPage() {
       <DashboardShell
         brandSubtitle={t('dashboard.user.brandSubtitle')}
         navItems={navItems}
+        mobileTabs={mobileTabs}
+        mobileTabsLabel={t('header.menu')}
       >
         <UserDashboardContent activeTab={activeTab} />
       </DashboardShell>
