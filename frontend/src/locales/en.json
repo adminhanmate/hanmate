@@ -341,7 +341,11 @@
       "justOffline": "just offline",
       "minutes": "min",
       "hours": "hr",
-      "days": "days"
+      "days": "days",
+      "tabStudents": "Students",
+      "tabCourses": "Courses",
+      "tabMaterials": "Materials",
+      "tabPreview": "Preview"
     },
     "admin": {
       "brandSubtitle": "Admin dashboard",

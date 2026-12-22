@@ -341,7 +341,11 @@
       "justOffline": "刚刚离线",
       "minutes": "分钟",
       "hours": "小时",
-      "days": "天"
+      "days": "天",
+      "tabStudents": "学员",
+      "tabCourses": "课程",
+      "tabMaterials": "资料",
+      "tabPreview": "预览"
     },
     "admin": {
       "brandSubtitle": "管理员主页",

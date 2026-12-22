@@ -5,6 +5,7 @@ import { useAuth } from '../../auth/AuthContext';
 import { getAllMaterialsApi } from '../../teaching/materials/materials.api';
 import DataLoader from '../../../components/common/DataLoader';
 import DashboardShell from '../../../layouts/DashboardShell';
+import { buildTeacherMobileTabs } from '../../../components/dashboard/dashboard.config';
 import DocumentViewer from '../../../components/common/DocumentViewer';
 
 // 4 kỹ năng - phải khớp với enum SkillType bên backend.
@@ -120,6 +121,8 @@ export default function AllMaterialsPage() {
     <DashboardShell
       brandSubtitle={user?.role === 'ADMIN' ? t('dashboard.admin.brandSubtitle') : t('dashboard.teacher.brandSubtitle')}
       navItems={navItemsForRole(user?.role, location.pathname)}
+      mobileTabs={user?.role === 'TEACHER' ? buildTeacherMobileTabs({ t, pathname: location.pathname }) : []}
+      mobileTabsLabel={t('header.menu')}
     >
       <div className="dashboard-header">
         <div>

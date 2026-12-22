@@ -21,6 +21,7 @@ import {
   deleteLessonMaterialApi,
 } from '../../teaching/materials/materials.api';
 import DashboardShell from '../../../layouts/DashboardShell';
+import { buildTeacherMobileTabs } from '../../../components/dashboard/dashboard.config';
 import DocumentViewer from '../../../components/common/DocumentViewer';
 import DataLoader from '../../../components/common/DataLoader';
 import TransferProgress from '../../../components/common/TransferProgress';
@@ -958,6 +959,8 @@ export default function CourseManagementPage({ embedded = false }) {
     <DashboardShell
       brandSubtitle={user.role === 'ADMIN' ? t('dashboard.admin.brandSubtitle') : t('dashboard.teacher.brandSubtitle')}
       navItems={navItemsForRole(user.role, location.pathname)}
+      mobileTabs={user.role === 'TEACHER' ? buildTeacherMobileTabs({ t, pathname: location.pathname }) : []}
+      mobileTabsLabel={t('header.menu')}
     >
       {content}
     </DashboardShell>

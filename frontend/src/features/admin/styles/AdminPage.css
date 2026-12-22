@@ -2625,3 +2625,52 @@
     font-size: 2.2rem;
   }
 }
+
+/* =========================================================
+   MOBILE: hàng trên = nút tài khoản (avatar + tên, mở trang Bảo mật),
+   hàng dưới = menu quản trị cuộn ngang. Dùng đúng chiều cao header 2 hàng
+   sẵn có (header-height + 47px) nên không ảnh hưởng các phần tính theo nó.
+   ========================================================= */
+@media (max-width: 760px) {
+  .box-admin {
+    align-content: flex-start;
+    row-gap: 6px;
+    padding: 6px 12px;
+  }
+
+  .admin-header .admin-account {
+    display: flex;
+    order: 1;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 4px 10px 4px 4px;
+    border: 1px solid var(--admin-header-border, var(--border-color));
+    border-radius: 999px;
+  }
+
+  .admin-header .admin-avatar {
+    position: relative;
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    overflow: hidden;
+  }
+
+  .admin-header .admin-account-text {
+    display: flex;
+  }
+
+  .admin-header .admin-account-text strong {
+    max-width: min(56vw, 260px);
+  }
+
+  .admin-header .admin-account-arrow {
+    display: inline-flex;
+  }
+
+  .admin-header .admin-main-nav {
+    order: 2;
+  }
+}

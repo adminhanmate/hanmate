@@ -6,6 +6,7 @@ import { useAuth } from '../../features/auth/AuthContext';
 import { getCoursesApi as getTeacherCoursesApi } from '../../features/teaching/courses/courses.api';
 import DataLoader from '../../components/common/DataLoader';
 import DashboardShell from '../../layouts/DashboardShell';
+import { buildTeacherMobileTabs } from '../../components/dashboard/dashboard.config';
 import NavIcon from '../../components/common/NavIcon';
 
 /**
@@ -133,6 +134,8 @@ export default function UserPreviewPage({ embedded = false }) {
     <DashboardShell
       brandSubtitle={t('common.nav.userPreview')}
       navItems={navItems.map((item) => ({ ...item, active: location.pathname === item.to }))}
+      mobileTabs={user?.role === 'TEACHER' ? buildTeacherMobileTabs({ t, pathname: location.pathname }) : []}
+      mobileTabsLabel={t('header.menu')}
     >
       {content}
     </DashboardShell>

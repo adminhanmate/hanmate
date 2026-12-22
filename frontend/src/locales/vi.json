@@ -341,7 +341,11 @@
       "justOffline": "vừa offline",
       "minutes": "phút",
       "hours": "giờ",
-      "days": "ngày"
+      "days": "ngày",
+      "tabStudents": "Học viên",
+      "tabCourses": "Bài học",
+      "tabMaterials": "Tài liệu",
+      "tabPreview": "Xem trước"
     },
     "admin": {
       "brandSubtitle": "Trang quản trị",
