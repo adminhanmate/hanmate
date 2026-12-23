@@ -69,8 +69,8 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
 
   return (
     <>
-      <div className="dashboard-header user-dashboard-header">
-        <div className="user-dashboard-header-copy">
+      <div className="dashboard-header user-dashboard-header page-header-actions-only">
+        <div className="user-dashboard-header-copy sr-only">
           <span className="user-dashboard-eyebrow">{t('dashboard.user.brandSubtitle')}</span>
           <h2>{activeLabel}</h2>
           <p className="dashboard-subtitle">

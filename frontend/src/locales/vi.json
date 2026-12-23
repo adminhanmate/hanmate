@@ -24,14 +24,12 @@
       "users": "Người dùng",
       "courses": "Quản lý bài học",
       "materials": "Tất cả tài liệu",
-      "userPreview": "Xem giao diện User",
       "classes": "Lớp học"
     },
     "close": "Đóng",
     "documentNotFound": "Không tìm thấy tài liệu.",
     "documentLoadFailed": "Không thể tải tài liệu.",
     "documentOpenFailed": "Không thể mở tài liệu.",
-    "sampleUser": "Người dùng mẫu",
     "documentStorageHint": "Hãy kiểm tra tệp tài liệu còn tồn tại và volume lưu trữ course-files đã được gắn vào Docker.",
     "unsupportedDocument": "Định dạng .{{format}} không thể hiển thị trực tiếp trên trình duyệt.",
     "pdfInline": "PDF sẽ được hiển thị ngay trong website.",
@@ -361,7 +359,6 @@
       "tabStudents": "Học viên",
       "tabCourses": "Bài học",
       "tabMaterials": "Tài liệu",
-      "tabPreview": "Xem trước",
       "tabClasses": "Lớp học",
       "colClasses": "Lớp",
       "allClasses": "Tất cả lớp",
@@ -800,7 +797,6 @@
       "offlineFor": "Offline",
       "delete": "Xóa",
       "openExam": "Mở thi",
-      "previewUser": "Xem User",
       "user": "User",
       "teacher": "Teacher",
       "manageSecurity": "Bảo mật tài khoản",
@@ -925,15 +921,6 @@
       "confirmDeleteMaterial": "Xóa tài liệu \"{{title}}\"? Hành động này không thể hoàn tác.",
       "pleaseChooseFile": "Vui lòng chọn file để tải lên",
       "fileTooLargeError": "File quá lớn ({{size}}). Dung lượng tối đa cho phép là {{max}}"
-    },
-    "userPreview": {
-      "greeting": "Đây là giao diện học tập của USER. Bạn đang đăng nhập với quyền {name}.",
-      "noCourses": "Hãy tạo khóa học để phần học tập của USER có dữ liệu thật.",
-      "viewLesson": "Xem bài học",
-      "examDescription": "USER có thể mở khu vực bài thi khi tài khoản được cấp quyền thi.",
-      "profileDescription": "USER có thể xem thông tin tài khoản và đổi mật khẩu tại đây.",
-      "disabledNotice": "Nút được khóa trong chế độ preview để tránh thực hiện thao tác thay mặt USER.",
-      "loadFailed": "Không thể tải khóa học."
     }
   },
   "profile": {

@@ -1037,8 +1037,8 @@ export default function AIDataManagement({ accessToken }) {
     return (
       <section className="admin-users-section ai-data-management">
         <SessionExpiredNotice open={isSessionExpiredError} />
-        <div className="admin-page-heading compact">
-          <div>
+        <div className="admin-page-heading compact page-header-actions-only">
+          <div className="sr-only">
             <span className="admin-eyebrow">{t('dashboard.admin.aiData.eyebrow')}</span>
             <h1>{t('dashboard.admin.aiData.title')}</h1>
             <p>{t('dashboard.admin.aiData.description')}</p>
@@ -1421,8 +1421,8 @@ export default function AIDataManagement({ accessToken }) {
     return (
       <section className="admin-users-section ai-data-management">
         <SessionExpiredNotice open={isSessionExpiredError} />
-        <div className="admin-page-heading compact">
-          <div>
+        <div className="admin-page-heading compact page-header-actions-only">
+          <div className="sr-only">
             <span className="admin-eyebrow">
               {t('dashboard.admin.aiData.eyebrow')}
             </span>
@@ -1547,8 +1547,8 @@ export default function AIDataManagement({ accessToken }) {
     return (
       <section className="admin-users-section ai-data-management">
         <SessionExpiredNotice open={isSessionExpiredError} />
-        <div className="admin-page-heading compact">
-          <div>
+        <div className="admin-page-heading compact page-header-actions-only">
+          <div className="sr-only">
             <span className="admin-eyebrow">{t('dashboard.admin.aiData.eyebrow')}</span>
             <h1>{t('dashboard.admin.aiData.title')}</h1>
             <p>{t('dashboard.admin.aiData.description')}</p>
@@ -1566,8 +1566,8 @@ export default function AIDataManagement({ accessToken }) {
     return (
       <section className="admin-users-section ai-data-management">
         <SessionExpiredNotice open={isSessionExpiredError} />
-        <div className="admin-page-heading compact">
-          <div>
+        <div className="admin-page-heading compact page-header-actions-only">
+          <div className="sr-only">
             <span className="admin-eyebrow">
               {t('dashboard.admin.aiData.eyebrow')}
             </span>
@@ -1585,8 +1585,8 @@ export default function AIDataManagement({ accessToken }) {
     return (
       <section className="admin-users-section ai-data-management">
         <SessionExpiredNotice open={isSessionExpiredError} />
-        <div className="admin-page-heading compact">
-          <div>
+        <div className="admin-page-heading compact page-header-actions-only">
+          <div className="sr-only">
             <span className="admin-eyebrow">
               {t('dashboard.admin.aiData.eyebrow')}
             </span>
@@ -1766,8 +1766,8 @@ export default function AIDataManagement({ accessToken }) {
     return (
       <section className="admin-users-section ai-data-management">
         <SessionExpiredNotice open={isSessionExpiredError} />
-        <div className="admin-page-heading compact">
-          <div>
+        <div className="admin-page-heading compact page-header-actions-only">
+          <div className="sr-only">
             <span className="admin-eyebrow">
               {t('dashboard.admin.aiData.eyebrow')}
             </span>
@@ -1899,8 +1899,8 @@ export default function AIDataManagement({ accessToken }) {
     return (
       <section className="admin-users-section ai-data-management">
         <SessionExpiredNotice open={isSessionExpiredError} />
-        <div className="admin-page-heading compact">
-          <div>
+        <div className="admin-page-heading compact page-header-actions-only">
+          <div className="sr-only">
             <span className="admin-eyebrow">
               {t('dashboard.admin.aiData.eyebrow')}
             </span>
@@ -2133,8 +2133,8 @@ export default function AIDataManagement({ accessToken }) {
   return (
     <section className="admin-users-section ai-data-management">
         <SessionExpiredNotice open={isSessionExpiredError} />
-      <div className="admin-page-heading compact">
-        <div>
+      <div className="admin-page-heading compact page-header-actions-only">
+        <div className="sr-only">
           <span className="admin-eyebrow">
             {t('dashboard.admin.aiData.eyebrow')}
           </span>

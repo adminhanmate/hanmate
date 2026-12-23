@@ -52,8 +52,8 @@ export default function UserManagement({
 
   return (
     <section className="admin-users-section">
-      <div className="admin-page-heading compact">
-        <div>
+      <div className="admin-page-heading compact page-header-actions-only">
+        <div className="sr-only">
           <span className="admin-eyebrow">
             {t('dashboard.admin.accountsEyebrow')}
           </span>

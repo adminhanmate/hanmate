@@ -120,8 +120,8 @@ export default function AdminOverview({
 
   return (
     <section className="admin-overview">
-      <div className="admin-page-heading">
-        <div>
+      <div className="admin-page-heading page-header-actions-only">
+        <div className="sr-only">
           <span className="admin-eyebrow">{t('dashboard.admin.brandSubtitle')}</span>
           <h1>
             {t('dashboard.admin.hello', {

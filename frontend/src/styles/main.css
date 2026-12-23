@@ -2561,3 +2561,32 @@ button[aria-busy='true'] {
     transform: none;
   }
 }
+
+/* Thanh đầu trang gọn: tiêu đề/mô tả chỉ cho trình đọc màn hình (.sr-only),
+   trên màn hình chỉ còn link quay lại và các nút ở bên phải.
+   Lặp class để thắng .user-page .user-dashboard-header và các media query. */
+.dashboard-header.page-header-actions-only.page-header-actions-only {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  min-height: 0;
+  box-shadow: none;
+  overflow: visible;
+  margin-bottom: 12px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.dashboard-header.page-header-actions-only.page-header-actions-only::before,
+.dashboard-header.page-header-actions-only.page-header-actions-only::after {
+  content: none;
+}
+
+.dashboard-header.page-header-actions-only.page-header-actions-only:has(> .user-dashboard-back) {
+  justify-content: space-between;
+}
+
+.dashboard-header.page-header-actions-only .user-dashboard-back {
+  margin: 0;
+}

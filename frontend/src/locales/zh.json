@@ -24,14 +24,12 @@
       "users": "用户",
       "courses": "课程管理",
       "materials": "全部资料",
-      "userPreview": "预览用户界面",
       "classes": "班级"
     },
     "close": "关闭",
     "documentNotFound": "找不到文档。",
     "documentLoadFailed": "无法加载文档。",
     "documentOpenFailed": "无法打开文档。",
-    "sampleUser": "示例用户",
     "documentStorageHint": "请检查文件是否仍然存在，以及 Docker 是否已挂载 course-files 存储卷。",
     "unsupportedDocument": "无法在浏览器中直接显示 .{{format}} 格式。",
     "pdfInline": "PDF 将直接显示在网站中。",
@@ -361,7 +359,6 @@
       "tabStudents": "学员",
       "tabCourses": "课程",
       "tabMaterials": "资料",
-      "tabPreview": "预览",
       "tabClasses": "班级",
       "colClasses": "班级",
       "allClasses": "全部班级",
@@ -800,7 +797,6 @@
       "offlineFor": "离线时长",
       "delete": "删除",
       "openExam": "允许考试",
-      "previewUser": "预览用户",
       "user": "用户",
       "teacher": "教师",
       "manageSecurity": "账户安全",
@@ -925,15 +921,6 @@
       "confirmDeleteMaterial": "删除资料「{{title}}」？此操作无法撤销。",
       "pleaseChooseFile": "请选择要上传的文件",
       "fileTooLargeError": "文件过大（{{size}}）。允许的最大大小为 {{max}}"
-    },
-    "userPreview": {
-      "greeting": "这是 USER 的学习界面。当前登录用户为 {name}。",
-      "noCourses": "请先创建课程，让 USER 学习区域显示真实内容。",
-      "viewLesson": "查看课程",
-      "examDescription": "当 USER 获得考试权限后，可以进入考试区域。",
-      "profileDescription": "USER 可以在这里查看账户信息并修改密码。",
-      "disabledNotice": "预览模式下操作按钮被禁用，避免代替 USER 执行操作。",
-      "loadFailed": "无法加载课程。"
     }
   },
   "profile": {

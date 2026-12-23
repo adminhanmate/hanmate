@@ -20,11 +20,6 @@ export const ADMIN_MAIN_NAV = [
     icon: 'school',
   },
   {
-    key: 'preview',
-    labelKey: 'dashboard.admin.previewUser',
-    icon: 'eye',
-  },
-  {
     key: 'ai-data',
     labelKey: 'dashboard.admin.aiData.nav',
     icon: 'database',
@@ -35,7 +30,6 @@ export const ADMIN_MAIN_NAV = [
 const ADMIN_MOBILE_LABELS = {
   courses: 'dashboard.teacher.tabCourses',
   classes: 'dashboard.teacher.tabClasses',
-  preview: 'dashboard.teacher.tabPreview',
 };
 
 /** Menu ở header (máy tính) cho admin — dùng chung header với trang học viên/giáo viên. */

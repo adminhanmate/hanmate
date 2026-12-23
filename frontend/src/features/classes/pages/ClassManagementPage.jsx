@@ -320,8 +320,8 @@ export default function ClassManagementPage({ embedded = false }) {
 
   const content = (
     <div className={embedded ? 'embedded-course-content' : ''}>
-      <div className="dashboard-header">
-        <div>
+      <div className="dashboard-header page-header-actions-only">
+        <div className="sr-only">
           <h2>{t('classes.manageTitle')}</h2>
           <p className="dashboard-subtitle">{t('classes.manageSubtitle')}</p>
         </div>

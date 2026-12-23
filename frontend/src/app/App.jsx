@@ -14,7 +14,6 @@ const Register = lazy(() => import('../features/auth/pages/RegisterPage'))
 const ForgotPassword = lazy(() => import('../features/auth/pages/ForgotPasswordPage'))
 const ResetPassword = lazy(() => import('../features/auth/pages/ResetPasswordPage'))
 const UserPage = lazy(() => import('../pages/user/UserPage'))
-const UserPreviewPage = lazy(() => import('../pages/user/UserPreviewPage'))
 const ExamPage = lazy(() => import('../features/exams/pages/ExamPage'))
 const UserCourseDetailPage = lazy(() => import('../features/courses/pages/UserCourseDetailPage'))
 const UserLessonReadPage = lazy(() => import('../features/lessons/pages/UserLessonReadPage'))
@@ -66,14 +65,6 @@ function AppRoutes() {
         element={
           <RoleRoute allowedRoles={['USER', 'TEACHER']}>
             <UserPage />
-          </RoleRoute>
-        }
-      />
-      <Route
-        path="/preview/user"
-        element={
-          <RoleRoute allowedRoles={['TEACHER', 'ADMIN']}>
-            <UserPreviewPage />
           </RoleRoute>
         }
       />

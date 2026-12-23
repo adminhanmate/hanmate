@@ -98,8 +98,8 @@ export default function AllMaterialsPage() {
       mobileTabs={user?.role === 'TEACHER' ? buildTeacherMobileTabs({ t, pathname: location.pathname }) : []}
       mobileTabsLabel={t('header.menu')}
     >
-      <div className="dashboard-header">
-        <div>
+      <div className="dashboard-header page-header-actions-only">
+        <div className="sr-only">
           <h2>{t('dashboard.allMaterials.title')}</h2>
           <p className="dashboard-subtitle">{t('dashboard.allMaterials.description')}</p>
         </div>

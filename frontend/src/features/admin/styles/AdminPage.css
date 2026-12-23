@@ -922,24 +922,12 @@
   min-width: 0;
 }
 
-.admin-course-module .dashboard-shell,
-.admin-preview-module .dashboard-shell {
+.admin-course-module .dashboard-shell {
   width: 100%;
 }
 
 .admin-course-module .embedded-course-content {
   width: 100%;
-}
-
-.admin-preview-module .user-preview-page {
-  width: 100%;
-  min-height: auto;
-  background: transparent;
-  color: inherit;
-}
-
-.admin-preview-module .preview-banner {
-  margin-top: 0;
 }
 
 /* Keep controls readable in both themes even when child modules use their own
@@ -2708,4 +2696,24 @@
     align-items: flex-start;
     padding: 16px;
   }
+}
+
+/* Đầu trang admin gọn: tiêu đề chỉ cho trình đọc màn hình, trên màn hình chỉ
+   còn các nút; khối không có nút thì không chiếm chỗ. Lặp class để thắng
+   .admin-shell .admin-users-section .admin-page-heading và media query. */
+.admin-page-heading.page-header-actions-only.page-header-actions-only.page-header-actions-only {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.admin-page-heading.page-header-actions-only.page-header-actions-only.page-header-actions-only:not(:has(> :not(.sr-only))) {
+  margin: 0;
 }

@@ -116,8 +116,8 @@ export default function TeacherDashboardContent() {
 
   return (
     <>
-      <div className="dashboard-header">
-        <div>
+      <div className="dashboard-header page-header-actions-only">
+        <div className="sr-only">
           <h2>{t('dashboard.teacher.title')}</h2>
           <p className="dashboard-subtitle">
             {t('dashboard.teacher.greeting', { name: user.fullName })}

@@ -18,7 +18,6 @@ export const HEADER_ROLE_CONFIG = {
     links: [
       { key: 'dashboard', labelKey: 'header.roleHome', to: '/teacher' },
       { key: 'courses', labelKey: 'header.courses', to: '/courses/manage' },
-      { key: 'preview', labelKey: 'header.previewUser', to: '/preview/user' },
     ],
   },
   ADMIN: {
@@ -27,7 +26,6 @@ export const HEADER_ROLE_CONFIG = {
     links: [
       { key: 'dashboard', labelKey: 'header.roleHome', to: '/admin' },
       { key: 'courses', labelKey: 'header.courses', to: '/courses/manage' },
-      { key: 'preview', labelKey: 'header.previewUser', to: '/preview/user' },
     ],
   },
 };

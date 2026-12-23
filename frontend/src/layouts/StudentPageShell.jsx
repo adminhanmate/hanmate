@@ -32,8 +32,9 @@ export default function StudentPageShell({ activeKey, children }) {
 }
 
 /**
- * Thẻ tiêu đề đầu trang, cùng kiểu với thẻ "Bài học" ở /user.
- * back: { to, label, state? } — link quay lại hiển thị phía trên tiêu đề.
+ * Thanh đầu trang gọn: chỉ hiện link quay lại và các nút; tiêu đề/mô tả
+ * chỉ dành cho trình đọc màn hình để không chiếm chỗ hiển thị.
+ * back: { to, label, state? } — link quay lại.
  * onRefresh: nếu có, hiện nút "Làm mới" để tải lại dữ liệu trang (không F5).
  */
 export function StudentPageHeader({ back, title, subtitle, onRefresh }) {
@@ -41,17 +42,17 @@ export function StudentPageHeader({ back, title, subtitle, onRefresh }) {
   const { user } = useAuth();
 
   return (
-    <div className="dashboard-header user-dashboard-header">
-      <div className="user-dashboard-header-copy">
-        {back && (
-          <Link to={back.to} state={back.state} className="user-dashboard-back">
-            <ArrowLeft aria-hidden="true" />
-            <span>{back.label}</span>
-          </Link>
-        )}
+    <div className="dashboard-header user-dashboard-header page-header-actions-only">
+      <div className="sr-only">
         <h2>{title}</h2>
-        {subtitle && <p className="dashboard-subtitle">{subtitle}</p>}
+        {subtitle && <p>{subtitle}</p>}
       </div>
+      {back && (
+        <Link to={back.to} state={back.state} className="user-dashboard-back">
+          <ArrowLeft aria-hidden="true" />
+          <span>{back.label}</span>
+        </Link>
+      )}
       <div className="dashboard-header-actions">
         {onRefresh && <RefreshButton onRefresh={onRefresh} />}
         {user?.role && <span className="role-chip">{t(`common.roles.${user.role}`)}</span>}

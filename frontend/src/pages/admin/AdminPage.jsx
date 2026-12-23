@@ -12,7 +12,6 @@ const AdminOverview = lazy(() => import('../../features/admin/sections/overview/
 const UserManagement = lazy(() => import('../../features/admin/sections/users/UserManagement'));
 const AdminCourses = lazy(() => import('../../features/admin/sections/courses/AdminCourses'));
 const AdminClasses = lazy(() => import('../../features/classes/pages/ClassManagementPage'));
-const AdminUserPreview = lazy(() => import('../../features/admin/sections/preview/AdminUserPreview'));
 const AIDataManagement = lazy(() => import('../../features/admin/sections/ai-data/AIDataManagement'));
 
 /**
@@ -24,7 +23,7 @@ export default function AdminPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, accessToken } = useAuth();
-  const sections = ['overview', 'users', 'courses', 'classes', 'preview', 'ai-data'];
+  const sections = ['overview', 'users', 'courses', 'classes', 'ai-data'];
   const requestedSection = searchParams.get('section');
   const activeSection = sections.includes(requestedSection) ? requestedSection : 'overview';
   const tabs = ['all', 'online', 'offline', 'user', 'teacher', 'locked'];
@@ -74,7 +73,6 @@ export default function AdminPage() {
         <AdminClasses embedded />
       </section>
     ),
-    preview: <AdminUserPreview />,
     'ai-data': <AIDataManagement accessToken={accessToken} />,
     overview: (
       <AdminOverview

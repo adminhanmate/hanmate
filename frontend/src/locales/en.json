@@ -24,14 +24,12 @@
       "users": "Users",
       "courses": "Manage Courses",
       "materials": "All Materials",
-      "userPreview": "Preview User UI",
       "classes": "Classes"
     },
     "close": "Close",
     "documentNotFound": "Document not found.",
     "documentLoadFailed": "Unable to load the document.",
     "documentOpenFailed": "Unable to open the document.",
-    "sampleUser": "Sample user",
     "documentStorageHint": "Check that the file still exists and the Docker course-files storage volume is mounted.",
     "unsupportedDocument": "The .{{format}} format cannot be displayed directly in the browser.",
     "pdfInline": "PDF will be displayed directly in the website.",
@@ -361,7 +359,6 @@
       "tabStudents": "Students",
       "tabCourses": "Courses",
       "tabMaterials": "Materials",
-      "tabPreview": "Preview",
       "tabClasses": "Classes",
       "colClasses": "Classes",
       "allClasses": "All classes",
@@ -800,7 +797,6 @@
       "offlineFor": "Offline",
       "delete": "Delete",
       "openExam": "Allow exam",
-      "previewUser": "Preview User",
       "user": "User",
       "teacher": "Teacher",
       "manageSecurity": "Account security",
@@ -925,15 +921,6 @@
       "confirmDeleteMaterial": "Delete material \"{{title}}\"? This action cannot be undone.",
       "pleaseChooseFile": "Please choose a file to upload",
       "fileTooLargeError": "File too large ({{size}}). The maximum allowed size is {{max}}"
-    },
-    "userPreview": {
-      "greeting": "This is the USER learning interface. You are currently signed in as {name}.",
-      "noCourses": "Create a course so the USER learning area has real content.",
-      "viewLesson": "View lesson",
-      "examDescription": "A USER can open the exam area when exam permission is enabled.",
-      "profileDescription": "A USER can view account information and change their password here.",
-      "disabledNotice": "Actions are disabled in preview mode to avoid acting on behalf of a USER.",
-      "loadFailed": "Unable to load courses."
     }
   },
   "profile": {

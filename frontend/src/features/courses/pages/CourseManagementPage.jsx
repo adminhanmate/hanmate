@@ -553,8 +553,8 @@ export default function CourseManagementPage({ embedded = false }) {
 
   const content = (
     <div className={embedded ? 'embedded-course-content' : ''}>
-      <div className="dashboard-header">
-        <div>
+      <div className="dashboard-header page-header-actions-only">
+        <div className="sr-only">
           <h2>{t('dashboard.courseManagement.title')}</h2>
           <p className="dashboard-subtitle">{t('dashboard.courseManagement.greeting', { name: user.fullName })}</p>
         </div>
