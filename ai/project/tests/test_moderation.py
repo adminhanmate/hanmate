@@ -1,6 +1,6 @@
 import unittest
 
-from app.services.moderation import (
+from app.services.llm.moderation import (
     contains_prohibited_term,
     normalize_moderation_text,
 )

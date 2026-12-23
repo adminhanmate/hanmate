@@ -1,6 +1,6 @@
 import unittest
 
-from app.dataset_pipeline import assign_split, build_dataset
+from app.dataset.pipeline import assign_split, build_dataset
 
 
 def record(record_id: str, group: str, **overrides):

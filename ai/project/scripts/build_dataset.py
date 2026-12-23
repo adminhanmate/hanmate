@@ -2,7 +2,7 @@
 
 Ví dụ (từ thư mục ai/project):
     .\\.venv\\Scripts\\python.exe scripts\\build_dataset.py
-    .\\.venv\\Scripts\\python.exe scripts\\build_dataset.py --input datasets/travel_zh_v1.jsonl --output-dir datasets/built/v1
+    .\\.venv\\Scripts\\python.exe scripts\\build_dataset.py --input data/datasets/travel_zh_v1.jsonl --output-dir data/datasets/built/v1
 """
 
 import argparse
@@ -13,7 +13,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from app.dataset_pipeline import build_from_file  # noqa: E402
+from app.dataset.pipeline import build_from_file  # noqa: E402
 
 
 def main() -> None:
@@ -21,12 +21,12 @@ def main() -> None:
     parser.add_argument(
         "--input",
         type=Path,
-        default=PROJECT_ROOT / "datasets" / "travel_zh_v1.jsonl",
+        default=PROJECT_ROOT / "data" / "datasets" / "travel_zh_v1.jsonl",
     )
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=PROJECT_ROOT / "datasets" / "built" / "v1",
+        default=PROJECT_ROOT / "data" / "datasets" / "built" / "v1",
     )
     parser.add_argument("--version", type=str, default="hanmate-travel-zh-v1")
     args = parser.parse_args()

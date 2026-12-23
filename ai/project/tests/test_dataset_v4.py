@@ -3,11 +3,11 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
-from app.csv_import import merge_with_base, read_csv_records
-from app.dataset_pipeline import build_dataset
-from app.dataset_schema_v4 import pinyin_mismatch, quota_report, text_quality_issues
+from app.dataset.csv_import import merge_with_base, read_csv_records
+from app.dataset.pipeline import build_dataset
+from app.dataset.schema_v4 import pinyin_mismatch, quota_report, text_quality_issues
 
-TEMPLATES_DIR = Path(__file__).resolve().parents[1] / "datasets" / "templates" / "v4"
+TEMPLATES_DIR = Path(__file__).resolve().parents[1] / "data" / "csv" / "templates" / "v4"
 V4 = {"profile": "v4", "version": "hanmate-travel-zh-v4", "seed": "test-seed"}
 
 

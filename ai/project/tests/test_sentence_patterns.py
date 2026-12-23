@@ -13,8 +13,8 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.repositories import assistant_metadata
-from app.services.sentence_patterns import (
+from app.repositories.conversations import assistant_metadata
+from app.services.learning.sentence_patterns import (
     PatternError,
     analyze_sentence,
     chinese_line,
@@ -202,7 +202,7 @@ class SentencePatternApiTest(unittest.TestCase):
     def test_teacher_creates_pattern_for_lesson(self):
         body = {**{k: v for k, v in WANT.items() if k != "id"}, "course_id": "c1", "lesson_id": "l1"}
         with patch(
-            "app.routes.sentence_patterns.create_sentence_pattern",
+            "app.api.sentence_patterns.create_sentence_pattern",
             return_value=stored(WANT),
         ) as create:
             response = self.request("POST", "/api/v1/sentence-patterns", json=body)
@@ -219,8 +219,8 @@ class SentencePatternApiTest(unittest.TestCase):
     def test_teacher_cannot_edit_someone_elses_pattern(self):
         body = {k: v for k, v in WANT.items() if k != "id"}
         with (
-            patch("app.routes.sentence_patterns.get_sentence_pattern", return_value=stored(WANT, created_by="teacher-2")),
-            patch("app.routes.sentence_patterns.update_sentence_pattern") as update,
+            patch("app.api.sentence_patterns.get_sentence_pattern", return_value=stored(WANT, created_by="teacher-2")),
+            patch("app.api.sentence_patterns.update_sentence_pattern") as update,
         ):
             response = self.request("PUT", "/api/v1/sentence-patterns/1", json=body)
         self.assertEqual(response.status_code, 403)
@@ -228,8 +228,8 @@ class SentencePatternApiTest(unittest.TestCase):
 
     def test_admin_can_delete_any_pattern(self):
         with (
-            patch("app.routes.sentence_patterns.get_sentence_pattern", return_value=stored(WANT, created_by="teacher-2")),
-            patch("app.routes.sentence_patterns.delete_sentence_pattern", return_value=True) as delete,
+            patch("app.api.sentence_patterns.get_sentence_pattern", return_value=stored(WANT, created_by="teacher-2")),
+            patch("app.api.sentence_patterns.delete_sentence_pattern", return_value=True) as delete,
         ):
             response = self.request("DELETE", "/api/v1/sentence-patterns/1", role="ADMIN", sub="admin-1")
         self.assertEqual(response.status_code, 204)
@@ -257,11 +257,11 @@ class SentencePatternApiTest(unittest.TestCase):
 
     def test_admin_exports_example_to_latest_dataset(self):
         with (
-            patch("app.routes.sentence_patterns.get_sentence_pattern", return_value=stored(WANT)),
-            patch("app.routes.sentence_patterns.list_dataset_versions", return_value=["v1", "v2"]),
-            patch("app.routes.sentence_patterns.create_dataset_record", return_value={"id": "pattern-1"}) as create,
+            patch("app.api.sentence_patterns.get_sentence_pattern", return_value=stored(WANT)),
+            patch("app.api.sentence_patterns.list_dataset_versions", return_value=["v1", "v2"]),
+            patch("app.api.sentence_patterns.create_dataset_record", return_value={"id": "pattern-1"}) as create,
             patch(
-                "app.routes.sentence_patterns.set_sentence_pattern_training_record",
+                "app.api.sentence_patterns.set_sentence_pattern_training_record",
                 return_value=stored(WANT, training_record_id="pattern-1", training_version="v2"),
             ) as mark,
         ):
@@ -274,14 +274,14 @@ class SentencePatternApiTest(unittest.TestCase):
     def test_reexport_updates_existing_record(self):
         with (
             patch(
-                "app.routes.sentence_patterns.get_sentence_pattern",
+                "app.api.sentence_patterns.get_sentence_pattern",
                 return_value=stored(WANT, training_record_id="pattern-1", training_version="v1"),
             ),
-            patch("app.routes.sentence_patterns.list_dataset_versions", return_value=["v1", "v2"]),
-            patch("app.routes.sentence_patterns.update_dataset_record", return_value={"id": "pattern-1"}) as update,
-            patch("app.routes.sentence_patterns.create_dataset_record") as create,
+            patch("app.api.sentence_patterns.list_dataset_versions", return_value=["v1", "v2"]),
+            patch("app.api.sentence_patterns.update_dataset_record", return_value={"id": "pattern-1"}) as update,
+            patch("app.api.sentence_patterns.create_dataset_record") as create,
             patch(
-                "app.routes.sentence_patterns.set_sentence_pattern_training_record",
+                "app.api.sentence_patterns.set_sentence_pattern_training_record",
                 return_value=stored(WANT, training_record_id="pattern-1", training_version="v1"),
             ),
         ):
@@ -295,25 +295,25 @@ class TurnSavesStructureTest(unittest.TestCase):
     def test_turn_saves_user_and_assistant_structure_and_adds_guidance(self):
         from uuid import UUID
 
-        from app.routes.conversations import create_conversation_turn_endpoint
-        from app.schemas import UserMessageCreate
+        from app.api.conversations import create_conversation_turn_endpoint
+        from app.schemas.learner import UserMessageCreate
 
         reply = "好的，我想帮你订房。\nPinyin: Hǎo de\nTiếng Việt: Vâng"
         conversation = {"id": "c", "mode": "chat", "scenario": None, "messages": []}
         with (
-            patch("app.routes.conversations.get_conversation", return_value=conversation),
-            patch("app.routes.conversations.get_ai_prohibited_terms", return_value=[]),
-            patch("app.routes.conversations.get_ai_user_preferences", return_value={
+            patch("app.api.conversations.get_conversation", return_value=conversation),
+            patch("app.api.conversations.get_ai_prohibited_terms", return_value=[]),
+            patch("app.api.conversations.get_ai_user_preferences", return_value={
                 "display_name": "Hải", "assistant_pronoun": "mình", "user_pronoun": "bạn",
             }),
-            patch("app.routes.conversations.retrieve_relevant_knowledge", return_value=[
+            patch("app.api.conversations.retrieve_relevant_knowledge", return_value=[
                 {"citation": {"source_name": "Giáo trình"}, "content": "订房"},
             ]),
-            patch("app.routes.conversations.get_ai_runtime_instructions", return_value="RULES"),
-            patch("app.routes.conversations._training_example_reply", return_value=None),
-            patch("app.routes.conversations.get_enabled_sentence_patterns", return_value=[WANT]),
-            patch("app.routes.conversations.generate_reply", return_value=reply) as generate,
-            patch("app.routes.conversations.add_conversation_turn", return_value=None) as save_turn,
+            patch("app.api.conversations.get_ai_runtime_instructions", return_value="RULES"),
+            patch("app.api.conversations._training_example_reply", return_value=None),
+            patch("app.api.conversations.get_enabled_sentence_patterns", return_value=[WANT]),
+            patch("app.api.conversations.generate_reply", return_value=reply) as generate,
+            patch("app.api.conversations.add_conversation_turn", return_value=None) as save_turn,
         ):
             with self.assertRaises(Exception):
                 create_conversation_turn_endpoint(
@@ -334,7 +334,7 @@ class TurnSavesStructureTest(unittest.TestCase):
 
 class SentencePatternPayloadTests(unittest.TestCase):
     def test_numeric_course_and_lesson_ids_are_stored_as_text(self):
-        from app.sentence_pattern_schemas import SentencePatternPayload
+        from app.schemas.sentence_patterns import SentencePatternPayload
 
         payload = SentencePatternPayload(
             pattern="S + 想 + V + O", title="Mong muốn", course_id=12, lesson_id=" 7 ",

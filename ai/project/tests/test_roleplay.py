@@ -9,10 +9,10 @@ from unittest.mock import patch
 
 import torch
 
-from app.dataset_schema_v4 import to_pinyin
-from app.services import conversation_model
-from app.services.conversation_model import generate_reply, learner_suggestion
-from app.services.roleplay import (
+from app.dataset.schema_v4 import to_pinyin
+from app.services.llm import conversation_model
+from app.services.llm.conversation_model import generate_reply, learner_suggestion
+from app.services.llm.roleplay import (
     UNTRANSLATED_VI,
     dataset_suggestion,
     is_roleplay_conversation,
@@ -206,7 +206,7 @@ class RoleplayGenerationTests(unittest.TestCase):
 
 class RoleplayRouteTests(unittest.TestCase):
     def test_stream_emits_suggestion_and_saves_it_with_user_message(self):
-        from app.routes import conversations
+        from app.api import conversations
 
         suggestion = {"zh": "飞机晚点了吗？", "pinyin": "Fēijī wǎndiǎn le ma?",
                       "vi": "Máy bay bị trễ rồi à", "source": "dataset"}

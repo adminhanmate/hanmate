@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from app.services.research_status import get_research_status
+from app.services.admin.research_status import get_research_status
 
 
 class ResearchStatusTests(unittest.TestCase):

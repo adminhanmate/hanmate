@@ -8,10 +8,10 @@ from uuid import UUID
 
 import torch
 
-from app.repositories import _decode_json_fields, assistant_metadata
-from app.routes.conversations import create_conversation_turn_endpoint
-from app.schemas import UserMessageCreate
-from app.services.conversation_model import (
+from app.repositories.conversations import _decode_json_fields, assistant_metadata
+from app.api.conversations import create_conversation_turn_endpoint
+from app.schemas.learner import UserMessageCreate
+from app.services.llm.conversation_model import (
     ModelReply,
     generate_reply,
     mean_token_confidence,
@@ -110,7 +110,7 @@ class AssistantMetadataTest(unittest.TestCase):
 class GenerateReplyConfidenceTest(unittest.TestCase):
     def test_generated_reply_carries_confidence_from_raw_logits(self):
         with patch(
-            "app.services.conversation_model._load_model",
+            "app.services.llm.conversation_model._load_model",
             return_value=(FakeModelWithLogits(), FakeTokenizer(), "cpu"),
         ):
             reply = generate_reply(
@@ -141,14 +141,14 @@ class TurnSavesConfidenceTest(unittest.TestCase):
             "messages": [],
         }
         with (
-            patch("app.routes.conversations.get_conversation", return_value=conversation),
-            patch("app.routes.conversations.get_ai_prohibited_terms", return_value=list(prohibited_terms)),
-            patch("app.routes.conversations.get_ai_user_preferences", return_value=TEST_USER_PREFERENCES),
-            patch("app.routes.conversations.retrieve_relevant_knowledge", return_value=[]),
-            patch("app.routes.conversations.get_ai_runtime_instructions", return_value=""),
-            patch("app.routes.conversations._training_example_reply", return_value=None),
-            patch("app.routes.conversations.generate_reply", return_value=generated_reply),
-            patch("app.routes.conversations.add_conversation_turn", return_value=None) as save_turn,
+            patch("app.api.conversations.get_conversation", return_value=conversation),
+            patch("app.api.conversations.get_ai_prohibited_terms", return_value=list(prohibited_terms)),
+            patch("app.api.conversations.get_ai_user_preferences", return_value=TEST_USER_PREFERENCES),
+            patch("app.api.conversations.retrieve_relevant_knowledge", return_value=[]),
+            patch("app.api.conversations.get_ai_runtime_instructions", return_value=""),
+            patch("app.api.conversations._training_example_reply", return_value=None),
+            patch("app.api.conversations.generate_reply", return_value=generated_reply),
+            patch("app.api.conversations.add_conversation_turn", return_value=None) as save_turn,
         ):
             with self.assertRaises(Exception):
                 # add_conversation_turn trả None → 404; chỉ cần kiểm tra tham số đã lưu.

@@ -5,16 +5,16 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import patch
 
-from app.services import conversation_model
-from app.services.conversation_model import (
+from app.services.llm import conversation_model
+from app.services.llm.conversation_model import (
     AIInputTooLongError,
     AIModelError,
     LocalPracticeModel,
     model_status,
     reply_confidence,
 )
-from app.services.llm_backend import LlamaCppBackend, LLMBackendError
-from app.services.roleplay import vi_to_zh_messages
+from app.services.llm.llm_backend import LlamaCppBackend, LLMBackendError
+from app.services.llm.roleplay import vi_to_zh_messages
 
 
 class FakeLlamaServer:

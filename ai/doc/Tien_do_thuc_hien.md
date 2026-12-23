@@ -11,18 +11,18 @@
 
 ### 1.1 Dataset v1
 
-- Nguồn: `ai/project/datasets/travel_zh_v1.jsonl` — 66 mẫu do nhóm tự biên soạn cho đồ án (`source_name = HanMate project original (team-authored)`, `license = project-original-for-thesis`).
+- Nguồn: `ai/project/data/datasets/travel_zh_v1.jsonl` — 66 mẫu do nhóm tự biên soạn cho đồ án (`source_name = HanMate project original (team-authored)`, `license = project-original-for-thesis`).
 - 6 chủ đề: airport, hotel, restaurant, shopping, directions, transport (+ general_travel cho mẫu ngoài phạm vi).
 - 7 nhóm tác vụ: qa, vocabulary, grammar, correction, generation, missing_evidence, out_of_scope.
 - Pipeline: `ai/project/app/dataset_pipeline.py` + `scripts/build_dataset.py`.
   - Chuẩn hóa Unicode NFC, kiểm tra trường bắt buộc, kiểm tra `assistant_zh` có chữ Hán.
   - Loại trùng `id` và trùng cặp (user_text, assistant_zh).
   - Chia tập theo `split_group` bằng SHA-256 xác định (70/15/15 cho mẫu trainable); cùng một nhóm không nằm ở hai tập. Mẫu `evaluation_only` (thiếu căn cứ/ngoài phạm vi) luôn khóa ở tập test.
-- Kết quả build tại `datasets/built/v1/`: train 38, validation 11, test 17 (trong đó test có 3 missing_evidence + 3 out_of_scope), `leaked_split_groups = []`, có `content_sha256` trong manifest.
+- Kết quả build tại `data/datasets/built/v1/`: train 38, validation 11, test 17 (trong đó test có 3 missing_evidence + 3 out_of_scope), `leaked_split_groups = []`, có `content_sha256` trong manifest.
 
 ### 1.2 Rubric v1
 
-`datasets/rubric_v1.json`: 7 tiêu chí thang 0–2 (ngữ pháp, ngữ nghĩa, phù hợp ngữ cảnh, tự nhiên, định dạng 3 dòng Hán/Pinyin/Tiếng Việt, bám căn cứ, xử lý thiếu căn cứ/ngoài phạm vi), có ghi rõ tiêu chí nào kiểm tự động được và tiêu chí nào chấm thủ công. Đây là bản đề xuất theo đề cương, cần giảng viên duyệt trước khi dùng làm rubric chính thức.
+`data/evaluation/rubric_v1.json`: 7 tiêu chí thang 0–2 (ngữ pháp, ngữ nghĩa, phù hợp ngữ cảnh, tự nhiên, định dạng 3 dòng Hán/Pinyin/Tiếng Việt, bám căn cứ, xử lý thiếu căn cứ/ngoài phạm vi), có ghi rõ tiêu chí nào kiểm tự động được và tiêu chí nào chấm thủ công. Đây là bản đề xuất theo đề cương, cần giảng viên duyệt trước khi dùng làm rubric chính thức.
 
 ### 1.3 Mô hình A (Transformer decoder-only từ đầu)
 
@@ -73,7 +73,7 @@ Các mục trên chưa được tự ý quyết định trong đợt triển kha
 
 - Nguồn ngoài: Tatoeba (https://tatoeba.org) — tải `cmn_sentences.tsv.bz2` (89.381 câu),
   `vie_sentences.tsv.bz2` (33.328 câu), `eng_sentences.tsv.bz2`, `links.tar.bz2`.
-  File thô nằm ở `ai/project/datasets/external/raw/` (không commit, đã gitignore);
+  File thô nằm ở `ai/project/data/external/raw/` (không commit, đã gitignore);
   cần attribution Tatoeba khi phân phối lại các câu này (license ghi trong từng bản ghi:
   CC BY 2.0 FR (Tatoeba)).
 - Lọc: câu 4–30 ký tự, chủ yếu chữ Hán, chứa từ khóa 1 trong 6 chủ đề du lịch,
@@ -81,10 +81,10 @@ Các mục trên chưa được tự ý quyết định trong đợt triển kha
   nên bắc cầu qua tiếng Anh (cmn→eng→vie) trong cùng lượt đọc `links.csv`,
   được thêm 65, tổng giữ **78 mẫu Tatoeba**.
 - Pinyin sinh bằng pypinyin — cần rà soát thủ công các câu đa âm trước khi dùng chính thức.
-- Trộn với 66 mẫu tự biên soạn v1 → `datasets/travel_zh_v2.jsonl` (144 mẫu).
+- Trộn với 66 mẫu tự biên soạn v1 → `data/datasets/travel_zh_v2.jsonl` (144 mẫu).
   Mẫu ngoài đặt `split=train` qua cơ chế split override; tập validation (11) và test (17)
-  giữ nguyên của v1 để so sánh công bằng → `datasets/built/v2/` (train 116, validation 11, test 17).
-- Mã: `app/tatoeba_import.py`, `scripts/import_tatoeba.py`, `scripts/build_dataset.py --version hanmate-travel-zh-v2`.
+  giữ nguyên của v1 để so sánh công bằng → `data/datasets/built/v2/` (train 116, validation 11, test 17).
+- Mã: `app/dataset/tatoeba_import.py`, `scripts/import_tatoeba.py`, `scripts/build_dataset.py --version hanmate-travel-zh-v2`.
 
 ## 2. Mô hình A trên dataset v2
 
@@ -122,8 +122,8 @@ Thẻ "Kiểm thử mô hình" ở admin hiển thị cả 3 khối: Dataset v2,
 ```powershell
 cd D:\Do_an\hanmate\ai\project
 .\.venv\Scripts\python.exe scripts\import_tatoeba.py --no-download --max-per-topic 120
-.\.venv\Scripts\python.exe scripts\build_dataset.py --input datasets/travel_zh_v2.jsonl --output-dir datasets/built/v2 --version hanmate-travel-zh-v2
-.\.venv\Scripts\python.exe -m training.train_model_a --data-dir datasets/built/v2 --epochs 24 --output models/model_a/v2
+.\.venv\Scripts\python.exe scripts\build_dataset.py --input data/datasets/travel_zh_v2.jsonl --output-dir data/datasets/built/v2 --version hanmate-travel-zh-v2
+.\.venv\Scripts\python.exe -m training.train_model_a --data-dir data/datasets/built/v2 --epochs 24 --output models/model_a/v2
 .\.venv\Scripts\python.exe -m training.model_b --epochs 5 --learning-rate 2e-4 --eval-test --output models/model_b/v1
 ```
 

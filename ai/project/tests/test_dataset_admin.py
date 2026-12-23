@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from app.dataset_pipeline import build_from_file, write_jsonl
-from app.services.dataset_admin import (
+from app.dataset.pipeline import build_from_file, write_jsonl
+from app.dataset.admin import (
     build_topic_documents,
     dataset_quota,
     rebuild_version,

@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 from fastapi import HTTPException
 import mysql.connector
 
-from app.database import (
+from app.core.database import (
     DatabaseConfigurationError,
     check_mysql_connection,
     get_mysql_config,
@@ -51,8 +51,8 @@ class MySQLConfigTests(unittest.TestCase):
         connection.cursor.return_value = cursor
 
         with (
-            patch("app.database.get_mysql_config", return_value={"host": "localhost"}),
-            patch("app.database.mysql.connector.connect", return_value=connection),
+            patch("app.core.database.get_mysql_config", return_value={"host": "localhost"}),
+            patch("app.core.database.mysql.connector.connect", return_value=connection),
         ):
             check_mysql_connection()
 

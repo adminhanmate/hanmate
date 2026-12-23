@@ -10,16 +10,16 @@ import mysql.connector
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from .database import DatabaseConfigurationError, check_mysql_connection
-from .routes.admin_ai import router as admin_ai_router
-from .routes.conversations import router as conversations_router
-from .routes.practice import router as practice_router
-from .routes.sentence_patterns import router as sentence_patterns_router
-from .routes.tts import admin_router as admin_tts_router
-from .routes.tts import router as tts_router
-from .services.conversation_model import AIModelError, model_status, warmup_model
-from .admin_auth import require_user
-from .services.speech_recognition import (
+from app.core.database import DatabaseConfigurationError, check_mysql_connection
+from app.api.admin_ai import router as admin_ai_router
+from app.api.conversations import router as conversations_router
+from app.api.practice import router as practice_router
+from app.api.sentence_patterns import router as sentence_patterns_router
+from app.api.tts import admin_router as admin_tts_router
+from app.api.tts import router as tts_router
+from app.services.llm.conversation_model import AIModelError, model_status, warmup_model
+from app.core.auth import require_user
+from app.services.speech.speech_recognition import (
     SpeechRecognitionError,
     speech_model_status,
     warmup_speech_model,
@@ -42,13 +42,13 @@ allowed_origins = [
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     try:
-        from .migrations import run_pending_migrations
+        from app.core.migrations import run_pending_migrations
 
         run_pending_migrations()
     except Exception:
         logger.warning("AI startup migrations failed; continuing", exc_info=True)
     if os.getenv("AI_PRELOAD_MODELS", "").strip().lower() in {"1", "true", "yes"}:
-        from .services.preload import warmup_all_models
+        from app.services.preload import warmup_all_models
 
         threading.Thread(
             target=warmup_all_models, daemon=True, name="model-preload"

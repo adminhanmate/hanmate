@@ -3,10 +3,10 @@
 Ví dụ (từ thư mục ai/project):
     .\\.venv\\Scripts\\python.exe scripts\\import_tatoeba.py --max-per-topic 120
 
-File thô tải về nằm trong datasets/external/raw/ (không commit):
+File thô tải về nằm trong data/external/raw/ (không commit):
 cmn_sentences.tsv.bz2, vie_sentences.tsv.bz2, links.tar.bz2 từ
 https://downloads.tatoeba.org/exports/ — script chỉ tải khi chưa có.
-Đầu ra: datasets/travel_zh_v2.jsonl (v1 + mẫu Tatoeba, split=train).
+Đầu ra: data/datasets/travel_zh_v2.jsonl (v1 + mẫu Tatoeba, split=train).
 """
 
 import argparse
@@ -18,8 +18,8 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from app.dataset_pipeline import load_jsonl, write_jsonl  # noqa: E402
-from app.tatoeba_import import build_tatoeba_records  # noqa: E402
+from app.dataset.pipeline import load_jsonl, write_jsonl  # noqa: E402
+from app.dataset.tatoeba_import import build_tatoeba_records  # noqa: E402
 
 DOWNLOADS = {
     "cmn_sentences.tsv.bz2": "https://downloads.tatoeba.org/exports/per_language/cmn/cmn_sentences.tsv.bz2",
@@ -41,9 +41,9 @@ def ensure_downloaded(raw_dir: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--raw-dir", type=Path, default=PROJECT_ROOT / "datasets" / "external" / "raw")
-    parser.add_argument("--base", type=Path, default=PROJECT_ROOT / "datasets" / "travel_zh_v1.jsonl")
-    parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "datasets" / "travel_zh_v2.jsonl")
+    parser.add_argument("--raw-dir", type=Path, default=PROJECT_ROOT / "data" / "external" / "raw")
+    parser.add_argument("--base", type=Path, default=PROJECT_ROOT / "data" / "datasets" / "travel_zh_v1.jsonl")
+    parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "data" / "datasets" / "travel_zh_v2.jsonl")
     parser.add_argument("--max-per-topic", type=int, default=120)
     parser.add_argument("--no-download", action="store_true")
     args = parser.parse_args()

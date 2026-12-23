@@ -15,8 +15,8 @@ logger = logging.getLogger(__name__)
 
 
 def warmup_all_models() -> None:
-    from .conversation_model import warmup_model
-    from .speech_recognition import warmup_speech_model
+    from app.services.llm.conversation_model import warmup_model
+    from app.services.speech.speech_recognition import warmup_speech_model
 
     for stage, warmup in (("text", warmup_model), ("speech", warmup_speech_model)):
         # CUDA có thể báo lỗi tạm thời khi vừa khởi động (đang tranh chấp với
@@ -34,8 +34,8 @@ def warmup_all_models() -> None:
                     time.sleep(5)
 
     try:
-        from ..tts_repositories import get_tts_voice, list_tts_voices
-        from .tts import synthesize_wav
+        from app.repositories.tts import get_tts_voice, list_tts_voices
+        from app.services.speech.tts import synthesize_wav
 
         voices = list_tts_voices(active_only=True)
         if voices:

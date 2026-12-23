@@ -7,7 +7,7 @@ Ví dụ (từ thư mục ai/project):
     .\\.venv\\Scripts\\python.exe scripts\\evaluate_models.py --compare
 
 Mỗi lượt chạy ghi <model>.jsonl (từng câu + điểm tự động) và <model>_summary.json
-vào datasets/evaluation/. Lệnh --compare đọc cả ba kết quả và xuất SUMMARY.md
+vào data/evaluation/. Lệnh --compare đọc cả ba kết quả và xuất SUMMARY.md
 gồm bảng so sánh tự động + bảng chấm tay còn trống cho người chấm.
 Mô hình A là LM ký tự nên không trả lời chat được: với A, script tính
 perplexity trên tập test và sinh tiếp nối từ 2 ký tự đầu của đáp án kỳ vọng.
@@ -25,11 +25,11 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from app.dataset_pipeline import load_jsonl  # noqa: E402
-from app.services.evaluation import score_answer, summarize_scored  # noqa: E402
+from app.dataset.pipeline import load_jsonl  # noqa: E402
+from app.services.admin.evaluation import score_answer, summarize_scored  # noqa: E402
 
-DEFAULT_DATA_DIR = PROJECT_ROOT / "datasets" / "built" / "v2"
-DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "datasets" / "evaluation"
+DEFAULT_DATA_DIR = PROJECT_ROOT / "data" / "datasets" / "built" / "v2"
+DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "data" / "evaluation"
 MODEL_A_CHECKPOINT = PROJECT_ROOT / "models" / "model_a" / "v2" / "checkpoint.pt"
 MODEL_B_ADAPTER = PROJECT_ROOT / "models" / "model_b" / "v1" / "adapter"
 
@@ -39,7 +39,7 @@ def _generate_like_system(model, tokenizer, device, user_text: str, seed: int) -
     các lối tắt soạn sẵn/kho tri thức để so sánh thuần mô hình."""
     import torch
 
-    from app.services.conversation_model import (
+    from app.services.llm.conversation_model import (
         _RESPONSE_FORMAT_RETRY,
         _fallback_reply,
         _generate_text,
@@ -67,7 +67,7 @@ def _generate_like_system(model, tokenizer, device, user_text: str, seed: int) -
 def run_chat_model(model_name: str, records: list[dict], output_dir: Path) -> dict:
     import torch
 
-    from app.services.conversation_model import _load_model
+    from app.services.llm.conversation_model import _load_model
 
     os.environ.pop("AI_SERVE_MODEL_B", None)
     model, tokenizer, device = _load_model()

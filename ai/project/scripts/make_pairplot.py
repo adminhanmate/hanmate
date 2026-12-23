@@ -2,7 +2,7 @@
 
 Biến số cho mỗi mẫu: độ dài câu hỏi, độ dài câu tiếng Trung, số đơn vị
 pinyin, số từ tiếng Việt. Màu theo tập dữ liệu; đường chéo là histogram.
-Đầu ra mặc định: datasets/evaluation/dataset_pairplot.png (và bản sao cho
+Đầu ra mặc định: data/evaluation/dataset_pairplot.png (và bản sao cho
 frontend public/charts/ để admin hiển thị).
 """
 
@@ -16,7 +16,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from app.dataset_pipeline import load_jsonl  # noqa: E402
+from app.dataset.pipeline import load_jsonl  # noqa: E402
 
 
 def record_features(record: dict, split: str) -> dict:
@@ -31,11 +31,11 @@ def record_features(record: dict, split: str) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data-dir", type=Path, default=PROJECT_ROOT / "datasets" / "built" / "v2")
+    parser.add_argument("--data-dir", type=Path, default=PROJECT_ROOT / "data" / "datasets" / "built" / "v2")
     parser.add_argument(
         "--output",
         type=Path,
-        default=PROJECT_ROOT / "datasets" / "evaluation" / "dataset_pairplot.png",
+        default=PROJECT_ROOT / "data" / "evaluation" / "dataset_pairplot.png",
     )
     args = parser.parse_args()
 

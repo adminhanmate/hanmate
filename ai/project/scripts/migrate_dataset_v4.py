@@ -1,4 +1,4 @@
-"""Tạo travel_zh_v4.jsonl từ v2 và build datasets/built/v4.
+"""Tạo travel_zh_v4.jsonl từ v2 và build data/datasets/built/v4.
 
 v4 thêm trường riêng theo nhóm (từ vựng, ngữ pháp, sửa câu, hội thoại) nên các
 mẫu từ vựng/ngữ pháp/sửa câu sẵn có của v2 được điền trường mới ở bảng
@@ -18,8 +18,8 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from app.dataset_pipeline import load_jsonl, write_jsonl  # noqa: E402
-from app.services.dataset_admin import rebuild_version  # noqa: E402
+from app.dataset.pipeline import load_jsonl, write_jsonl  # noqa: E402
+from app.dataset.admin import rebuild_version  # noqa: E402
 
 V4_FIELDS = {
     # --- Từ vựng: từ, nghĩa, từ loại; assistant_zh là câu ví dụ có dùng từ ---
@@ -68,8 +68,8 @@ def migrate(records: list[dict]) -> list[dict]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base", type=Path, default=PROJECT_ROOT / "datasets" / "travel_zh_v2.jsonl")
-    parser.add_argument("--datasets-dir", type=Path, default=PROJECT_ROOT / "datasets")
+    parser.add_argument("--base", type=Path, default=PROJECT_ROOT / "data" / "datasets" / "travel_zh_v2.jsonl")
+    parser.add_argument("--datasets-dir", type=Path, default=PROJECT_ROOT / "data" / "datasets")
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
 

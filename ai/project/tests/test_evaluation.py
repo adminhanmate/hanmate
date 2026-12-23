@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from app.services.evaluation import (
+from app.services.admin.evaluation import (
     char_f1,
     load_evaluation_results,
     score_answer,

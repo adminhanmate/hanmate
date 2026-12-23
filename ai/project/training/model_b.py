@@ -25,7 +25,7 @@ from pathlib import Path
 import torch
 from torch.utils.data import DataLoader, Dataset
 
-from app.dataset_pipeline import load_jsonl
+from app.dataset.pipeline import load_jsonl
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_BASE_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
@@ -236,7 +236,7 @@ def train(args: argparse.Namespace) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-model", default=DEFAULT_BASE_MODEL)
-    parser.add_argument("--data-dir", type=Path, default=PROJECT_ROOT / "datasets" / "built" / "v2")
+    parser.add_argument("--data-dir", type=Path, default=PROJECT_ROOT / "data" / "datasets" / "built" / "v2")
     parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "models" / "model_b" / "v1")
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--learning-rate", type=float, default=1e-4)

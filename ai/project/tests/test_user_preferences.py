@@ -3,15 +3,15 @@ from unittest.mock import patch
 
 from pydantic import ValidationError
 
-from app.schemas import AIUserPreferencesPayload
-from app.services.conversation_model import (
+from app.schemas.learner import AIUserPreferencesPayload
+from app.services.llm.conversation_model import (
     _model_messages,
     fallback_for_missing_knowledge,
     generate_reply,
     has_cited_learning_history,
     is_fallback_reply,
 )
-from app.services.user_preferences import (
+from app.services.llm.user_preferences import (
     extract_address_preferences,
     is_address_preference_request,
 )
@@ -135,7 +135,7 @@ class UserPreferenceTests(unittest.TestCase):
 
     def test_missing_knowledge_does_not_load_or_call_the_model(self):
         with patch(
-            "app.services.conversation_model._load_model",
+            "app.services.llm.conversation_model._load_model",
             side_effect=AssertionError("model should not be loaded"),
         ):
             reply = generate_reply(

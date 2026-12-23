@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from app.migrations import _statements, run_pending_migrations
+from app.core.migrations import _statements, run_pending_migrations
 
 
 class MigrationsTests(unittest.TestCase):
@@ -21,7 +21,7 @@ class MigrationsTests(unittest.TestCase):
             (root / "007_b.sql").write_text("CREATE TABLE IF NOT EXISTS b (id INT);", encoding="utf-8")
             connection = Mock()
             cursor = connection.cursor.return_value
-            with patch("app.migrations.get_mysql_connection", return_value=connection):
+            with patch("app.core.migrations.get_mysql_connection", return_value=connection):
                 applied = run_pending_migrations(root)
         self.assertEqual(applied, ["001_a.sql", "007_b.sql"])
         executed = [call.args[0] for call in cursor.execute.call_args_list]

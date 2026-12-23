@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 from onnxruntime.capi.onnxruntime_pybind11_state import InvalidProtobuf
 
 from app.main import app
-from app.services.tts import TTSModelError, _load_kokoro, available_voice_ids, synthesize_wav
+from app.services.speech.tts import TTSModelError, _load_kokoro, available_voice_ids, synthesize_wav
 
 
 def make_admin_token():
@@ -42,7 +42,7 @@ def make_admin_token():
 class MandarinSynthesisRoutingTests(unittest.TestCase):
     def test_mandarin_voice_uses_pytorch_kokoro(self):
         with patch(
-            "app.services.tts._synthesize_pytorch_kokoro", return_value=b"wav-bytes"
+            "app.services.speech.tts._synthesize_pytorch_kokoro", return_value=b"wav-bytes"
         ) as synth:
             result = synthesize_wav("a" * 32, "你好。", "zm_yunjian", "zh")
         self.assertEqual(result, b"wav-bytes")
@@ -50,7 +50,7 @@ class MandarinSynthesisRoutingTests(unittest.TestCase):
 
     def test_mandarin_voice_falls_back_to_onnx_on_pytorch_failure(self):
         with patch(
-            "app.services.tts._synthesize_pytorch_kokoro",
+            "app.services.speech.tts._synthesize_pytorch_kokoro",
             side_effect=TTSModelError("pytorch unavailable"),
         ):
             with self.assertRaises(TTSModelError):
@@ -79,7 +79,7 @@ class TTSRouteTests(unittest.TestCase):
             }
         ]
         with patch(
-            "app.routes.tts.list_tts_voices",
+            "app.api.tts.list_tts_voices",
             return_value=voices,
         ) as list_voices:
             response = self.client.get("/api/v1/tts/voices")
@@ -99,9 +99,9 @@ class TTSRouteTests(unittest.TestCase):
         }
         wav_data = b"RIFF-test-wav"
         with (
-            patch("app.routes.tts.get_tts_voice", return_value=voice),
+            patch("app.api.tts.get_tts_voice", return_value=voice),
             patch(
-                "app.routes.tts.synthesize_wav",
+                "app.api.tts.synthesize_wav",
                 return_value=wav_data,
             ) as synthesize,
         ):
@@ -121,7 +121,7 @@ class TTSRouteTests(unittest.TestCase):
         )
 
     def test_synthesis_rejects_unavailable_voice_and_long_input(self):
-        with patch("app.routes.tts.get_tts_voice", return_value=None):
+        with patch("app.api.tts.get_tts_voice", return_value=None):
             response = self.client.post(
                 "/api/v1/tts/synthesize",
                 json={"text": "你好", "voice_id": 404},
@@ -142,9 +142,9 @@ class TTSRouteTests(unittest.TestCase):
         }
         with (
             patch.dict(os.environ, {"JWT_SECRET": self.jwt_secret}),
-            patch("app.routes.tts.get_tts_model", return_value=model),
+            patch("app.api.tts.get_tts_model", return_value=model),
             patch(
-                "app.routes.tts.synthesize_wav",
+                "app.api.tts.synthesize_wav",
                 return_value=b"RIFF-test-wav",
             ) as synthesize,
         ):
@@ -183,12 +183,12 @@ class TTSRouteTests(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as model_root,
             patch.dict(os.environ, {"JWT_SECRET": self.jwt_secret}),
-            patch("app.services.tts.MODEL_ROOT", Path(model_root)),
+            patch("app.services.speech.tts.MODEL_ROOT", Path(model_root)),
             patch(
-                "app.routes.tts.available_voice_ids",
+                "app.api.tts.available_voice_ids",
                 return_value=["zf_xiaobei", "zm_yunjian", "af_heart"],
             ),
-            patch("app.routes.tts.create_tts_model", return_value=model) as save_model,
+            patch("app.api.tts.create_tts_model", return_value=model) as save_model,
         ):
             response = self.client.post(
                 "/api/v1/admin/tts-models",
@@ -236,9 +236,9 @@ class TTSRouteTests(unittest.TestCase):
         }
         with (
             patch.dict(os.environ, {"JWT_SECRET": self.jwt_secret}),
-            patch("app.routes.tts.get_tts_model", return_value=model),
+            patch("app.api.tts.get_tts_model", return_value=model),
             patch(
-                "app.routes.tts.create_tts_voice",
+                "app.api.tts.create_tts_voice",
                 return_value={
                     "id": 10,
                     "model_id": 2,

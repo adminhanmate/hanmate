@@ -20,8 +20,8 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from app.dataset_pipeline import load_jsonl, write_jsonl  # noqa: E402
-from app.services.dataset_admin import rebuild_version  # noqa: E402
+from app.dataset.pipeline import load_jsonl, write_jsonl  # noqa: E402
+from app.dataset.admin import rebuild_version  # noqa: E402
 
 REVIEW_NOTE = "Rà soát 23/12/2026: sửa pinyin/bản dịch so với bản gốc"
 PROMPT = "Nói câu này bằng tiếng Trung: {vi}"
@@ -165,13 +165,13 @@ def review(records: list[dict]) -> tuple[list[dict], dict]:
 
 
 def main() -> None:
-    path = PROJECT_ROOT / "datasets" / "travel_zh_v4.jsonl"
+    path = PROJECT_ROOT / "data" / "datasets" / "travel_zh_v4.jsonl"
     records = load_jsonl(path)
     known = {record["id"] for record in records}
     missing = sorted((set(REMOVE) | set(TATOEBA) | set(TEAM)) - known)
     reviewed, stats = review(records)
     write_jsonl(path, reviewed)
-    manifest = rebuild_version(PROJECT_ROOT / "datasets", "v4")
+    manifest = rebuild_version(PROJECT_ROOT / "data" / "datasets", "v4")
 
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     print(json.dumps({

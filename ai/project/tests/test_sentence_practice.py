@@ -9,14 +9,14 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.services.sentence_practice import (
+from app.services.learning.sentence_practice import (
     analyze_grammar,
     explain_diff,
     fix_time_order,
     practice_sentence,
     sentence_pinyin,
 )
-from app.services.dataset_lookup import load_index
+from app.services.learning.dataset_lookup import load_index
 
 RECORDS = [
     {"category": "generation", "assistant_zh": "飞机晚点了吗？", "assistant_pinyin": "Fēijī wǎndiǎn le ma?",
@@ -219,8 +219,8 @@ class SentencePracticeRouteTests(unittest.TestCase):
         with patch.dict(os.environ, {"JWT_SECRET": base64.b64encode(TEST_JWT_KEY).decode("ascii")}):
             self.assertEqual(client.post("/api/v1/sentence-practice", json={"text": "xin chào"}).status_code, 401)
             with (
-                patch("app.routes.practice.get_enabled_sentence_patterns", return_value=[]),
-                patch("app.routes.practice.LocalPracticeModel", return_value=FakeModel(suggest="你好。")),
+                patch("app.api.practice.get_enabled_sentence_patterns", return_value=[]),
+                patch("app.api.practice.LocalPracticeModel", return_value=FakeModel(suggest="你好。")),
             ):
                 response = client.post(
                     "/api/v1/sentence-practice",

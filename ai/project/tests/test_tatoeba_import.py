@@ -1,7 +1,7 @@
 import unittest
 
-from app.dataset_pipeline import build_dataset
-from app.tatoeba_import import match_travel_topic
+from app.dataset.pipeline import build_dataset
+from app.dataset.tatoeba_import import match_travel_topic
 from training.model_b import has_three_line_format
 
 

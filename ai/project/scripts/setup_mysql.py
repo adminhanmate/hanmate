@@ -106,7 +106,7 @@ def main() -> None:
             )
 
             schema_paths = sorted(
-                (PROJECT_ROOT / "sql").glob("[0-9][0-9][0-9]_*.sql")
+                (PROJECT_ROOT / "data" / "sql").glob("[0-9][0-9][0-9]_*.sql")
             )
             for schema_path in schema_paths:
                 for statement in schema_path.read_text(

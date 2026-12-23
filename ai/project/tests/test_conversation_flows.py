@@ -19,13 +19,13 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from app.main import app
-from app.routes.conversations import (
+from app.api.conversations import (
     create_conversation_endpoint,
     create_conversation_turn_endpoint,
     start_conversation_endpoint,
 )
-from app.schemas import ConversationCreate, UserMessageCreate
-from app.services.conversation_model import (
+from app.schemas.learner import ConversationCreate, UserMessageCreate
+from app.services.llm.conversation_model import (
     AIModelError,
     _has_required_response_format,
     _model_messages,
@@ -34,7 +34,7 @@ from app.services.conversation_model import (
     is_fallback_reply,
     resolve_random_setup_turn,
 )
-from app.services.speech_recognition import (
+from app.services.speech.speech_recognition import (
     AudioInputError,
     SpeechRecognitionError,
     _load_model as load_speech_model,
@@ -86,7 +86,7 @@ def make_user_access_token():
 
 class ConversationFlowTests(unittest.TestCase):
     def test_text_model_refuses_cpu_fallback_when_cuda_is_unavailable(self):
-        from app.services.conversation_model import _load_model
+        from app.services.llm.conversation_model import _load_model
 
         with patch("torch.cuda.is_available", return_value=False):
             with self.assertRaisesRegex(AIModelError, "CPU fallback is disabled"):
@@ -172,7 +172,7 @@ class ConversationFlowTests(unittest.TestCase):
         }
 
         with patch(
-            "app.routes.conversations.create_conversation",
+            "app.api.conversations.create_conversation",
             return_value=stored_conversation,
         ) as create:
             result = create_conversation_endpoint(
@@ -320,19 +320,19 @@ class ConversationFlowTests(unittest.TestCase):
 
         with (
             patch(
-                "app.routes.conversations.get_conversation",
+                "app.api.conversations.get_conversation",
                 return_value=conversation,
             ),
             patch(
-                "app.routes.conversations.add_assistant_message",
+                "app.api.conversations.add_assistant_message",
                 return_value=saved_message,
             ) as save_message,
             patch(
-                "app.routes.conversations.get_ai_prohibited_terms",
+                "app.api.conversations.get_ai_prohibited_terms",
                 return_value=[],
             ),
             patch(
-                "app.routes.conversations.get_ai_user_preferences",
+                "app.api.conversations.get_ai_user_preferences",
                 return_value=TEST_USER_PREFERENCES,
             ),
         ):
@@ -392,35 +392,35 @@ class ConversationFlowTests(unittest.TestCase):
 
         with (
             patch(
-                "app.routes.conversations.get_conversation",
+                "app.api.conversations.get_conversation",
                 return_value=conversation,
             ),
             patch(
-                "app.routes.conversations.set_random_conversation_scenario",
+                "app.api.conversations.set_random_conversation_scenario",
                 return_value="hotel",
             ) as save_scenario,
             patch(
-                "app.routes.conversations.retrieve_relevant_knowledge",
+                "app.api.conversations.retrieve_relevant_knowledge",
                 return_value=TEST_KNOWLEDGE_CONTEXT,
             ),
             patch(
-                "app.routes.conversations.get_ai_user_preferences",
+                "app.api.conversations.get_ai_user_preferences",
                 return_value=TEST_USER_PREFERENCES,
             ),
             patch(
-                "app.routes.conversations.get_ai_runtime_instructions",
+                "app.api.conversations.get_ai_runtime_instructions",
                 return_value="",
             ),
             patch(
-                "app.routes.conversations.generate_reply",
+                "app.api.conversations.generate_reply",
                 return_value="您好！",
             ) as generate,
             patch(
-                "app.routes.conversations.add_conversation_turn",
+                "app.api.conversations.add_conversation_turn",
                 return_value=saved_messages,
             ),
             patch(
-                "app.routes.conversations.get_ai_prohibited_terms",
+                "app.api.conversations.get_ai_prohibited_terms",
                 return_value=[],
             ),
         ):
@@ -448,15 +448,15 @@ class ConversationFlowTests(unittest.TestCase):
 
         with (
             patch(
-                "app.routes.conversations.get_conversation",
+                "app.api.conversations.get_conversation",
                 return_value=conversation,
             ),
             patch(
-                "app.routes.conversations.get_ai_prohibited_terms",
+                "app.api.conversations.get_ai_prohibited_terms",
                 return_value=["bad phrase"],
             ),
-            patch("app.routes.conversations.generate_reply") as generate,
-            patch("app.routes.conversations.add_conversation_turn") as save_turn,
+            patch("app.api.conversations.generate_reply") as generate,
+            patch("app.api.conversations.add_conversation_turn") as save_turn,
         ):
             with self.assertRaises(HTTPException) as raised:
                 create_conversation_turn_endpoint(
@@ -505,31 +505,31 @@ class ConversationFlowTests(unittest.TestCase):
 
         with (
             patch(
-                "app.routes.conversations.get_conversation",
+                "app.api.conversations.get_conversation",
                 return_value=conversation,
             ),
             patch(
-                "app.routes.conversations.get_ai_prohibited_terms",
+                "app.api.conversations.get_ai_prohibited_terms",
                 return_value=["prohibited"],
             ),
             patch(
-                "app.routes.conversations.retrieve_relevant_knowledge",
+                "app.api.conversations.retrieve_relevant_knowledge",
                 return_value=TEST_KNOWLEDGE_CONTEXT,
             ),
             patch(
-                "app.routes.conversations.get_ai_user_preferences",
+                "app.api.conversations.get_ai_user_preferences",
                 return_value=TEST_USER_PREFERENCES,
             ),
             patch(
-                "app.routes.conversations.get_ai_runtime_instructions",
+                "app.api.conversations.get_ai_runtime_instructions",
                 return_value="",
             ),
             patch(
-                "app.routes.conversations.generate_reply",
+                "app.api.conversations.generate_reply",
                 return_value="This contains a prohibited term.",
             ),
             patch(
-                "app.routes.conversations.add_conversation_turn",
+                "app.api.conversations.add_conversation_turn",
                 return_value=saved_messages,
             ) as save_turn,
         ):
@@ -588,26 +588,26 @@ class ConversationFlowTests(unittest.TestCase):
 
         with (
             patch(
-                "app.routes.conversations.get_conversation",
+                "app.api.conversations.get_conversation",
                 return_value=conversation,
             ),
             patch(
-                "app.routes.conversations.get_ai_prohibited_terms",
+                "app.api.conversations.get_ai_prohibited_terms",
                 return_value=[],
             ),
             patch(
-                "app.routes.conversations.get_ai_user_preferences",
+                "app.api.conversations.get_ai_user_preferences",
                 return_value=TEST_USER_PREFERENCES,
             ),
             patch(
-                "app.routes.conversations.retrieve_relevant_knowledge",
+                "app.api.conversations.retrieve_relevant_knowledge",
                 return_value=[],
             ),
             patch(
-                "app.routes.conversations.generate_reply",
+                "app.api.conversations.generate_reply",
             ) as generate,
             patch(
-                "app.routes.conversations.add_conversation_turn",
+                "app.api.conversations.add_conversation_turn",
                 return_value=saved_messages,
             ),
         ):
@@ -667,28 +667,28 @@ class ConversationFlowTests(unittest.TestCase):
 
         with (
             patch(
-                "app.routes.conversations.get_conversation",
+                "app.api.conversations.get_conversation",
                 return_value=conversation,
             ),
-            patch("app.routes.conversations.get_ai_prohibited_terms", return_value=[]),
+            patch("app.api.conversations.get_ai_prohibited_terms", return_value=[]),
             patch(
-                "app.routes.conversations.get_ai_user_preferences",
+                "app.api.conversations.get_ai_user_preferences",
                 return_value=TEST_USER_PREFERENCES,
             ),
             patch(
-                "app.routes.conversations.retrieve_relevant_knowledge",
+                "app.api.conversations.retrieve_relevant_knowledge",
                 return_value=[],
             ),
             patch(
-                "app.routes.conversations.get_ai_runtime_instructions",
+                "app.api.conversations.get_ai_runtime_instructions",
                 return_value="",
             ),
             patch(
-                "app.routes.conversations.generate_reply",
+                "app.api.conversations.generate_reply",
                 return_value=model_reply,
             ) as generate,
             patch(
-                "app.routes.conversations.add_conversation_turn",
+                "app.api.conversations.add_conversation_turn",
                 return_value=saved_messages,
             ),
         ):
@@ -742,25 +742,25 @@ class ConversationFlowTests(unittest.TestCase):
 
         with (
             patch(
-                "app.routes.conversations.get_conversation",
+                "app.api.conversations.get_conversation",
                 return_value=conversation,
             ),
             patch(
-                "app.routes.conversations.get_ai_prohibited_terms",
+                "app.api.conversations.get_ai_prohibited_terms",
                 return_value=[],
             ),
             patch(
-                "app.routes.conversations.get_ai_user_preferences",
+                "app.api.conversations.get_ai_user_preferences",
                 return_value=TEST_USER_PREFERENCES,
             ),
             patch(
-                "app.routes.conversations.retrieve_relevant_knowledge",
+                "app.api.conversations.retrieve_relevant_knowledge",
             ) as retrieve,
             patch(
-                "app.routes.conversations.generate_reply",
+                "app.api.conversations.generate_reply",
             ) as generate,
             patch(
-                "app.routes.conversations.add_conversation_turn",
+                "app.api.conversations.add_conversation_turn",
                 return_value=saved_messages,
             ),
         ):
@@ -817,27 +817,27 @@ class ConversationFlowTests(unittest.TestCase):
 
         with (
             patch(
-                "app.routes.conversations.get_conversation",
+                "app.api.conversations.get_conversation",
                 return_value=conversation,
             ),
             patch(
-                "app.routes.conversations.get_ai_prohibited_terms",
+                "app.api.conversations.get_ai_prohibited_terms",
                 return_value=[],
             ),
             patch(
-                "app.routes.conversations.get_ai_user_preferences",
+                "app.api.conversations.get_ai_user_preferences",
                 return_value=TEST_USER_PREFERENCES,
             ),
             patch(
-                "app.routes.conversations.update_ai_user_preferences",
+                "app.api.conversations.update_ai_user_preferences",
                 return_value=updated_preferences,
             ) as update_preferences,
             patch(
-                "app.routes.conversations.add_conversation_turn",
+                "app.api.conversations.add_conversation_turn",
                 return_value=saved_messages,
             ) as save_turn,
             patch(
-                "app.routes.conversations.generate_reply",
+                "app.api.conversations.generate_reply",
             ) as generate,
         ):
             result = create_conversation_turn_endpoint(
@@ -989,7 +989,7 @@ class ConversationFlowTests(unittest.TestCase):
 
         tokenizer = FakeTokenizer()
         with patch(
-            "app.services.conversation_model._load_model",
+            "app.services.llm.conversation_model._load_model",
             return_value=(FakeModel(), tokenizer, "cpu"),
         ) as load_model:
             reply = generate_reply(
@@ -1013,7 +1013,7 @@ class ConversationFlowTests(unittest.TestCase):
 
     def test_booking_advice_requires_the_local_model(self):
         with patch(
-            "app.services.conversation_model._load_model",
+            "app.services.llm.conversation_model._load_model",
             side_effect=AIModelError("model not needed for this assertion"),
         ) as load_model:
             reply = generate_reply(
@@ -1059,7 +1059,7 @@ class ConversationFlowTests(unittest.TestCase):
         model = FakeModel()
         tokenizer = FakeTokenizer()
         with patch(
-            "app.services.conversation_model._load_model",
+            "app.services.llm.conversation_model._load_model",
             return_value=(model, tokenizer, "cpu"),
         ):
             generate_reply(
@@ -1106,7 +1106,7 @@ class ConversationFlowTests(unittest.TestCase):
 
         model = FakeModel()
         with patch(
-            "app.services.conversation_model._load_model",
+            "app.services.llm.conversation_model._load_model",
             return_value=(model, FakeTokenizer(), "cpu"),
         ):
             reply = generate_reply(
@@ -1142,7 +1142,7 @@ class ConversationFlowTests(unittest.TestCase):
 
         model = FakeModel()
         with patch(
-            "app.services.conversation_model._load_model",
+            "app.services.llm.conversation_model._load_model",
             return_value=(model, FakeTokenizer(), "cpu"),
         ):
             reply = generate_reply(
@@ -1161,7 +1161,7 @@ class ConversationFlowTests(unittest.TestCase):
         self.assertEqual(model.generation_count, 2)
 
     def test_roleplay_greeting_uses_scenario_opening_without_model(self):
-        with patch("app.services.conversation_model._load_model") as load:
+        with patch("app.services.llm.conversation_model._load_model") as load:
             reply = generate_reply(
                 {"mode": "topic", "scenario": "airport", "messages": []},
                 "你好",
@@ -1173,7 +1173,7 @@ class ConversationFlowTests(unittest.TestCase):
         self.assertFalse(is_fallback_reply(reply))
 
     def test_roleplay_start_uses_scenario_opening_without_model(self):
-        with patch("app.services.conversation_model._load_model") as load:
+        with patch("app.services.llm.conversation_model._load_model") as load:
             reply = generate_reply(
                 {"mode": "topic", "scenario": "hotel", "messages": []},
                 None,
@@ -1211,7 +1211,7 @@ class ConversationFlowTests(unittest.TestCase):
 
         model = FakeModel()
         with patch(
-            "app.services.conversation_model._load_model",
+            "app.services.llm.conversation_model._load_model",
             return_value=(model, FakeTokenizer(), "cpu"),
         ):
             reply = generate_reply(
@@ -1229,7 +1229,7 @@ class ConversationFlowTests(unittest.TestCase):
         self.assertEqual(model.generation_count, 2)
 
     def test_stream_greeting_yields_direct_reply_without_model(self):
-        with patch("app.services.conversation_model._load_model") as load:
+        with patch("app.services.llm.conversation_model._load_model") as load:
             events = list(
                 generate_reply_stream(
                     {"mode": "topic", "scenario": "airport", "messages": []},
@@ -1243,7 +1243,7 @@ class ConversationFlowTests(unittest.TestCase):
         self.assertTrue(events[-1][1].startswith("您好，欢迎来到机场。"))
 
     def test_ticket_question_uses_travel_intent_reply_without_model(self):
-        with patch("app.services.conversation_model._load_model") as load:
+        with patch("app.services.llm.conversation_model._load_model") as load:
             reply = generate_reply(
                 {"mode": "topic", "scenario": "airport", "messages": []},
                 "请问，哪里可以取票？",
@@ -1274,7 +1274,7 @@ class ConversationFlowTests(unittest.TestCase):
                 return torch.tensor([[1, 2, 3, 4]])
 
         with patch(
-            "app.services.conversation_model._load_model",
+            "app.services.llm.conversation_model._load_model",
             return_value=(FakeModel(), FakeTokenizer(), "cpu"),
         ):
             events = list(
@@ -1318,7 +1318,7 @@ class ConversationFlowTests(unittest.TestCase):
                 return torch.tensor([[1, 2, 3, 4]])
 
         with patch(
-            "app.services.conversation_model._load_model",
+            "app.services.llm.conversation_model._load_model",
             return_value=(FakeModel(), FakeTokenizer(), "cpu"),
         ):
             events = list(
@@ -1343,30 +1343,30 @@ class ConversationFlowTests(unittest.TestCase):
 
         with (
             patch(
-                "app.routes.conversations.get_conversation",
+                "app.api.conversations.get_conversation",
                 return_value=conversation,
             ),
             patch(
-                "app.routes.conversations.retrieve_relevant_knowledge",
+                "app.api.conversations.retrieve_relevant_knowledge",
                 return_value=TEST_KNOWLEDGE_CONTEXT,
             ),
             patch(
-                "app.routes.conversations.get_ai_runtime_instructions",
+                "app.api.conversations.get_ai_runtime_instructions",
                 return_value="",
             ),
             patch(
-                "app.routes.conversations.get_ai_prohibited_terms",
+                "app.api.conversations.get_ai_prohibited_terms",
                 return_value=[],
             ),
             patch(
-                "app.routes.conversations.get_ai_user_preferences",
+                "app.api.conversations.get_ai_user_preferences",
                 return_value=TEST_USER_PREFERENCES,
             ),
             patch(
-                "app.routes.conversations.generate_reply",
+                "app.api.conversations.generate_reply",
                 side_effect=AIModelError("model unavailable"),
             ),
-            patch("app.routes.conversations.add_conversation_turn") as save_turn,
+            patch("app.api.conversations.add_conversation_turn") as save_turn,
         ):
             with self.assertRaises(HTTPException) as raised:
                 create_conversation_turn_endpoint(
@@ -1422,35 +1422,35 @@ class VoiceTurnEndpointTests(unittest.TestCase):
 
         with (
             patch(
-                "app.routes.conversations.transcribe_audio",
+                "app.api.conversations.transcribe_audio",
                 return_value="你好，我想订房。",
             ),
             patch(
-                "app.routes.conversations.get_conversation",
+                "app.api.conversations.get_conversation",
                 return_value=conversation,
             ),
             patch(
-                "app.routes.conversations.retrieve_relevant_knowledge",
+                "app.api.conversations.retrieve_relevant_knowledge",
                 return_value=TEST_KNOWLEDGE_CONTEXT,
             ),
             patch(
-                "app.routes.conversations.get_ai_runtime_instructions",
+                "app.api.conversations.get_ai_runtime_instructions",
                 return_value="",
             ),
             patch(
-                "app.routes.conversations.get_ai_prohibited_terms",
+                "app.api.conversations.get_ai_prohibited_terms",
                 return_value=[],
             ),
             patch(
-                "app.routes.conversations.get_ai_user_preferences",
+                "app.api.conversations.get_ai_user_preferences",
                 return_value=TEST_USER_PREFERENCES,
             ),
             patch(
-                "app.routes.conversations.generate_reply",
+                "app.api.conversations.generate_reply",
                 return_value="好的，您想住几晚？",
             ),
             patch(
-                "app.routes.conversations.add_conversation_turn",
+                "app.api.conversations.add_conversation_turn",
                 return_value=saved_messages,
             ) as save_turn,
         ):
@@ -1515,11 +1515,11 @@ class AudioDecodeTests(unittest.TestCase):
 
         with (
             patch(
-                "app.services.speech_recognition.decode_audio",
+                "app.services.speech.speech_recognition.decode_audio",
                 return_value=np.zeros(1600, dtype=np.float32),
             ),
             patch(
-                "app.services.speech_recognition._load_model",
+                "app.services.speech.speech_recognition._load_model",
                 return_value=(FakeModel(), FakeProcessor(), "cpu"),
             ),
         ):

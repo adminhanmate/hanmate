@@ -3,14 +3,14 @@ import unittest
 from unittest.mock import Mock, call, patch
 from uuid import UUID
 
-from app.repositories import (
+from app.repositories.conversations import (
     add_conversation_turn,
     add_user_message,
     create_conversation,
     get_conversation,
     list_conversations,
 )
-from app.schemas import ConversationCreate, UserMessageCreate
+from app.schemas.learner import ConversationCreate, UserMessageCreate
 
 
 class ConversationRepositoryTests(unittest.TestCase):
@@ -28,8 +28,8 @@ class ConversationRepositoryTests(unittest.TestCase):
         connection.cursor.return_value = cursor
 
         with (
-            patch("app.repositories.get_mysql_connection", return_value=connection),
-            patch("app.repositories.uuid4", return_value=conversation_id),
+            patch("app.repositories.conversations.get_mysql_connection", return_value=connection),
+            patch("app.repositories.conversations.uuid4", return_value=conversation_id),
         ):
             result = create_conversation(
                 ConversationCreate(title="Hotel", scenario="hotel"),
@@ -54,7 +54,7 @@ class ConversationRepositoryTests(unittest.TestCase):
         connection.cursor.return_value = cursor
 
         with patch(
-            "app.repositories.get_mysql_connection",
+            "app.repositories.conversations.get_mysql_connection",
             return_value=connection,
         ):
             result = list_conversations("student-42", 25, 0)
@@ -74,7 +74,7 @@ class ConversationRepositoryTests(unittest.TestCase):
         connection.cursor.return_value = cursor
 
         with patch(
-            "app.repositories.get_mysql_connection",
+            "app.repositories.conversations.get_mysql_connection",
             return_value=connection,
         ):
             result = get_conversation("conversation-id", "student-42")
@@ -108,7 +108,7 @@ class ConversationRepositoryTests(unittest.TestCase):
         connection.cursor.return_value = cursor
 
         with patch(
-            "app.repositories.get_mysql_connection",
+            "app.repositories.conversations.get_mysql_connection",
             return_value=connection,
         ):
             result = add_user_message(
@@ -137,7 +137,7 @@ class ConversationRepositoryTests(unittest.TestCase):
         connection.cursor.return_value = cursor
 
         with patch(
-            "app.repositories.get_mysql_connection",
+            "app.repositories.conversations.get_mysql_connection",
             return_value=connection,
         ):
             result = add_user_message(
@@ -179,7 +179,7 @@ class ConversationRepositoryTests(unittest.TestCase):
         connection.cursor.return_value = cursor
 
         with patch(
-            "app.repositories.get_mysql_connection",
+            "app.repositories.conversations.get_mysql_connection",
             return_value=connection,
         ):
             result = add_conversation_turn(
@@ -232,7 +232,7 @@ class ConversationRepositoryTests(unittest.TestCase):
         citations = [{"document_id": 4, "source_name": "Travel glossary"}]
 
         with patch(
-            "app.repositories.get_mysql_connection",
+            "app.repositories.conversations.get_mysql_connection",
             return_value=connection,
         ):
             add_conversation_turn(

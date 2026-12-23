@@ -9,14 +9,14 @@ from unittest.mock import Mock, patch
 
 from fastapi.testclient import TestClient
 
-from app.admin_repositories import (
+from app.repositories.admin import (
     _insert_chunks,
     create_knowledge_document,
 )
-from app.admin_schemas import KnowledgeDocumentPayload
+from app.schemas.admin import KnowledgeDocumentPayload
 from app.main import app
-from app.services.conversation_model import _system_prompt
-from app.services.knowledge_base import (
+from app.services.llm.conversation_model import _system_prompt
+from app.services.llm.knowledge_base import (
     retrieve_relevant_knowledge,
     split_document_content,
 )
@@ -72,7 +72,7 @@ class AdminAuthorizationTests(unittest.TestCase):
         with (
             patch.dict(os.environ, {"JWT_SECRET": secret}),
             patch(
-                "app.routes.admin_ai.list_knowledge_documents",
+                "app.api.admin_ai.list_knowledge_documents",
                 return_value=[],
             ),
         ):
@@ -101,7 +101,7 @@ class AdminAuthorizationTests(unittest.TestCase):
             (datasets_dir / "travel_zh_v4.jsonl").write_text("", encoding="utf-8")
             with (
                 patch.dict(os.environ, {"JWT_SECRET": secret}),
-                patch("app.routes.admin_ai.DATASETS_DIR", datasets_dir),
+                patch("app.api.admin_ai.DATASETS_DIR", datasets_dir),
             ):
                 response = TestClient(app).post(
                     "/api/v1/admin/dataset-csv-import",
@@ -164,15 +164,15 @@ class AdminAuthorizationTests(unittest.TestCase):
         with (
             patch.dict(os.environ, {"JWT_SECRET": secret}),
             patch(
-                "app.routes.admin_ai.list_ai_training_examples",
+                "app.api.admin_ai.list_ai_training_examples",
                 return_value=[row],
             ),
             patch(
-                "app.routes.admin_ai.create_ai_training_example",
+                "app.api.admin_ai.create_ai_training_example",
                 return_value=row,
             ) as create,
             patch(
-                "app.routes.admin_ai.delete_ai_training_example",
+                "app.api.admin_ai.delete_ai_training_example",
                 return_value=True,
             ) as delete,
         ):
@@ -211,7 +211,7 @@ class AdminAuthorizationTests(unittest.TestCase):
         with (
             patch.dict(os.environ, {"JWT_SECRET": secret}),
             patch(
-                "app.routes.admin_ai.upsert_evaluation_human_score",
+                "app.api.admin_ai.upsert_evaluation_human_score",
                 return_value=row,
             ) as upsert,
         ):
@@ -236,11 +236,11 @@ class AdminAuthorizationTests(unittest.TestCase):
         with (
             patch.dict(os.environ, {"JWT_SECRET": secret}),
             patch(
-                "app.routes.admin_ai.get_ai_runtime_instructions",
+                "app.api.admin_ai.get_ai_runtime_instructions",
                 return_value="Existing guidance",
             ),
             patch(
-                "app.routes.admin_ai.update_ai_runtime_instructions",
+                "app.api.admin_ai.update_ai_runtime_instructions",
                 return_value={"content": "New guidance", "updated_at": None},
             ) as update,
         ):
@@ -268,7 +268,7 @@ class AdminAuthorizationTests(unittest.TestCase):
         with (
             patch.dict(os.environ, {"JWT_SECRET": secret}),
             patch(
-                "app.routes.admin_ai.get_evaluation_case",
+                "app.api.admin_ai.get_evaluation_case",
                 return_value={
                     "id": 8,
                     "dataset_split": "validation",
@@ -276,7 +276,7 @@ class AdminAuthorizationTests(unittest.TestCase):
                 },
             ),
             patch(
-                "app.routes.admin_ai.retrieve_relevant_knowledge"
+                "app.api.admin_ai.retrieve_relevant_knowledge"
             ) as retrieve,
         ):
             response = TestClient(app).post(
@@ -313,19 +313,19 @@ class AdminAuthorizationTests(unittest.TestCase):
         with (
             patch.dict(os.environ, {"JWT_SECRET": secret}),
             patch(
-                "app.routes.admin_ai.get_evaluation_case",
+                "app.api.admin_ai.get_evaluation_case",
                 return_value=case,
             ),
             patch(
-                "app.routes.admin_ai.retrieve_relevant_knowledge",
+                "app.api.admin_ai.retrieve_relevant_knowledge",
                 return_value=retrieved,
             ),
             patch(
-                "app.routes.admin_ai.get_ai_runtime_instructions",
+                "app.api.admin_ai.get_ai_runtime_instructions",
                 return_value="Use short explanations.",
             ),
             patch(
-                "app.routes.admin_ai.generate_reply",
+                "app.api.admin_ai.generate_reply",
                 return_value="酒店 means hotel.",
             ) as generate,
         ):
@@ -439,10 +439,10 @@ class KnowledgeBaseTests(unittest.TestCase):
 
         with (
             patch(
-                "app.admin_repositories.get_mysql_connection",
+                "app.repositories.admin.get_mysql_connection",
                 return_value=connection,
             ),
-            patch("app.admin_repositories.get_knowledge_document") as readback,
+            patch("app.repositories.admin.get_knowledge_document") as readback,
         ):
             saved = create_knowledge_document(data)
 
@@ -483,7 +483,7 @@ class KnowledgeBaseTests(unittest.TestCase):
         connection.cursor.return_value = cursor
 
         with patch(
-            "app.services.knowledge_base.get_mysql_connection",
+            "app.services.llm.knowledge_base.get_mysql_connection",
             return_value=connection,
         ):
             results = retrieve_relevant_knowledge("你好")

@@ -57,7 +57,7 @@ class ModelATests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "model_a"
             result = train(
-                data_dir=Path(__file__).resolve().parents[1] / "datasets" / "built" / "v1",
+                data_dir=Path(__file__).resolve().parents[1] / "data" / "datasets" / "built" / "v1",
                 output_dir=output,
                 epochs=1,
                 max_steps=2,

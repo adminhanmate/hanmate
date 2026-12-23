@@ -56,14 +56,14 @@ services:
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
     volumes:
       - hanmate-ai-database:/var/lib/mysql
-      - ./ai/project/sql/001_ai_schema.sql:/docker-entrypoint-initdb.d/001_ai_schema.sql:ro
-      - ./ai/project/sql/002_ai_evaluation_cases.sql:/docker-entrypoint-initdb.d/002_ai_evaluation_cases.sql:ro
-      - ./ai/project/sql/003_ai_tts.sql:/docker-entrypoint-initdb.d/003_ai_tts.sql:ro
-      - ./ai/project/sql/004_ai_runtime_instructions.sql:/docker-entrypoint-initdb.d/004_ai_runtime_instructions.sql:ro
-      - ./ai/project/sql/005_ai_prohibited_terms.sql:/docker-entrypoint-initdb.d/005_ai_prohibited_terms.sql:ro
-      - ./ai/project/sql/006_ai_user_preferences.sql:/docker-entrypoint-initdb.d/006_ai_user_preferences.sql:ro
-      - ./ai/project/sql/007_ai_training_examples.sql:/docker-entrypoint-initdb.d/007_ai_training_examples.sql:ro
-      - ./ai/project/sql/008_ai_evaluation_human_scores.sql:/docker-entrypoint-initdb.d/008_ai_evaluation_human_scores.sql:ro
+      - ./ai/project/data/sql/001_ai_schema.sql:/docker-entrypoint-initdb.d/001_ai_schema.sql:ro
+      - ./ai/project/data/sql/002_ai_evaluation_cases.sql:/docker-entrypoint-initdb.d/002_ai_evaluation_cases.sql:ro
+      - ./ai/project/data/sql/003_ai_tts.sql:/docker-entrypoint-initdb.d/003_ai_tts.sql:ro
+      - ./ai/project/data/sql/004_ai_runtime_instructions.sql:/docker-entrypoint-initdb.d/004_ai_runtime_instructions.sql:ro
+      - ./ai/project/data/sql/005_ai_prohibited_terms.sql:/docker-entrypoint-initdb.d/005_ai_prohibited_terms.sql:ro
+      - ./ai/project/data/sql/006_ai_user_preferences.sql:/docker-entrypoint-initdb.d/006_ai_user_preferences.sql:ro
+      - ./ai/project/data/sql/007_ai_training_examples.sql:/docker-entrypoint-initdb.d/007_ai_training_examples.sql:ro
+      - ./ai/project/data/sql/008_ai_evaluation_human_scores.sql:/docker-entrypoint-initdb.d/008_ai_evaluation_human_scores.sql:ro
     healthcheck:
       test:
         - CMD-SHELL
@@ -119,7 +119,8 @@ services:
       - "127.0.0.1:8000:8000"
     volumes:
       - hanmate-ai-models:/data
-      - ./ai/project/datasets:/workspace/hanmate/ai/project/datasets
+      # Thư mục dữ liệu (dataset, CSV, kết quả đánh giá, SQL) gắn từ máy thật để admin sửa được
+      - ./ai/project/data:/workspace/hanmate/ai/project/data
     healthcheck:
       test:
         - CMD

@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from app.csv_import import merge_with_base, normalize_header, read_csv_records
+from app.dataset.csv_import import merge_with_base, normalize_header, read_csv_records
 
 
 class CsvImportTests(unittest.TestCase):

@@ -21,7 +21,7 @@ from pathlib import Path
 import torch
 from torch import nn
 
-from app.dataset_pipeline import load_jsonl
+from app.dataset.pipeline import load_jsonl
 from training.model_a import (
     CharTokenizer,
     ModelAConfig,
@@ -171,7 +171,7 @@ def train(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data-dir", type=Path, default=PROJECT_ROOT / "datasets" / "built" / "v1")
+    parser.add_argument("--data-dir", type=Path, default=PROJECT_ROOT / "data" / "datasets" / "built" / "v1")
     parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "models" / "model_a" / "v1")
     parser.add_argument("--epochs", type=int, default=30)
     parser.add_argument("--max-steps", type=int, default=None, help="Giới hạn số step cho smoke test")

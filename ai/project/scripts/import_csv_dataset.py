@@ -1,11 +1,11 @@
 """Nhập dữ liệu CSV/Excel vào dataset JSONL của đồ án.
 
 Ví dụ (từ thư mục ai/project):
-    .\\.venv\\Scripts\\python.exe scripts\\import_csv_dataset.py --input datasets/templates/v4/01_hoi_dap.csv
+    .\\.venv\\Scripts\\python.exe scripts\\import_csv_dataset.py --input data/csv/templates/v4/01_hoi_dap.csv
 
-Mặc định gộp vào datasets/travel_zh_v4.jsonl (hồ sơ v4: dòng cùng mã sẽ cập
-nhật mẫu cũ) rồi build lại datasets/built/v4. Mẫu CSV cho từng nhóm và hướng
-dẫn điền: datasets/templates/v4/HUONG_DAN.md.
+Mặc định gộp vào data/datasets/travel_zh_v4.jsonl (hồ sơ v4: dòng cùng mã sẽ cập
+nhật mẫu cũ) rồi build lại data/datasets/built/v4. Mẫu CSV cho từng nhóm và hướng
+dẫn điền: data/csv/templates/v4/HUONG_DAN.md.
 """
 
 import argparse
@@ -16,16 +16,16 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from app.csv_import import merge_with_base, read_csv_records  # noqa: E402
-from app.dataset_pipeline import load_jsonl, write_jsonl  # noqa: E402
-from app.services.dataset_admin import rebuild_version  # noqa: E402
+from app.dataset.csv_import import merge_with_base, read_csv_records  # noqa: E402
+from app.dataset.pipeline import load_jsonl, write_jsonl  # noqa: E402
+from app.dataset.admin import rebuild_version  # noqa: E402
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, required=True, help="File CSV đầu vào")
-    parser.add_argument("--base", type=Path, default=PROJECT_ROOT / "datasets" / "travel_zh_v4.jsonl")
-    parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "datasets" / "travel_zh_v4.jsonl")
+    parser.add_argument("--base", type=Path, default=PROJECT_ROOT / "data" / "datasets" / "travel_zh_v4.jsonl")
+    parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "data" / "datasets" / "travel_zh_v4.jsonl")
     parser.add_argument("--legacy", action="store_true", help="Dùng hồ sơ cũ (v1/v2), không kiểm tra trường v4")
     parser.add_argument("--source", default="", help="Tên nguồn mặc định khi cột nguồn trống")
     parser.add_argument("--license", default="", help="License mặc định khi cột license trống")
@@ -48,8 +48,8 @@ def main() -> None:
             version="hanmate-travel-zh-v4", seed="hanmate-travel-zh-v4",
         )
         write_jsonl(args.output, [{k: v for k, v in r.items() if k != "split"} for r in cleaned])
-        if args.output.resolve() == (PROJECT_ROOT / "datasets" / "travel_zh_v4.jsonl").resolve():
-            manifest = rebuild_version(PROJECT_ROOT / "datasets", "v4")
+        if args.output.resolve() == (PROJECT_ROOT / "data" / "datasets" / "travel_zh_v4.jsonl").resolve():
+            manifest = rebuild_version(PROJECT_ROOT / "data" / "datasets", "v4")
 
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     print(json.dumps({

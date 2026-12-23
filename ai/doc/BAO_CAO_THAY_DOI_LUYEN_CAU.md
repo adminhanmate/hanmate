@@ -57,7 +57,7 @@ Dữ liệu hiện có trong CSDL AI (chỉ đọc để thống kê):
 
 ## 3. Dữ liệu dùng để dạy máy
 
-### 3.1 Các file dữ liệu (thư mục `ai/project/datasets/`)
+### 3.1 Các file dữ liệu (thư mục `ai/project/data/`)
 
 | File | Số mẫu | Nguồn | Dùng để làm gì |
 |---|---:|---|---|
@@ -123,9 +123,9 @@ Ngoài ra có 6 mẫu kiểm tra phạm vi (3 thiếu căn cứ, 3 ngoài phạm
 
 ### 5.2 Đo trên bộ test độc lập 150 câu (câu mới, chưa mô hình nào được học)
 
-- **Bộ test:** `datasets/evaluation/heldout_vi_zh_v1.jsonl`, gồm 150 câu tiếng Việt thật lấy từ Tatoeba, 25 câu mỗi chủ đề, không trùng v1/v2/v4.
+- **Bộ test:** `data/evaluation/heldout_vi_zh_v1.jsonl`, gồm 150 câu tiếng Việt thật lấy từ Tatoeba, 25 câu mỗi chủ đề, không trùng v1/v2/v4.
 - **Cách chạy:** mọi cấu hình dùng cùng prompt và cùng 4 câu ví dụ. Bản "+ RAG" thay 4 câu cố định bằng 4 câu giống nhất lấy từ dữ liệu v2/v4.
-- **Bảng chấm chi tiết từng câu:** `datasets/evaluation/heldout_vi_zh_v1_ket_qua.csv`.
+- **Bảng chấm chi tiết từng câu:** `data/evaluation/heldout_vi_zh_v1_ket_qua.csv`.
 
 | Cấu hình | Đúng | Sân bay | Khách sạn | Nhà hàng | Mua sắm | Hỏi đường | Phương tiện | Dung lượng |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -226,19 +226,39 @@ Chạy bằng llama.cpp bản Vulkan. Bản CUDA dựng sẵn không còn hỗ t
 ### Danh sách file
 - **Thêm:**
   - `ai/llm/Dockerfile`, `ai/llm/entrypoint.sh` (container llama.cpp);
-  - `app/services/llm_backend.py`, `app/services/cuda_context.py`, `tests/test_llm_backend.py` (10 test);
-  - `app/services/sentence_practice.py`, `dataset_lookup.py`, `roleplay.py`;
-  - `app/routes/practice.py` (API `POST /api/v1/sentence-practice`);
+  - `app/services/llm/llm_backend.py`, `app/services/speech/cuda_context.py`, `tests/test_llm_backend.py` (10 test);
+  - `app/services/learning/sentence_practice.py`, `app/services/learning/dataset_lookup.py`, `app/services/llm/roleplay.py`;
+  - `app/api/practice.py` (API `POST /api/v1/sentence-practice`);
   - 2 file test (32 test);
   - `frontend/.../SentencePractice.jsx/.css`;
-  - `datasets/evaluation/heldout_vi_zh_v1.jsonl`, `heldout_vi_zh_v1_ket_qua.csv`.
+  - `data/evaluation/heldout_vi_zh_v1.jsonl`, `heldout_vi_zh_v1_ket_qua.csv`.
 - **Sửa:**
   - `docker-compose.yml` (thêm service `llm`, biến môi trường cho `ai`);
-  - `conversation_model.py`, `speech_recognition.py`, `tts.py`, `routes/conversations.py`, `repositories.py`, `scenarios.py`, `dataset_schema_v4.py`, `schemas.py`, `main.py`;
+  - `app/services/llm/conversation_model.py`, `app/services/llm/scenarios.py`, `app/services/speech/speech_recognition.py`, `app/services/speech/tts.py`,
+    `app/api/conversations.py`, `app/repositories/conversations.py`, `app/dataset/schema_v4.py`, `app/schemas/learner.py`, `app/main.py`;
   - `AIExperience.jsx/.css`, `SentenceStructure.jsx/.css`, `ai.api.js`;
   - 3 file test cũ.
 - **Xóa:** màn "Xem câu gợi ý", danh sách câu ví dụ cố định `AI_EXAMPLES`, CSS `.ai-example-*`.
 - **Kiểm thử:** 254/254 test đạt, frontend build thành công. Dữ liệu v1/v2 và CSDL không bị thay đổi.
+- Đường dẫn trong danh sách trên đã ghi theo cấu trúc mới ở mục D.
+
+### D. Sắp xếp lại thư mục dịch vụ AI (23/12/2026)
+- **Code** `ai/project/app/` chia theo chức năng:
+  - `core/`: kết nối DB, migration, xác thực, đường dẫn;
+  - `api/`: endpoint HTTP;
+  - `schemas/`: kiểu dữ liệu vào/ra;
+  - `repositories/`: đọc/ghi MySQL;
+  - `dataset/`: xử lý bộ dữ liệu;
+  - `services/llm|speech|learning|admin`: nghiệp vụ.
+- **Dữ liệu** gom vào `ai/project/data/`:
+  - `datasets/`: JSONL và bản đã chia tập;
+  - `csv/`: mẫu CSV và file chờ nạp;
+  - `evaluation/`: bộ test và kết quả;
+  - `sql/`: schema MySQL.
+- Mọi đường dẫn lấy từ một file duy nhất `app/core/paths.py`.
+- Bản đồ thư mục: `ai/project/README.md`, `ai/project/data/README.md`, `database/README.md` (vị trí mọi file SQL của repo).
+- Xóa thư mục `database/main-app/`: bản sao cũ của migration D1, không được dùng. Bản thật vẫn ở `workers/database-worker/migrations/` và giữ nguyên.
+- Chỉ đổi vị trí và tên module, không đổi logic. 254/254 test vẫn đạt.
 
 ---
 

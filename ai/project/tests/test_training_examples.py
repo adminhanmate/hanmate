@@ -1,6 +1,6 @@
 import unittest
 
-from app.services.training_examples import (
+from app.services.llm.training_examples import (
     find_training_example_reply,
     normalize_question,
 )
