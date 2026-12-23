@@ -4,12 +4,13 @@ import { ArrowLeft } from 'lucide-react';
 import DashboardShell from './DashboardShell';
 import { buildUserMobileTabs, buildUserNavItems } from '../components/dashboard/dashboard.config';
 import { useAuth } from '../features/auth/AuthContext';
+import RefreshButton from '../components/common/RefreshButton';
 import '../pages/user/UserPage.css';
 
 /**
  * Khung chung cho các trang con của học viên (chi tiết khóa học, đọc bài, làm bài thi)
  * để giống hệt trang /user: cùng header + menu trên máy tính, cùng thanh tab đáy trên điện thoại.
- * activeKey: mục menu đang chọn ('lessons' | 'exam').
+ * activeKey: mục menu đang chọn ('lessons' | 'classes' | 'exam').
  */
 export default function StudentPageShell({ activeKey, children }) {
   const { t } = useTranslation();
@@ -33,8 +34,9 @@ export default function StudentPageShell({ activeKey, children }) {
 /**
  * Thẻ tiêu đề đầu trang, cùng kiểu với thẻ "Bài học" ở /user.
  * back: { to, label } — link quay lại hiển thị phía trên tiêu đề.
+ * onRefresh: nếu có, hiện nút "Làm mới" để tải lại dữ liệu trang (không F5).
  */
-export function StudentPageHeader({ back, title, subtitle }) {
+export function StudentPageHeader({ back, title, subtitle, onRefresh }) {
   const { t } = useTranslation();
   const { user } = useAuth();
 
@@ -50,7 +52,10 @@ export function StudentPageHeader({ back, title, subtitle }) {
         <h2>{title}</h2>
         {subtitle && <p className="dashboard-subtitle">{subtitle}</p>}
       </div>
-      {user?.role && <span className="role-chip">{t(`common.roles.${user.role}`)}</span>}
+      <div className="dashboard-header-actions">
+        {onRefresh && <RefreshButton onRefresh={onRefresh} />}
+        {user?.role && <span className="role-chip">{t(`common.roles.${user.role}`)}</span>}
+      </div>
     </div>
   );
 }

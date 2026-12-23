@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { School } from 'lucide-react';
 import DataLoader from '../../components/common/DataLoader';
@@ -8,8 +8,9 @@ import { getMyClassesApi, joinClassApi, leaveClassApi } from './classes.api';
  * "Lớp học của tôi" cho học viên: nhập mã lớp để tham gia, xem trạng thái
  * (chờ duyệt / đã vào lớp) và rời lớp. onMembershipChange() được gọi sau khi
  * tham gia/rời lớp để trang tải lại danh sách bài học (bài học riêng của lớp).
+ * ref.current.refresh(): làm mới danh sách lớp (dùng cho nút "Làm mới" ở đầu trang).
  */
-export default function MyClassesPanel({ accessToken, onMembershipChange }) {
+export default function MyClassesPanel({ accessToken, onMembershipChange, ref }) {
   const { t } = useTranslation();
   const [classes, setClasses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -19,22 +20,29 @@ export default function MyClassesPanel({ accessToken, onMembershipChange }) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  const load = useCallback(async () => {
+  const load = useCallback(async ({ silent = false } = {}) => {
     if (!accessToken) return;
-    setLoading(true);
+    if (!silent) setLoading(true);
     try {
       const data = await getMyClassesApi(accessToken);
       setClasses(Array.isArray(data) ? data : []);
     } catch (err) {
       setError(err.message);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [accessToken]);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  useImperativeHandle(ref, () => ({
+    refresh: () => {
+      setError('');
+      return load({ silent: true });
+    },
+  }), [load]);
 
   async function handleJoin(e) {
     e.preventDefault();
@@ -55,7 +63,7 @@ export default function MyClassesPanel({ accessToken, onMembershipChange }) {
           : t('classes.pendingNotice', { name: className }),
       );
       setCode('');
-      await load();
+      await load({ silent: true });
       if (result?.status === 'APPROVED') onMembershipChange?.();
     } catch (err) {
       setError(err.message);
@@ -72,7 +80,7 @@ export default function MyClassesPanel({ accessToken, onMembershipChange }) {
     setBusyId(cls.id);
     try {
       await leaveClassApi(accessToken, cls.id);
-      await load();
+      await load({ silent: true });
       if (cls.status === 'APPROVED') onMembershipChange?.();
     } catch (err) {
       setError(err.message);
@@ -82,7 +90,7 @@ export default function MyClassesPanel({ accessToken, onMembershipChange }) {
   }
 
   return (
-    <section className="user-dashboard-section" aria-labelledby="user-classes-title" style={{ marginTop: 24 }}>
+    <section className="user-dashboard-section" aria-labelledby="user-classes-title">
       <div className="user-dashboard-section-heading">
         <div>
           <h3 id="user-classes-title">{t('classes.myClassesTitle')}</h3>

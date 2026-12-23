@@ -49,7 +49,10 @@
       "uploadBytes": "Sent {{loaded}}",
       "downloadBytes": "Received {{loaded}}"
     },
-    "officePreviewFailed": "Could not render a preview of this file. Please download it and open it with an app."
+    "officePreviewFailed": "Could not render a preview of this file. Please download it and open it with an app.",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing...",
+    "refreshHint": "Reload the latest data without reloading the whole page"
   },
   "header": {
     "appName": "HanMate",
@@ -280,6 +283,7 @@
     "user": {
       "brandSubtitle": "Student dashboard",
       "navLessons": "Lessons",
+      "navClasses": "Classes",
       "navExam": "Exam",
       "navAI": "AI learning",
       "navPersonal": "Me",

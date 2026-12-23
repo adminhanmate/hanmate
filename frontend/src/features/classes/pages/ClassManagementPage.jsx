@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext';
 import DashboardShell from '../../../layouts/DashboardShell';
 import DataLoader from '../../../components/common/DataLoader';
+import RefreshButton from '../../../components/common/RefreshButton';
 import { buildTeacherMobileTabs } from '../../../components/dashboard/dashboard.config';
 import {
   getClassesApi,
@@ -85,6 +86,21 @@ export default function ClassManagementPage({ embedded = false }) {
     if (!activeClass) return;
     try {
       setActiveClass(await getClassDetailApi(accessToken, activeClass.id));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  // Nút "Làm mới": tải lại danh sách lớp hoặc lớp đang mở, giữ nguyên nội dung đang hiển thị.
+  async function refreshPage() {
+    if (!accessToken) return;
+    setError('');
+    if (activeClass) {
+      await refreshDetail();
+      return;
+    }
+    try {
+      setClasses(await getClassesApi(accessToken));
     } catch (err) {
       setError(err.message);
     }
@@ -303,7 +319,10 @@ export default function ClassManagementPage({ embedded = false }) {
           <h2>{t('classes.manageTitle')}</h2>
           <p className="dashboard-subtitle">{t('classes.manageSubtitle')}</p>
         </div>
-        <span className="role-chip">{user.role}</span>
+        <div className="dashboard-header-actions">
+          <RefreshButton onRefresh={refreshPage} disabled={loadingDetail} />
+          <span className="role-chip">{user.role}</span>
+        </div>
       </div>
 
       {error && <p className="auth-error">{error}</p>}

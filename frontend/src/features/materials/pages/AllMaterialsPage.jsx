@@ -7,6 +7,7 @@ import DataLoader from '../../../components/common/DataLoader';
 import DashboardShell from '../../../layouts/DashboardShell';
 import { buildTeacherMobileTabs } from '../../../components/dashboard/dashboard.config';
 import MaterialViewer, { MaterialBadges } from '../../../components/common/MaterialViewer';
+import RefreshButton from '../../../components/common/RefreshButton';
 
 // 4 kỹ năng - phải khớp với enum SkillType bên backend.
 const SKILL_ORDER = ['LISTENING', 'SPEAKING', 'READING', 'WRITING'];
@@ -54,9 +55,10 @@ export default function AllMaterialsPage() {
     ].map((item) => ({ ...item, active: pathname === item.to }));
   }
 
-  async function loadMaterials() {
+  // silent = làm mới: giữ danh sách đang hiển thị, không hiện màn hình tải.
+  async function loadMaterials({ silent = false } = {}) {
     if (!accessToken) return;
-    setLoading(true);
+    if (!silent) setLoading(true);
     setError('');
     try {
       const data = await getAllMaterialsApi(accessToken);
@@ -64,7 +66,7 @@ export default function AllMaterialsPage() {
     } catch (err) {
       setError(err.message);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }
 
@@ -101,7 +103,10 @@ export default function AllMaterialsPage() {
           <h2>{t('dashboard.allMaterials.title')}</h2>
           <p className="dashboard-subtitle">{t('dashboard.allMaterials.description')}</p>
         </div>
-        <span className="role-chip">{user?.role}</span>
+        <div className="dashboard-header-actions">
+          <RefreshButton onRefresh={() => loadMaterials({ silent: true })} />
+          <span className="role-chip">{user?.role}</span>
+        </div>
       </div>
 
       {error && <p className="auth-error">{error}</p>}

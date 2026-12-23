@@ -49,7 +49,10 @@
       "uploadBytes": "Đã gửi {{loaded}}",
       "downloadBytes": "Đã nhận {{loaded}}"
     },
-    "officePreviewFailed": "Không dựng được bản xem trước của tệp này. Hãy tải về để xem bằng phần mềm."
+    "officePreviewFailed": "Không dựng được bản xem trước của tệp này. Hãy tải về để xem bằng phần mềm.",
+    "refresh": "Làm mới",
+    "refreshing": "Đang làm mới...",
+    "refreshHint": "Tải lại dữ liệu mới nhất mà không tải lại cả trang"
   },
   "header": {
     "appName": "HanMate",
@@ -280,6 +283,7 @@
     "user": {
       "brandSubtitle": "Trang học viên",
       "navLessons": "Bài học",
+      "navClasses": "Lớp học",
       "navExam": "Bài thi",
       "navAI": "AI học tập",
       "navPersonal": "Cá nhân",

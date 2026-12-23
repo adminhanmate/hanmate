@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext';
@@ -43,21 +43,24 @@ export default function UserCourseDetailPage() {
     });
   }, [course?.lessons, i18n.language, sortBy]);
 
-  useEffect(() => {
+  // silent = làm mới: giữ nội dung đang hiển thị, không hiện màn hình tải.
+  const loadCourse = useCallback(async ({ silent = false } = {}) => {
     if (!accessToken) return;
-    (async () => {
-      setLoading(true);
-      setError('');
-      try {
-        const data = await getCourseDetailApi(accessToken, courseId);
-        setCourse(data);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    })();
+    if (!silent) setLoading(true);
+    setError('');
+    try {
+      const data = await getCourseDetailApi(accessToken, courseId);
+      setCourse(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      if (!silent) setLoading(false);
+    }
   }, [accessToken, courseId]);
+
+  useEffect(() => {
+    loadCourse();
+  }, [loadCourse]);
 
   return (
     <StudentPageShell activeKey="lessons">
@@ -65,6 +68,7 @@ export default function UserCourseDetailPage() {
         back={{ to: '/user', label: t('dashboard.courseDetail.backToList') }}
         title={loading ? '' : course?.title}
         subtitle={course?.description}
+        onRefresh={() => loadCourse({ silent: true })}
       />
 
       {error && <p className="auth-error">{error}</p>}

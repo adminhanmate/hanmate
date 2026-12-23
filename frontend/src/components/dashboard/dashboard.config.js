@@ -1,5 +1,6 @@
 export const USER_DASHBOARD_NAV = [
   { key: 'lessons', labelKey: 'dashboard.user.navLessons', icon: 'book' },
+  { key: 'classes', labelKey: 'dashboard.user.navClasses', icon: 'school' },
   { key: 'exam', labelKey: 'dashboard.user.navExam', icon: 'exam' },
   {
     key: 'ai',
@@ -9,7 +10,7 @@ export const USER_DASHBOARD_NAV = [
 ];
 
 /**
- * Menu ở header (máy tính) cho trang học viên: Bài học · Bài thi · AI (chỉ USER).
+ * Menu ở header (máy tính) cho trang học viên: Bài học · Lớp học · Bài thi · AI (chỉ USER).
  * onSelect(key) dùng khi đang ở /user (đổi tab tại chỗ); không có onSelect thì
  * mỗi mục là link về /user?tab=... (dùng cho trang con: khóa học, bài đọc, bài thi).
  */
@@ -28,8 +29,8 @@ export function buildUserNavItems({ t, role, activeKey, onSelect }) {
 }
 
 /**
- * Tab của thanh đáy màn hình (điện thoại) cho học viên: Bài học · Bài thi · AI · Cá nhân.
- * activeKey: 'lessons' | 'exam' | 'ai' | 'profile'. onSelect(key) dùng khi đang ở trang /user
+ * Tab của thanh đáy màn hình (điện thoại) cho học viên: Bài học · Lớp học · Bài thi · AI · Cá nhân.
+ * activeKey: 'lessons' | 'classes' | 'exam' | 'ai' | 'profile'. onSelect(key) dùng khi đang ở trang /user
  * (đổi tab tại chỗ); không có onSelect thì các tab là link sang /user?tab=...
  */
 export function buildUserMobileTabs({ t, role, activeKey, onSelect }) {

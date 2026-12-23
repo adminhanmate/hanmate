@@ -27,6 +27,7 @@ import { isValidLink } from '../../../components/common/materialLinks';
 import { getClassesApi } from '../../classes/classes.api';
 import VisibilityPicker, { isVisibilityValid } from '../../classes/VisibilityPicker';
 import DataLoader from '../../../components/common/DataLoader';
+import RefreshButton from '../../../components/common/RefreshButton';
 import TransferProgress from '../../../components/common/TransferProgress';
 import { createTransferProgressReporter } from '../../../services/api/transferProgress';
 import SentencePatternManager from '../../sentence-patterns/SentencePatternManager';
@@ -202,6 +203,31 @@ export default function CourseManagementPage({ embedded = false }) {
     } finally {
       setLoadingCourseDetail(false);
     }
+  }
+
+  // Nút "Làm mới": tải lại dữ liệu của màn hình đang xem (danh sách bài học
+  // lớn, hoặc bài học lớn đang mở + panel tài liệu đang mở) mà không xoá nội
+  // dung đang hiển thị và không đóng form đang nhập dở.
+  async function refreshPage() {
+    if (!accessToken) return;
+    setError('');
+    const fail = (err) => setError(err.message);
+    const tasks = [
+      getClassesApi(accessToken)
+        .then((data) => setOwnClasses(Array.isArray(data) ? data : []))
+        .catch(() => {}),
+    ];
+    if (view === 'course' && activeCourse) {
+      tasks.push(getCourseDetailApi(accessToken, activeCourse.id).then(setActiveCourse).catch(fail));
+      if (materialsLessonId) {
+        tasks.push(
+          getLessonMaterialsApi(accessToken, activeCourse.id, materialsLessonId).then(setMaterials).catch(fail),
+        );
+      }
+    } else {
+      tasks.push(getCoursesApi(accessToken).then(setCourses).catch(fail));
+    }
+    await Promise.all(tasks);
   }
 
   function backToList() {
@@ -531,7 +557,10 @@ export default function CourseManagementPage({ embedded = false }) {
           <h2>{t('dashboard.courseManagement.title')}</h2>
           <p className="dashboard-subtitle">{t('dashboard.courseManagement.greeting', { name: user.fullName })}</p>
         </div>
-        <span className="role-chip">{user.role}</span>
+        <div className="dashboard-header-actions">
+          <RefreshButton onRefresh={refreshPage} disabled={loadingCourseDetail} />
+          <span className="role-chip">{user.role}</span>
+        </div>
       </div>
 
       {error && <p className="auth-error">{error}</p>}

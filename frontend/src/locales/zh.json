@@ -49,7 +49,10 @@
       "uploadBytes": "已发送 {{loaded}}",
       "downloadBytes": "已接收 {{loaded}}"
     },
-    "officePreviewFailed": "无法生成该文件的预览，请下载后用软件打开。"
+    "officePreviewFailed": "无法生成该文件的预览，请下载后用软件打开。",
+    "refresh": "刷新",
+    "refreshing": "正在刷新...",
+    "refreshHint": "只重新加载最新数据，不刷新整个页面"
   },
   "header": {
     "appName": "HanMate",
@@ -280,6 +283,7 @@
     "user": {
       "brandSubtitle": "学员主页",
       "navLessons": "课程",
+      "navClasses": "班级",
       "navExam": "考试",
       "navAI": "AI 学习",
       "navPersonal": "我的",

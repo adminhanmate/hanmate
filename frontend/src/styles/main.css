@@ -1424,6 +1424,31 @@
   border-radius: 10px;
 }
 
+/* Nút "Làm mới" dữ liệu (không tải lại toàn trang) */
+.refresh-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.refresh-button-spin {
+  animation: refresh-button-spin 0.9s linear infinite;
+}
+
+@keyframes refresh-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .refresh-button-spin {
+    animation: none;
+  }
+}
+
+
 /* Word/PowerPoint dựng thành HTML bên trong khung xem tài liệu */
 .office-preview-scroll {
   width: 100%;

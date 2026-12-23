@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, BookOpen, ClipboardCheck, Layers } from 'lucide-react';
@@ -6,6 +6,7 @@ import { useAuth } from '../../auth/AuthContext';
 import { getCoursesApi } from '../../courses/courses.api';
 import DataLoader from '../../../components/common/DataLoader';
 import MyClassesPanel from '../../classes/MyClassesPanel';
+import RefreshButton from '../../../components/common/RefreshButton';
 
 /**
  * User dashboard content.
@@ -20,9 +21,12 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
   const [loadingCourses, setLoadingCourses] = useState(true);
   const [error, setError] = useState('');
 
-  const loadCourses = useCallback(async () => {
+  const classesPanelRef = useRef(null);
+
+  // silent = làm mới: giữ danh sách đang hiển thị, không hiện màn hình tải.
+  const loadCourses = useCallback(async ({ silent = false } = {}) => {
     if (!accessToken) return;
-    setLoadingCourses(true);
+    if (!silent) setLoadingCourses(true);
     setError('');
     try {
       const data = await getCoursesApi(accessToken);
@@ -30,9 +34,16 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
     } catch (err) {
       setError(err.message);
     } finally {
-      setLoadingCourses(false);
+      if (!silent) setLoadingCourses(false);
     }
   }, [accessToken]);
+
+  function refreshActiveTab() {
+    if (activeTab === 'classes') {
+      return Promise.all([classesPanelRef.current?.refresh(), loadCourses({ silent: true })]);
+    }
+    return loadCourses({ silent: true });
+  }
 
   useEffect(() => {
     loadCourses();
@@ -42,7 +53,9 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
     ? 'dashboard.user.navAI'
     : activeTab === 'exam'
       ? 'dashboard.user.navExam'
-      : 'dashboard.user.navLessons';
+      : activeTab === 'classes'
+        ? 'dashboard.user.navClasses'
+        : 'dashboard.user.navLessons';
   const activeLabel = t(activeLabelKey);
   const totalLessons = courses.reduce(
     (total, course) => total + (Number(course.lessonCount) || 0),
@@ -78,7 +91,12 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
             {t('dashboard.user.greeting', { name: user.fullName })}
           </p>
         </div>
-        <span className="role-chip">{t(`common.roles.${user.role}`)}</span>
+        <div className="dashboard-header-actions">
+          {(activeTab === 'lessons' || activeTab === 'classes') && (
+            <RefreshButton onRefresh={refreshActiveTab} />
+          )}
+          <span className="role-chip">{t(`common.roles.${user.role}`)}</span>
+        </div>
       </div>
 
       {error && <p className="auth-error">{error}</p>}
@@ -176,8 +194,12 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
         </section>
       )}
 
-      {activeTab === 'lessons' && (
-        <MyClassesPanel accessToken={accessToken} onMembershipChange={loadCourses} />
+      {activeTab === 'classes' && (
+        <MyClassesPanel
+          ref={classesPanelRef}
+          accessToken={accessToken}
+          onMembershipChange={() => loadCourses({ silent: true })}
+        />
       )}
 
       {activeTab === 'exam' && (

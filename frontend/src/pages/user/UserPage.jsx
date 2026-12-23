@@ -17,8 +17,8 @@ export default function UserPage() {
     || '';
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
-  const activeTab = requestedTab === 'exam'
-    ? 'exam'
+  const activeTab = requestedTab === 'exam' || requestedTab === 'classes'
+    ? requestedTab
     : requestedTab === 'ai' && user?.role === 'USER'
       ? 'ai'
       : 'lessons';

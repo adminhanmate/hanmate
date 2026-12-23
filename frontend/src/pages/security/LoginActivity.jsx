@@ -10,6 +10,7 @@ import {
   revokeOtherLoginSessionsApi,
 } from '../../features/auth/auth.api';
 import DataLoader from '../../components/common/DataLoader';
+import RefreshButton from '../../components/common/RefreshButton';
 import './LoginActivity.css';
 
 function formatDateTime(value, language) {
@@ -88,15 +89,16 @@ export default function LoginActivity({
     setMaxActiveSessions(list.maxActiveSessions);
   }
 
-  const loadSessions = useCallback(async () => {
-    setLoading(true);
+  // silent = làm mới: giữ danh sách thiết bị đang hiển thị, không hiện màn hình tải.
+  const loadSessions = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
     setError('');
     try {
       applySessionList(await fetchSessions());
     } catch (err) {
       setError(err.message || t('security.loginHistoryLoadFailed'));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [fetchSessions, t]);
 
@@ -241,17 +243,20 @@ export default function LoginActivity({
           {!activeOnly && <p className="login-activity-notice">{t('security.historyLimitNote')}</p>}
           <p className="login-activity-notice">{t('security.macAddressUnavailable')}</p>
         </div>
-        {targetUser ? (
-          sessions.some((session) => session.examInProgress) && (
-            <button type="button" className="login-activity-end-exam" onClick={handleEndExam} disabled={loading || revokingOthers}>
-              {revokingOthers ? t('security.processing') : t('security.endExam')}
+        <div className="dashboard-header-actions">
+          <RefreshButton onRefresh={() => loadSessions({ silent: true })} disabled={loading || revokingOthers} />
+          {targetUser ? (
+            sessions.some((session) => session.examInProgress) && (
+              <button type="button" className="login-activity-end-exam" onClick={handleEndExam} disabled={loading || revokingOthers}>
+                {revokingOthers ? t('security.processing') : t('security.endExam')}
+              </button>
+            )
+          ) : (
+            <button type="button" className="login-activity-revoke-all" onClick={handleRevokeOthers} disabled={loading || revokingOthers || !hasOtherActiveSessions}>
+              {revokingOthers ? t('security.processing') : t('security.revokeOthers')}
             </button>
-          )
-        ) : (
-          <button type="button" className="login-activity-revoke-all" onClick={handleRevokeOthers} disabled={loading || revokingOthers || !hasOtherActiveSessions}>
-            {revokingOthers ? t('security.processing') : t('security.revokeOthers')}
-          </button>
-        )}
+          )}
+        </div>
       </div>
 
       {error && <div className="login-activity-error">{error}</div>}

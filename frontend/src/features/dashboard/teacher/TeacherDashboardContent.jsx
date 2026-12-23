@@ -4,6 +4,7 @@ import { useAuth } from '../../auth/AuthContext';
 import { isRecentlyOnline, parsePresenceTimestamp } from '../../auth/presence';
 import { getStudentsApi } from '../../teaching/students/students.api';
 import DataLoader from '../../../components/common/DataLoader';
+import RefreshButton from '../../../components/common/RefreshButton';
 import StudentSessionsDialog from '../../../pages/security/StudentSessionsDialog';
 
 function isStudentOnline(student) {
@@ -89,7 +90,10 @@ export default function TeacherDashboardContent() {
             {t('dashboard.teacher.greeting', { name: user.fullName })}
           </p>
         </div>
-        <span className="role-chip">{t(`common.roles.${user.role}`)}</span>
+        <div className="dashboard-header-actions">
+          <RefreshButton onRefresh={() => loadStudents(keyword, { silent: true })} />
+          <span className="role-chip">{t(`common.roles.${user.role}`)}</span>
+        </div>
       </div>
 
       {error && <p className="auth-error">{error}</p>}
