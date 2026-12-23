@@ -83,4 +83,19 @@ class ExamManagementControllerTest {
         verify(databaseWorkerClient).listCourseExams("course-1", null, true);
         verify(databaseWorkerClient).deleteExam("exam-1", null, true);
     }
+
+    @Test
+    void examResultsAreScopedToTheTeacherAndValidated() {
+        when(databaseWorkerClient.getExamResults("exam-1", "teacher-1", false))
+                .thenReturn(Map.of("students", List.of()));
+
+        ResponseEntity<?> ok = controller.getExamResults("exam-1", user("teacher-1", "TEACHER"));
+        ResponseEntity<?> bad = controller.getExamResults("../x", user("teacher-1", "TEACHER"));
+        controller.getExamResults("exam-2", user("admin-1", "ADMIN"));
+
+        assertEquals(HttpStatus.OK, ok.getStatusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, bad.getStatusCode());
+        verify(databaseWorkerClient).getExamResults("exam-1", "teacher-1", false);
+        verify(databaseWorkerClient).getExamResults("exam-2", null, true);
+    }
 }

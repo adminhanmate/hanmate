@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ClipboardCheck, Plus } from 'lucide-react';
+import { BarChart3, ClipboardCheck, Plus } from 'lucide-react';
 import DataLoader from '../../../components/common/DataLoader';
 import { deleteExamApi, getCourseExamsApi } from '../exams.api';
 import ExamEditorDialog from './ExamEditorDialog';
@@ -72,6 +73,10 @@ export default function CourseExamsPanel({ accessToken, course }) {
           </div>
         </div>
         <div className="row-actions">
+          <Link to={`/courses/exams/${encodeURIComponent(exam.id)}/results`} className="btn btn-primary">
+            <BarChart3 size={16} aria-hidden="true" />
+            {t('exams.results.open')}
+          </Link>
           <button type="button" className="btn" onClick={() => setEditor({ examId: exam.id })}>
             {t('common.edit')}
           </button>

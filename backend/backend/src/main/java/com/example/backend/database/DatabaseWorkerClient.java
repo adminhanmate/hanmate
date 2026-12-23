@@ -561,6 +561,15 @@ public class DatabaseWorkerClient {
                 examId, all, ownerId == null ? "" : ownerId).get("exam"));
     }
 
+    /** Kết quả làm bài theo từng học viên: { exam, summary, students[] }. */
+    public Map<String, Object> getExamResults(String examId, String ownerId, boolean all) {
+        Map<String, Object> result = new java.util.LinkedHashMap<>(get(
+                "/api/v1/internal/exams/{examId}/results?all={all}&ownerId={ownerId}",
+                examId, all, ownerId == null ? "" : ownerId));
+        result.remove("success");
+        return result;
+    }
+
     public Map<String, Object> createExam(
             String courseId, String ownerId, boolean all, String actorId, Map<String, Object> fields) {
         Map<String, Object> body = scopeBody(ownerId, all);

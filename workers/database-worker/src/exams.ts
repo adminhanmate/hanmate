@@ -361,6 +361,20 @@ async function expireStaleAttempts(env: Db, userId: string): Promise<void> {
   `).bind(userId).run();
 }
 
+/** Kết thúc các lượt đã quá giờ của một bài (mọi học viên) trước khi giáo viên xem kết quả. */
+async function expireTimedOutAttempts(env: Db, examId: string): Promise<void> {
+  await env.DB.prepare(`
+    UPDATE exam_attempts
+    SET ended_at = CURRENT_TIMESTAMP, end_reason = 'TIME_UP', score = COALESCE(score, 0)
+    WHERE exam_id = ? AND ended_at IS NULL
+      AND EXISTS (
+        SELECT 1 FROM exams e
+        WHERE e.id = exam_attempts.exam_id AND e.time_limit_minutes IS NOT NULL
+          AND julianday('now') > julianday(exam_attempts.started_at) + (e.time_limit_minutes + ${GRACE_MINUTES}) / 1440.0
+      )
+  `).bind(examId).run();
+}
+
 function attemptTiming(startedAt: string, timeLimitMinutes: number | null): Row {
   const started = Date.parse(`${startedAt.replace(" ", "T")}Z`);
   return {
@@ -376,7 +390,7 @@ export async function handleExamRoutes(request: Request, url: URL, env: Db): Pro
   const path = url.pathname;
   const method = request.method;
   const courseExamsMatch = path.match(/^\/api\/v1\/internal\/courses\/([^/]+)\/exams$/);
-  const examMatch = path.match(/^\/api\/v1\/internal\/exams\/([^/]+)(\/start)?$/);
+  const examMatch = path.match(/^\/api\/v1\/internal\/exams\/([^/]+)(\/start|\/results)?$/);
   const submitMatch = path.match(/^\/api\/v1\/internal\/exam-attempts\/([^/]+)\/submit$/);
   const studentListMatch = path.match(/^\/api\/v1\/internal\/users\/([^/]+)\/exams$/);
   if (!courseExamsMatch && !examMatch && !submitMatch && !studentListMatch) return null;
@@ -461,7 +475,7 @@ export async function handleExamRoutes(request: Request, url: URL, env: Db): Pro
     }
 
     // ---------- học viên: bắt đầu / tiếp tục làm bài ----------
-    if (examMatch && examMatch[2] && method === "POST") {
+    if (examMatch && examMatch[2] === "/start" && method === "POST") {
       const examId = decodeId(examMatch[1]);
       const body = await readBody(request, SMALL_BODY_LIMIT);
       if (!examId || !body || !isValidId(body.userId) || !isValidId(body.sessionId) || !isValidId(body.attemptId)) {
@@ -610,6 +624,71 @@ export async function handleExamRoutes(request: Request, url: URL, env: Db): Pro
         late,
         showAnswers,
         details: showAnswers ? graded.details : [],
+      });
+    }
+
+    // ---------- giáo viên / admin: kết quả làm bài theo học viên ----------
+    if (examMatch && examMatch[2] === "/results" && method === "GET") {
+      const examId = decodeId(examMatch[1]);
+      if (!examId) return json({ success: false, message: "Invalid exam ID" }, 400);
+      const scope = scopeFromQuery(url);
+      if (!scope || scope.viewerId) return json({ success: false, message: "Invalid access scope" }, 400);
+      const exam = await findManagedExam(env, examId, scope);
+      if (!exam) return json({ success: false, message: "Exam not found" }, 404);
+      await expireTimedOutAttempts(env, examId);
+      const rows = await env.DB.prepare(`
+        SELECT a.id, a.user_id AS userId, u.full_name AS fullName, u.email,
+               a.started_at AS startedAt, a.ended_at AS endedAt, a.end_reason AS endReason,
+               a.score, a.correct_count AS correctCount, a.total_questions AS totalQuestions,
+               (SELECT GROUP_CONCAT(cl.name, ', ')
+                  FROM class_members cm
+                  INNER JOIN course_classes cc ON cc.class_id = cm.class_id AND cc.course_id = ?
+                  INNER JOIN classes cl ON cl.id = cm.class_id
+                  WHERE cm.user_id = a.user_id AND cm.status = 'APPROVED') AS classNames
+        FROM exam_attempts a
+        INNER JOIN users u ON u.id = a.user_id
+        WHERE a.exam_id = ?
+        ORDER BY u.full_name COLLATE NOCASE, a.user_id, a.started_at, a.rowid
+      `).bind(String(exam.courseId), examId).all<Row>();
+      const byUser = new Map<string, Row>();
+      for (const row of rows.results) {
+        const key = String(row.userId);
+        if (!byUser.has(key)) {
+          byUser.set(key, {
+            userId: row.userId, fullName: row.fullName, email: row.email, classNames: row.classNames || null,
+            attemptCount: 0, completedCount: 0, bestScore: null, lastScore: null, lastSubmittedAt: null,
+            inProgress: false, attempts: [] as Row[],
+          });
+        }
+        const student = byUser.get(key)!;
+        const finished = row.endedAt != null;
+        const score = row.score == null ? null : Number(row.score);
+        (student.attempts as Row[]).push({
+          id: row.id, startedAt: row.startedAt, endedAt: row.endedAt, endReason: row.endReason,
+          score, correctCount: row.correctCount, totalQuestions: row.totalQuestions,
+        });
+        student.attemptCount = Number(student.attemptCount) + 1;
+        if (!finished) {
+          student.inProgress = true;
+          continue;
+        }
+        student.completedCount = Number(student.completedCount) + 1;
+        if (score != null && (student.bestScore == null || score > Number(student.bestScore))) student.bestScore = score;
+        student.lastScore = score;
+        student.lastSubmittedAt = row.endedAt;
+      }
+      const students = [...byUser.values()];
+      const scores = students.map((s) => s.bestScore).filter((v): v is number => typeof v === "number");
+      return json({
+        success: true,
+        exam,
+        summary: {
+          studentCount: students.length,
+          attemptCount: rows.results.length,
+          averageBestScore: scores.length ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10 : null,
+          highestScore: scores.length ? Math.max(...scores) : null,
+        },
+        students,
       });
     }
 

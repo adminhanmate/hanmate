@@ -2,11 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
+  ArrowRight,
   BookOpenText,
   ChevronDown,
   ChevronRight,
   Info,
   ListTree,
+  FileText,
   Paperclip,
 } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
@@ -137,6 +139,38 @@ export default function UserCourseDetailPage() {
     ? { to: `/user?tab=classes&class=${encodeURIComponent(fromClass.id)}`, label: t('classes.backToClass', { name: fromClass.name }) }
     : { to: '/user', label: t('dashboard.courseDetail.backToList') };
 
+  // Bài chưa có bài đọc: giải thích rõ và chỉ chỗ học tiếp (tài liệu đính kèm hoặc bài sau).
+  function renderNoContent() {
+    const nextLesson = lessonIndex >= 0 ? lessons[lessonIndex + 1] : null;
+    return (
+      <div className="lesson-empty" role="status">
+        <span className="lesson-empty-icon"><FileText size={22} aria-hidden="true" /></span>
+        <div className="lesson-empty-body">
+          <strong>{t('dashboard.lessonRead.noContentTitle')}</strong>
+          <p>
+            {materials.length > 0
+              ? t('dashboard.lessonRead.noContentWithMaterials', { count: materials.length })
+              : t('dashboard.lessonRead.noContentEmpty')}
+          </p>
+          <div className="lesson-empty-actions">
+            {materials.length > 0 && (
+              <button type="button" className="btn btn-primary" onClick={() => openLesson(lessonId, 'materials')}>
+                <Paperclip size={16} aria-hidden="true" />
+                <span>{t('dashboard.courseLearning.viewMaterials', { count: materials.length })}</span>
+              </button>
+            )}
+            {nextLesson && (
+              <button type="button" className="btn" onClick={() => openLesson(nextLesson.id)}>
+                <span>{t('dashboard.lessonRead.nextLesson', { title: nextLesson.title })}</span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   function renderMain() {
     if (!lessonId) {
       return (
@@ -189,9 +223,9 @@ export default function UserCourseDetailPage() {
           {currentLesson.content ? (
             <div className="lesson-content">{currentLesson.content}</div>
           ) : (
-            <p className="empty-state">{t('dashboard.lessonRead.noContent')}</p>
+            renderNoContent()
           )}
-          {materials.length > 0 && (
+          {currentLesson.content && materials.length > 0 && (
             <button type="button" className="btn course-learning-next" onClick={() => openLesson(lessonId, 'materials')}>
               <Paperclip size={16} aria-hidden="true" />
               <span>{t('dashboard.courseLearning.viewMaterials', { count: materials.length })}</span>

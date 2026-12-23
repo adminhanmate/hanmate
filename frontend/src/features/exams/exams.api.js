@@ -46,3 +46,8 @@ export function updateExamApi(accessToken, examId, payload) {
 export function deleteExamApi(accessToken, examId) {
   return authFetch(`/teacher/exams/${encodeURIComponent(examId)}`, accessToken, { method: 'DELETE' });
 }
+
+/** Kết quả làm bài theo từng học viên: { exam, summary, students[] }. */
+export function getExamResultsApi(accessToken, examId) {
+  return authFetch(`/teacher/exams/${encodeURIComponent(examId)}/results`, accessToken);
+}

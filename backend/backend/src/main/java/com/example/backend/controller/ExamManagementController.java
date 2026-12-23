@@ -73,6 +73,13 @@ public class ExamManagementController {
                 examId, ownerScope(authentication), isAdmin(authentication)));
     }
 
+    @GetMapping("/api/teacher/exams/{examId}/results")
+    public ResponseEntity<?> getExamResults(@PathVariable String examId, Authentication authentication) {
+        if (!ID.matcher(examId).matches()) return badRequest("Mã bài kiểm tra không hợp lệ");
+        return ResponseEntity.ok(databaseWorkerClient.getExamResults(
+                examId, ownerScope(authentication), isAdmin(authentication)));
+    }
+
     @PutMapping("/api/teacher/exams/{examId}")
     public ResponseEntity<?> updateExam(
             @PathVariable String examId,

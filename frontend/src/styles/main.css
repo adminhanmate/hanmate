@@ -778,7 +778,6 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  max-width: 420px;
 }
 
 .simple-form label {
@@ -2829,13 +2828,17 @@ button[aria-busy='true'] {
   }
 }
 
-/* ---------- Thẻ bài học lớn gọn: số + tên + mũi tên trên một hàng ---------- */
+/* ---------- Thẻ bài học lớn: số + tên + mũi tên trên một hàng, cỡ tương đương thẻ lớp học ---------- */
 /* Thêm .dashboard-card để thắng quy tắc cũ trong UserPage.css (nạp sau main.css). */
 .user-page .user-course-grid .course-card-link.dashboard-card {
-  min-height: 0;
-  gap: 8px;
-  padding: 14px 16px;
+  min-height: 168px;
+  gap: 10px;
+  padding: 20px 22px;
   border-top: 1px solid var(--border-color);
+}
+
+.user-page .user-course-grid .user-course-card-description {
+  font-size: 1.4rem;
 }
 
 .user-page .user-course-grid .course-card-link.dashboard-card:hover {
@@ -2851,8 +2854,8 @@ button[aria-busy='true'] {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -2863,7 +2866,7 @@ button[aria-busy='true'] {
 .user-page .user-course-grid .user-course-card-title {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 1.6rem;
+  font-size: 1.8rem;
   line-height: 1.3;
 }
 
@@ -2874,7 +2877,9 @@ button[aria-busy='true'] {
 .user-page .user-course-grid .user-course-card-footer {
   justify-content: flex-start;
   gap: 6px;
-  padding-top: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 1.35rem;
 }
 
 .course-browser-sort {
@@ -2883,8 +2888,8 @@ button[aria-busy='true'] {
 
 @media (max-width: 600px) {
   .user-page .user-course-grid .course-card-link.dashboard-card {
-    min-height: 0;
-    padding: 12px 14px;
+    min-height: 140px;
+    padding: 16px 18px;
   }
 
   .user-page .user-course-grid {
@@ -3442,6 +3447,78 @@ li.is-open .material-file-chevron {
   justify-content: flex-start;
   align-items: center;
   flex-wrap: wrap;
+}
+
+/* Cùng kích thước với thẻ bài học lớn (min-height 168px, padding 20px 22px). */
+.dashboard-card.class-member-card {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 168px;
+  padding: 0;
+}
+
+/* Nút Rời lớp nổi ở góc trên phải; phần thân thẻ chiếm trọn chiều rộng. */
+.class-member-card > .class-member-leave {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 0;
+}
+
+.class-member-card .class-member-open {
+  align-content: start;
+  grid-template-rows: auto auto 1fr;
+  gap: 8px;
+  height: 100%;
+  padding: 20px 22px 18px;
+}
+
+.class-member-card .class-member-top {
+  padding-right: 120px;
+  min-height: 34px;
+}
+
+.class-member-card .class-member-top strong {
+  font-size: 1.8rem;
+  line-height: 1.3;
+}
+
+.class-member-card .class-member-meta {
+  font-size: 1.4rem;
+  line-height: 1.45;
+}
+
+.class-member-card .class-member-courses,
+.class-member-card .class-member-open > .visibility-picker-hint {
+  align-self: end;
+  margin-top: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+  font-size: 1.4rem;
+}
+
+.class-member-card .class-member-courses {
+  display: flex;
+}
+
+.class-member-card .class-member-courses svg:last-child {
+  margin-left: auto;
+}
+
+@media (max-width: 600px) {
+  .dashboard-card.class-member-card {
+    min-height: 140px;
+    padding: 0;
+  }
+
+  .class-member-card .class-member-open {
+    padding: 16px 18px 14px;
+  }
+
+  .class-member-card > .class-member-leave {
+    top: 12px;
+    right: 12px;
+  }
 }
 
 /* ---------- Hộp thoại dùng chung (AppDialog) ---------- */
@@ -4172,4 +4249,278 @@ li.is-open .material-file-chevron {
 
 .class-member-table td {
   white-space: nowrap;
+}
+
+/* Form thêm/sửa bài học lớn: tên + mô tả bên trái, phạm vi hiển thị bên phải. */
+.course-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "title visibility"
+    "description visibility"
+    "actions actions";
+  align-items: start;
+  gap: 0 24px;
+}
+
+.course-form-grid > .course-form-title { grid-area: title; }
+.course-form-grid > .course-form-description { grid-area: description; }
+.course-form-grid > .visibility-picker { grid-area: visibility; }
+.course-form-grid > .form-actions { grid-area: actions; }
+
+/* Ô chọn radio/checkbox trong form: nằm cùng hàng với chữ, không kế thừa kiểu ô nhập. */
+.simple-form label:has(> input[type="checkbox"]),
+.simple-form label:has(> input[type="radio"]),
+.simple-form .visibility-picker label,
+.simple-form .source-type-options label,
+.simple-form .visibility-picker-classes label {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0;
+  font-size: 1.45rem;
+  font-weight: 500;
+}
+
+.simple-form input[type="radio"],
+.simple-form input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--primary);
+}
+
+.simple-form .visibility-picker {
+  margin-bottom: 12px;
+}
+
+.simple-form .visibility-picker legend {
+  font-size: 1.5rem;
+}
+
+@media (max-width: 760px) {
+  .course-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "title"
+      "description"
+      "visibility"
+      "actions";
+  }
+}
+
+/* Bài học chưa có bài đọc: khung giải thích + nút học tiếp. */
+.lesson-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
+  border: 1px dashed rgba(var(--primary-rgb), .45);
+  border-radius: var(--radius-md);
+  background: rgba(var(--primary-rgb), .06);
+}
+
+.lesson-empty-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--primary-strong);
+  background: rgba(var(--primary-rgb), .14);
+}
+
+.lesson-empty-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.lesson-empty-body strong {
+  display: block;
+  font-size: 1.65rem;
+  color: var(--text-color);
+}
+
+.lesson-empty-body p {
+  margin: 6px 0 14px;
+  color: var(--text-muted);
+  font-size: 1.45rem;
+  line-height: 1.6;
+}
+
+.lesson-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .lesson-empty {
+    flex-direction: column;
+  }
+
+  .lesson-empty-actions .btn {
+    width: 100%;
+  }
+}
+
+/* ---------- Kết quả bài kiểm tra (giáo viên / admin) ---------- */
+.exam-results-head h3 {
+  margin: 4px 0 10px;
+  font-size: 2.2rem;
+}
+
+.exam-results-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.exam-results-stat {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  padding: 18px 20px;
+}
+
+.exam-results-stat-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--primary-strong);
+  background: rgba(var(--primary-rgb), .12);
+}
+
+.exam-results-stat small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 1.3rem;
+}
+
+.exam-results-stat strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 2.4rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.exam-results-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 14px;
+}
+
+.exam-results-search {
+  display: flex;
+  flex: 1 1 320px;
+  align-items: center;
+  gap: 8px;
+  max-width: 520px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--body-color);
+  color: var(--text-muted);
+}
+
+.exam-results-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-color);
+  font-size: 1.45rem;
+  font-family: inherit;
+}
+
+.exam-results-filters select {
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--body-color);
+  color: var(--text-color);
+  font-size: 1.4rem;
+  font-family: inherit;
+}
+
+.exam-results-table-wrap {
+  overflow-x: auto;
+}
+
+.exam-results-table td {
+  vertical-align: middle;
+}
+
+.exam-results-score {
+  color: var(--primary-strong);
+  font-size: 1.6rem;
+}
+
+.exam-results-live {
+  margin-left: 8px;
+}
+
+.exam-results-table .is-rotated {
+  transform: rotate(180deg);
+}
+
+.exam-results-table tr.is-open > td {
+  border-bottom-color: transparent;
+}
+
+.exam-results-attempts-row > td {
+  padding-top: 0;
+  background: rgba(var(--primary-rgb), .04);
+}
+
+.exam-results-attempts {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.35rem;
+}
+
+.exam-results-attempts th,
+.exam-results-attempts td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-color);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.exam-results-attempts th {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .exam-results-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .exam-results-stats {
+    gap: 10px;
+  }
+
+  .exam-results-stat {
+    padding: 14px;
+  }
+
+  .exam-results-stat strong {
+    font-size: 2rem;
+  }
 }

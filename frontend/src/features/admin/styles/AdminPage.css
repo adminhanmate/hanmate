@@ -2162,15 +2162,15 @@
 
 .admin-role-chart-content {
   flex: 1;
-  padding: 16px 20px;
+  padding: 24px 28px;
   display: grid;
-  grid-template-columns: minmax(120px, .7fr) minmax(150px, 1fr);
+  grid-template-columns: minmax(200px, 1fr) minmax(180px, 1fr);
   align-items: center;
-  gap: 16px;
+  gap: 28px;
 }
 
 .admin-donut-wrap {
-  width: min(100%, 150px);
+  width: min(100%, 260px);
   margin-inline: auto;
 }
 
@@ -2356,7 +2356,7 @@
   }
 
   .admin-role-chart-content {
-    grid-template-columns: minmax(130px, .65fr) minmax(170px, 1fr);
+    grid-template-columns: minmax(180px, 1fr) minmax(170px, 1fr);
   }
 }
 
@@ -2368,7 +2368,7 @@
   }
 
   .admin-donut-wrap {
-    width: 150px;
+    width: min(100%, 220px);
   }
 
   .admin-chart-legend {
@@ -2734,4 +2734,17 @@
     width: auto;
     min-width: 0;
   }
+}
+
+/* Chú thích biểu đồ vai trò: chữ to hơn để cân với biểu đồ. */
+.admin-role-chart-content .admin-chart-legend {
+  gap: 16px;
+}
+
+.admin-role-chart-content .admin-chart-legend li {
+  font-size: 1.45rem;
+}
+
+.admin-role-chart-content .admin-chart-legend strong {
+  font-size: 1.6rem;
 }

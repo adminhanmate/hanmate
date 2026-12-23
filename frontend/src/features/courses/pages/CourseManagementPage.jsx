@@ -598,8 +598,8 @@ export default function CourseManagementPage({ embedded = false }) {
                   ? t('dashboard.courseManagement.addCourseTitle')
                   : t('dashboard.courseManagement.editCourseTitle')}
               </h3>
-              <form className="simple-form" onSubmit={submitCourseForm}>
-                <label>
+              <form className="simple-form course-form-grid" onSubmit={submitCourseForm}>
+                <label className="course-form-title">
                   {t('dashboard.courseManagement.courseNameLabel')}
                   <input
                     type="text"
@@ -608,7 +608,7 @@ export default function CourseManagementPage({ embedded = false }) {
                     required
                   />
                 </label>
-                <label>
+                <label className="course-form-description">
                   {t('dashboard.courseManagement.descriptionLabel')}
                   <textarea
                     value={courseForm.description}
