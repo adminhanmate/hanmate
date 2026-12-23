@@ -755,3 +755,15 @@
     display: none;
   }
 }
+
+/* Liên hệ quản trị viên: thẻ dạng link, mở Facebook ở tab mới. */
+.security-option-contact,
+.security-option-contact:hover {
+  text-decoration: none;
+}
+
+.security-option-contact .security-option-icon {
+  color: #1877f2;
+  background: rgba(24, 119, 242, .12);
+  border-color: rgba(24, 119, 242, .28);
+}

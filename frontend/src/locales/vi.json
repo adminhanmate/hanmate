@@ -1056,7 +1056,9 @@
     "changeFullName": "Lưu họ và tên",
     "fullNameInvalid": "Họ và tên phải từ 2 đến 100 ký tự.",
     "fullNameChanged": "Cập nhật họ và tên thành công.",
-    "fullNameChangeFailed": "Không thể cập nhật họ và tên."
+    "fullNameChangeFailed": "Không thể cập nhật họ và tên.",
+    "contactAdminTitle": "Liên hệ quản trị viên",
+    "contactAdminDescription": "Cần hỗ trợ về tài khoản, lớp học hoặc bài học? Nhắn tin qua Facebook."
   },
   "globalSearch": {
     "search": "Tìm kiếm",

@@ -1057,7 +1057,9 @@
     "changeFullName": "保存姓名",
     "fullNameInvalid": "姓名长度必须为 2–100 个字符。",
     "fullNameChanged": "姓名修改成功。",
-    "fullNameChangeFailed": "无法修改姓名。"
+    "fullNameChangeFailed": "无法修改姓名。",
+    "contactAdminTitle": "联系管理员",
+    "contactAdminDescription": "账户、班级或课程有问题？请通过 Facebook 联系我们。"
   },
   "globalSearch": {
     "search": "搜索",

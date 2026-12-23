@@ -258,9 +258,10 @@ export default function UserCourseDetailPage() {
         title={course?.title || ''}
         subtitle={currentLesson?.title}
         onRefresh={refresh}
+        className="course-learning-toolbar"
       >
         {course && (
-          <div className="page-toolbar-title">
+          <div className="page-toolbar-title course-learning-heading">
             <strong>{course.title}</strong>
             {lessonIndex >= 0 && (
               <span>{t('dashboard.courseLearning.lessonOf', { index: lessonIndex + 1, total: lessons.length })}</span>

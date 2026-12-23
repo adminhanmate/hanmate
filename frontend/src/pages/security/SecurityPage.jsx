@@ -16,6 +16,9 @@ import GoogleLoginButton from '../../features/auth/components/GoogleLoginButton'
 import { Check } from 'lucide-react';
 import NavIcon from '../../components/common/NavIcon';
 
+// Kênh liên hệ quản trị viên (Facebook).
+const ADMIN_CONTACT_URL = 'https://www.facebook.com/hvhai0810';
+
 function formatDateTime(value, language) {
   const timestamp = parsePresenceTimestamp(value);
   if (timestamp === null) return '—';
@@ -307,6 +310,16 @@ export default function SecurityPage() {
                   <span><strong>{t('security.activityTitle')}</strong><small>{t('security.activityShortcut')}</small></span>
                   <b>›</b>
                 </button>
+                <a
+                  className="security-option security-option-contact"
+                  href={ADMIN_CONTACT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="security-option-icon" aria-hidden="true"><NavIcon icon="messages" /></span>
+                  <span><strong>{t('security.contactAdminTitle')}</strong><small>{t('security.contactAdminDescription')}</small></span>
+                  <b aria-hidden="true">↗</b>
+                </a>
                 <button type="button" className="security-option security-option-danger" onClick={() => setActiveSection('delete')}>
                   <span className="security-option-icon" aria-hidden="true"><NavIcon icon="trash" /></span>
                   <span><strong>{t('security.deleteTitle')}</strong><small>{t('security.deleteDescription')}</small></span>

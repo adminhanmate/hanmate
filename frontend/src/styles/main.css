@@ -2835,6 +2835,11 @@ button[aria-busy='true'] {
   min-height: 0;
   gap: 8px;
   padding: 14px 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+.user-page .user-course-grid .course-card-link.dashboard-card:hover {
+  border-color: rgba(var(--primary-rgb), .5);
 }
 
 .user-page .user-course-grid .user-course-card-top {
@@ -2843,9 +2848,14 @@ button[aria-busy='true'] {
 }
 
 .user-page .user-course-grid .user-course-card-index {
+  display: grid;
+  place-items: center;
   flex: 0 0 auto;
   width: 34px;
   height: 34px;
+  padding: 0;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
   border-radius: 10px;
   font-size: 1.2rem;
 }
@@ -2906,9 +2916,9 @@ button[aria-busy='true'] {
   gap: 10px;
   width: 100%;
   min-height: 48px;
+  position: relative;
   padding: 10px 14px;
   border: 0;
-  border-left: 3px solid transparent;
   border-bottom: 1px dashed var(--border-color);
   background: transparent;
   color: var(--text-color);
@@ -2925,12 +2935,19 @@ button[aria-busy='true'] {
 
 .course-outline-item.is-active,
 .course-outline-lesson.is-active > .course-outline-item {
-  border-left-color: var(--primary);
   color: var(--primary-strong);
 }
 
-.course-outline-info {
-  border-left-color: rgba(var(--primary-rgb), .35);
+.course-outline-item.is-active::before,
+.course-outline-lesson.is-active > .course-outline-item::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--primary);
 }
 
 .course-outline-index {
@@ -2938,6 +2955,8 @@ button[aria-busy='true'] {
   flex: 0 0 26px;
   height: 26px;
   place-items: center;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
   border-radius: 8px;
   background: rgba(var(--primary-rgb), .12);
   color: var(--primary-strong);
@@ -3238,6 +3257,94 @@ li.is-open .material-file-chevron {
     padding: 0 8px;
     font-size: 1.25rem;
   }
+}
+
+/* Thanh trên trang học: quay lại (trái) · tên khóa học + "Bài x/y" (giữa) · làm mới (phải). */
+@media (min-width: 901px) {
+  .page-toolbar.course-learning-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+  }
+
+  .course-learning-toolbar > .page-back-button {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .course-learning-toolbar > .course-learning-heading {
+    grid-column: 2;
+  }
+
+  .course-learning-toolbar > .page-toolbar-actions {
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  /* Danh sách bài và khung nội dung kéo dài tới cuối màn hình, cao bằng nhau. */
+  .course-learning {
+    --course-learning-min-h: calc(100svh - var(--header-height, 72px) - var(--course-learning-offset, 112px));
+  }
+
+  /* Cột phải = tên bài + khung nội dung; khung giãn hết phần còn lại để đáy hai cột thẳng hàng. */
+  .course-outline,
+  .course-learning-main {
+    min-height: var(--course-learning-min-h);
+  }
+
+  .course-learning-main {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .course-learning-main > .course-learning-panel {
+    flex: 1 1 auto;
+  }
+}
+
+/* Điện thoại: tên khóa học + "Bài x/y" một hàng riêng ở giữa; quay lại · danh sách bài · làm mới ở hàng dưới. */
+@media (max-width: 900px) {
+  .page-toolbar.course-learning-toolbar .course-learning-heading {
+    flex: 1 1 100%;
+    order: -1;
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .page-toolbar.course-learning-toolbar .course-learning-heading strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .page-toolbar.course-learning-toolbar .course-learning-heading span {
+    display: inline-block;
+    flex: 0 0 auto;
+  }
+
+  .page-toolbar.course-learning-toolbar .course-outline-toggle {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+.course-learning-toolbar .course-learning-heading {
+  justify-content: center;
+  align-items: baseline;
+  gap: 10px;
+  text-align: center;
+}
+
+.course-learning-toolbar .course-learning-heading strong {
+  font-size: 2rem;
+  font-weight: 750;
+}
+
+.course-learning-toolbar .course-learning-heading span {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(var(--primary-rgb), .12);
+  color: var(--primary-strong);
+  font-size: 1.4rem;
+  font-weight: 650;
 }
 
 /* Nút mở danh sách bài chỉ dùng trên điện thoại. */

@@ -1056,7 +1056,9 @@
     "changeFullName": "Save full name",
     "fullNameInvalid": "Full name must be 2–100 characters.",
     "fullNameChanged": "Full name updated successfully.",
-    "fullNameChangeFailed": "Unable to update full name."
+    "fullNameChangeFailed": "Unable to update full name.",
+    "contactAdminTitle": "Contact administrator",
+    "contactAdminDescription": "Need help with your account, classes or lessons? Message us on Facebook."
   },
   "globalSearch": {
     "search": "Search",

@@ -37,9 +37,9 @@ export default function StudentPageShell({ activeKey, children }) {
  * chỉ dành cho trình đọc màn hình để không chiếm chỗ hiển thị.
  * back: { to, label, state? } — link quay lại.
  */
-export function StudentPageHeader({ back, title, subtitle, onRefresh, children }) {
+export function StudentPageHeader({ back, title, subtitle, onRefresh, className = '', children }) {
   return (
-    <div className="page-toolbar">
+    <div className={`page-toolbar ${className}`.trim()}>
       <div className="sr-only">
         <h2>{title}</h2>
         {subtitle && <p>{subtitle}</p>}
