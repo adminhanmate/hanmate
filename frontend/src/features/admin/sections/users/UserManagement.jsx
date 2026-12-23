@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CircleDot, GraduationCap, LockKeyhole, RefreshCw, Search, UsersRound } from 'lucide-react';
+import { CircleDot, GraduationCap, LockKeyhole, Search, UsersRound } from 'lucide-react';
+import RefreshButton from '../../../../components/common/RefreshButton';
 import {
   formatDateTime,
   formatOfflineDuration,
@@ -64,21 +65,7 @@ export default function UserManagement({
           </p>
         </div>
 
-        <button
-          type="button"
-          className="admin-refresh"
-          onClick={refreshUsers}
-          aria-label={t('dashboard.admin.refresh')}
-          aria-busy={loadingList}
-          disabled={loadingList}
-        >
-          {loadingList && users.length > 0 ? (
-            <span className="loader loader--compact" aria-hidden="true" />
-          ) : (
-            <RefreshCw size={15} aria-hidden="true" />
-          )}
-          <span>{t('dashboard.admin.refresh')}</span>
-        </button>
+        <RefreshButton onRefresh={refreshUsers} loading={loadingList} />
       </div>
 
       {(!error || users.length > 0) && !roleFilter && !keyword.trim() && (

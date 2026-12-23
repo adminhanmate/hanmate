@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, ClipboardList, MonitorSmartphone, RefreshCw } from 'lucide-react';
+import { ArrowRight, ClipboardList, MonitorSmartphone } from 'lucide-react';
+import RefreshButton from '../../../../components/common/RefreshButton';
 import NavIcon from '../../../../components/common/NavIcon';
 import { isUserOnline } from '../../hooks/useAdminUsers';
 import DataLoader from '../../../../components/common/DataLoader';
@@ -195,15 +196,7 @@ export default function AdminOverview({
             <h2>{t('dashboard.admin.sessionSummaryTitle')}</h2>
             <p>{t('dashboard.admin.sessionSummaryDescription')}</p>
           </div>
-          <button
-            type="button"
-            onClick={onRefreshSessionSummary}
-            disabled={loadingSessionSummary}
-            aria-label={t('dashboard.admin.refresh')}
-          >
-            <RefreshCw size={16} strokeWidth={1.5} aria-hidden="true" />
-            {t('dashboard.admin.refresh')}
-          </button>
+          <RefreshButton onRefresh={onRefreshSessionSummary} loading={loadingSessionSummary} />
         </div>
 
         {sessionSummaryError ? (

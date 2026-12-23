@@ -1424,30 +1424,68 @@
   border-radius: 10px;
 }
 
-/* Nút "Làm mới" dữ liệu (không tải lại toàn trang) */
-.refresh-button {
+/* Nút "Làm mới" dữ liệu (không tải lại toàn trang) - cùng một kiểu ở mọi trang.
+   Dùng .btn.refresh-button để thắng các quy tắc chung như ".admin-panel-heading button". */
+.btn.refresh-button {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid rgba(36, 142, 216, .32);
+  border-radius: 9px;
+  background: transparent;
+  color: #248ed8;
+  font-size: 1.35rem;
+  font-weight: 650;
   white-space: nowrap;
+  transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
 }
 
-.refresh-button-spin {
-  animation: refresh-button-spin 0.9s linear infinite;
+.btn.refresh-button:hover:not(:disabled) {
+  background: rgba(77, 171, 247, .09);
+  border-color: rgba(36, 142, 216, .55);
+}
+
+.btn.refresh-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn.refresh-button:disabled {
+  cursor: progress;
+  opacity: .85;
+}
+
+[data-theme='dark'] .btn.refresh-button {
+  color: #7cc0ff;
+  border-color: rgba(124, 192, 255, .35);
+}
+
+[data-theme='dark'] .btn.refresh-button:hover:not(:disabled) {
+  background: rgba(124, 192, 255, .1);
+}
+
+.refresh-button-icon {
+  flex: 0 0 auto;
+  transform-origin: 50% 50%;
+}
+
+/* Là tín hiệu đang tải nên vẫn xoay cả khi hệ điều hành bật giảm chuyển động
+   (giống quy ước của .loader trong App.css). */
+.refresh-button-icon.is-spinning {
+  animation: refresh-button-spin .8s linear infinite;
 }
 
 @keyframes refresh-button-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
   to {
     transform: rotate(360deg);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .refresh-button-spin {
-    animation: none;
-  }
-}
-
 
 /* Word/PowerPoint dựng thành HTML bên trong khung xem tài liệu */
 .office-preview-scroll {
@@ -1622,6 +1660,46 @@
 .class-status-approved {
   background: rgba(22, 163, 74, 0.16);
   color: #15803d;
+}
+
+/* Bài học của từng lớp (tab Lớp học của học viên): bấm thẳng vào bài học */
+.class-course-links {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.class-course-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color, #ddd);
+  border-radius: 9px;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color .18s ease, background-color .18s ease;
+}
+
+.class-course-link:hover,
+.class-course-link:focus-visible {
+  border-color: var(--primary, #2563eb);
+  background: rgba(var(--primary-rgb, 37, 99, 235), .06);
+}
+
+.class-course-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.class-course-meta {
+  flex: 0 0 auto;
+  font-size: 12px;
+  opacity: .7;
 }
 
 .class-notice {

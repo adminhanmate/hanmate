@@ -141,19 +141,23 @@ public class DatabaseWorkerClient {
         return get("/api/v1/internal/admin/session-summary");
     }
 
-    public List<Map<String, Object>> listTeacherStudents(String keyword) {
-        return listAdminUsers("USER", keyword).stream()
-                .map(user -> {
-                    Map<String, Object> student = new java.util.LinkedHashMap<>();
-                    student.put("id", user.get("id"));
-                    student.put("fullName", user.get("fullName"));
-                    student.put("email", user.get("email"));
-                    student.put("enabled", user.get("enabled"));
-                    student.put("lastLoginAt", user.get("lastLoginAt"));
-                    student.put("lastSeenAt", user.get("lastSeenAt"));
-                    return student;
-                })
-                .toList();
+    /**
+     * Học viên đã được duyệt vào lớp của giáo viên (admin: mọi lớp), mỗi học viên
+     * kèm danh sách lớp ("classes": id, name, joinedAt).
+     */
+    public List<Map<String, Object>> listClassStudents(String ownerId, boolean all, String keyword) {
+        Map<String, Object> response = get(
+                "/api/v1/internal/classes/students?all={all}&ownerId={ownerId}&keyword={keyword}",
+                all, ownerId == null ? "" : ownerId, keyword == null ? "" : keyword);
+        return mapList(response.get("students"));
+    }
+
+    /** Học viên có đang là thành viên (đã duyệt) của ít nhất một lớp do giáo viên này sở hữu không. */
+    public boolean isClassStudent(String userId, String ownerId, boolean all) {
+        Map<String, Object> response = get(
+                "/api/v1/internal/classes/students/{userId}?all={all}&ownerId={ownerId}",
+                userId, all, ownerId == null ? "" : ownerId);
+        return Boolean.TRUE.equals(response.get("member"));
     }
 
     public void updateAdminUserRole(String userId, String actorId, String role) {

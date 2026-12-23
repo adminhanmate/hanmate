@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext';
 import { getCourseDetailApi } from '../courses.api';
@@ -9,6 +9,8 @@ import StudentPageShell, { StudentPageHeader } from '../../../layouts/StudentPag
 export default function UserCourseDetailPage() {
   const { t, i18n } = useTranslation();
   const { courseId } = useParams();
+  // Mở từ thẻ lớp ở tab "Lớp học" thì nút quay lại trở về đúng tab đó.
+  const fromClass = useLocation().state?.fromClass;
   const { accessToken } = useAuth();
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -63,9 +65,11 @@ export default function UserCourseDetailPage() {
   }, [loadCourse]);
 
   return (
-    <StudentPageShell activeKey="lessons">
+    <StudentPageShell activeKey={fromClass ? 'classes' : 'lessons'}>
       <StudentPageHeader
-        back={{ to: '/user', label: t('dashboard.courseDetail.backToList') }}
+        back={fromClass
+          ? { to: '/user?tab=classes', label: t('classes.backToClass', { name: fromClass.name }) }
+          : { to: '/user', label: t('dashboard.courseDetail.backToList') }}
         title={loading ? '' : course?.title}
         subtitle={course?.description}
         onRefresh={() => loadCourse({ silent: true })}
@@ -103,7 +107,10 @@ export default function UserCourseDetailPage() {
               <div className="lesson-list">
                 {sortedLessons.map((lesson) => (
                   <div key={lesson.id} className="lesson-list-item">
-                    <Link to={`/user/courses/${course.id}/lessons/${lesson.id}`}>
+                    <Link
+                      to={`/user/courses/${course.id}/lessons/${lesson.id}`}
+                      state={fromClass ? { fromClass } : undefined}
+                    >
                       {lesson.title}
                     </Link>
                   </div>

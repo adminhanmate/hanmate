@@ -352,7 +352,15 @@
       "tabCourses": "Bài học",
       "tabMaterials": "Tài liệu",
       "tabPreview": "Xem trước",
-      "tabClasses": "Lớp học"
+      "tabClasses": "Lớp học",
+      "colClasses": "Lớp",
+      "allClasses": "Tất cả lớp",
+      "filterByClass": "Lọc theo lớp",
+      "noClassesYet": "Bạn chưa có lớp nào. Hãy tạo lớp, gửi mã lớp cho học viên; học viên tham gia và được duyệt sẽ hiện ở đây.",
+      "createClassCta": "Tạo lớp học",
+      "noClassStudents": "Chưa có học viên nào được duyệt vào lớp. Hãy gửi mã lớp cho học viên.",
+      "pendingHint": "Có {{count}} yêu cầu tham gia lớp đang chờ duyệt.",
+      "goToClasses": "Mở mục Lớp học"
     },
     "admin": {
       "brandSubtitle": "Trang quản trị",
@@ -1189,6 +1197,9 @@
     "leave": "Rời lớp",
     "cancelRequest": "Huỷ yêu cầu",
     "confirmLeave": "Rời lớp \"{{name}}\"? Bạn sẽ không xem được nội dung riêng của lớp nữa.",
-    "confirmCancelRequest": "Huỷ yêu cầu tham gia lớp \"{{name}}\"?"
+    "confirmCancelRequest": "Huỷ yêu cầu tham gia lớp \"{{name}}\"?",
+    "noClassCourses": "Lớp chưa có bài học riêng.",
+    "pendingCoursesHint": "Bài học của lớp sẽ hiện sau khi chủ lớp duyệt.",
+    "backToClass": "Quay lại lớp \"{{name}}\""
   }
 }

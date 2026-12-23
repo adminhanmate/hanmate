@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import {
   Play,
   Plus,
-  RefreshCw,
   Trash2,
   Upload,
   Volume2,
@@ -11,6 +10,7 @@ import {
 } from 'lucide-react';
 import './TTSVoiceManagement.css';
 import TransferProgress from '../../../../components/common/TransferProgress';
+import RefreshButton from '../../../../components/common/RefreshButton';
 import { createTransferProgressReporter } from '../../../../services/api/transferProgress';
 import {
   createAITTSVoiceApi,
@@ -344,20 +344,15 @@ export default function TTSVoiceManagement({ accessToken }) {
           </p>
         </div>
         <div className="tts-voice-toolbar-actions">
-          <button
-            type="button"
-            className="ai-data-secondary-button"
-            onClick={() => {
+          <RefreshButton
+            loading={loading}
+            onRefresh={() => {
               setLoading(true);
-              refresh()
+              return refresh()
                 .catch((requestError) => setError(requestError.message))
                 .finally(() => setLoading(false));
             }}
-            disabled={loading}
-          >
-            <RefreshCw size={15} aria-hidden="true" />
-            {t('dashboard.admin.refresh')}
-          </button>
+          />
           <button
             type="button"
             className="ai-data-primary-button"

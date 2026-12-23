@@ -352,7 +352,15 @@
       "tabCourses": "Courses",
       "tabMaterials": "Materials",
       "tabPreview": "Preview",
-      "tabClasses": "Classes"
+      "tabClasses": "Classes",
+      "colClasses": "Classes",
+      "allClasses": "All classes",
+      "filterByClass": "Filter by class",
+      "noClassesYet": "You have no classes yet. Create a class and share its code; students who join and are approved will appear here.",
+      "createClassCta": "Create a class",
+      "noClassStudents": "No students have been approved into your classes yet. Share the class code with your students.",
+      "pendingHint": "{{count}} join requests are waiting for approval.",
+      "goToClasses": "Open Classes"
     },
     "admin": {
       "brandSubtitle": "Admin dashboard",
@@ -1189,6 +1197,9 @@
     "leave": "Leave",
     "cancelRequest": "Cancel request",
     "confirmLeave": "Leave \"{{name}}\"? You will lose access to its private content.",
-    "confirmCancelRequest": "Cancel your request to join \"{{name}}\"?"
+    "confirmCancelRequest": "Cancel your request to join \"{{name}}\"?",
+    "noClassCourses": "This class has no private courses yet.",
+    "pendingCoursesHint": "The class courses appear once the owner approves you.",
+    "backToClass": "Back to class \"{{name}}\""
   }
 }

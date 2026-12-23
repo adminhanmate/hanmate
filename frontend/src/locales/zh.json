@@ -352,7 +352,15 @@
       "tabCourses": "课程",
       "tabMaterials": "资料",
       "tabPreview": "预览",
-      "tabClasses": "班级"
+      "tabClasses": "班级",
+      "colClasses": "班级",
+      "allClasses": "全部班级",
+      "filterByClass": "按班级筛选",
+      "noClassesYet": "你还没有班级。请先创建班级并把班级码发给学员；学员加入并通过审核后会显示在这里。",
+      "createClassCta": "创建班级",
+      "noClassStudents": "还没有学员通过审核加入你的班级。请把班级码发给学员。",
+      "pendingHint": "有 {{count}} 个加入班级的申请待审核。",
+      "goToClasses": "打开班级"
     },
     "admin": {
       "brandSubtitle": "管理员主页",
@@ -1190,6 +1198,9 @@
     "leave": "退出班级",
     "cancelRequest": "取消申请",
     "confirmLeave": "退出“{{name}}”？你将无法再查看该班级的专属内容。",
-    "confirmCancelRequest": "取消加入“{{name}}”的申请？"
+    "confirmCancelRequest": "取消加入“{{name}}”的申请？",
+    "noClassCourses": "该班级还没有专属课程。",
+    "pendingCoursesHint": "班主审核通过后会显示班级课程。",
+    "backToClass": "返回班级“{{name}}”"
   }
 }

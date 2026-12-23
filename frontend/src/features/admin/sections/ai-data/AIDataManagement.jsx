@@ -7,11 +7,11 @@ import {
   Pencil,
   Play,
   Plus,
-  RefreshCw,
   Trash2,
   Upload,
   X,
 } from 'lucide-react';
+import RefreshButton from '../../../../components/common/RefreshButton';
 import DataLoader from '../../../../components/common/DataLoader';
 import {
   createAIDocumentApi,
@@ -1907,16 +1907,7 @@ export default function AIDataManagement({ accessToken }) {
             <h1>{t('dashboard.admin.aiData.title')}</h1>
             <p>{t('dashboard.admin.aiData.description')}</p>
           </div>
-          <button
-            type="button"
-            className="admin-refresh"
-            onClick={refreshItems}
-            disabled={loading}
-            aria-busy={loading}
-          >
-            <RefreshCw size={15} aria-hidden="true" />
-            {t('dashboard.admin.refresh')}
-          </button>
+          <RefreshButton onRefresh={refreshItems} loading={loading} />
         </div>
 
         <div className="ai-data-toolbar ai-data-overview-toolbar">
@@ -2150,16 +2141,7 @@ export default function AIDataManagement({ accessToken }) {
           <h1>{t('dashboard.admin.aiData.title')}</h1>
           <p>{t('dashboard.admin.aiData.description')}</p>
         </div>
-        <button
-          type="button"
-          className="admin-refresh"
-          onClick={refreshItems}
-          disabled={loading}
-          aria-busy={loading}
-        >
-          <RefreshCw size={15} aria-hidden="true" />
-          {t('dashboard.admin.refresh')}
-        </button>
+        <RefreshButton onRefresh={refreshItems} loading={loading} />
       </div>
 
       <div className="ai-data-notice" role="note">

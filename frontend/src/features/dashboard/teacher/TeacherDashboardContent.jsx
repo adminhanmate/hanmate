@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext';
 import { isRecentlyOnline, parsePresenceTimestamp } from '../../auth/presence';
 import { getStudentsApi } from '../../teaching/students/students.api';
+import { getClassesApi } from '../../classes/classes.api';
 import DataLoader from '../../../components/common/DataLoader';
 import RefreshButton from '../../../components/common/RefreshButton';
 import StudentSessionsDialog from '../../../pages/security/StudentSessionsDialog';
@@ -31,8 +33,9 @@ function formatOfflineDuration(value, t) {
 }
 
 /**
- * Teacher dashboard content.
- * API endpoints and existing UI classes are preserved.
+ * Trang "Học viên" của giáo viên: chỉ hiện học viên đã được duyệt vào các lớp
+ * do giáo viên tạo (giáo viên tạo lớp trước -> học viên nhập mã lớp -> được duyệt),
+ * lọc được theo từng lớp.
  */
 export default function TeacherDashboardContent() {
   const { t, i18n } = useTranslation();
@@ -42,7 +45,37 @@ export default function TeacherDashboardContent() {
   const [loadingList, setLoadingList] = useState(true);
   const [keyword, setKeyword] = useState('');
   const [selectedStudent, setSelectedStudent] = useState(null);
+  const [classes, setClasses] = useState([]);
+  const [classesLoaded, setClassesLoaded] = useState(false);
+  const [classFilter, setClassFilter] = useState('ALL');
   const previousKeyword = useRef(keyword);
+
+  const loadClasses = useCallback(async () => {
+    if (!accessToken) return;
+    try {
+      const data = await getClassesApi(accessToken);
+      setClasses(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setClassesLoaded(true);
+    }
+  }, [accessToken]);
+
+  useEffect(() => {
+    loadClasses();
+  }, [loadClasses]);
+
+  // Lớp đang lọc bị xoá (sau khi làm mới) thì quay về "Tất cả lớp".
+  const activeClassFilter = classFilter === 'ALL' || classes.some((cls) => cls.id === classFilter)
+    ? classFilter
+    : 'ALL';
+  const visibleStudents = useMemo(() => (
+    activeClassFilter === 'ALL'
+      ? students
+      : students.filter((student) => (student.classes || []).some((cls) => cls.id === activeClassFilter))
+  ), [students, activeClassFilter]);
+  const pendingTotal = classes.reduce((total, cls) => total + (Number(cls.pendingCount) || 0), 0);
 
   const loadStudents = useCallback(async (searchKeyword, { silent = false } = {}) => {
     if (!accessToken) return;
@@ -91,12 +124,21 @@ export default function TeacherDashboardContent() {
           </p>
         </div>
         <div className="dashboard-header-actions">
-          <RefreshButton onRefresh={() => loadStudents(keyword, { silent: true })} />
+          <RefreshButton
+            onRefresh={() => Promise.all([loadClasses(), loadStudents(keyword, { silent: true })])}
+          />
           <span className="role-chip">{t(`common.roles.${user.role}`)}</span>
         </div>
       </div>
 
       {error && <p className="auth-error">{error}</p>}
+
+      {classesLoaded && classes.length > 0 && pendingTotal > 0 && (
+        <p className="class-notice" role="status">
+          {t('dashboard.teacher.pendingHint', { count: pendingTotal })}{' '}
+          <Link to="/classes/manage">{t('dashboard.teacher.goToClasses')}</Link>
+        </p>
+      )}
 
       <div className="dashboard-toolbar">
         <input
@@ -105,19 +147,41 @@ export default function TeacherDashboardContent() {
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
         />
+        {classes.length > 0 && (
+          <select
+            value={activeClassFilter}
+            onChange={(e) => setClassFilter(e.target.value)}
+            aria-label={t('dashboard.teacher.filterByClass')}
+          >
+            <option value="ALL">{t('dashboard.teacher.allClasses')}</option>
+            {classes.map((cls) => (
+              <option key={cls.id} value={cls.id}>
+                {cls.name} ({Number(cls.memberCount) || 0})
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
       <div className="dashboard-card">
-        {loadingList ? (
+        {loadingList || !classesLoaded ? (
           <DataLoader label={t('dashboard.teacher.loading')} />
-        ) : students.length === 0 ? (
-          <p className="empty-state">{t('dashboard.teacher.empty')}</p>
+        ) : classes.length === 0 ? (
+          <div className="empty-state" style={{ display: 'grid', gap: 10, justifyItems: 'center' }}>
+            <p style={{ margin: 0 }}>{t('dashboard.teacher.noClassesYet')}</p>
+            <Link to="/classes/manage" className="btn btn-primary">{t('dashboard.teacher.createClassCta')}</Link>
+          </div>
+        ) : visibleStudents.length === 0 ? (
+          <p className="empty-state">
+            {keyword.trim() ? t('dashboard.teacher.empty') : t('dashboard.teacher.noClassStudents')}
+          </p>
         ) : (
           <table className="data-table">
             <thead>
               <tr>
                 <th>{t('dashboard.teacher.colName')}</th>
                 <th>{t('dashboard.teacher.colEmail')}</th>
+                <th>{t('dashboard.teacher.colClasses')}</th>
                 <th>{t('dashboard.teacher.online')}</th>
                 <th>{t('dashboard.teacher.lastLogin')}</th>
                 <th>{t('dashboard.teacher.offlineFor')}</th>
@@ -126,10 +190,11 @@ export default function TeacherDashboardContent() {
               </tr>
             </thead>
             <tbody>
-              {students.map((student) => (
+              {visibleStudents.map((student) => (
                 <tr key={student.id}>
                   <td>{student.fullName}</td>
                   <td>{student.email}</td>
+                  <td>{(student.classes || []).map((cls) => cls.name).join(', ')}</td>
                   <td>
                     <span className={`status-pill ${isStudentOnline(student) ? 'enabled' : 'disabled'}`}>
                       {isStudentOnline(student)

@@ -176,7 +176,30 @@ export async function handleClassRoutes(request: Request, url: URL, env: Db): Pr
           WHERE m.user_id = ?
           ORDER BY m.status, cl.name
         `).bind(userId).all<Row>();
-        return json({ success: true, classes: result.results });
+        // Bài học riêng của từng lớp (chỉ lớp đã được duyệt) để học viên bấm thẳng vào.
+        const courses = await env.DB.prepare(`
+          SELECT cc.class_id AS classId, c.id, c.title, c.description,
+                 (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id) AS lessonCount
+          FROM class_members m
+          INNER JOIN course_classes cc ON cc.class_id = m.class_id
+          INNER JOIN courses c ON c.id = cc.course_id
+          WHERE m.user_id = ? AND m.status = 'APPROVED'
+          ORDER BY c.title
+        `).bind(userId).all<Row>();
+        const byClass = new Map<string, Row[]>();
+        for (const course of courses.results) {
+          const { classId, ...rest } = course;
+          const list = byClass.get(String(classId)) ?? [];
+          list.push(rest);
+          byClass.set(String(classId), list);
+        }
+        return json({
+          success: true,
+          classes: result.results.map((cls) => ({
+            ...cls,
+            courses: cls.status === "APPROVED" ? byClass.get(String(cls.id)) ?? [] : [],
+          })),
+        });
       }
 
       if (classId !== undefined && method === "DELETE") {
@@ -214,6 +237,78 @@ export async function handleClassRoutes(request: Request, url: URL, env: Db): Pr
       const cls = await findOwnedClass(env, id, { all: true, ownerId: null, viewerId: null });
       if (!cls) throw new Error("Created class could not be loaded");
       return json({ success: true, class: await classDetail(env, cls) }, 201);
+    }
+
+    // Học viên đã được duyệt vào các lớp của giáo viên (admin: mọi lớp), kèm danh sách lớp.
+    if (path === "/api/v1/internal/classes/students" && method === "GET") {
+      const scope = scopeFromQuery(url);
+      if (!scope || scope.viewerId) return json({ success: false, message: "Invalid access scope" }, 400);
+      const keyword = (url.searchParams.get("keyword") ?? "").trim().toLowerCase().slice(0, 100);
+      const conditions = ["m.status = 'APPROVED'", "u.deleted_at IS NULL"];
+      const binds: unknown[] = [];
+      if (!scope.all) {
+        conditions.push("cl.owner_id = ?");
+        binds.push(scope.ownerId);
+      }
+      if (keyword) {
+        conditions.push("(lower(u.full_name) LIKE ? OR lower(u.email) LIKE ?)");
+        binds.push(`%${keyword}%`, `%${keyword}%`);
+      }
+      const result = await env.DB.prepare(`
+        SELECT u.id, u.full_name AS fullName, u.email,
+               CASE WHEN u.status = 'ACTIVE' THEN 1 ELSE 0 END AS enabled,
+               cl.id AS classId, cl.name AS className, m.approved_at AS joinedAt,
+               (SELECT strftime('%Y-%m-%dT%H:%M:%fZ', MAX(s.created_at))
+                  FROM user_sessions s WHERE s.user_id = u.id) AS lastLoginAt,
+               (SELECT strftime('%Y-%m-%dT%H:%M:%fZ', MAX(s.last_used_at))
+                  FROM user_sessions s
+                  WHERE s.user_id = u.id AND s.revoked_at IS NULL
+                    AND julianday(s.expires_at) > julianday('now')) AS lastSeenAt
+        FROM class_members m
+        INNER JOIN classes cl ON cl.id = m.class_id
+        INNER JOIN users u ON u.id = m.user_id
+        WHERE ${conditions.join(" AND ")}
+        ORDER BY u.full_name, cl.name
+        LIMIT 2000
+      `).bind(...binds).all<Row>();
+
+      // Một học viên có thể ở nhiều lớp của cùng giáo viên: gộp thành 1 dòng + danh sách lớp.
+      const students = new Map<string, Row>();
+      for (const row of result.results) {
+        const id = String(row.id);
+        const existing = students.get(id);
+        const cls = { id: row.classId, name: row.className, joinedAt: row.joinedAt };
+        if (existing) {
+          (existing.classes as Row[]).push(cls);
+        } else {
+          students.set(id, {
+            id: row.id,
+            fullName: row.fullName,
+            email: row.email,
+            enabled: Number(row.enabled) === 1,
+            lastLoginAt: row.lastLoginAt,
+            lastSeenAt: row.lastSeenAt,
+            classes: [cls],
+          });
+        }
+      }
+      return json({ success: true, students: [...students.values()] });
+    }
+
+    const studentMatch = path.match(/^\/api\/v1\/internal\/classes\/students\/([^/]+)$/);
+    if (studentMatch && method === "GET") {
+      const userId = decodeId(studentMatch[1]);
+      const scope = scopeFromQuery(url);
+      if (!userId || !scope || scope.viewerId) return json({ success: false, message: "Invalid request" }, 400);
+      const row = scope.all
+        ? await env.DB.prepare(
+            "SELECT 1 AS ok FROM class_members WHERE user_id = ? AND status = 'APPROVED' LIMIT 1",
+          ).bind(userId).first<Row>()
+        : await env.DB.prepare(`
+            SELECT 1 AS ok FROM class_members m INNER JOIN classes cl ON cl.id = m.class_id
+            WHERE m.user_id = ? AND m.status = 'APPROVED' AND cl.owner_id = ? LIMIT 1
+          `).bind(userId, scope.ownerId).first<Row>();
+      return json({ success: true, member: Boolean(row) });
     }
 
     const memberMatch = path.match(/^\/api\/v1\/internal\/classes\/([^/]+)\/members\/([^/]+)(\/approve)?$/);

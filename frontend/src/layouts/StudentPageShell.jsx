@@ -33,7 +33,7 @@ export default function StudentPageShell({ activeKey, children }) {
 
 /**
  * Thẻ tiêu đề đầu trang, cùng kiểu với thẻ "Bài học" ở /user.
- * back: { to, label } — link quay lại hiển thị phía trên tiêu đề.
+ * back: { to, label, state? } — link quay lại hiển thị phía trên tiêu đề.
  * onRefresh: nếu có, hiện nút "Làm mới" để tải lại dữ liệu trang (không F5).
  */
 export function StudentPageHeader({ back, title, subtitle, onRefresh }) {
@@ -44,7 +44,7 @@ export function StudentPageHeader({ back, title, subtitle, onRefresh }) {
     <div className="dashboard-header user-dashboard-header">
       <div className="user-dashboard-header-copy">
         {back && (
-          <Link to={back.to} className="user-dashboard-back">
+          <Link to={back.to} state={back.state} className="user-dashboard-back">
             <ArrowLeft aria-hidden="true" />
             <span>{back.label}</span>
           </Link>

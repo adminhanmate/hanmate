@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useImperativeHandle, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { School } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, BookOpen, School } from 'lucide-react';
 import DataLoader from '../../components/common/DataLoader';
 import { getMyClassesApi, joinClassApi, leaveClassApi } from './classes.api';
 
@@ -142,6 +143,33 @@ export default function MyClassesPanel({ accessToken, onMembershipChange, ref })
                     ? ` · ${t('classes.courseCount', { count: Number(cls.courseCount) || 0 })}`
                     : ''}
                 </span>
+                {cls.status === 'APPROVED' && (
+                  (cls.courses || []).length === 0 ? (
+                    <span className="visibility-picker-hint">{t('classes.noClassCourses')}</span>
+                  ) : (
+                    // Bấm thẳng vào bài học của đúng lớp này - không phải tìm trong danh sách chung.
+                    <div className="class-course-links">
+                      {cls.courses.map((course) => (
+                        <Link
+                          key={course.id}
+                          to={`/user/courses/${course.id}`}
+                          state={{ fromClass: { id: cls.id, name: cls.name } }}
+                          className="class-course-link"
+                        >
+                          <BookOpen size={16} aria-hidden="true" />
+                          <span className="class-course-title">{course.title}</span>
+                          <span className="class-course-meta">
+                            {t('dashboard.user.lessonCount', { count: Number(course.lessonCount) || 0 })}
+                          </span>
+                          <ArrowUpRight size={16} aria-hidden="true" />
+                        </Link>
+                      ))}
+                    </div>
+                  )
+                )}
+                {cls.status === 'PENDING' && (
+                  <span className="visibility-picker-hint">{t('classes.pendingCoursesHint')}</span>
+                )}
                 <div>
                   <button
                     type="button"

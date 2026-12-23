@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext';
 import { getLessonDetailApi } from '../lessons.api';
@@ -13,6 +13,8 @@ const SKILL_ORDER = ['LISTENING', 'SPEAKING', 'READING', 'WRITING'];
 export default function UserLessonReadPage() {
   const { t } = useTranslation();
   const { courseId, lessonId } = useParams();
+  // Giữ ngữ cảnh "đi từ lớp học" để quay lại khóa học rồi về đúng tab Lớp học.
+  const fromClass = useLocation().state?.fromClass;
   const { accessToken } = useAuth();
   const [lesson, setLesson] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -40,10 +42,11 @@ export default function UserLessonReadPage() {
   const materials = lesson?.materials || [];
 
   return (
-    <StudentPageShell activeKey="lessons">
+    <StudentPageShell activeKey={fromClass ? 'classes' : 'lessons'}>
       <StudentPageHeader
         back={{
           to: `/user/courses/${courseId}`,
+          state: fromClass ? { fromClass } : undefined,
           label: t('dashboard.lessonRead.backTo', {
             name: lesson?.courseTitle ? `"${lesson.courseTitle}"` : t('dashboard.lessonRead.backToLessonList'),
           }),

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext';
 import DashboardShell from '../../../layouts/DashboardShell';
@@ -36,7 +36,13 @@ export default function ClassManagementPage({ embedded = false }) {
   const { t, i18n } = useTranslation();
   const { user, accessToken } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const isAdmin = user?.role === 'ADMIN';
+
+  // Mở thẳng bài học lớn trong trang Quản lý bài học (admin: mục Bài học trong trang Admin).
+  function openCourse(courseId) {
+    navigate(embedded ? '/admin?section=courses' : '/courses/manage', { state: { openCourseId: courseId } });
+  }
 
   const [classes, setClasses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -445,7 +451,9 @@ export default function ClassManagementPage({ embedded = false }) {
               <ul style={{ margin: 0, paddingLeft: 20 }}>
                 {(activeClass.courses || []).map((c) => (
                   <li key={`course-${c.id}`}>
-                    <strong>{c.title}</strong>
+                    <button type="button" className="link-button" onClick={() => openCourse(c.id)}>
+                      <strong>{c.title}</strong>
+                    </button>
                     <span className="material-badge">
                       {c.visibility === 'CLASS' ? t('classes.privateBadge') : t('classes.publicBadge')}
                     </span>
@@ -453,7 +461,9 @@ export default function ClassManagementPage({ embedded = false }) {
                 ))}
                 {(activeClass.materials || []).map((m) => (
                   <li key={`material-${m.id}`}>
-                    {m.title}
+                    <button type="button" className="link-button" onClick={() => openCourse(m.courseId)}>
+                      {m.title}
+                    </button>
                     <span style={{ opacity: 0.65, fontSize: 13 }}>{` · ${m.courseTitle} / ${m.lessonTitle}`}</span>
                   </li>
                 ))}
