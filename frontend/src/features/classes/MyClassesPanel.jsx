@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useImperativeHandle, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, BookOpen, School } from 'lucide-react';
 import DataLoader from '../../components/common/DataLoader';
+import RefreshButton from '../../components/common/RefreshButton';
 import CourseBrowser from '../courses/components/CourseBrowser';
 import { getMyClassesApi, joinClassApi, leaveClassApi } from './classes.api';
 
@@ -10,11 +11,11 @@ import { getMyClassesApi, joinClassApi, leaveClassApi } from './classes.api';
  * "Lớp học của tôi" cho học viên: nhập mã lớp để tham gia, xem trạng thái
  * (chờ duyệt / đã vào lớp) và rời lớp. onMembershipChange() được gọi sau khi
  * tham gia/rời lớp để trang tải lại danh sách bài học (bài học riêng của lớp).
- * ref.current.refresh(): làm mới danh sách lớp (dùng cho nút "Làm mới" ở đầu trang).
+ * Nút "Làm mới" nằm cùng hàng với ô nhập mã / ô tìm kiếm bài học của lớp.
  * Bấm vào một lớp đã được duyệt -> trang của lớp (?class=ID) liệt kê mọi bài học
  * của lớp đó, cả bài riêng lẫn bài công khai được gắn lớp.
  */
-export default function MyClassesPanel({ accessToken, onMembershipChange, ref }) {
+export default function MyClassesPanel({ accessToken, onMembershipChange }) {
   const { t } = useTranslation();
   const [classes, setClasses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -52,12 +53,10 @@ export default function MyClassesPanel({ accessToken, onMembershipChange, ref })
     load();
   }, [load]);
 
-  useImperativeHandle(ref, () => ({
-    refresh: () => {
-      setError('');
-      return load({ silent: true });
-    },
-  }), [load]);
+  function refresh() {
+    setError('');
+    return Promise.all([load({ silent: true }), onMembershipChange?.()]);
+  }
 
   async function handleJoin(e) {
     e.preventDefault();
@@ -108,34 +107,50 @@ export default function MyClassesPanel({ accessToken, onMembershipChange, ref })
 
   if (selectedClassId && !loading && selectedClass) {
     const classCourses = selectedClass.courses || [];
+    const classMeta = [
+      selectedClass.ownerName ? t('classes.teacher', { name: selectedClass.ownerName }) : '',
+      selectedClass.description || '',
+    ].filter(Boolean).join(' · ');
+    // Quay lại + tên lớp ở đầu hàng, cùng hàng với ô tìm kiếm và nút Làm mới.
+    const leading = (
+      <>
+        <button type="button" className="btn page-back-button" onClick={() => selectClass(null)}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          <span>{t('classes.backToMyClasses')}</span>
+        </button>
+        <div className="page-toolbar-title">
+          <strong id="user-class-title">{selectedClass.name}</strong>
+          {classMeta && <span>{classMeta}</span>}
+        </div>
+      </>
+    );
+    const refreshButton = <RefreshButton onRefresh={refresh} />;
     return (
       <section className="user-dashboard-section" aria-labelledby="user-class-title">
-        <button type="button" className="link-button class-back-button" onClick={() => selectClass(null)}>
-          <ArrowLeft size={16} aria-hidden="true" />
-          {t('classes.backToMyClasses')}
-        </button>
-        <div className="user-dashboard-section-heading">
-          <div>
-            <h3 id="user-class-title">{selectedClass.name}</h3>
-            <p>
-              {selectedClass.ownerName ? t('classes.teacher', { name: selectedClass.ownerName }) : ''}
-              {selectedClass.description ? ` · ${selectedClass.description}` : ''}
-            </p>
-          </div>
-        </div>
-        {error && <p className="auth-error" style={{ marginTop: 10 }}>{error}</p>}
         {classCourses.length === 0 ? (
-          <div className="user-dashboard-empty">
-            <BookOpen aria-hidden="true" size={24} />
-            <p>{t('classes.noClassCourses')}</p>
-          </div>
+          <>
+            <div className="page-toolbar">
+              {leading}
+              <div className="page-toolbar-actions">{refreshButton}</div>
+            </div>
+            {error && <p className="auth-error">{error}</p>}
+            <div className="user-dashboard-empty">
+              <BookOpen aria-hidden="true" size={24} />
+              <p>{t('classes.noClassCourses')}</p>
+            </div>
+          </>
         ) : (
-          <CourseBrowser
-            courses={classCourses}
-            showVisibility
-            idPrefix={`class-${selectedClass.id}`}
-            linkState={{ fromClass: { id: selectedClass.id, name: selectedClass.name } }}
-          />
+          <>
+            {error && <p className="auth-error">{error}</p>}
+            <CourseBrowser
+              courses={classCourses}
+              showVisibility
+              idPrefix={`class-${selectedClass.id}`}
+              linkState={{ fromClass: { id: selectedClass.id, name: selectedClass.name } }}
+              leading={leading}
+              actions={refreshButton}
+            />
+          </>
         )}
       </section>
     );
@@ -143,14 +158,10 @@ export default function MyClassesPanel({ accessToken, onMembershipChange, ref })
 
   return (
     <section className="user-dashboard-section" aria-labelledby="user-classes-title">
-      <div className="user-dashboard-section-heading">
-        <div>
-          <h3 id="user-classes-title">{t('classes.myClassesTitle')}</h3>
-          <p>{t('classes.myClassesHint')}</p>
-        </div>
-      </div>
+      <h3 id="user-classes-title" className="sr-only">{t('classes.myClassesTitle')}</h3>
 
-      <form className="class-join-form" onSubmit={handleJoin}>
+      {/* Một hàng: nhập mã + Tham gia ở trái, Làm mới ở phải. */}
+      <form className="page-toolbar class-join-form" onSubmit={handleJoin} title={t('classes.myClassesHint')}>
         <input
           type="text"
           value={code}
@@ -164,12 +175,15 @@ export default function MyClassesPanel({ accessToken, onMembershipChange, ref })
         <button type="submit" className="btn btn-primary" disabled={joining || !code.trim()}>
           {joining ? t('classes.joining') : t('classes.join')}
         </button>
+        <div className="page-toolbar-actions">
+          <RefreshButton onRefresh={refresh} />
+        </div>
       </form>
 
-      {error && <p className="auth-error" style={{ marginTop: 10 }}>{error}</p>}
-      {notice && <p className="class-notice" role="status" style={{ marginTop: 10 }}>{notice}</p>}
+      {error && <p className="auth-error">{error}</p>}
+      {notice && <p className="class-notice" role="status">{notice}</p>}
 
-      <div style={{ marginTop: 14 }}>
+      <div>
         {loading ? (
           <DataLoader label={t('classes.loading')} />
         ) : classes.length === 0 ? (
@@ -194,9 +208,11 @@ export default function MyClassesPanel({ accessToken, onMembershipChange, ref })
                       {cls.status === 'APPROVED' ? t('classes.statusApproved') : t('classes.statusPending')}
                     </span>
                   </span>
-                  {cls.description && <span className="class-member-meta">{cls.description}</span>}
+                  {/* Mô tả và giáo viên gộp một dòng cho thẻ gọn. */}
                   <span className="class-member-meta">
-                    {cls.ownerName ? t('classes.teacher', { name: cls.ownerName }) : ''}
+                    {[cls.description, cls.ownerName ? t('classes.teacher', { name: cls.ownerName }) : '']
+                      .filter(Boolean)
+                      .join(' · ')}
                   </span>
                   {cls.status === 'APPROVED' ? (
                     <span className="class-member-courses">
@@ -208,13 +224,12 @@ export default function MyClassesPanel({ accessToken, onMembershipChange, ref })
                     <span className="visibility-picker-hint">{t('classes.pendingCoursesHint')}</span>
                   )}
                 </button>
-                <div>
+                <div className="class-member-leave">
                   <button
                     type="button"
                     className="btn"
                     disabled={busyId === cls.id}
                     onClick={() => handleLeave(cls)}
-                    style={{ fontSize: 13, padding: '4px 10px' }}
                   >
                     {cls.status === 'PENDING' ? t('classes.cancelRequest') : t('classes.leave')}
                   </button>

@@ -47,6 +47,12 @@ export default function DashboardSidebar({ navItems = [] }) {
         ))}
       </nav>
 
+      {/* Vai trò hiện ở góc phải header (thay cho nhãn trên từng trang). */}
+      {user?.role && (
+        <span className={`header-role-chip header-role-${String(user.role).toLowerCase()}`}>
+          {t(`common.roles.${user.role}`)}
+        </span>
+      )}
     </div>
   );
 }

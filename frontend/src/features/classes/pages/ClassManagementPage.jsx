@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ArrowLeft, Plus } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import DashboardShell from '../../../layouts/DashboardShell';
 import DataLoader from '../../../components/common/DataLoader';
@@ -320,14 +321,38 @@ export default function ClassManagementPage({ embedded = false }) {
 
   const content = (
     <div className={embedded ? 'embedded-course-content' : ''}>
-      <div className="dashboard-header page-header-actions-only">
-        <div className="sr-only">
-          <h2>{t('classes.manageTitle')}</h2>
-          <p className="dashboard-subtitle">{t('classes.manageSubtitle')}</p>
-        </div>
-        <div className="dashboard-header-actions">
+      {/* Một hàng: quay lại / tên lớp ở trái, Làm mới + thao tác ở phải. */}
+      <div className="page-toolbar">
+        <h2 className="sr-only">{t('classes.manageTitle')}</h2>
+        {activeClass && !loadingDetail && (
+          <>
+            <button type="button" className="btn page-back-button" onClick={backToList}>
+              <ArrowLeft size={16} aria-hidden="true" />
+              <span>{t('classes.backToList').replace(/^←\s*/, '')}</span>
+            </button>
+            <div className="page-toolbar-title page-toolbar-title-own-row">
+              <strong>{activeClass.name}</strong>
+            </div>
+          </>
+        )}
+        <div className="page-toolbar-actions">
           <RefreshButton onRefresh={refreshPage} disabled={loadingDetail} />
-          <span className="role-chip">{user.role}</span>
+          {!activeClass && !loadingDetail && (
+            <button type="button" className="btn btn-primary" onClick={openCreateForm}>
+              <Plus size={16} aria-hidden="true" />
+              <span>{t('classes.create').replace(/^\+\s*/, '')}</span>
+            </button>
+          )}
+          {activeClass && !loadingDetail && (
+            <>
+              <button type="button" className="btn" onClick={() => openEditForm(activeClass)}>
+                {t('common.edit')}
+              </button>
+              <button type="button" className="btn btn-danger" onClick={() => handleDelete(activeClass)}>
+                {t('common.delete')}
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -336,12 +361,6 @@ export default function ClassManagementPage({ embedded = false }) {
 
       {!activeClass && !loadingDetail && (
         <>
-          <div className="dashboard-toolbar" style={{ justifyContent: 'flex-end' }}>
-            <button type="button" className="btn btn-primary" onClick={openCreateForm}>
-              {t('classes.create')}
-            </button>
-          </div>
-
           {classForm}
 
           <div className="dashboard-card" style={{ padding: 16 }}>
@@ -382,34 +401,18 @@ export default function ClassManagementPage({ embedded = false }) {
 
       {activeClass && !loadingDetail && (
         <>
-          <p className="breadcrumb">
-            <button type="button" className="link-button" onClick={backToList}>
-              {t('classes.backToList')}
-            </button>
-          </p>
-
           {classForm}
 
-          <div className="dashboard-card" style={{ padding: 20, marginBottom: 16 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-              <div>
-                <h3 style={{ margin: 0 }}>{activeClass.name}</h3>
-                {activeClass.description && <p className="dashboard-subtitle">{activeClass.description}</p>}
-                {isAdmin && activeClass.ownerName && (
-                  <div style={{ fontSize: 13, opacity: 0.7 }}>{t('classes.owner', { name: activeClass.ownerName })}</div>
-                )}
-              </div>
-              <div className="row-actions">
-                <button type="button" className="btn" onClick={() => openEditForm(activeClass)}>
-                  {t('common.edit')}
-                </button>
-                <button type="button" className="btn btn-danger" onClick={() => handleDelete(activeClass)}>
-                  {t('common.delete')}
-                </button>
-              </div>
-            </div>
+          <div className="dashboard-card" style={{ padding: 16, marginBottom: 16 }}>
+            {(activeClass.description || (isAdmin && activeClass.ownerName)) && (
+              <p className="class-detail-meta">
+                {activeClass.description}
+                {activeClass.description && isAdmin && activeClass.ownerName ? ' · ' : ''}
+                {isAdmin && activeClass.ownerName ? t('classes.owner', { name: activeClass.ownerName }) : ''}
+              </p>
+            )}
 
-            <div style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               <span>{t('classes.joinCode')}:</span>
               <span className="class-code">{activeClass.joinCode}</span>
               <button type="button" className="btn" onClick={() => copyCode(activeClass.joinCode)}>

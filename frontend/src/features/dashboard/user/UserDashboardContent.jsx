@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight, BookOpen, ClipboardCheck, Layers } from 'lucide-react';
+import { ArrowUpRight, BookOpen, ClipboardCheck } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { getCoursesApi } from '../../courses/courses.api';
 import DataLoader from '../../../components/common/DataLoader';
@@ -21,8 +21,6 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
   const [loadingCourses, setLoadingCourses] = useState(true);
   const [error, setError] = useState('');
 
-  const classesPanelRef = useRef(null);
-
   // silent = làm mới: giữ danh sách đang hiển thị, không hiện màn hình tải.
   const loadCourses = useCallback(async ({ silent = false } = {}) => {
     if (!accessToken) return;
@@ -37,13 +35,6 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
       if (!silent) setLoadingCourses(false);
     }
   }, [accessToken]);
-
-  function refreshActiveTab() {
-    if (activeTab === 'classes') {
-      return Promise.all([classesPanelRef.current?.refresh(), loadCourses({ silent: true })]);
-    }
-    return loadCourses({ silent: true });
-  }
 
   useEffect(() => {
     loadCourses();
@@ -69,71 +60,42 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
 
   return (
     <>
-      <div className="dashboard-header user-dashboard-header page-header-actions-only">
-        <div className="user-dashboard-header-copy sr-only">
-          <span className="user-dashboard-eyebrow">{t('dashboard.user.brandSubtitle')}</span>
-          <h2>{activeLabel}</h2>
-          <p className="dashboard-subtitle">
-            {t('dashboard.user.greeting', { name: user.fullName })}
-          </p>
-        </div>
-        <div className="dashboard-header-actions">
-          {(activeTab === 'lessons' || activeTab === 'classes') && (
-            <RefreshButton onRefresh={refreshActiveTab} />
-          )}
-          <span className="role-chip">{t(`common.roles.${user.role}`)}</span>
-        </div>
-      </div>
+      <h2 className="sr-only">{activeLabel}</h2>
 
       {error && <p className="auth-error">{error}</p>}
 
       {activeTab === 'lessons' && (
         <section className="user-dashboard-section" aria-labelledby="user-courses-title">
-          <div className="user-dashboard-section-heading">
-            <div>
-              <h3 id="user-courses-title">{t('dashboard.user.myCourses')}</h3>
-              <p>{t('dashboard.user.lessonsHint')}</p>
-            </div>
-            {!loadingCourses && !error && (
-              <div
-                className="user-dashboard-summary"
-                role="group"
-                aria-label={t('dashboard.user.myCourses')}
-              >
-                <div className="user-dashboard-stat">
-                  <span className="user-dashboard-stat-icon"><Layers aria-hidden="true" size={18} /></span>
-                  <span className="user-dashboard-stat-copy">
-                    <strong>{publicCourses.length}</strong>
-                    <span>{t('dashboard.user.courseSummary')}</span>
-                  </span>
-                </div>
-                <div className="user-dashboard-stat">
-                  <span className="user-dashboard-stat-icon"><BookOpen aria-hidden="true" size={18} /></span>
-                  <span className="user-dashboard-stat-copy">
-                    <strong>{totalLessons}</strong>
-                    <span>{t('dashboard.user.lessonSummary')}</span>
-                  </span>
+          <h3 id="user-courses-title" className="sr-only">{t('dashboard.user.myCourses')}</h3>
+          {loadingCourses || publicCourses.length === 0 ? (
+            <>
+              <div className="page-toolbar">
+                <div className="page-toolbar-actions">
+                  <RefreshButton onRefresh={() => loadCourses({ silent: true })} />
                 </div>
               </div>
-            )}
-          </div>
-
-          {loadingCourses ? (
-            <DataLoader label={t('dashboard.user.loadingCourses')} />
-          ) : publicCourses.length === 0 ? (
-            <div className="user-dashboard-empty">
-              <BookOpen aria-hidden="true" size={24} />
-              <p>{t('dashboard.user.noCourses')}</p>
-            </div>
+              {loadingCourses ? (
+                <DataLoader label={t('dashboard.user.loadingCourses')} />
+              ) : (
+                <div className="user-dashboard-empty">
+                  <BookOpen aria-hidden="true" size={24} />
+                  <p>{t('dashboard.user.noCourses')}</p>
+                </div>
+              )}
+            </>
           ) : (
-            <CourseBrowser courses={publicCourses} idPrefix="public-courses" />
+            <CourseBrowser
+              courses={publicCourses}
+              idPrefix="public-courses"
+              summary={`${t('dashboard.user.courseCountShort', { count: publicCourses.length })} · ${t('dashboard.user.lessonCount', { count: totalLessons })}`}
+              actions={<RefreshButton onRefresh={() => loadCourses({ silent: true })} />}
+            />
           )}
         </section>
       )}
 
       {activeTab === 'classes' && (
         <MyClassesPanel
-          ref={classesPanelRef}
           accessToken={accessToken}
           onMembershipChange={() => loadCourses({ silent: true })}
         />

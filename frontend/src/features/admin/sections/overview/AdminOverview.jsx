@@ -131,9 +131,6 @@ export default function AdminOverview({
           <p>{t('dashboard.admin.systemDesc')}</p>
         </div>
 
-        <span className="role-chip">
-          {t('common.roles.ADMIN')}
-        </span>
       </div>
 
       <div className="admin-stat-grid">

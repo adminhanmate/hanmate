@@ -1907,11 +1907,13 @@ export default function AIDataManagement({ accessToken }) {
             <h1>{t('dashboard.admin.aiData.title')}</h1>
             <p>{t('dashboard.admin.aiData.description')}</p>
           </div>
-          <RefreshButton onRefresh={refreshItems} loading={loading} />
         </div>
 
         <div className="ai-data-toolbar ai-data-overview-toolbar">
           {renderTabs()}
+          <div className="page-toolbar-actions">
+            <RefreshButton onRefresh={refreshItems} loading={loading} />
+          </div>
         </div>
         {researchStatusBar}
         <div className="ai-data-notice" role="note">
@@ -2141,7 +2143,6 @@ export default function AIDataManagement({ accessToken }) {
           <h1>{t('dashboard.admin.aiData.title')}</h1>
           <p>{t('dashboard.admin.aiData.description')}</p>
         </div>
-        <RefreshButton onRefresh={refreshItems} loading={loading} />
       </div>
 
       <div className="ai-data-notice" role="note">
@@ -2151,16 +2152,19 @@ export default function AIDataManagement({ accessToken }) {
 
       <div className="ai-data-toolbar">
         {renderTabs()}
-        <button
-          type="button"
-          className="ai-data-primary-button"
-          onClick={openCreateForm}
-        >
-          <FilePlus2 size={17} aria-hidden="true" />
-          {isDocumentTab
-            ? t('dashboard.admin.aiData.addDocument')
-            : t('dashboard.admin.aiData.addTest')}
-        </button>
+        <div className="page-toolbar-actions">
+          <RefreshButton onRefresh={refreshItems} loading={loading} />
+          <button
+            type="button"
+            className="ai-data-primary-button"
+            onClick={openCreateForm}
+          >
+            <FilePlus2 size={17} aria-hidden="true" />
+            {isDocumentTab
+              ? t('dashboard.admin.aiData.addDocument')
+              : t('dashboard.admin.aiData.addTest')}
+          </button>
+        </div>
       </div>
 
       {notice && <p className="ai-data-success" role="status">{notice}</p>}

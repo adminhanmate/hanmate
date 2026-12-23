@@ -64,8 +64,6 @@ export default function UserManagement({
             })}
           </p>
         </div>
-
-        <RefreshButton onRefresh={refreshUsers} loading={loadingList} />
       </div>
 
       {(!error || users.length > 0) && !roleFilter && !keyword.trim() && (
@@ -127,6 +125,8 @@ export default function UserManagement({
             </option>
           ))}
         </select>
+
+        <RefreshButton onRefresh={refreshUsers} loading={loadingList} />
       </div>
 
       <div className="admin-table-card">

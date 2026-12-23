@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ChevronDown } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { getAllMaterialsApi } from '../../teaching/materials/materials.api';
 import DataLoader from '../../../components/common/DataLoader';
 import DashboardShell from '../../../layouts/DashboardShell';
 import { buildTeacherMobileTabs } from '../../../components/dashboard/dashboard.config';
 import MaterialViewer, { MaterialBadges } from '../../../components/common/MaterialViewer';
+import MaterialIcon from '../../../components/common/MaterialIcon';
 import RefreshButton from '../../../components/common/RefreshButton';
 
 // 4 kỹ năng - phải khớp với enum SkillType bên backend.
@@ -40,6 +42,16 @@ export default function AllMaterialsPage() {
   const [skillFilter, setSkillFilter] = useState('ALL');
   const [fileTypeFilter, setFileTypeFilter] = useState('ALL');
   const [keyword, setKeyword] = useState('');
+  const [openIds, setOpenIds] = useState(() => new Set());
+
+  function toggleOpen(id) {
+    setOpenIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
 
   function navItemsForRole(role, pathname) {
     const base =
@@ -98,26 +110,16 @@ export default function AllMaterialsPage() {
       mobileTabs={user?.role === 'TEACHER' ? buildTeacherMobileTabs({ t, pathname: location.pathname }) : []}
       mobileTabsLabel={t('header.menu')}
     >
-      <div className="dashboard-header page-header-actions-only">
-        <div className="sr-only">
-          <h2>{t('dashboard.allMaterials.title')}</h2>
-          <p className="dashboard-subtitle">{t('dashboard.allMaterials.description')}</p>
-        </div>
-        <div className="dashboard-header-actions">
-          <RefreshButton onRefresh={() => loadMaterials({ silent: true })} />
-          <span className="role-chip">{user?.role}</span>
-        </div>
-      </div>
-
-      {error && <p className="auth-error">{error}</p>}
-
-      <div className="dashboard-toolbar">
+      {/* Một hàng: tìm kiếm + bộ lọc ở trái, Làm mới ở phải. */}
+      <div className="page-toolbar">
+        <h2 className="sr-only">{t('dashboard.allMaterials.title')}</h2>
         <input
-          type="text"
+          type="search"
+          className="page-toolbar-search"
           placeholder={t('dashboard.allMaterials.searchPlaceholder')}
+          aria-label={t('dashboard.allMaterials.searchPlaceholder')}
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
-          style={{ minWidth: 260, flex: 1 }}
         />
         <select value={skillFilter} onChange={(e) => setSkillFilter(e.target.value)}>
           <option value="ALL">{t('dashboard.allMaterials.allSkills')}</option>
@@ -135,25 +137,21 @@ export default function AllMaterialsPage() {
             </option>
           ))}
         </select>
-        <button type="button" className="btn" onClick={loadMaterials} disabled={loading}>
-          {loading ? (
-            <>
-              <span className="loader loader--compact" aria-hidden="true" />
-              <span className="sr-only">{t('dashboard.allMaterials.loading')}</span>
-            </>
-          ) : t('dashboard.allMaterials.reload')}
-        </button>
+        {!loading && materials.length > 0 && (
+          <span className="page-toolbar-meta">
+            {t('dashboard.allMaterials.totalCount', {
+              total: materials.length,
+              video: videoCount,
+              shown: filtered.length,
+            })}
+          </span>
+        )}
+        <div className="page-toolbar-actions">
+          <RefreshButton onRefresh={() => loadMaterials({ silent: true })} loading={loading} />
+        </div>
       </div>
 
-      {!loading && materials.length > 0 && (
-        <p style={{ fontSize: 13, opacity: 0.7, marginTop: -8, marginBottom: 16 }}>
-          {t('dashboard.allMaterials.totalCount', {
-            total: materials.length,
-            video: videoCount,
-            shown: filtered.length,
-          })}
-        </p>
-      )}
+      {error && <p className="auth-error">{error}</p>}
 
       {loading ? (
         <DataLoader label={t('dashboard.allMaterials.loadingList')} />
@@ -162,47 +160,55 @@ export default function AllMaterialsPage() {
       ) : filtered.length === 0 ? (
         <p className="empty-state">{t('dashboard.allMaterials.emptyFiltered')}</p>
       ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-            gap: 16,
-          }}
-        >
-          {filtered.map((m) => (
-            <div key={m.id} className="dashboard-card" style={{ margin: 0, padding: 16 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
-                <span className="badge badge-user">
-                  {m.skillType ? t(`common.skills.${m.skillType}`) : t('dashboard.allMaterials.fileTypeVideo')}
-                </span>
-                <span style={{ fontSize: 12, opacity: 0.65 }}>{formatDate(m.createdAt, i18n.language)}</span>
-              </div>
-
-              <MaterialViewer material={m} accessToken={accessToken} compact />
-
-              <div style={{ marginTop: 10, fontWeight: 600 }}>{m.title}<MaterialBadges material={m} /></div>
-              {m.description && (
-                <div style={{ fontSize: 12.5, opacity: 0.75, marginTop: 2 }}>{m.description}</div>
-              )}
-
-              <div style={{ fontSize: 12, opacity: 0.65, marginTop: 8 }}>
-                {m.courseTitle ? (
-                  <Link to={`/courses/manage`} state={{ openCourseId: m.courseId }}>
-                    {m.courseTitle}
-                  </Link>
-                ) : (
-                  t('dashboard.allMaterials.courseDeleted')
+        /* Mỗi tài liệu một hàng gọn; bấm vào hàng để mở xem trước ngay bên dưới. */
+        <ul className="material-file-list material-file-list-flat">
+          {filtered.map((m) => {
+            const open = openIds.has(m.id);
+            return (
+              <li key={m.id} className={open ? 'is-open' : ''}>
+                <button
+                  type="button"
+                  className="material-file-row"
+                  aria-expanded={open}
+                  onClick={() => toggleOpen(m.id)}
+                >
+                  <MaterialIcon material={m} />
+                  <span className="material-file-name">
+                    <span className="material-file-title">
+                      {m.title}
+                      {m.fileFormat && <small>.{m.fileFormat}</small>}
+                    </span>
+                    <span className="material-file-meta">
+                      {m.courseTitle || t('dashboard.allMaterials.courseDeleted')}
+                      {m.lessonTitle ? ` · ${m.lessonTitle}` : ''}
+                      {m.fileSizeBytes ? ` · ${formatFileSize(m.fileSizeBytes)}` : ''}
+                      {m.createdByName ? t('dashboard.allMaterials.byAuthor', { name: m.createdByName }) : ''}
+                      {m.createdAt ? ` · ${formatDate(m.createdAt, i18n.language)}` : ''}
+                    </span>
+                  </span>
+                  {(m.skillType || m.fileType === 'VIDEO') && (
+                    <span className="badge badge-user material-file-skill">
+                      {m.skillType ? t(`common.skills.${m.skillType}`) : t('dashboard.allMaterials.fileTypeVideo')}
+                    </span>
+                  )}
+                  <MaterialBadges material={m} />
+                  <ChevronDown size={16} aria-hidden="true" className="material-file-chevron" />
+                </button>
+                {open && (
+                  <div className="material-file-preview">
+                    {m.description && <p className="material-file-description">{m.description}</p>}
+                    <MaterialViewer material={m} accessToken={accessToken} />
+                    {m.courseTitle && (
+                      <Link to="/courses/manage" state={{ openCourseId: m.courseId }} className="material-file-course-link">
+                        {t('dashboard.allMaterials.openCourse', { name: m.courseTitle })}
+                      </Link>
+                    )}
+                  </div>
                 )}
-                {m.lessonTitle ? ` · ${m.lessonTitle}` : ''}
-              </div>
-
-              <div style={{ fontSize: 12, opacity: 0.55, marginTop: 4 }}>
-                {m.fileFormat ? `.${m.fileFormat}` : ''} {m.fileSizeBytes ? `· ${formatFileSize(m.fileSizeBytes)}` : ''}
-                {m.createdByName ? t('dashboard.allMaterials.byAuthor', { name: m.createdByName }) : ''}
-              </div>
-            </div>
-          ))}
-        </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </DashboardShell>
   );

@@ -114,9 +114,17 @@
     font-weight: 650;
   }
 
-  /* Trang có thanh tab: bỏ thanh menu ở header (đã chuyển xuống đáy) và chừa chỗ cho thanh tab. */
-  .has-mobile-tabbar > .dashboard-app-header {
+  /* Trang có thanh tab: header chỉ còn hàng tài khoản + vai trò; menu đã chuyển xuống đáy. */
+  .has-mobile-tabbar > .dashboard-app-header .user-nav {
     display: none;
+  }
+
+  .has-mobile-tabbar > .dashboard-app-header .dashboard-app-header-inner {
+    padding-bottom: 6px;
+  }
+
+  .has-mobile-tabbar > .dashboard-app-header .user-sidebar-brand > div {
+    display: block;
   }
 
   /* Đặt ở shell (không rule nào khác đặt padding cho .user-shell); padding của .user-content

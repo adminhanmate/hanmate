@@ -32,31 +32,30 @@ export default function StudentPageShell({ activeKey, children }) {
 }
 
 /**
- * Thanh đầu trang gọn: chỉ hiện link quay lại và các nút; tiêu đề/mô tả
+ * Thanh công cụ đầu trang của học viên: một hàng gồm link quay lại (trái),
+ * phần thêm `children` (vd ô tìm kiếm) và nút "Làm mới" (phải). Tiêu đề/mô tả
  * chỉ dành cho trình đọc màn hình để không chiếm chỗ hiển thị.
  * back: { to, label, state? } — link quay lại.
- * onRefresh: nếu có, hiện nút "Làm mới" để tải lại dữ liệu trang (không F5).
  */
-export function StudentPageHeader({ back, title, subtitle, onRefresh }) {
-  const { t } = useTranslation();
-  const { user } = useAuth();
-
+export function StudentPageHeader({ back, title, subtitle, onRefresh, children }) {
   return (
-    <div className="dashboard-header user-dashboard-header page-header-actions-only">
+    <div className="page-toolbar">
       <div className="sr-only">
         <h2>{title}</h2>
         {subtitle && <p>{subtitle}</p>}
       </div>
       {back && (
-        <Link to={back.to} state={back.state} className="user-dashboard-back">
-          <ArrowLeft aria-hidden="true" />
+        <Link to={back.to} state={back.state} className="btn page-back-button">
+          <ArrowLeft size={16} aria-hidden="true" />
           <span>{back.label}</span>
         </Link>
       )}
-      <div className="dashboard-header-actions">
-        {onRefresh && <RefreshButton onRefresh={onRefresh} />}
-        {user?.role && <span className="role-chip">{t(`common.roles.${user.role}`)}</span>}
-      </div>
+      {children}
+      {onRefresh && (
+        <div className="page-toolbar-actions">
+          <RefreshButton onRefresh={onRefresh} />
+        </div>
+      )}
     </div>
   );
 }

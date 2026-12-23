@@ -47,9 +47,10 @@ export default function RefreshButton({ onRefresh, loading = false, disabled = f
       disabled={spinning || disabled}
       aria-busy={spinning}
       title={t('common.refreshHint')}
+      aria-label={spinning ? t('common.refreshing') : t('common.refresh')}
     >
       <RefreshCw size={16} aria-hidden="true" className={`refresh-button-icon${spinning ? ' is-spinning' : ''}`} />
-      <span>{spinning ? t('common.refreshing') : t('common.refresh')}</span>
+      <span className="refresh-button-label">{spinning ? t('common.refreshing') : t('common.refresh')}</span>
     </button>
   );
 }

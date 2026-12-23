@@ -325,7 +325,8 @@
       "saving": "正在保存...",
       "searchCourses": "按标题或描述搜索课程...",
       "searchResult": "找到 {{count}} 门课程",
-      "noSearchResult": "没有找到匹配的课程。"
+      "noSearchResult": "没有找到匹配的课程。",
+      "courseCountShort": "{{count}} 门课程"
     },
     "teacher": {
       "brandSubtitle": "教师主页",
@@ -873,7 +874,8 @@
       "byAuthor": " · 上传者：{{name}}",
       "viewFile": "查看/下载文件",
       "openFile": "打开资料",
-      "downloadFile": "下载"
+      "downloadFile": "下载",
+      "openCourse": "打开课程「{{name}}」"
     },
     "courseManagement": {
       "title": "课程管理",
@@ -920,7 +922,23 @@
       "confirmDeleteLesson": "删除小课「{{title}}」？此操作无法撤销。",
       "confirmDeleteMaterial": "删除资料「{{title}}」？此操作无法撤销。",
       "pleaseChooseFile": "请选择要上传的文件",
-      "fileTooLargeError": "文件过大（{{size}}）。允许的最大大小为 {{max}}"
+      "fileTooLargeError": "文件过大（{{size}}）。允许的最大大小为 {{max}}",
+      "openMaterialsShort": "资料"
+    },
+    "courseLearning": {
+      "generalInfo": "基本信息",
+      "courseName": "课程名称",
+      "description": "描述",
+      "lessonTotal": "课时数",
+      "class": "班级",
+      "start": "开始学习",
+      "lessonContent": "课程内容",
+      "materials": "参考资料",
+      "noMaterials": "本课暂无参考资料。",
+      "otherMaterials": "附件",
+      "viewMaterials": "查看 {{count}} 份参考资料",
+      "outline": "课程目录",
+      "lessonOf": "第 {{index}}/{{total}} 课"
     }
   },
   "profile": {

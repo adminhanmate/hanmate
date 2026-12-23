@@ -325,7 +325,8 @@
       "saving": "Đang lưu...",
       "searchCourses": "Tìm bài học theo tên hoặc mô tả...",
       "searchResult": "Tìm thấy {{count}} bài học",
-      "noSearchResult": "Không tìm thấy bài học phù hợp."
+      "noSearchResult": "Không tìm thấy bài học phù hợp.",
+      "courseCountShort": "{{count}} khóa học"
     },
     "teacher": {
       "brandSubtitle": "Trang giảng viên",
@@ -873,7 +874,8 @@
       "byAuthor": " · bởi {{name}}",
       "viewFile": "Xem/tải file",
       "openFile": "Mở tài liệu",
-      "downloadFile": "Tải xuống"
+      "downloadFile": "Tải xuống",
+      "openCourse": "Mở bài học lớn \"{{name}}\""
     },
     "courseManagement": {
       "title": "Quản lý bài học",
@@ -920,7 +922,23 @@
       "confirmDeleteLesson": "Xóa bài học nhỏ \"{{title}}\"? Hành động này không thể hoàn tác.",
       "confirmDeleteMaterial": "Xóa tài liệu \"{{title}}\"? Hành động này không thể hoàn tác.",
       "pleaseChooseFile": "Vui lòng chọn file để tải lên",
-      "fileTooLargeError": "File quá lớn ({{size}}). Dung lượng tối đa cho phép là {{max}}"
+      "fileTooLargeError": "File quá lớn ({{size}}). Dung lượng tối đa cho phép là {{max}}",
+      "openMaterialsShort": "Tài liệu"
+    },
+    "courseLearning": {
+      "generalInfo": "Thông tin chung",
+      "courseName": "Tên khóa học",
+      "description": "Mô tả",
+      "lessonTotal": "Số bài học",
+      "class": "Lớp",
+      "start": "Bắt đầu học",
+      "lessonContent": "Nội dung bài học",
+      "materials": "Tài liệu tham khảo",
+      "noMaterials": "Bài này chưa có tài liệu tham khảo.",
+      "otherMaterials": "File đính kèm",
+      "viewMaterials": "Xem {{count}} tài liệu tham khảo",
+      "outline": "Danh sách bài",
+      "lessonOf": "Bài {{index}}/{{total}}"
     }
   },
   "profile": {

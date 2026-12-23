@@ -2717,3 +2717,21 @@
 .admin-page-heading.page-header-actions-only.page-header-actions-only.page-header-actions-only:not(:has(> :not(.sr-only))) {
   margin: 0;
 }
+
+/* Điện thoại: tìm kiếm một hàng, bộ lọc + Làm mới chung hàng sau (không xếp dọc). */
+@media (max-width: 760px) {
+  .admin-toolbar {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .admin-toolbar .admin-search {
+    flex: 1 1 100%;
+  }
+
+  .admin-toolbar select {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+}

@@ -325,7 +325,8 @@
       "saving": "Saving...",
       "searchCourses": "Search courses by title or description...",
       "searchResult": "Found {{count}} courses",
-      "noSearchResult": "No matching courses found."
+      "noSearchResult": "No matching courses found.",
+      "courseCountShort": "{{count}} courses"
     },
     "teacher": {
       "brandSubtitle": "Teacher dashboard",
@@ -873,7 +874,8 @@
       "byAuthor": " · by {{name}}",
       "viewFile": "View/download file",
       "openFile": "Open document",
-      "downloadFile": "Download"
+      "downloadFile": "Download",
+      "openCourse": "Open course \"{{name}}\""
     },
     "courseManagement": {
       "title": "Manage courses",
@@ -920,7 +922,23 @@
       "confirmDeleteLesson": "Delete lesson \"{{title}}\"? This action cannot be undone.",
       "confirmDeleteMaterial": "Delete material \"{{title}}\"? This action cannot be undone.",
       "pleaseChooseFile": "Please choose a file to upload",
-      "fileTooLargeError": "File too large ({{size}}). The maximum allowed size is {{max}}"
+      "fileTooLargeError": "File too large ({{size}}). The maximum allowed size is {{max}}",
+      "openMaterialsShort": "Materials"
+    },
+    "courseLearning": {
+      "generalInfo": "General information",
+      "courseName": "Course",
+      "description": "Description",
+      "lessonTotal": "Lessons",
+      "class": "Class",
+      "start": "Start learning",
+      "lessonContent": "Lesson content",
+      "materials": "Reference materials",
+      "noMaterials": "This lesson has no reference materials yet.",
+      "otherMaterials": "Attachments",
+      "viewMaterials": "View {{count}} reference materials",
+      "outline": "Lessons",
+      "lessonOf": "Lesson {{index}}/{{total}}"
     }
   },
   "profile": {

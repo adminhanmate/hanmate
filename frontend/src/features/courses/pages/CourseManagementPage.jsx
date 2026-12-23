@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ArrowLeft, Plus } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import {
   getCoursesApi,
@@ -553,14 +554,35 @@ export default function CourseManagementPage({ embedded = false }) {
 
   const content = (
     <div className={embedded ? 'embedded-course-content' : ''}>
-      <div className="dashboard-header page-header-actions-only">
-        <div className="sr-only">
-          <h2>{t('dashboard.courseManagement.title')}</h2>
-          <p className="dashboard-subtitle">{t('dashboard.courseManagement.greeting', { name: user.fullName })}</p>
-        </div>
-        <div className="dashboard-header-actions">
+      {/* Một hàng: quay lại / tên bài học lớn ở trái, Làm mới + thêm mới ở phải. */}
+      <div className="page-toolbar">
+        <h2 className="sr-only">{t('dashboard.courseManagement.title')}</h2>
+        {view === 'course' && (
+          <button type="button" className="btn page-back-button" onClick={backToList}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>{t('dashboard.courseManagement.backToCourseList').replace(/^←\s*/, '')}</span>
+          </button>
+        )}
+        {view === 'course' && activeCourse && !loadingCourseDetail && (
+          <div className="page-toolbar-title page-toolbar-title-own-row">
+            <strong>{activeCourse.title}</strong>
+            {activeCourse.description && <span>{activeCourse.description}</span>}
+          </div>
+        )}
+        <div className="page-toolbar-actions">
           <RefreshButton onRefresh={refreshPage} disabled={loadingCourseDetail} />
-          <span className="role-chip">{user.role}</span>
+          {view === 'list' && (
+            <button type="button" className="btn btn-primary" onClick={openCreateCourseForm}>
+              <Plus size={16} aria-hidden="true" />
+              <span>{t('dashboard.courseManagement.addCourse').replace(/^\+\s*/, '')}</span>
+            </button>
+          )}
+          {view === 'course' && activeCourse && !loadingCourseDetail && (
+            <button type="button" className="btn btn-primary" onClick={openCreateLessonForm}>
+              <Plus size={16} aria-hidden="true" />
+              <span>{t('dashboard.courseManagement.addLesson').replace(/^\+\s*/, '')}</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -568,12 +590,6 @@ export default function CourseManagementPage({ embedded = false }) {
 
       {view === 'list' && (
         <>
-          <div className="dashboard-toolbar" style={{ justifyContent: 'flex-end' }}>
-            <button type="button" className="btn btn-primary" onClick={openCreateCourseForm}>
-              {t('dashboard.courseManagement.addCourse')}
-            </button>
-          </div>
-
           {courseForm && (
             <div className="dashboard-card" style={{ padding: 20, marginBottom: 16 }}>
               <h3 style={{ marginTop: 0 }}>
@@ -626,7 +642,7 @@ export default function CourseManagementPage({ embedded = false }) {
               <table className="data-table course-data-table">
                 <thead>
                   <tr>
-                    <th>{t('dashboard.courseManagement.colName')}</th>
+                    <th className="data-table-name">{t('dashboard.courseManagement.colName')}</th>
                     <th>{t('dashboard.courseManagement.colLessonCount')}</th>
                     <th>{t('dashboard.courseManagement.colCreator')}</th>
                     <th>{t('dashboard.courseManagement.colActions')}</th>
@@ -635,7 +651,7 @@ export default function CourseManagementPage({ embedded = false }) {
                 <tbody>
                   {courses.map((c) => (
                     <tr key={c.id}>
-                      <td>
+                      <td className="data-table-name">
                         <strong>{c.title}</strong>
                         {c.visibility === 'CLASS' && (
                           <span className="material-badge material-badge-private">
@@ -650,12 +666,12 @@ export default function CourseManagementPage({ embedded = false }) {
                           </span>
                         )}
                         {c.description && (
-                          <div style={{ fontSize: 13, opacity: 0.7, marginTop: 2 }}>{c.description}</div>
+                          <div className="data-table-sub">{c.description}</div>
                         )}
                       </td>
-                      <td>{c.lessonCount}</td>
-                      <td>{c.createdByName}</td>
-                      <td>
+                      <td data-label={t('dashboard.courseManagement.colLessonCount')}>{c.lessonCount}</td>
+                      <td data-label={t('dashboard.courseManagement.colCreator')}>{c.createdByName}</td>
+                      <td className="data-table-actions">
                         <div className="row-actions">
                           <button type="button" className="btn" onClick={() => openCourseDetail(c.id)}>
                             {t('dashboard.courseManagement.manageLessons')}
@@ -679,27 +695,10 @@ export default function CourseManagementPage({ embedded = false }) {
 
       {view === 'course' && (
         <>
-          <p className="breadcrumb">
-            <button type="button" className="link-button" onClick={backToList}>
-              {t('dashboard.courseManagement.backToCourseList')}
-            </button>
-          </p>
-
           {loadingCourseDetail || !activeCourse ? (
             <DataLoader label={t('dashboard.courseDetail.loading')} />
           ) : (
             <>
-              <div className="dashboard-header" style={{ marginBottom: 12 }}>
-                <div>
-                  <h3 style={{ margin: 0 }}>{activeCourse.title}</h3>
-                  {activeCourse.description && (
-                    <p className="dashboard-subtitle">{activeCourse.description}</p>
-                  )}
-                </div>
-                <button type="button" className="btn btn-primary" onClick={openCreateLessonForm}>
-                  {t('dashboard.courseManagement.addLesson')}
-                </button>
-              </div>
 
               {lessonForm && (
                 <div className="dashboard-card" style={{ padding: 20, marginBottom: 16 }}>
@@ -753,9 +752,14 @@ export default function CourseManagementPage({ embedded = false }) {
                               {t('common.edit')}
                             </button>
                             <button type="button" className="btn" onClick={() => openLessonMaterials(l)}>
-                              {materialsLessonId === l.id
-                                ? t('dashboard.courseManagement.closeMaterials')
-                                : t('dashboard.courseManagement.openMaterials')}
+                              {materialsLessonId === l.id ? (
+                                t('dashboard.courseManagement.closeMaterials')
+                              ) : (
+                                <>
+                                  <span className="label-full">{t('dashboard.courseManagement.openMaterials')}</span>
+                                  <span className="label-short">{t('dashboard.courseManagement.openMaterialsShort')}</span>
+                                </>
+                              )}
                             </button>
                             <button
                               type="button"

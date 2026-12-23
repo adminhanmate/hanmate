@@ -22,8 +22,18 @@ function normalize(text) {
  * tìm kiếm theo tên/mô tả, sắp xếp theo HSK, chia trang 20 bài/trang.
  * linkState: state gửi kèm khi mở khóa học (vd { fromClass } để quay lại đúng lớp).
  * showVisibility: hiện nhãn Công khai / Riêng cho lớp trên từng thẻ.
+ * leading / actions / summary: nút quay lại, nút "Làm mới"... và dòng thống kê
+ * nằm chung một hàng với ô tìm kiếm (thanh công cụ đầu trang).
  */
-export default function CourseBrowser({ courses, linkState, showVisibility = false, idPrefix = 'courses' }) {
+export default function CourseBrowser({
+  courses,
+  linkState,
+  showVisibility = false,
+  idPrefix = 'courses',
+  leading = null,
+  actions = null,
+  summary = null,
+}) {
   const { t, i18n } = useTranslation();
   const [keyword, setKeyword] = useState('');
   const [courseSort, setCourseSort] = useState('ascending');
@@ -59,8 +69,9 @@ export default function CourseBrowser({ courses, linkState, showVisibility = fal
 
   return (
     <div id={`${idPrefix}-browser`} className="course-browser">
-      <div className="user-course-sort-toolbar course-browser-toolbar">
-        <label className="course-browser-search">
+      <div className="page-toolbar course-browser-toolbar">
+        {leading}
+        <label className="course-browser-search page-toolbar-search">
           <Search size={16} aria-hidden="true" />
           <input
             type="search"
@@ -75,19 +86,24 @@ export default function CourseBrowser({ courses, linkState, showVisibility = fal
           />
         </label>
         {courses.length > 1 && (
-          <label className="user-course-sort-control" htmlFor={`${idPrefix}-sort`}>
-            <span>{t('dashboard.user.sortCourses')}</span>
-            <select id={`${idPrefix}-sort`} value={courseSort} onChange={(event) => {
-                setCourseSort(event.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="ascending">{t('dashboard.user.hskAscending')}</option>
-              <option value="descending">{t('dashboard.user.hskDescending')}</option>
-              <option value="current">{t('dashboard.user.currentCourseOrder')}</option>
-            </select>
-          </label>
+          <select
+            id={`${idPrefix}-sort`}
+            className="course-browser-sort"
+            value={courseSort}
+            aria-label={t('dashboard.user.sortCourses')}
+            title={t('dashboard.user.sortCourses')}
+            onChange={(event) => {
+              setCourseSort(event.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="ascending">{t('dashboard.user.hskAscending')}</option>
+            <option value="descending">{t('dashboard.user.hskDescending')}</option>
+            <option value="current">{t('dashboard.user.currentCourseOrder')}</option>
+          </select>
         )}
+        {summary && <span className="page-toolbar-meta">{summary}</span>}
+        {actions && <div className="page-toolbar-actions">{actions}</div>}
       </div>
 
       {keyword.trim() && (
@@ -110,14 +126,14 @@ export default function CourseBrowser({ courses, linkState, showVisibility = fal
               state={linkState}
               className="course-card-link dashboard-card"
             >
+              {/* Số thứ tự, tên và mũi tên trên cùng một hàng cho thẻ gọn. */}
               <span className="user-course-card-top">
                 <span className="user-course-card-index">
-                  <BookOpen aria-hidden="true" size={18} />
-                  <span>{String(pageStart + index + 1).padStart(2, '0')}</span>
+                  {String(pageStart + index + 1).padStart(2, '0')}
                 </span>
-                <ArrowUpRight aria-hidden="true" size={20} />
+                <h4 className="user-course-card-title">{course.title}</h4>
+                <ArrowUpRight aria-hidden="true" size={18} className="user-course-card-arrow" />
               </span>
-              <h4 className="user-course-card-title">{course.title}</h4>
               {showVisibility && (
                 <span
                   className={`material-badge ${course.visibility === 'CLASS' ? 'material-badge-private' : 'material-badge-public'}`}
@@ -128,8 +144,8 @@ export default function CourseBrowser({ courses, linkState, showVisibility = fal
               )}
               {course.description && <p className="user-course-card-description">{course.description}</p>}
               <span className="user-course-card-footer">
+                <BookOpen aria-hidden="true" size={15} />
                 <span>{t('dashboard.user.lessonCount', { count: Number(course.lessonCount) || 0 })}</span>
-                <span>{t('dashboard.user.navLessons')}</span>
               </span>
             </Link>
           ))}

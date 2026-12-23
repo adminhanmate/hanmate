@@ -116,34 +116,14 @@ export default function TeacherDashboardContent() {
 
   return (
     <>
-      <div className="dashboard-header page-header-actions-only">
-        <div className="sr-only">
-          <h2>{t('dashboard.teacher.title')}</h2>
-          <p className="dashboard-subtitle">
-            {t('dashboard.teacher.greeting', { name: user.fullName })}
-          </p>
-        </div>
-        <div className="dashboard-header-actions">
-          <RefreshButton
-            onRefresh={() => Promise.all([loadClasses(), loadStudents(keyword, { silent: true })])}
-          />
-          <span className="role-chip">{t(`common.roles.${user.role}`)}</span>
-        </div>
-      </div>
-
-      {error && <p className="auth-error">{error}</p>}
-
-      {classesLoaded && classes.length > 0 && pendingTotal > 0 && (
-        <p className="class-notice" role="status">
-          {t('dashboard.teacher.pendingHint', { count: pendingTotal })}{' '}
-          <Link to="/classes/manage">{t('dashboard.teacher.goToClasses')}</Link>
-        </p>
-      )}
-
-      <div className="dashboard-toolbar">
+      {/* Một hàng: tìm kiếm + lọc lớp ở trái, Làm mới ở phải. */}
+      <div className="page-toolbar">
+        <h2 className="sr-only">{t('dashboard.teacher.title')}</h2>
         <input
           type="search"
+          className="page-toolbar-search"
           placeholder={t('dashboard.teacher.searchPlaceholder')}
+          aria-label={t('dashboard.teacher.searchPlaceholder')}
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
         />
@@ -161,7 +141,21 @@ export default function TeacherDashboardContent() {
             ))}
           </select>
         )}
+        <div className="page-toolbar-actions">
+          <RefreshButton
+            onRefresh={() => Promise.all([loadClasses(), loadStudents(keyword, { silent: true })])}
+          />
+        </div>
       </div>
+
+      {error && <p className="auth-error">{error}</p>}
+
+      {classesLoaded && classes.length > 0 && pendingTotal > 0 && (
+        <p className="class-notice" role="status">
+          {t('dashboard.teacher.pendingHint', { count: pendingTotal })}{' '}
+          <Link to="/classes/manage">{t('dashboard.teacher.goToClasses')}</Link>
+        </p>
+      )}
 
       <div className="dashboard-card">
         {loadingList || !classesLoaded ? (
