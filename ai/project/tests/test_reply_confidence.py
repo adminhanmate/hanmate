@@ -115,7 +115,8 @@ class GenerateReplyConfidenceTest(unittest.TestCase):
         ):
             reply = generate_reply(
                 {
-                    "mode": "topic",
+                    # Luồng sinh chung (random); lượt đóng vai topic có test riêng.
+                    "mode": "random",
                     "scenario": "hotel",
                     "messages": [],
                     "user_preferences": TEST_USER_PREFERENCES,

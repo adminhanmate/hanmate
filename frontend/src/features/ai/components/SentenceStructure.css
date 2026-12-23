@@ -25,7 +25,8 @@
   color: var(--primary-strong);
   font-family: inherit;
   font-weight: 700;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .sentence-structure-title {
@@ -96,4 +97,11 @@
 /* Tin nhắn người dùng (nền màu): khối tách câu vẫn đọc rõ. */
 .ai-user-message .sentence-structure {
   background: var(--body-color);
+}
+
+/* Nghĩa tiếng Việt của từ (lấy từ từ vựng đã soát tay trong dataset). */
+.sentence-structure-meaning {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  font-style: italic;
 }

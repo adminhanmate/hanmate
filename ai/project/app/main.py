@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .database import DatabaseConfigurationError, check_mysql_connection
 from .routes.admin_ai import router as admin_ai_router
 from .routes.conversations import router as conversations_router
+from .routes.practice import router as practice_router
 from .routes.sentence_patterns import router as sentence_patterns_router
 from .routes.tts import admin_router as admin_tts_router
 from .routes.tts import router as tts_router
@@ -89,6 +90,7 @@ app.add_middleware(
 app.include_router(admin_ai_router)
 app.include_router(admin_tts_router)
 app.include_router(conversations_router)
+app.include_router(practice_router)
 app.include_router(sentence_patterns_router)
 app.include_router(tts_router)
 

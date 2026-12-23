@@ -58,6 +58,9 @@ def _load_model():
     dtype = torch.float16
 
     try:
+        from .cuda_context import ensure_cuda_context
+
+        ensure_cuda_context()
         processor = WhisperProcessor.from_pretrained(ASR_MODEL_NAME)
         model = WhisperForConditionalGeneration.from_pretrained(
             ASR_MODEL_NAME,

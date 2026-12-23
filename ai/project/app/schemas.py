@@ -116,3 +116,41 @@ class ConversationTurnResponse(BaseModel):
 
 class VoiceTurnResponse(ConversationTurnResponse):
     transcript: str
+
+
+class SentencePracticeRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=300)
+
+    @field_validator("text")
+    @classmethod
+    def text_must_not_be_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("text must not be blank")
+        return value
+
+
+class PracticeSentence(BaseModel):
+    zh: str
+    pinyin: str
+    vi: str
+    source: Literal["dataset", "model", "rule"]
+    vi_source: str | None = None
+
+
+class PracticeCorrection(BaseModel):
+    type: str
+    wrong: str
+    correct: str
+    message: str
+
+
+class SentencePracticeResponse(BaseModel):
+    input_language: Literal["vi", "zh"]
+    input: str
+    status: Literal["translated", "correct", "corrected", "unsure"]
+    sentence: PracticeSentence | None
+    corrections: list[PracticeCorrection]
+    grammar: dict[str, Any] | None
+    explanation: str
+    notices: list[str]

@@ -109,6 +109,60 @@ OPENING_LINES = {
 }
 
 
+# Vai bằng tiếng Trung + vài lượt mẫu cho lượt đóng vai: mô hình 0.5B làm theo prompt
+# ngắn bằng tiếng Trung và ví dụ cụ thể tốt hơn nhiều so với system prompt dài tiếng Anh.
+ROLEPLAY_PERSONAS = {
+    "airport": {
+        "role_zh": "机场的工作人员",
+        "guest_zh": "旅客",
+        "examples": [
+            ("我想办理登机手续。", "好的，请出示您的护照和机票。"),
+            ("洗手间在哪儿？", "洗手间在前面左边。"),
+        ],
+    },
+    "hotel": {
+        "role_zh": "酒店前台的工作人员",
+        "guest_zh": "客人",
+        "examples": [
+            ("我预订了一个房间。", "好的，请给我您的护照，我帮您查一下。"),
+            ("早餐几点开始？", "早餐早上七点开始，在二楼餐厅。"),
+        ],
+    },
+    "restaurant": {
+        "role_zh": "餐厅的服务员",
+        "guest_zh": "客人",
+        "examples": [
+            ("有两个人的位子吗？", "有的，请跟我来。这是菜单。"),
+            ("这个菜辣吗？", "有一点儿辣，您可以少放辣椒。"),
+        ],
+    },
+    "shopping": {
+        "role_zh": "商店的店员",
+        "guest_zh": "顾客",
+        "examples": [
+            ("这件衣服多少钱？", "这件一百五十块。您想试一下吗？"),
+            ("可以刷卡吗？", "可以，我们也可以用手机支付。"),
+        ],
+    },
+    "directions": {
+        "role_zh": "热心的当地人",
+        "guest_zh": "游客",
+        "examples": [
+            ("请问，地铁站怎么走？", "一直往前走，到路口右转就到了。"),
+            ("远吗？", "不远，走路大概五分钟。"),
+        ],
+    },
+    "transport": {
+        "role_zh": "车站的工作人员",
+        "guest_zh": "乘客",
+        "examples": [
+            ("去火车站的票多少钱？", "一张票三块钱。您要几张？"),
+            ("下一班车几点？", "下一班车十点半出发。"),
+        ],
+    },
+}
+
+
 def match_scenario_selection(user_message: str) -> str | None:
     normalized = unicodedata.normalize("NFC", user_message).casefold().strip()
     # Chỉ coi là từ chối khi phủ định đi kèm hành động chọn/chủ đề

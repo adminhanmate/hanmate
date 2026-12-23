@@ -1063,7 +1063,7 @@ class ConversationFlowTests(unittest.TestCase):
             return_value=(model, tokenizer, "cpu"),
         ):
             generate_reply(
-                {"mode": "topic", "scenario": "hotel", "messages": []},
+                {"mode": "random", "scenario": "hotel", "messages": []},
                 "我想订房。",
                 knowledge_context=TEST_KNOWLEDGE_CONTEXT,
             )
@@ -1185,11 +1185,9 @@ class ConversationFlowTests(unittest.TestCase):
         self.assertTrue(_has_required_response_format(reply))
 
     def test_roleplay_turn_without_knowledge_still_calls_model(self):
-        valid_reply = (
-            "我想办理登机手续。\n"
-            "Pinyin: Wǒ xiǎng bànlǐ dēngjī shǒuxù.\n"
-            "Tiếng Việt: Tôi muốn làm thủ tục lên máy bay."
-        )
+        # Lượt đóng vai: 1 lần sinh câu trong vai + 1 lần dịch sang tiếng Việt;
+        # pinyin tính bằng pypinyin thay vì để mô hình tự viết.
+        outputs = iter(["好的，请出示您的护照。", "Vâng, xin xuất trình hộ chiếu."])
 
         class FakeTokenizer:
             eos_token_id = 0
@@ -1201,7 +1199,7 @@ class ConversationFlowTests(unittest.TestCase):
                 return {"input_ids": torch.tensor([[1, 2, 3]])}
 
             def decode(self, *_args, **_kwargs):
-                return valid_reply
+                return next(outputs)
 
         class FakeModel:
             def __init__(self):
@@ -1221,8 +1219,14 @@ class ConversationFlowTests(unittest.TestCase):
                 "我想办理登机手续。",
                 knowledge_context=[],
             )
-        self.assertEqual(reply, valid_reply)
-        self.assertEqual(model.generation_count, 1)
+        self.assertEqual(
+            reply,
+            "好的，请出示您的护照。\n"
+            "Pinyin: Hǎo de, qǐng chū shì nín de hù zhào.\n"
+            "Tiếng Việt: Vâng, xin xuất trình hộ chiếu.",
+        )
+        self.assertTrue(_has_required_response_format(reply))
+        self.assertEqual(model.generation_count, 2)
 
     def test_stream_greeting_yields_direct_reply_without_model(self):
         with patch("app.services.conversation_model._load_model") as load:
@@ -1251,6 +1255,42 @@ class ConversationFlowTests(unittest.TestCase):
         self.assertFalse(is_fallback_reply(reply))
 
     def test_stream_yields_deltas_then_final(self):
+        outputs = iter(["好的，请出示您的护照。", "Vâng, xin xuất trình hộ chiếu."])
+
+        class FakeTokenizer:
+            eos_token_id = 0
+
+            def apply_chat_template(self, *_args, **_kwargs):
+                return "prompt"
+
+            def __call__(self, *_args, **_kwargs):
+                return {"input_ids": torch.tensor([[1, 2, 3]])}
+
+            def decode(self, *_args, **_kwargs):
+                return next(outputs)
+
+        class FakeModel:
+            def generate(self, input_ids=None, **kwargs):
+                return torch.tensor([[1, 2, 3, 4]])
+
+        with patch(
+            "app.services.conversation_model._load_model",
+            return_value=(FakeModel(), FakeTokenizer(), "cpu"),
+        ):
+            events = list(
+                generate_reply_stream(
+                    {"mode": "topic", "scenario": "airport", "messages": []},
+                    "我想办理登机手续。",
+                    knowledge_context=[],
+                )
+            )
+        deltas = [payload for kind, payload in events if kind == "delta"]
+        # Dòng chữ Hán được gửi trước để giao diện hiện và đọc sớm.
+        self.assertEqual("".join(deltas), "好的，请出示您的护照。\n")
+        self.assertEqual(events[-1][0], "final")
+        self.assertTrue(events[-1][1].startswith("好的，请出示您的护照。\nPinyin: "))
+
+    def test_generic_stream_yields_deltas_then_final(self):
         valid_reply = (
             "我想办理登机手续。\n"
             "Pinyin: Wǒ xiǎng bànlǐ dēngjī shǒuxù.\n"
@@ -1283,7 +1323,7 @@ class ConversationFlowTests(unittest.TestCase):
         ):
             events = list(
                 generate_reply_stream(
-                    {"mode": "topic", "scenario": "airport", "messages": []},
+                    {"mode": "random", "scenario": "airport", "messages": []},
                     "我想办理登机手续。",
                     knowledge_context=[],
                 )

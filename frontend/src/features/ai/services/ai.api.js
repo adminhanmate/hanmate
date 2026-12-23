@@ -52,6 +52,15 @@ async function request(path, options = {}, accessToken) {
   return payload;
 }
 
+// Luyện đặt câu: câu tiếng Việt -> câu tiếng Trung + ngữ pháp; câu tiếng Trung -> kiểm tra, sửa lỗi.
+export function practiceSentence(text, accessToken) {
+  return request('/api/v1/sentence-practice', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  }, accessToken);
+}
+
 export function createConversation(
   { mode, scenario, title, displayName },
   accessToken,
@@ -212,6 +221,8 @@ async function streamTurnRequest(path, options, accessToken, handlers = {}) {
       let data;
       try { data = JSON.parse(line.slice(5).trim()); } catch { continue; }
       if (data.type === 'delta') handlers.onDelta?.(data.text || '');
+      // Gợi ý cách nói bằng tiếng Trung khi người học gõ tiếng Việt lúc đóng vai.
+      if (data.type === 'suggestion' && data.suggestion) handlers.onSuggestion?.(data.suggestion);
       if (data.type === 'error') throw createAIResponseError({ detail: data.detail });
       if (data.type === 'done') donePayload = data;
     }

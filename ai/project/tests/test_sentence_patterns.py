@@ -299,14 +299,16 @@ class TurnSavesStructureTest(unittest.TestCase):
         from app.schemas import UserMessageCreate
 
         reply = "好的，我想帮你订房。\nPinyin: Hǎo de\nTiếng Việt: Vâng"
-        conversation = {"id": "c", "mode": "topic", "scenario": "hotel", "messages": []}
+        conversation = {"id": "c", "mode": "chat", "scenario": None, "messages": []}
         with (
             patch("app.routes.conversations.get_conversation", return_value=conversation),
             patch("app.routes.conversations.get_ai_prohibited_terms", return_value=[]),
             patch("app.routes.conversations.get_ai_user_preferences", return_value={
                 "display_name": "Hải", "assistant_pronoun": "mình", "user_pronoun": "bạn",
             }),
-            patch("app.routes.conversations.retrieve_relevant_knowledge", return_value=[]),
+            patch("app.routes.conversations.retrieve_relevant_knowledge", return_value=[
+                {"citation": {"source_name": "Giáo trình"}, "content": "订房"},
+            ]),
             patch("app.routes.conversations.get_ai_runtime_instructions", return_value="RULES"),
             patch("app.routes.conversations._training_example_reply", return_value=None),
             patch("app.routes.conversations.get_enabled_sentence_patterns", return_value=[WANT]),

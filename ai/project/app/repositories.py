@@ -337,7 +337,15 @@ def add_conversation_turn(
     user_structure: dict[str, Any] | None = None,
     assistant_structure: dict[str, Any] | None = None,
     assistant_source: str | None = None,
+    user_suggestion: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]] | None:
+    # Gợi ý cách nói bằng tiếng Trung (khi người học gõ tiếng Việt lúc đóng vai)
+    # lưu cùng tin nhắn người học để tải lại hội thoại vẫn thấy.
+    user_metadata = {
+        key: value
+        for key, value in (("structure", user_structure), ("suggestion", user_suggestion))
+        if value
+    }
     return append_messages(
         conversation_id,
         [
@@ -345,7 +353,7 @@ def add_conversation_turn(
                 "role": "user",
                 "task_type": task_type,
                 "content": user_content,
-                "metadata": {"structure": user_structure} if user_structure else None,
+                "metadata": user_metadata or None,
             },
             {
                 "role": "assistant",

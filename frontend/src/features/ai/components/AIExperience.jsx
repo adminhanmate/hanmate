@@ -20,8 +20,8 @@ import {
 } from 'lucide-react';
 import { getReplyBadge } from '../replyConfidence';
 import SentenceStructure from './SentenceStructure';
+import SentencePractice from './SentencePractice';
 import {
-  AI_EXAMPLES,
   AI_SCENARIOS,
   findScenario,
 } from '../ai.config';
@@ -50,7 +50,7 @@ const screens = {
   chooseScenario: 'choose-scenario',
   randomTalk: 'random-talk',
   story: 'story',
-  example: 'example',
+  practice: 'sentence-practice',
   conversation: 'conversation',
   history: 'conversation-history',
   settings: 'settings',
@@ -947,8 +947,16 @@ export default function AIExperience({
     ]);
     let accumulated = '';
     let firstLineSpeechStarted = false;
+    const showSuggestion = (suggestion) => {
+      if (!pendingUserId) return;
+      setMessages((previous) => previous.map(
+        (message) => (message.id === pendingUserId
+          ? { ...message, metadata: { ...(message.metadata || {}), suggestion } }
+          : message),
+      ));
+    };
     try {
-      const done = await startStreaming((text) => {
+      const done = await startStreaming({ onSuggestion: showSuggestion, onDelta: (text) => {
         accumulated += text;
         setMessages((previous) => previous.map(
           (message) => (message.id === draftId
@@ -964,7 +972,7 @@ export default function AIExperience({
             getPreparedSpeechEntry(firstLine, selectedVoiceId)?.promise.catch(() => {});
           }
         }
-      });
+      } });
       const assistantMessage = done.assistant_message;
       setMessages((previous) => {
         const withoutDraft = previous.filter((message) => message.id !== draftId);
@@ -997,11 +1005,11 @@ export default function AIExperience({
     try {
       await runStreamedTurn({
         pendingUserId: pendingId,
-        startStreaming: (onDelta) => sendConversationTurnStream(
+        startStreaming: (handlers) => sendConversationTurnStream(
           conversationId,
           content,
           accessToken,
-          { onDelta },
+          handlers,
         ),
       });
       return true;
@@ -1073,11 +1081,11 @@ export default function AIExperience({
     setVoiceUploadComplete(false);
     try {
       await runStreamedTurn({
-        startStreaming: (onDelta) => sendVoiceTurnStream(
+        startStreaming: (handlers) => sendVoiceTurnStream(
           conversation.id,
           audio,
           accessToken,
-          { onDelta },
+          handlers,
         ),
       });
     } catch (requestError) {
@@ -1659,6 +1667,39 @@ export default function AIExperience({
                 ) : (
                   <p>{message.content}</p>
                 )}
+                {!isAssistant && message.metadata?.suggestion?.zh && (
+                  <div
+                    className={`ai-suggestion is-${message.metadata.suggestion.source === 'dataset' ? 'verified' : 'auto'}`}
+                  >
+                    <span className="ai-suggestion-label">
+                      {message.metadata.suggestion.source === 'dataset'
+                        ? 'Bạn có thể nói'
+                        : 'AI gợi ý cách nói (dịch tự động, có thể chưa chuẩn)'}
+                    </span>
+                    <button
+                      type="button"
+                      className="ai-suggestion-chinese"
+                      lang="zh-Hans"
+                      onClick={() => {
+                        cancelAutoSpeech();
+                        void speakChinese(message.metadata.suggestion.zh, `${message.id}-suggestion`);
+                      }}
+                      aria-label={`Nghe câu gợi ý: ${message.metadata.suggestion.zh}`}
+                    >
+                      <Volume2 aria-hidden="true" size={14} strokeWidth={1.75} />
+                      <span>{message.metadata.suggestion.zh}</span>
+                    </button>
+                    {showPinyin && message.metadata.suggestion.pinyin && (
+                      <span className="ai-suggestion-pinyin">{message.metadata.suggestion.pinyin}</span>
+                    )}
+                    {showVietnamese
+                      && message.metadata.suggestion.source === 'dataset'
+                      && message.metadata.suggestion.vi
+                      && message.metadata.suggestion.vi.trim() !== message.content.trim() && (
+                      <span className="ai-suggestion-vi">{message.metadata.suggestion.vi}</span>
+                    )}
+                  </div>
+                )}
                 {structure && (
                   <SentenceStructure structure={structure} showPinyin={showPinyin} />
                 )}
@@ -1986,10 +2027,10 @@ export default function AIExperience({
               </button>
               <button
                 type="button"
-                onClick={() => navigate(screens.example)}
+                onClick={() => navigate(screens.practice)}
                 disabled={busy}
               >
-                Xem câu gợi ý
+                Luyện đặt câu
               </button>
             </div>
           </div>
@@ -2113,24 +2154,18 @@ export default function AIExperience({
         </section>
       )}
 
-      {screen === screens.example && (
+      {screen === screens.practice && (
         <section className="ai-stage">
-          <div className="ai-panel ai-example-panel">
-            <h1>Câu hỏi gợi ý</h1>
-            <p>Chọn một câu để bắt đầu luyện cùng {chatbotName}.</p>
-            <div className="ai-example-options">
-              {AI_EXAMPLES.map((example) => (
-                <button
-                  type="button"
-                  key={example}
-                  onClick={() => startFreeChat(example)}
-                  disabled={busy}
-                >
-                  {example}
-                </button>
-              ))}
-            </div>
-          </div>
+          <SentencePractice
+            accessToken={accessToken}
+            onSpeak={(text, id) => {
+              cancelAutoSpeech();
+              void speakChinese(text, id);
+            }}
+            showPinyin={showPinyin}
+            showVietnamese={showVietnamese}
+            formatError={getUserFacingAIError}
+          />
         </section>
       )}
 

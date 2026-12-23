@@ -1,3 +1,4 @@
+import contextlib
 import logging
 import math
 import os
@@ -7,14 +8,44 @@ import unicodedata
 from pathlib import Path
 from typing import Any, Sequence
 
+from .llm_backend import LlamaCppBackend, LLMBackendError, LLMContextTooLongError
+from .roleplay import (
+    UNTRANSLATED_VI,
+    compose_reply,
+    dataset_suggestion,
+    is_roleplay_conversation,
+    is_vietnamese_learner_line,
+    parse_roleplay_line,
+    parse_suggestion,
+    parse_translation,
+    roleplay_messages,
+    suggestion_messages,
+    translation_messages,
+    vi_to_zh_messages,
+)
+
 logger = logging.getLogger(__name__)
 
 MODEL_NAME = os.getenv("AI_TEXT_MODEL", "Qwen/Qwen2.5-0.5B-Instruct")
 # Adapter Mô hình B đã fine-tune trên dataset đồ án (bật bằng AI_SERVE_MODEL_B=1).
 MODEL_B_ADAPTER_DIR = os.getenv("AI_MODEL_B_ADAPTER_DIR", "")
+# "transformers" (mặc định): tự nạp MODEL_NAME (+ adapter Mô hình B) bằng transformers.
+# "llamacpp": gọi llama.cpp server (Qwen2.5-3B-Instruct GGUF 4-bit) qua HTTP.
+LLAMACPP_URL = os.getenv("AI_LLAMACPP_URL", "http://llm:8080")
+LLAMACPP_MODEL_LABEL = os.getenv(
+    "AI_LLAMACPP_MODEL", "Qwen/Qwen2.5-3B-Instruct (GGUF Q4_K_M, llama.cpp)"
+)
+LLAMACPP_WARMUP_WAIT_SECONDS = 600
+
+
+def text_backend() -> str:
+    return os.getenv("AI_TEXT_BACKEND", "transformers").strip().lower()
 MAX_INPUT_TOKENS = 3072
 MAX_NEW_TOKENS = 128
 MAX_ROLEPLAY_TOKENS = 112
+MAX_SUGGESTION_TOKENS = 48
+MAX_ROLEPLAY_LINE_TOKENS = 64
+MAX_TRANSLATION_TOKENS = 64
 MAX_HISTORY_MESSAGES = 8
 MANDATORY_USER_REQUEST_POLICY = "Không được tự ý thay đổi yêu cầu của người dùng."
 
@@ -48,6 +79,7 @@ _model = None
 _tokenizer = None
 _device = None
 _served_model_b_adapter: str | None = None
+_llamacpp_ready = False
 
 
 class ModelReply(str):
@@ -462,7 +494,27 @@ def _generate_text(
     messages: list[dict[str, str]],
     max_new_tokens: int,
     on_delta=None,
+    deterministic: bool = False,
 ) -> ModelReply:
+    """Sinh câu trả lời. deterministic=True: chọn token xác suất cao nhất (dịch/sửa câu)."""
+    if isinstance(model, LlamaCppBackend):
+        try:
+            text, confidence = model.generate(
+                messages,
+                max_new_tokens,
+                max_input_tokens=MAX_INPUT_TOKENS,
+                deterministic=deterministic,
+                on_delta=on_delta,
+            )
+        except LLMContextTooLongError as exc:
+            raise AIInputTooLongError(
+                "The message is too long for the local model context"
+            ) from exc
+        except LLMBackendError as exc:
+            globals()["_llamacpp_ready"] = False
+            raise AIModelError("The text model server could not generate a response") from exc
+        return ModelReply(text, confidence)
+
     prompt = tokenizer.apply_chat_template(
         messages,
         tokenize=False,
@@ -497,18 +549,21 @@ def _generate_text(
 
         streamer = _DeltaStreamer(tokenizer, skip_prompt=True)
 
+    sampling = (
+        {"do_sample": False}
+        if deterministic
+        else {"do_sample": True, "temperature": 0.4, "top_p": 0.85}
+    )
     with torch.inference_mode():
         output = model.generate(
             input_ids=input_ids,
             max_new_tokens=max_new_tokens,
-            do_sample=True,
-            temperature=0.4,
-            top_p=0.85,
             repetition_penalty=1.08,
             pad_token_id=tokenizer.eos_token_id,
             streamer=streamer,
             return_dict_in_generate=True,
             output_logits=True,
+            **sampling,
         )
         # Một số wrapper mô hình bỏ qua return_dict_in_generate và trả thẳng tensor:
         # khi đó vẫn lấy được câu trả lời, chỉ không có độ tin cậy.
@@ -535,8 +590,28 @@ def _generate_text(
     return ModelReply(text, confidence)
 
 
+def _load_llamacpp():
+    global _model, _tokenizer, _device, _llamacpp_ready
+
+    if not isinstance(_model, LlamaCppBackend):
+        _model = LlamaCppBackend(LLAMACPP_URL, label=LLAMACPP_MODEL_LABEL)
+        _tokenizer = None
+        _device = "llamacpp"
+        _llamacpp_ready = False
+    if not _llamacpp_ready:
+        if not _model.health():
+            raise AIModelError(
+                "The text model server is not ready yet. It may still be loading the model."
+            )
+        _llamacpp_ready = True
+    return _model, _tokenizer, _device
+
+
 def _load_model():
     global _model, _tokenizer, _device
+
+    if text_backend() == "llamacpp":
+        return _load_llamacpp()
 
     if _model is not None and _tokenizer is not None:
         return _model, _tokenizer, _device
@@ -614,7 +689,16 @@ def _load_model():
 
 
 def model_status() -> dict[str, Any]:
+    if text_backend() == "llamacpp":
+        return {
+            "text_backend": "llamacpp",
+            "text_model": LLAMACPP_MODEL_LABEL,
+            "text_model_loaded": isinstance(_model, LlamaCppBackend) and _llamacpp_ready,
+            "device": "llamacpp",
+            "served_model_b_adapter": None,
+        }
     return {
+        "text_backend": "transformers",
         "text_model": MODEL_NAME,
         "text_model_loaded": _model is not None,
         "device": _device or "not_loaded",
@@ -622,7 +706,21 @@ def model_status() -> dict[str, Any]:
     }
 
 
+def _wait_for_llamacpp() -> None:
+    """Container llm có thể còn đang tải/nạp mô hình khi dịch vụ AI khởi động."""
+    import time
+
+    client = LlamaCppBackend(LLAMACPP_URL, label=LLAMACPP_MODEL_LABEL)
+    deadline = time.monotonic() + LLAMACPP_WARMUP_WAIT_SECONDS
+    while not client.health():
+        if time.monotonic() > deadline:
+            raise AIModelError("The text model server did not become ready in time")
+        time.sleep(5)
+
+
 def warmup_model() -> dict[str, Any]:
+    if text_backend() == "llamacpp":
+        _wait_for_llamacpp()
     with _lock:
         model, tokenizer, device = _load_model()
         try:
@@ -976,6 +1074,165 @@ def _direct_reply(
     return None
 
 
+def _adapter_disabled(model):
+    """Tạm tắt LoRA (dùng mô hình gốc) mà không nạp thêm bản mô hình nào."""
+    disable = getattr(model, "disable_adapter", None)
+    if _served_model_b_adapter and callable(disable):
+        return disable()
+    return contextlib.nullcontext()
+
+
+def learner_suggestion(
+    conversation: dict[str, Any],
+    user_message: str | None,
+) -> dict[str, Any] | None:
+    """Gợi ý cách nói bằng tiếng Trung khi người học gõ tiếng Việt lúc đóng vai.
+
+    Ưu tiên câu đã soát tay trong dataset v4; không có thì để Model B dịch
+    (đúng định dạng nó được huấn luyện). Lỗi mô hình chỉ làm mất gợi ý.
+    """
+    if not is_roleplay_conversation(conversation) or not is_vietnamese_learner_line(user_message):
+        return None
+    found = dataset_suggestion(user_message)
+    if found:
+        return found
+    try:
+        with _lock:
+            model, tokenizer, device = _load_model()
+            raw = _generate_suggestion(model, tokenizer, device, user_message)
+    except (AIModelError, OSError, RuntimeError, ValueError):
+        logger.warning("Could not generate a learner suggestion", exc_info=True)
+        return None
+    return parse_suggestion(raw, user_message)
+
+
+def _suggestion_prompt(text: str) -> list[dict[str, str]]:
+    """Model B (LoRA) dùng đúng định dạng nó được huấn luyện; mô hình khác dùng prompt dịch có ví dụ."""
+    if _served_model_b_adapter:
+        return suggestion_messages(text)
+    return vi_to_zh_messages(text)
+
+
+def _generate_suggestion(model, tokenizer, device: str, text: str) -> str:
+    """Dịch câu tiếng Việt sang tiếng Trung; lượt đầu chọn token chắc nhất,
+    nếu kết quả không dùng được (lẫn chữ Latin, quá dài) thì sinh lại một lần có lấy mẫu."""
+    raw = ""
+    for attempt in range(2):
+        raw = _generate_text(
+            model,
+            tokenizer,
+            device,
+            _suggestion_prompt(text),
+            MAX_SUGGESTION_TOKENS,
+            deterministic=attempt == 0,
+        )
+        if parse_suggestion(raw, text):
+            break
+    return raw
+
+
+def _roleplay_reply(
+    model,
+    tokenizer,
+    device: str,
+    conversation: dict[str, Any],
+    learner_line: str,
+    on_delta=None,
+) -> "ModelReply | None":
+    with _adapter_disabled(model):
+        zh = None
+        confidence = None
+        messages = roleplay_messages(conversation, learner_line)
+        for _attempt in range(2):
+            raw = _generate_text(model, tokenizer, device, list(messages), MAX_ROLEPLAY_LINE_TOKENS)
+            zh = parse_roleplay_line(raw, learner_line)
+            if zh:
+                confidence = getattr(raw, "confidence", None)
+                break
+        if not zh:
+            return None
+        if on_delta is not None:
+            # Gửi ngay dòng chữ Hán (kèm xuống dòng) để giao diện hiện và đọc trước.
+            on_delta(zh + "\n")
+        vi = None
+        for _attempt in range(2):
+            vi = parse_translation(
+                _generate_text(model, tokenizer, device, translation_messages(zh), MAX_TRANSLATION_TOKENS)
+            )
+            if vi:
+                break
+    return ModelReply(compose_reply(zh, vi or UNTRANSLATED_VI), confidence)
+
+
+def _generate_roleplay(
+    conversation: dict[str, Any],
+    current_user_message: str | None,
+    suggestion: dict[str, Any] | None,
+    on_delta=None,
+) -> str:
+    """Lượt đóng vai: trả lời câu (đã chuyển sang tiếng Trung) của người học trong vai."""
+    learner_line = (suggestion or {}).get("zh") or (current_user_message or "").strip()
+    intent_reply = _travel_intent_reply(learner_line)
+    if intent_reply:
+        if on_delta is not None:
+            on_delta(intent_reply)
+        return intent_reply
+    with _lock:
+        model, tokenizer, device = _load_model()
+        try:
+            reply = _roleplay_reply(model, tokenizer, device, conversation, learner_line, on_delta)
+        except AIInputTooLongError:
+            raise
+        except (OSError, RuntimeError, ValueError) as exc:
+            logger.exception("Local role-play inference failed")
+            raise AIModelError("The local text model could not generate a response") from exc
+    return reply or _ROLEPLAY_CLARIFICATION
+
+
+class LocalPracticeModel:
+    """Gọi mô hình cho màn "Luyện đặt câu" (dùng chung bản mô hình đã nạp / server llama.cpp).
+
+    - suggest: dịch tiếng Việt -> tiếng Trung (Model B nếu đang bật LoRA, ngược lại prompt dịch có ví dụ).
+    - correct/translate: mô hình gốc (tắt LoRA nếu có) với prompt ngắn có ví dụ.
+    """
+
+    def _run(self, generate, use_adapter: bool) -> str:
+        with _lock:
+            model, tokenizer, device = _load_model()
+            context = contextlib.nullcontext() if use_adapter else _adapter_disabled(model)
+            try:
+                with context:
+                    return generate(model, tokenizer, device)
+            except (OSError, RuntimeError, ValueError) as exc:
+                logger.exception("Local practice inference failed")
+                raise AIModelError("The local text model could not generate a response") from exc
+
+    def suggest(self, text: str) -> str:
+        return self._run(
+            lambda model, tokenizer, device: _generate_suggestion(model, tokenizer, device, text),
+            use_adapter=True,
+        )
+
+    def correct(self, zh: str) -> str:
+        from .sentence_practice import correction_messages
+
+        return self._run(
+            lambda model, tokenizer, device: _generate_text(
+                model, tokenizer, device, correction_messages(zh), MAX_ROLEPLAY_LINE_TOKENS,
+                deterministic=True,
+            ),
+            use_adapter=False,
+        )
+
+    def translate(self, zh: str) -> str:
+        return self._run(
+            lambda model, tokenizer, device: _generate_text(
+                model, tokenizer, device, translation_messages(zh), MAX_TRANSLATION_TOKENS,
+            ),
+            use_adapter=False,
+        )
+
+
 def generate_reply(
     conversation: dict[str, Any],
     current_user_message: str | None = None,
@@ -983,6 +1240,7 @@ def generate_reply(
     start: bool = False,
     knowledge_context: list[dict[str, Any]] | None = None,
     admin_instructions: str = "",
+    learner_suggestion: dict[str, Any] | None = None,
 ) -> str:
     direct = _direct_reply(
         conversation,
@@ -992,6 +1250,8 @@ def generate_reply(
     )
     if direct is not None:
         return direct
+    if not start and is_roleplay_conversation(conversation):
+        return _generate_roleplay(conversation, current_user_message, learner_suggestion)
 
     with _lock:
         model, tokenizer, device = _load_model()
@@ -1057,6 +1317,7 @@ def generate_reply_stream(
     start: bool = False,
     knowledge_context: list[dict[str, Any]] | None = None,
     admin_instructions: str = "",
+    learner_suggestion: dict[str, Any] | None = None,
 ):
     """Yield ("delta", text) khi có token mới và ("final", reply) ở cuối.
 
@@ -1078,6 +1339,30 @@ def generate_reply_stream(
         return
 
     events: queue.Queue = queue.Queue()
+
+    if not start and is_roleplay_conversation(conversation):
+        def roleplay_worker() -> None:
+            try:
+                reply = _generate_roleplay(
+                    conversation,
+                    current_user_message,
+                    learner_suggestion,
+                    on_delta=lambda text: events.put(("delta", text)),
+                )
+            except Exception as exc:  # noqa: BLE001 - chuyển thành event lỗi cho SSE
+                logger.exception("Streaming role-play inference failed")
+                events.put(("error", exc if isinstance(exc, AIModelError) else AIModelError(
+                    "The local text model could not generate a response"
+                )))
+                return
+            events.put(("final", reply))
+
+        threading.Thread(target=roleplay_worker, daemon=True).start()
+        while True:
+            kind, payload = events.get()
+            yield (kind, payload)
+            if kind in {"final", "error"}:
+                return
 
     def worker() -> None:
         with _lock:

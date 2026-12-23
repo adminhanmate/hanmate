@@ -74,6 +74,22 @@ services:
       start_period: 300s
     restart: always
 
+  llm:
+    # Qwen2.5-3B-Instruct (GGUF Q4_K_M) chạy bằng llama.cpp trên GPU; dịch vụ AI gọi qua HTTP.
+    # Lần chạy đầu tự tải mô hình (~2 GB) vào volume hanmate-llm-models.
+    build:
+      context: ./ai/llm
+      dockerfile: Dockerfile
+    container_name: hanmate-llm
+    gpus: all
+    environment:
+      LLM_CTX: "4096"
+    ports:
+      - "127.0.0.1:8082:8080"
+    volumes:
+      - hanmate-llm-models:/models
+    restart: always
+
   ai:
     build:
       context: ./ai/project
@@ -93,6 +109,10 @@ services:
       AI_TTS_MODEL_DIR: /data/tts
       AI_PRELOAD_MODELS: "1"
       AI_SERVE_MODEL_B: "1"
+      # llamacpp: dùng Qwen2.5-3B qua service llm (88% trên bộ test độc lập);
+      # transformers: tự nạp AI_TEXT_MODEL (+ adapter Mô hình B nếu AI_SERVE_MODEL_B=1).
+      AI_TEXT_BACKEND: ${AI_TEXT_BACKEND:-llamacpp}
+      AI_LLAMACPP_URL: http://llm:8080
       HF_HOME: /data/huggingface
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
     ports:
@@ -113,6 +133,8 @@ services:
     depends_on:
       ai-mysql:
         condition: service_healthy
+      llm:
+        condition: service_started
     restart: always
 
   backend:
@@ -175,4 +197,5 @@ volumes:
   hanmate-worker-state:
   hanmate-ai-database:
   hanmate-ai-models:
+  hanmate-llm-models:
   hanmate-course-files:

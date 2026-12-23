@@ -429,8 +429,7 @@
   max-height: min(62svh, 680px);
 }
 
-.ai-dialogue-area h1,
-.ai-example-panel h1 {
+.ai-dialogue-area h1 {
   margin: 0;
   color: var(--text-color);
   font-size: 2rem;
@@ -596,36 +595,6 @@
   color: var(--text-muted) !important;
   font-size: 1.35rem;
   font-weight: 500;
-}
-
-.ai-example-panel {
-  justify-content: center;
-  gap: 18px;
-  padding: clamp(20px, 3vw, 32px);
-}
-
-.ai-example-panel > p {
-  margin: 0;
-  color: var(--text-muted);
-}
-
-.ai-example-options {
-  display: grid;
-  gap: 12px;
-}
-
-.ai-example-options button {
-  min-height: 52px;
-  padding: 12px 16px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: var(--surface-2);
-  color: var(--text-color);
-  cursor: pointer;
-  text-align: left;
-  transition:
-    background-color var(--motion-normal) var(--ease-standard),
-    border-color var(--motion-normal) var(--ease-standard);
 }
 
 .ai-chat-panel {
@@ -863,6 +832,66 @@
 
 .ai-assistant-message {
   align-self: flex-start;
+}
+
+/* Gợi ý cách nói bằng tiếng Trung dưới câu tiếng Việt của người học (đóng vai). */
+.ai-suggestion {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--body-color);
+  font-size: .94em;
+}
+
+.ai-suggestion.is-verified {
+  border-style: solid;
+  border-color: rgba(var(--primary-rgb), .45);
+  background: rgba(var(--primary-rgb), .06);
+}
+
+.ai-suggestion-label {
+  color: var(--text-muted);
+  font-size: .86em;
+}
+
+.ai-suggestion-chinese {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  padding: 2px 6px;
+  margin-left: -6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-color);
+  font-family: "Noto Sans SC", "Microsoft YaHei UI", sans-serif;
+  font-size: 1.08em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ai-suggestion-chinese svg {
+  flex: 0 0 auto;
+  color: var(--primary-strong);
+}
+
+.ai-suggestion-chinese:hover {
+  background: rgba(var(--primary-rgb), .1);
+}
+
+.ai-suggestion-chinese:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.ai-suggestion-pinyin,
+.ai-suggestion-vi {
+  color: var(--text-muted);
 }
 
 .ai-user-avatar,
@@ -1183,8 +1212,7 @@
   }
 
   .ai-mode-card:hover:not(:disabled),
-  .ai-scenario-option:hover:not(:disabled),
-  .ai-example-options button:hover:not(:disabled) {
+  .ai-scenario-option:hover:not(:disabled) {
     border-color: var(--border-strong);
   }
 
@@ -1404,10 +1432,6 @@
     padding: 22px;
   }
 
-  .ai-example-panel {
-    padding: 28px 20px;
-  }
-
   .ai-message {
     max-width: 94%;
   }
@@ -1591,7 +1615,6 @@
   .ai-composer-icon,
   .ai-mode-card,
   .ai-scenario-option,
-  .ai-example-options button,
   .ai-speak-button {
     transition: none;
   }

@@ -30,6 +30,9 @@ export default function SentenceStructure({ structure, showPinyin = true, compac
               <span className="sentence-structure-pinyin">{segment.pinyin}</span>
             )}
             <span className="sentence-structure-label">{segment.label}</span>
+            {segment.meaning && (
+              <span className="sentence-structure-meaning">{segment.meaning}</span>
+            )}
           </li>
         ))}
       </ol>

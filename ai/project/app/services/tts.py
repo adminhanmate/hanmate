@@ -231,6 +231,9 @@ def _synthesize_pytorch_kokoro(text: str, voice_id: str) -> bytes:
                 ) from exc
             if not torch.cuda.is_available():
                 raise TTSModelError("CUDA is unavailable for PyTorch Kokoro")
+            from .cuda_context import ensure_cuda_context
+
+            ensure_cuda_context()
             _PYTORCH_PIPELINE = KPipeline(lang_code="z", device="cuda")
 
         chunks = _PYTORCH_PIPELINE(text, voice=voice_id, speed=1.0)

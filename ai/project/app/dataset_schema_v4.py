@@ -89,26 +89,87 @@ def parse_bool(value: Any) -> bool | None:
     return None
 
 
+# Từ du lịch pypinyin đọc sai âm đa âm (便宜 biàn yí, 行李 xíng lǐ...).
+_PHRASE_FIXES = {
+    "便宜": [["pián"], ["yi"]],
+    "不便宜": [["bù"], ["pián"], ["yi"]],
+    "行李": [["xíng"], ["li"]],
+    "空调": [["kōng"], ["tiáo"]],
+    "地方": [["dì"], ["fang"]],
+    "东西": [["dōng"], ["xi"]],
+    "收据": [["shōu"], ["jù"]],
+}
+_PINYIN_PUNCT = {"，": ",", "、": ",", "；": ";", "：": ":", "。": ".", "？": "?", "！": "!",
+                 ",": ",", ";": ";", ":": ":", ".": ".", "?": "?", "!": "!"}
+_phrases_loaded = False
+
+
+def _load_phrase_fixes() -> None:
+    global _phrases_loaded
+    if not _phrases_loaded:
+        from pypinyin import load_phrases_dict
+
+        load_phrases_dict(_PHRASE_FIXES)
+        _phrases_loaded = True
+
+
+_TONE4 = set("àèìòùǜ")
+_NUMBER_CHARS = set("零一二三四五六七八九十百千万两第")
+
+
+def _sandhi_yi_bu(char: str, syllable: str, prev_char: str, next_char: str, next_syllable: str) -> str:
+    """Biến điệu 一/不 như cách viết trong giáo trình (không biến điệu thanh 3)."""
+    next_is_han = bool(next_char) and _has_han(next_char)
+    if char == "不" and next_is_han and next_char != "不":
+        return "bú" if set(next_syllable) & _TONE4 else "bù"
+    if char == "一":
+        if not next_is_han or prev_char in _NUMBER_CHARS or next_char in _NUMBER_CHARS:
+            return "yī"
+        return "yí" if set(next_syllable) & _TONE4 else "yì"
+    return syllable
+
+
 def to_pinyin(zh: str) -> str:
-    """Pinyin có thanh điệu sinh tự động (cần người soát với chữ đa âm)."""
+    """Pinyin có thanh điệu sinh tự động (cần người soát với chữ đa âm).
+
+    Có biến điệu 一/不, đọc chữ số theo giá trị (5号 -> wǔ hào), giữ dấu câu
+    và chữ Latin (WiFi).
+    """
     try:
-        from pypinyin import Style, pinyin
+        from pypinyin import Style, lazy_pinyin
     except ImportError:  # pragma: no cover - pypinyin có trong requirements
         return ""
-    syllables = [
-        item[0]
-        for item in pinyin(zh, style=Style.TONE, heteronym=False)
-        if item and any(char.isalpha() for char in item[0])
-    ]
-    result = " ".join(syllables).strip()
+    _load_phrase_fixes()
+    text = re.sub(r"\d+", lambda match: _number_to_hanzi(match.group())[0], zh or "")
+    items = lazy_pinyin(text, style=Style.TONE, errors=lambda chars: [chars])
+    # Gắn mỗi âm tiết với chữ gốc: chữ Hán -> 1 âm tiết, đoạn không phải chữ Hán -> 1 mục.
+    units: list[tuple[str, str]] = []
+    position = 0
+    for item in items:
+        if position < len(text) and _has_han(text[position]):
+            units.append((text[position], item))
+            position += 1
+        else:
+            units.append(("", item))
+            position += len(item)
+    words: list[str] = []
+    for index, (char, syllable) in enumerate(units):
+        if char:
+            prev_char = units[index - 1][0] if index else ""
+            next_char, next_syllable = units[index + 1] if index + 1 < len(units) else ("", "")
+            words.append(_sandhi_yi_bu(char, syllable, prev_char, next_char, next_syllable))
+            continue
+        for piece in re.findall(r"[A-Za-z0-9']+|\S", syllable):
+            if piece[0].isalnum():
+                words.append(piece)
+            elif piece in _PINYIN_PUNCT and words:
+                words[-1] += _PINYIN_PUNCT[piece]
+    result = " ".join(words).strip()
     if not result:
         return ""
-    result = result[0].upper() + result[1:]
-    if zh.rstrip().endswith(("？", "?")):
-        return result + "?"
-    if zh.rstrip().endswith(("！", "!")):
-        return result + "!"
-    return result + "."
+    # Viết hoa chữ đầu mỗi câu.
+    result = re.sub(r"(^|[.?!]\s+)(\w)", lambda match: match.group(1) + match.group(2).upper(), result)
+    return result if result[-1] in ".?!" else result + "."
 
 
 _U_UMLAUT = str.maketrans({"ü": "v", "ǖ": "v", "ǘ": "v", "ǚ": "v", "ǜ": "v"})
@@ -152,9 +213,8 @@ def _number_to_hanzi(number: str) -> list[str]:
     text = (below_10000(high) + "万" if high else "")
     if low:
         text += ("零" if high and low < 1000 else "") + below_10000(low)
-    values = [text]
-    if text.startswith("一十"):
-        values.append(text[1:])
+    # 12 đọc là 十二 (shí'èr), vẫn chấp nhận 一十二 khi so pinyin.
+    values = [text[1:], text] if text.startswith("一十") else [text]
     values += ["两" + v[1:] for v in values if v.startswith("二")]
     return values + readings
 

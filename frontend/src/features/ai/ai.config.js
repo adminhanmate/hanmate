@@ -43,12 +43,6 @@ export const AI_SCENARIOS = [
   },
 ];
 
-export const AI_EXAMPLES = [
-  'Tôi muốn đặt phòng khách sạn bằng tiếng Trung.',
-  'Hãy giúp tôi gọi món ở nhà hàng.',
-  'Tôi nên nói gì khi muốn hỏi đường?',
-];
-
 export function findScenario(scenarioId) {
   return AI_SCENARIOS.find((scenario) => scenario.id === scenarioId);
 }

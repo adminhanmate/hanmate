@@ -47,11 +47,13 @@ from ..services.conversation_model import (
     has_cited_learning_history,
     is_explicit_chinese_translation_request,
     is_fallback_reply,
+    learner_suggestion,
     reply_confidence,
     reply_source,
     resolve_random_setup_turn,
 )
 from ..services.knowledge_base import retrieve_relevant_knowledge
+from ..services.roleplay import is_roleplay_conversation
 from ..services.training_examples import find_training_example_reply
 from ..training_example_repositories import get_enabled_training_examples
 from ..services.user_preferences import (
@@ -434,6 +436,7 @@ def _generate_and_save_turn(
         if part
     )
     knowledge_context = []
+    suggestion = None
     common_translation = get_common_translation_reply(request.content)
     try:
         if setup_reply is not None:
@@ -446,6 +449,14 @@ def _generate_and_save_turn(
         ) is not None:
             answer = training_reply
             assistant_task_type = "training_example"
+        elif is_roleplay_conversation(conversation):
+            # Đóng vai không dùng trích dẫn tài liệu: câu trả lời là lời thoại trong vai.
+            suggestion = learner_suggestion(conversation, request.content)
+            answer = generate_reply(
+                conversation,
+                request.content,
+                learner_suggestion=suggestion,
+            )
         else:
             knowledge_context = retrieve_relevant_knowledge(knowledge_query)
             if (
@@ -482,7 +493,7 @@ def _generate_and_save_turn(
     confidence = reply_confidence(answer)
     source = "moderation" if moderated_reply else reply_source(answer)
     user_structure, assistant_structure = _message_structures(
-        request.content, answer, sentence_patterns, moderated_reply,
+        (suggestion or {}).get("zh") or request.content, answer, sentence_patterns, moderated_reply,
     )
 
     try:
@@ -506,6 +517,7 @@ def _generate_and_save_turn(
             assistant_source=source,
             user_structure=user_structure,
             assistant_structure=assistant_structure,
+            user_suggestion=suggestion,
         )
     except (DatabaseConfigurationError, mysql.connector.Error) as exc:
         _raise_database_error(exc)
@@ -605,6 +617,8 @@ async def _stream_turn_events(
     assistant_task_type = None
     knowledge_context: list[dict] = []
     answer: str | None = None
+    suggestion: dict | None = None
+    roleplay = is_roleplay_conversation(conversation)
     sentence_patterns = await run_in_threadpool(_load_sentence_patterns)
     if common_translation is not None:
         answer = common_translation
@@ -618,7 +632,8 @@ async def _stream_turn_events(
             if part
         )
         try:
-            knowledge_context = await run_in_threadpool(
+            # Đóng vai không dùng trích dẫn tài liệu: câu trả lời là lời thoại trong vai.
+            knowledge_context = [] if roleplay else await run_in_threadpool(
                 retrieve_relevant_knowledge, knowledge_query
             )
         except (DatabaseConfigurationError, mysql.connector.Error):
@@ -636,6 +651,10 @@ async def _stream_turn_events(
         ):
             answer = fallback_for_missing_knowledge(conversation)
         else:
+            if roleplay:
+                suggestion = await run_in_threadpool(learner_suggestion, conversation, content)
+                if suggestion:
+                    yield _sse_event({"type": "suggestion", "suggestion": suggestion})
             try:
                 admin_instructions = _with_pattern_guidance(
                     await run_in_threadpool(get_ai_runtime_instructions),
@@ -656,6 +675,7 @@ async def _stream_turn_events(
                         content,
                         knowledge_context=knowledge_context,
                         admin_instructions=admin_instructions,
+                        learner_suggestion=suggestion,
                     ):
                         loop.call_soon_threadsafe(queue.put_nowait, (kind, payload))
                 except Exception as exc:  # noqa: BLE001 - báo qua SSE
@@ -686,7 +706,7 @@ async def _stream_turn_events(
     confidence = reply_confidence(answer)
     source = "moderation" if moderated_reply else reply_source(answer)
     user_structure, assistant_structure = _message_structures(
-        content, answer, sentence_patterns, moderated_reply,
+        (suggestion or {}).get("zh") or content, answer, sentence_patterns, moderated_reply,
     )
 
     try:
@@ -707,6 +727,7 @@ async def _stream_turn_events(
             assistant_source=source,
             user_structure=user_structure,
             assistant_structure=assistant_structure,
+            user_suggestion=suggestion,
         )
     except (DatabaseConfigurationError, mysql.connector.Error):
         yield _sse_event({"type": "error", "detail": "AI MySQL database is unavailable"})
