@@ -15,6 +15,11 @@ export const ADMIN_MAIN_NAV = [
     icon: 'book',
   },
   {
+    key: 'classes',
+    labelKey: 'common.nav.classes',
+    icon: 'school',
+  },
+  {
     key: 'preview',
     labelKey: 'dashboard.admin.previewUser',
     icon: 'eye',
@@ -29,6 +34,7 @@ export const ADMIN_MAIN_NAV = [
 // Nhãn ngắn cho thanh tab đáy màn hình (điện thoại); mục nào không có thì dùng labelKey.
 const ADMIN_MOBILE_LABELS = {
   courses: 'dashboard.teacher.tabCourses',
+  classes: 'dashboard.teacher.tabClasses',
   preview: 'dashboard.teacher.tabPreview',
 };
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import DataLoader from './DataLoader';
 import TransferProgress from './TransferProgress';
@@ -7,12 +7,82 @@ import {
   readResponseBlobWithProgress,
 } from '../../services/api/transferProgress';
 
+// Định dạng xem trực tiếp được trên web. Word/PowerPoint dựng bằng thư viện
+// chạy hoàn toàn trên trình duyệt (docx-preview, pptx-preview) - tải lười
+// (lazy import) để không làm nặng bundle chính. .doc/.ppt (định dạng nhị phân
+// cũ) không đọc được nên chỉ cho tải về.
+const INLINE_FORMATS = new Set(['pdf', 'docx', 'pptx']);
+
 /**
- * Hiển thị tài liệu PDF ngay trong website bằng Blob URL.
+ * Dựng file Word/PowerPoint vào 1 khung div. Lỗi dựng (file hỏng, tính năng
+ * chưa hỗ trợ) thì báo để người dùng tải file về xem bằng phần mềm.
+ */
+function OfficePreview({ blob, format, onError }) {
+  const { t } = useTranslation();
+  const containerRef = useRef(null);
+  const [rendering, setRendering] = useState(true);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !blob) return undefined;
+    let cancelled = false;
+    let previewer = null;
+    container.innerHTML = '';
+    setRendering(true);
+
+    (async () => {
+      try {
+        if (format === 'docx') {
+          const { renderAsync } = await import('docx-preview');
+          if (cancelled) return;
+          await renderAsync(blob, container, undefined, {
+            className: 'docx',
+            inWrapper: true,
+            ignoreLastRenderedPageBreak: true,
+            renderComments: false,
+            renderChanges: false,
+          });
+        } else {
+          const { init } = await import('pptx-preview');
+          if (cancelled) return;
+          const width = Math.max(320, Math.min(container.clientWidth || 960, 1280) - 4);
+          previewer = init(container, { width, height: Math.round((width * 9) / 16), mode: 'list' });
+          await previewer.preview(await blob.arrayBuffer());
+        }
+      } catch {
+        if (!cancelled) onError(t('common.officePreviewFailed'));
+      } finally {
+        if (!cancelled) setRendering(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      try {
+        previewer?.destroy();
+      } catch {
+        // Thư viện có thể đã tự dọn DOM.
+      }
+      container.innerHTML = '';
+    };
+  }, [blob, format, onError, t]);
+
+  return (
+    <>
+      {rendering && <DataLoader label={t('common.loadingDocument')} />}
+      <div ref={containerRef} className={`office-preview office-preview-${format}`} />
+    </>
+  );
+}
+
+/**
+ * Hiển thị tài liệu ngay trong website bằng Blob URL: PDF trong iframe,
+ * Word/PowerPoint dựng thành HTML; định dạng khác cho tải về.
  */
 export default function DocumentViewer({ material, accessToken, height = 680 }) {
   const { t } = useTranslation();
   const [objectUrl, setObjectUrl] = useState('');
+  const [blob, setBlob] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [downloadProgress, setDownloadProgress] = useState(null);
@@ -27,6 +97,7 @@ export default function DocumentViewer({ material, accessToken, height = 680 }) 
       setLoading(true);
       setError('');
       setObjectUrl('');
+      setBlob(null);
       setDownloadProgress({
         loaded: 0,
         total: null,
@@ -62,13 +133,14 @@ export default function DocumentViewer({ material, accessToken, height = 680 }) 
           throw new Error(message);
         }
 
-        const blob = await readResponseBlobWithProgress(
+        const loaded = await readResponseBlobWithProgress(
           res,
           createTransferProgressReporter(setDownloadProgress),
           expectedFileSize,
         );
         if (cancelled) return;
-        url = URL.createObjectURL(blob);
+        url = URL.createObjectURL(loaded);
+        setBlob(loaded);
         setObjectUrl(url);
       } catch (err) {
         if (!cancelled && err.name !== 'AbortError') {
@@ -97,9 +169,10 @@ export default function DocumentViewer({ material, accessToken, height = 680 }) 
     a.remove();
   }
 
-  const isPdf = (material?.fileFormat || '').toLowerCase() === 'pdf';
+  const format = (material?.fileFormat || '').toLowerCase();
+  const isPdf = format === 'pdf';
 
-  if (!isPdf) {
+  if (!INLINE_FORMATS.has(format)) {
     return (
       <div className="document-viewer">
         <div className="document-viewer-unsupported">
@@ -142,7 +215,12 @@ export default function DocumentViewer({ material, accessToken, height = 680 }) 
             <p className="document-viewer-hint">{t('common.documentStorageHint')}</p>
           </div>
         )}
-        {!loading && !error && objectUrl && (
+        {!loading && !error && blob && !isPdf && (
+          <div className="office-preview-scroll">
+            <OfficePreview blob={blob} format={format} onError={setError} />
+          </div>
+        )}
+        {!loading && !error && objectUrl && isPdf && (
           <iframe
             title={material.title}
             src={objectUrl}
@@ -154,9 +232,11 @@ export default function DocumentViewer({ material, accessToken, height = 680 }) 
       <div className="document-viewer-actions">
         {objectUrl && (
           <>
-            <a href={objectUrl} target="_blank" rel="noopener noreferrer" className="btn">
-              {t('dashboard.lessonRead.openDocument')}
-            </a>
+            {isPdf && (
+              <a href={objectUrl} target="_blank" rel="noopener noreferrer" className="btn">
+                {t('dashboard.lessonRead.openDocument')}
+              </a>
+            )}
             <button type="button" className="btn" onClick={download}>
               {t('dashboard.lessonRead.downloadDoc')}
             </button>

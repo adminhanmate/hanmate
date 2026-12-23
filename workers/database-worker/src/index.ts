@@ -1,4 +1,5 @@
 import { handleProfileAndCourseRoutes } from "./courses";
+import { handleClassRoutes } from "./classes";
 import { handleAdminRoutes } from "./admin";
 import { hasUserExamLockColumn } from "./database-schema";
 import { migrateLegacyAvatar, parseAvatarDataUrl, publicAvatarKey } from "./avatars";
@@ -1567,6 +1568,10 @@ export default {
         return json({ success: false, message: "Unable to revoke session" }, 500);
       }
     }
+
+    // Private classes (create, join by code, approve members).
+    const classResponse = await handleClassRoutes(request, url, env);
+    if (classResponse) return classResponse;
 
     // Profile, credential, course and lesson routes.
     const extraResponse = await handleProfileAndCourseRoutes(request, url, env);

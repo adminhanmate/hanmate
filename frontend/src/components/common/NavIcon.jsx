@@ -23,6 +23,7 @@ import {
   Monitor,
   MonitorSmartphone,
   PenLine,
+  School,
   MessagesSquare,
   Settings,
   ShieldCheck,
@@ -87,6 +88,8 @@ const ICONS = {
   key: KeyRound,
   trash: Trash2,
   check: Check,
+  classes: School,
+  school: School,
 };
 
 export default function NavIcon({ icon, size = 16 }) {

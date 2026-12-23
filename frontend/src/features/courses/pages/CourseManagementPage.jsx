@@ -22,13 +22,19 @@ import {
 } from '../../teaching/materials/materials.api';
 import DashboardShell from '../../../layouts/DashboardShell';
 import { buildTeacherMobileTabs } from '../../../components/dashboard/dashboard.config';
-import DocumentViewer from '../../../components/common/DocumentViewer';
+import MaterialViewer, { MaterialBadges } from '../../../components/common/MaterialViewer';
+import { isValidLink } from '../../../components/common/materialLinks';
+import { getClassesApi } from '../../classes/classes.api';
+import VisibilityPicker, { isVisibilityValid } from '../../classes/VisibilityPicker';
 import DataLoader from '../../../components/common/DataLoader';
 import TransferProgress from '../../../components/common/TransferProgress';
 import { createTransferProgressReporter } from '../../../services/api/transferProgress';
 import SentencePatternManager from '../../sentence-patterns/SentencePatternManager';
 
-const EMPTY_COURSE_FORM = { title: '', description: '' };
+const EMPTY_COURSE_FORM = { title: '', description: '', visibility: 'PUBLIC', classIds: [] };
+
+// Nguồn tài liệu: file tải lên server hoặc link YouTube / Google Drive.
+const SOURCE_TYPES = ['UPLOAD', 'YOUTUBE', 'DRIVE'];
 const EMPTY_LESSON_FORM = { title: '', content: '' };
 
 // 4 kỹ năng - phải khớp với enum SkillType bên backend.
@@ -77,6 +83,7 @@ export default function CourseManagementPage({ embedded = false }) {
       ...base,
       { key: 'courses', label: t('common.nav.courses'), icon: 'book', to: '/courses/manage' },
       { key: 'materials', label: t('common.nav.materials'), icon: 'folder', to: '/courses/materials' },
+      { key: 'classes', label: t('common.nav.classes'), icon: 'school', to: '/classes/manage' },
     ].map((item) => ({ ...item, active: pathname === item.to }));
   }
 
@@ -91,6 +98,9 @@ export default function CourseManagementPage({ embedded = false }) {
   const [savingCourse, setSavingCourse] = useState(false);
 
   const [previewMaterial, setPreviewMaterial] = useState(null);
+
+  // Lớp riêng của giáo viên (admin: mọi lớp) - dùng cho lựa chọn "Riêng cho lớp".
+  const [ownClasses, setOwnClasses] = useState([]);
 
   const [activeCourse, setActiveCourse] = useState(null); // CourseDetailResponse khi ở view 'course'
   const [loadingCourseDetail, setLoadingCourseDetail] = useState(false);
@@ -153,6 +163,21 @@ export default function CourseManagementPage({ embedded = false }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accessToken]);
 
+  useEffect(() => {
+    if (!accessToken) return undefined;
+    let cancelled = false;
+    getClassesApi(accessToken)
+      .then((data) => {
+        if (!cancelled) setOwnClasses(Array.isArray(data) ? data : []);
+      })
+      .catch(() => {
+        // Không tải được danh sách lớp thì vẫn quản lý bài học bình thường (chỉ chọn được Công khai).
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [accessToken]);
+
   // Khi được điều hướng tới từ trang "Tất cả tài liệu" (AllMaterialsPage) với
   // state { openCourseId }, tự động mở đúng khóa học đó thay vì luôn dừng ở
   // danh sách - giúp giáo viên bấm vào 1 tài liệu là tới thẳng nơi quản lý nó.
@@ -195,15 +220,31 @@ export default function CourseManagementPage({ embedded = false }) {
   }
 
   function openEditCourseForm(course) {
-    setCourseForm({ mode: 'edit', id: course.id, title: course.title, description: course.description || '' });
+    setCourseForm({
+      mode: 'edit',
+      id: course.id,
+      title: course.title,
+      description: course.description || '',
+      visibility: course.visibility || 'PUBLIC',
+      classIds: course.classIds || [],
+    });
   }
 
   async function submitCourseForm(e) {
     e.preventDefault();
     setError('');
+    if (!isVisibilityValid(courseForm)) {
+      setError(t('classes.chooseAtLeastOneClass'));
+      return;
+    }
     setSavingCourse(true);
     try {
-      const payload = { title: courseForm.title.trim(), description: courseForm.description.trim() || null };
+      const payload = {
+        title: courseForm.title.trim(),
+        description: courseForm.description.trim() || null,
+        visibility: courseForm.visibility,
+        classIds: courseForm.visibility === 'CLASS' ? courseForm.classIds : [],
+      };
       if (courseForm.mode === 'create') {
         await createCourseApi(accessToken, payload);
       } else {
@@ -321,14 +362,31 @@ export default function CourseManagementPage({ embedded = false }) {
   }
 
   function openAddMaterialForm() {
-    setMaterialForm({ mode: 'create', skillType: 'LISTENING', title: '', description: '', file: null });
+    setMaterialForm({
+      mode: 'create',
+      sourceType: 'UPLOAD',
+      linkUrl: '',
+      skillType: 'LISTENING',
+      title: '',
+      description: '',
+      file: null,
+      visibility: 'PUBLIC',
+      classIds: [],
+    });
   }
 
   function openEditMaterialForm(material) {
+    const sourceType = material.sourceType || 'UPLOAD';
     setMaterialForm({
       mode: 'edit',
       id: material.id,
-      skillType: material.skillType || 'LISTENING',
+      sourceType,
+      existingSourceType: sourceType,
+      linkUrl: sourceType === 'UPLOAD' ? '' : material.fileUrl || '',
+      visibility: material.visibility || 'PUBLIC',
+      classIds: material.classIds || [],
+      // Link Drive dạng video không có kỹ năng -> chọn "Video" trong dropdown.
+      skillType: material.skillType || (sourceType === 'DRIVE' && material.fileType === 'VIDEO' ? 'VIDEO' : 'LISTENING'),
       title: material.title,
       description: material.description || '',
       file: null,
@@ -343,19 +401,40 @@ export default function CourseManagementPage({ embedded = false }) {
   // chọn kỹ năng. Xác định tài liệu đang thêm/sửa có phải Video không:
   // ưu tiên file MỚI vừa chọn (nếu có), nếu không thì dựa vào file gốc
   // đang có sẵn (khi sửa mà chưa thay file).
-  const isVideoMaterial = materialForm
-    ? (materialForm.file ? selectedFileKind === 'VIDEO' : materialForm.existingFileType === 'VIDEO')
-    : false;
+  // Link YouTube luôn là Video; link Drive do giáo viên chọn loại nội dung.
+  const isLinkSource = materialForm ? materialForm.sourceType !== 'UPLOAD' : false;
+  const isVideoMaterial = !materialForm
+    ? false
+    : materialForm.sourceType === 'YOUTUBE'
+      ? true
+      : materialForm.sourceType === 'DRIVE'
+        ? materialForm.skillType === 'VIDEO'
+        : (materialForm.file ? selectedFileKind === 'VIDEO' : materialForm.existingFileType === 'VIDEO');
+  const contentTypeOptions = materialForm?.sourceType === 'DRIVE'
+    ? CONTENT_TYPE_ORDER
+    : isVideoMaterial ? ['VIDEO'] : SKILL_ORDER;
 
   async function submitMaterialForm(e) {
     e.preventDefault();
     setError('');
 
-    if (materialForm.mode === 'create' && !materialForm.file) {
+    if (isLinkSource) {
+      if (!isValidLink(materialForm.sourceType, materialForm.linkUrl)) {
+        setError(materialForm.sourceType === 'YOUTUBE' ? t('materials.invalidYouTube') : t('materials.invalidDrive'));
+        return;
+      }
+    } else if (
+      !materialForm.file
+      && (materialForm.mode === 'create' || (materialForm.existingSourceType || 'UPLOAD') !== 'UPLOAD')
+    ) {
       setError(t('dashboard.courseManagement.pleaseChooseFile'));
       return;
     }
-    if (selectedFileTooLarge) {
+    if (!isVisibilityValid(materialForm)) {
+      setError(t('classes.chooseAtLeastOneClass'));
+      return;
+    }
+    if (!isLinkSource && selectedFileTooLarge) {
       setError(
         t('dashboard.courseManagement.fileTooLargeError', {
           size: formatFileSize(materialForm.file.size),
@@ -366,7 +445,7 @@ export default function CourseManagementPage({ embedded = false }) {
     }
 
     setSavingMaterial(true);
-    const hasFileUpload = Boolean(materialForm.file);
+    const hasFileUpload = !isLinkSource && Boolean(materialForm.file);
     if (hasFileUpload) {
       setMaterialUploadProgress({
         loaded: 0,
@@ -386,8 +465,15 @@ export default function CourseManagementPage({ embedded = false }) {
       if (materialForm.description.trim()) {
         formData.append('description', materialForm.description.trim());
       }
-      if (materialForm.file) {
+      formData.append('sourceType', materialForm.sourceType);
+      if (isLinkSource) {
+        formData.append('linkUrl', materialForm.linkUrl.trim());
+      } else if (materialForm.file) {
         formData.append('file', materialForm.file);
+      }
+      formData.append('visibility', materialForm.visibility);
+      if (materialForm.visibility === 'CLASS') {
+        materialForm.classIds.forEach((classId) => formData.append('classIds', classId));
       }
 
       const transferOptions = hasFileUpload
@@ -483,6 +569,12 @@ export default function CourseManagementPage({ embedded = false }) {
                     style={{ minHeight: 80 }}
                   />
                 </label>
+                <VisibilityPicker
+                  kind="course"
+                  value={courseForm}
+                  classes={ownClasses}
+                  onChange={(next) => setCourseForm({ ...courseForm, ...next })}
+                />
                 <div className="form-actions">
                   <button type="submit" className="btn btn-primary" disabled={savingCourse}>
                     {savingCourse ? t('dashboard.courseManagement.saving') : t('common.save')}
@@ -515,6 +607,13 @@ export default function CourseManagementPage({ embedded = false }) {
                     <tr key={c.id}>
                       <td>
                         <strong>{c.title}</strong>
+                        {c.visibility === 'CLASS' && (
+                          <span className="material-badge material-badge-private">
+                            {(c.classes || []).length
+                              ? t('classes.privateTo', { names: c.classes.map((cls) => cls.name).join(', ') })
+                              : t('classes.privateBadge')}
+                          </span>
+                        )}
                         {c.description && (
                           <div style={{ fontSize: 13, opacity: 0.7, marginTop: 2 }}>{c.description}</div>
                         )}
@@ -671,14 +770,42 @@ export default function CourseManagementPage({ embedded = false }) {
 
                             {materialForm && (
                               <form className="simple-form" onSubmit={submitMaterialForm} style={{ marginTop: 12 }}>
+                                <div>
+                                  <div style={{ fontWeight: 600, marginBottom: 6 }}>{t('materials.sourceLabel')}</div>
+                                  <div className="source-type-options" role="radiogroup">
+                                    {SOURCE_TYPES.map((source) => (
+                                      <label key={source}>
+                                        <input
+                                          type="radio"
+                                          name="material-source"
+                                          value={source}
+                                          checked={materialForm.sourceType === source}
+                                          disabled={savingMaterial}
+                                          onChange={() =>
+                                            setMaterialForm({
+                                              ...materialForm,
+                                              sourceType: source,
+                                              skillType:
+                                                source !== 'DRIVE' && materialForm.skillType === 'VIDEO'
+                                                  ? 'LISTENING'
+                                                  : materialForm.skillType,
+                                            })
+                                          }
+                                          style={{ width: 'auto' }}
+                                        />
+                                        {t(`materials.source${source.charAt(0)}${source.slice(1).toLowerCase()}`)}
+                                      </label>
+                                    ))}
+                                  </div>
+                                </div>
                                 <label>
                                   {t('dashboard.courseManagement.contentTypeLabel')}
                                   <select
                                     value={isVideoMaterial ? 'VIDEO' : materialForm.skillType}
-                                    disabled={isVideoMaterial}
+                                    disabled={isVideoMaterial && materialForm.sourceType !== 'DRIVE'}
                                     onChange={(e) => setMaterialForm({ ...materialForm, skillType: e.target.value })}
                                   >
-                                    {CONTENT_TYPE_ORDER.map((skill) => (
+                                    {contentTypeOptions.map((skill) => (
                                       <option key={skill} value={skill}>
                                         {t(`common.skills.${skill}`)}
                                       </option>
@@ -686,7 +813,9 @@ export default function CourseManagementPage({ embedded = false }) {
                                   </select>
                                   {isVideoMaterial && (
                                     <div style={{ fontSize: 12, opacity: 0.7, marginTop: 4 }}>
-                                      {t('dashboard.courseManagement.videoHint')}
+                                      {materialForm.sourceType === 'YOUTUBE'
+                                        ? t('materials.youTubeVideoHint')
+                                        : t('dashboard.courseManagement.videoHint')}
                                     </div>
                                   )}
                                 </label>
@@ -710,8 +839,34 @@ export default function CourseManagementPage({ embedded = false }) {
                                     style={{ minHeight: 60 }}
                                   />
                                 </label>
+                                {isLinkSource ? (
+                                  <label>
+                                    {materialForm.sourceType === 'YOUTUBE'
+                                      ? t('materials.youTubeLinkLabel')
+                                      : t('materials.driveLinkLabel')}
+                                    <input
+                                      type="url"
+                                      inputMode="url"
+                                      value={materialForm.linkUrl}
+                                      onChange={(e) => setMaterialForm({ ...materialForm, linkUrl: e.target.value })}
+                                      placeholder={
+                                        materialForm.sourceType === 'YOUTUBE'
+                                          ? 'https://www.youtube.com/watch?v=...'
+                                          : 'https://drive.google.com/file/d/.../view'
+                                      }
+                                      maxLength={2048}
+                                      required
+                                    />
+                                    <div style={{ fontSize: 12, opacity: 0.7, marginTop: 4 }}>
+                                      {materialForm.sourceType === 'YOUTUBE'
+                                        ? t('materials.youTubeLinkHint')
+                                        : t('materials.driveLinkHint')}
+                                    </div>
+                                  </label>
+                                ) : (
                                 <label>
                                   {materialForm.mode === 'create'
+                                  || (materialForm.existingSourceType || 'UPLOAD') !== 'UPLOAD'
                                     ? t('dashboard.courseManagement.chooseFileLabel')
                                     : t('dashboard.courseManagement.replaceFileLabel')}
                                   <input
@@ -725,8 +880,17 @@ export default function CourseManagementPage({ embedded = false }) {
                                     {t('dashboard.courseManagement.fileSizeLimits')}
                                   </div>
                                 </label>
+                                )}
 
-                                {materialForm.file && (
+                                <VisibilityPicker
+                                  kind="material"
+                                  value={materialForm}
+                                  classes={ownClasses}
+                                  disabled={savingMaterial}
+                                  onChange={(next) => setMaterialForm({ ...materialForm, ...next })}
+                                />
+
+                                {!isLinkSource && materialForm.file && (
                                   <div
                                     style={{
                                       marginTop: 4,
@@ -780,7 +944,7 @@ export default function CourseManagementPage({ embedded = false }) {
                                   <button
                                     type="submit"
                                     className="btn btn-primary"
-                                    disabled={savingMaterial || selectedFileTooLarge}
+                                    disabled={savingMaterial || (!isLinkSource && selectedFileTooLarge)}
                                   >
                                     {savingMaterial ? t('dashboard.courseManagement.uploading') : t('common.save')}
                                   </button>
@@ -804,119 +968,55 @@ export default function CourseManagementPage({ embedded = false }) {
                               ) : (
                                 <>
                                   {/* Video tách riêng khỏi 4 kỹ năng nghe/nói/đọc/viết. */}
-                                  {(() => {
-                                    const videoItems = materials.filter((m) => m.fileType === 'VIDEO');
-                                    if (videoItems.length === 0) return null;
-                                    return (
-                                      <div style={{ marginBottom: 14 }}>
-                                        <div style={{ fontWeight: 600, marginBottom: 6 }}>{t('common.skills.VIDEO')}</div>
-                                        <div className="lesson-list">
-                                          {videoItems.map((m) => (
-                                            <div key={m.id} className="lesson-list-item">
-                                              <span>
-                                                {m.title}
-                                                {m.description && (
-                                                  <div style={{ fontSize: 12, opacity: 0.7 }}>{m.description}</div>
-                                                )}
-                                                {m.fileType === 'DOCUMENT' ? (
-                                                  <button
-                                                    type="button"
-                                                    className="btn"
-                                                    onClick={() => setPreviewMaterial(m)}
-                                                    style={{ marginLeft: 8, fontSize: 13, padding: '4px 10px' }}
-                                                  >
-                                                    {t('dashboard.courseManagement.viewFile')}{m.fileFormat ? ` (.${m.fileFormat})` : ''}
-                                                  </button>
-                                                ) : (
-                                                  <a
-                                                    href={m.fileUrl}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    style={{ marginLeft: 8, fontSize: 13 }}
-                                                  >
-                                                    {t('dashboard.courseManagement.viewFile')}{m.fileFormat ? ` (.${m.fileFormat})` : ''}
-                                                  </a>
-                                                )}
-                                              </span>
-                                              <div className="row-actions">
-                                                <button
-                                                  type="button"
-                                                  className="btn"
-                                                  onClick={() => openEditMaterialForm(m)}
-                                                >
-                                                  {t('common.edit')}
-                                                </button>
-                                                <button
-                                                  type="button"
-                                                  className="btn btn-danger"
-                                                  onClick={() => handleDeleteMaterial(m)}
-                                                >
-                                                  {t('common.delete')}
-                                                </button>
-                                              </div>
+                                  {[
+                                    { key: 'VIDEO', items: materials.filter((m) => m.fileType === 'VIDEO' && !m.skillType) },
+                                    ...SKILL_ORDER.map((skill) => ({
+                                      key: skill,
+                                      items: materials.filter((m) => m.skillType === skill),
+                                    })),
+                                  ].map(({ key, items }) => (items.length === 0 ? null : (
+                                    <div key={key} style={{ marginBottom: 14 }}>
+                                      <div style={{ fontWeight: 600, marginBottom: 6 }}>{t(`common.skills.${key}`)}</div>
+                                      <div className="lesson-list">
+                                        {items.map((m) => (
+                                          <div key={m.id} className="lesson-list-item">
+                                            <span>
+                                              {m.title}
+                                              <MaterialBadges material={m} />
+                                              {m.description && (
+                                                <div style={{ fontSize: 12, opacity: 0.7 }}>{m.description}</div>
+                                              )}
+                                              <button
+                                                type="button"
+                                                className="btn"
+                                                onClick={() => setPreviewMaterial(m)}
+                                                style={{ marginTop: 4, fontSize: 13, padding: '4px 10px' }}
+                                              >
+                                                {t('dashboard.courseManagement.viewFile')}
+                                                {m.fileFormat ? ` (.${m.fileFormat})` : ''}
+                                              </button>
+                                            </span>
+                                            <div className="row-actions">
+                                              <button
+                                                type="button"
+                                                className="btn"
+                                                onClick={() => openEditMaterialForm(m)}
+                                              >
+                                                {t('common.edit')}
+                                              </button>
+                                              <button
+                                                type="button"
+                                                className="btn btn-danger"
+                                                onClick={() => handleDeleteMaterial(m)}
+                                              >
+                                                {t('common.delete')}
+                                              </button>
                                             </div>
-                                          ))}
-                                        </div>
+                                          </div>
+                                        ))}
                                       </div>
-                                    );
-                                  })()}
-
-                                  {SKILL_ORDER.map((skill) => {
-                                    const items = materials.filter((m) => m.skillType === skill);
-                                    if (items.length === 0) return null;
-                                    return (
-                                      <div key={skill} style={{ marginBottom: 14 }}>
-                                        <div style={{ fontWeight: 600, marginBottom: 6 }}>{t(`common.skills.${skill}`)}</div>
-                                        <div className="lesson-list">
-                                          {items.map((m) => (
-                                            <div key={m.id} className="lesson-list-item">
-                                              <span>
-                                                {m.title}
-                                                {m.description && (
-                                                  <div style={{ fontSize: 12, opacity: 0.7 }}>{m.description}</div>
-                                                )}
-                                                {m.fileType === 'DOCUMENT' ? (
-                                                  <button
-                                                    type="button"
-                                                    className="btn"
-                                                    onClick={() => setPreviewMaterial(m)}
-                                                    style={{ marginLeft: 8, fontSize: 13, padding: '4px 10px' }}
-                                                  >
-                                                    {t('dashboard.courseManagement.viewFile')}{m.fileFormat ? ` (.${m.fileFormat})` : ''}
-                                                  </button>
-                                                ) : (
-                                                  <a
-                                                    href={m.fileUrl}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    style={{ marginLeft: 8, fontSize: 13 }}
-                                                  >
-                                                    {t('dashboard.courseManagement.viewFile')}{m.fileFormat ? ` (.${m.fileFormat})` : ''}
-                                                  </a>
-                                                )}
-                                              </span>
-                                              <div className="row-actions">
-                                                <button
-                                                  type="button"
-                                                  className="btn"
-                                                  onClick={() => openEditMaterialForm(m)}
-                                                >
-                                                  {t('common.edit')}
-                                                </button>
-                                                <button
-                                                  type="button"
-                                                  className="btn btn-danger"
-                                                  onClick={() => handleDeleteMaterial(m)}
-                                                >
-                                                  {t('common.delete')}
-                                                </button>
-                                              </div>
-                                            </div>
-                                          ))}
-                                        </div>
-                                      </div>
-                                    );
-                                  })}
+                                    </div>
+                                  )))}
                                 </>
                               )}
                             </div>
@@ -965,14 +1065,17 @@ export default function CourseManagementPage({ embedded = false }) {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 12 }}>
               <div>
-                <h3 style={{ margin: 0 }}>{previewMaterial.title}</h3>
+                <h3 style={{ margin: 0 }}>
+                  {previewMaterial.title}
+                  <MaterialBadges material={previewMaterial} />
+                </h3>
                 {previewMaterial.description && (
                   <div style={{ fontSize: 13, opacity: .7, marginTop: 4 }}>{previewMaterial.description}</div>
                 )}
               </div>
               <button type="button" className="btn" onClick={() => setPreviewMaterial(null)}>{t('common.close')}</button>
             </div>
-            <DocumentViewer material={previewMaterial} accessToken={accessToken} height={760} />
+            <MaterialViewer material={previewMaterial} accessToken={accessToken} />
           </div>
         </div>
       )}

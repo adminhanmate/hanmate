@@ -20,6 +20,7 @@ const UserCourseDetailPage = lazy(() => import('../features/courses/pages/UserCo
 const UserLessonReadPage = lazy(() => import('../features/lessons/pages/UserLessonReadPage'))
 const CourseManagementPage = lazy(() => import('../features/courses/pages/CourseManagementPage'))
 const AllMaterialsPage = lazy(() => import('../features/materials/pages/AllMaterialsPage'))
+const ClassManagementPage = lazy(() => import('../features/classes/pages/ClassManagementPage'))
 const TeacherPage = lazy(() => import('../pages/teacher/TeacherPage'))
 const AdminPage = lazy(() => import('../pages/admin/AdminPage'))
 const Unauthorized = lazy(() => import('../pages/errors/Unauthorized'))
@@ -116,6 +117,14 @@ function AppRoutes() {
         element={
           <RoleRoute allowedRoles={['TEACHER', 'ADMIN']}>
             <AllMaterialsPage />
+          </RoleRoute>
+        }
+      />
+      <Route
+        path="/classes/manage"
+        element={
+          <RoleRoute allowedRoles={['TEACHER', 'ADMIN']}>
+            <ClassManagementPage />
           </RoleRoute>
         }
       />

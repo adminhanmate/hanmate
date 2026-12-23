@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, BookOpen, ClipboardCheck, Layers } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { getCoursesApi } from '../../courses/courses.api';
 import DataLoader from '../../../components/common/DataLoader';
+import MyClassesPanel from '../../classes/MyClassesPanel';
 
 /**
  * User dashboard content.
@@ -19,21 +20,23 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
   const [loadingCourses, setLoadingCourses] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
+  const loadCourses = useCallback(async () => {
     if (!accessToken) return;
-    (async () => {
-      setLoadingCourses(true);
-      setError('');
-      try {
-        const data = await getCoursesApi(accessToken);
-        setCourses(data);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoadingCourses(false);
-      }
-    })();
+    setLoadingCourses(true);
+    setError('');
+    try {
+      const data = await getCoursesApi(accessToken);
+      setCourses(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoadingCourses(false);
+    }
   }, [accessToken]);
+
+  useEffect(() => {
+    loadCourses();
+  }, [loadCourses]);
 
   const activeLabelKey = activeTab === 'ai'
     ? 'dashboard.user.navAI'
@@ -151,6 +154,13 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
                       <ArrowUpRight aria-hidden="true" size={20} />
                     </span>
                     <h4 className="user-course-card-title">{course.title}</h4>
+                    {course.visibility === 'CLASS' && (
+                      <span className="material-badge material-badge-private" style={{ marginLeft: 0, justifySelf: 'start' }}>
+                        {(course.classes || []).length
+                          ? t('classes.privateTo', { names: course.classes.map((cls) => cls.name).join(', ') })
+                          : t('classes.privateBadge')}
+                      </span>
+                    )}
                     {course.description && (
                       <p className="user-course-card-description">{course.description}</p>
                     )}
@@ -164,6 +174,10 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
             </>
           )}
         </section>
+      )}
+
+      {activeTab === 'lessons' && (
+        <MyClassesPanel accessToken={accessToken} onMembershipChange={loadCourses} />
       )}
 
       {activeTab === 'exam' && (

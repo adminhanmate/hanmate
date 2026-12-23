@@ -6,7 +6,7 @@ import { getAllMaterialsApi } from '../../teaching/materials/materials.api';
 import DataLoader from '../../../components/common/DataLoader';
 import DashboardShell from '../../../layouts/DashboardShell';
 import { buildTeacherMobileTabs } from '../../../components/dashboard/dashboard.config';
-import DocumentViewer from '../../../components/common/DocumentViewer';
+import MaterialViewer, { MaterialBadges } from '../../../components/common/MaterialViewer';
 
 // 4 kỹ năng - phải khớp với enum SkillType bên backend.
 const SKILL_ORDER = ['LISTENING', 'SPEAKING', 'READING', 'WRITING'];
@@ -25,35 +25,6 @@ function formatDate(value, locale) {
   if (!value) return '';
   const d = new Date(value);
   return d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
-}
-
-// Hiển thị đúng loại trình phát theo fileType (IMAGE/VIDEO/AUDIO/DOCUMENT),
-// giống MaterialViewer bên UserLessonReadPage.jsx (trang học viên) để giáo
-// viên xem trước tài liệu ngay tại đây, không cần mở từng bài học nhỏ.
-function MaterialPreview({ material, accessToken }) {
-  const { t } = useTranslation();
-  switch (material.fileType) {
-    case 'IMAGE':
-      return (
-        <img
-          src={material.fileUrl}
-          alt={material.title}
-          style={{ width: '100%', maxHeight: 160, objectFit: 'cover', borderRadius: 8 }}
-        />
-      );
-    case 'VIDEO':
-      return (
-        <video controls style={{ width: '100%', maxHeight: 160, borderRadius: 8, background: '#000' }}>
-          <source src={material.fileUrl} />
-        </video>
-      );
-    case 'AUDIO':
-      return <audio controls src={material.fileUrl} style={{ width: '100%' }} />;
-    case 'DOCUMENT':
-      return <DocumentViewer material={material} accessToken={accessToken} height={420} />;
-    default:
-      return null;
-  }
 }
 
 export default function AllMaterialsPage() {
@@ -79,6 +50,7 @@ export default function AllMaterialsPage() {
       ...base,
       { key: 'courses', label: t('common.nav.courses'), icon: 'book', to: '/courses/manage' },
       { key: 'materials', label: t('common.nav.materials'), icon: 'folder', to: '/courses/materials' },
+      { key: 'classes', label: t('common.nav.classes'), icon: 'school', to: '/classes/manage' },
     ].map((item) => ({ ...item, active: pathname === item.to }));
   }
 
@@ -201,9 +173,9 @@ export default function AllMaterialsPage() {
                 <span style={{ fontSize: 12, opacity: 0.65 }}>{formatDate(m.createdAt, i18n.language)}</span>
               </div>
 
-              <MaterialPreview material={m} accessToken={accessToken} />
+              <MaterialViewer material={m} accessToken={accessToken} compact />
 
-              <div style={{ marginTop: 10, fontWeight: 600 }}>{m.title}</div>
+              <div style={{ marginTop: 10, fontWeight: 600 }}>{m.title}<MaterialBadges material={m} /></div>
               {m.description && (
                 <div style={{ fontSize: 12.5, opacity: 0.75, marginTop: 2 }}>{m.description}</div>
               )}

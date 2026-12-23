@@ -56,13 +56,14 @@ export function buildUserMobileTabs({ t, role, activeKey, onSelect }) {
 
 /**
  * Tab của thanh đáy màn hình (điện thoại) cho giáo viên:
- * Học viên · Bài học · Tài liệu · Xem trước · Cá nhân. Tab đang chọn theo đường dẫn hiện tại.
+ * Học viên · Bài học · Tài liệu · Lớp học · Xem trước · Cá nhân. Tab đang chọn theo đường dẫn hiện tại.
  */
 export function buildTeacherMobileTabs({ t, pathname }) {
   return [
     { key: 'students', label: t('dashboard.teacher.tabStudents'), icon: 'graduation', to: '/teacher' },
     { key: 'courses', label: t('dashboard.teacher.tabCourses'), icon: 'book', to: '/courses/manage' },
     { key: 'materials', label: t('dashboard.teacher.tabMaterials'), icon: 'folder', to: '/courses/materials' },
+    { key: 'classes', label: t('dashboard.teacher.tabClasses'), icon: 'school', to: '/classes/manage' },
     { key: 'preview', label: t('dashboard.teacher.tabPreview'), icon: 'eye', to: '/preview/user' },
     { key: 'profile', label: t('dashboard.user.navPersonal'), icon: 'user', to: '/security' },
   ].map((item) => ({ ...item, active: pathname === item.to }));
@@ -72,4 +73,5 @@ export const TEACHER_DASHBOARD_NAV = [
   { key: 'students', labelKey: 'common.nav.students', icon: 'graduation', to: '/teacher' },
   { key: 'userPreview', labelKey: 'common.nav.userPreview', icon: 'eye', to: '/preview/user' },
   { key: 'courses', labelKey: 'common.nav.courses', icon: 'book', to: '/courses/manage' },
+  { key: 'classes', labelKey: 'common.nav.classes', icon: 'school', to: '/classes/manage' },
 ];

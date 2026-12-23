@@ -3,44 +3,12 @@ import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext';
 import { getLessonDetailApi } from '../lessons.api';
-import DocumentViewer from '../../../components/common/DocumentViewer';
+import MaterialViewer, { MaterialBadges } from '../../../components/common/MaterialViewer';
 import DataLoader from '../../../components/common/DataLoader';
 import StudentPageShell, { StudentPageHeader } from '../../../layouts/StudentPageShell';
 
 // 4 kỹ năng - phải khớp với enum SkillType bên backend.
 const SKILL_ORDER = ['LISTENING', 'SPEAKING', 'READING', 'WRITING'];
-
-// Hiển thị đúng loại trình phát theo MaterialType trả về từ backend
-// (IMAGE/VIDEO/AUDIO/DOCUMENT) - xem entity MaterialType.
-function MaterialViewer({ material, accessToken }) {
-  const { t } = useTranslation();
-  switch (material.fileType) {
-    case 'IMAGE':
-      return (
-        <img
-          src={material.fileUrl}
-          alt={material.title}
-          style={{ maxWidth: '100%', borderRadius: 8, marginTop: 8 }}
-        />
-      );
-    case 'VIDEO':
-      return (
-        <video controls style={{ maxWidth: '100%', borderRadius: 8, marginTop: 8 }}>
-          <source src={material.fileUrl} />
-        </video>
-      );
-    case 'AUDIO':
-      return (
-        <audio controls style={{ width: '100%', marginTop: 8 }}>
-          <source src={material.fileUrl} />
-        </audio>
-      );
-    case 'DOCUMENT':
-      return <DocumentViewer material={material} accessToken={accessToken} />;
-    default:
-      return null;
-  }
-}
 
 export default function UserLessonReadPage() {
   const { t } = useTranslation();
@@ -101,7 +69,7 @@ export default function UserLessonReadPage() {
                 .filter((m) => m.fileType === 'VIDEO')
                 .map((m) => (
                   <div key={m.id} style={{ marginBottom: 16 }}>
-                    <div style={{ fontWeight: 500 }}>{m.title}</div>
+                    <div style={{ fontWeight: 500 }}>{m.title}<MaterialBadges material={m} /></div>
                     {m.description && (
                       <div style={{ fontSize: 13, opacity: 0.75, marginTop: 2 }}>{m.description}</div>
                     )}
@@ -122,7 +90,7 @@ export default function UserLessonReadPage() {
                     <div style={{ fontWeight: 600, marginBottom: 8 }}>{t(`common.skills.${skill}`)}</div>
                     {items.map((m) => (
                       <div key={m.id} style={{ marginBottom: 16 }}>
-                        <div style={{ fontWeight: 500 }}>{m.title}</div>
+                        <div style={{ fontWeight: 500 }}>{m.title}<MaterialBadges material={m} /></div>
                         {m.description && (
                           <div style={{ fontSize: 13, opacity: 0.75, marginTop: 2 }}>{m.description}</div>
                         )}

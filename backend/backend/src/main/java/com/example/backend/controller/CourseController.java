@@ -22,12 +22,20 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.example.backend.database.DatabaseWorkerClient;
+import com.example.backend.database.DatabaseWorkerClient.MaterialFields;
+import com.example.backend.database.DatabaseWorkerClient.MaterialFile;
 import com.example.backend.service.LocalMaterialStorageService;
+import com.example.backend.service.MaterialLinks;
 import com.example.backend.service.LocalMaterialStorageService.FileTooLargeException;
 import com.example.backend.service.LocalMaterialStorageService.StoredMaterial;
 
 @RestController
 public class CourseController {
+
+    private static final String UPLOAD = "UPLOAD";
+    private static final String PUBLIC = "PUBLIC";
+    private static final String CLASS = "CLASS";
+    private static final List<String> SOURCE_TYPES = List.of(UPLOAD, MaterialLinks.YOUTUBE, MaterialLinks.DRIVE);
 
     private final DatabaseWorkerClient databaseWorkerClient;
     private final LocalMaterialStorageService materialStorage;
@@ -39,22 +47,36 @@ public class CourseController {
         this.materialStorage = materialStorage;
     }
 
+    // Học viên (và giáo viên khi xem trang học viên) chỉ thấy khóa học/tài liệu PUBLIC,
+    // của chính mình, hoặc chia sẻ cho lớp mình đã được duyệt. Admin thấy tất cả.
     @GetMapping("/api/user/courses")
-    public ResponseEntity<?> getUserCourses() {
-        return ResponseEntity.ok(databaseWorkerClient.listCourses(null, true));
+    public ResponseEntity<?> getUserCourses(Authentication authentication) {
+        return ResponseEntity.ok(isAdmin(authentication)
+                ? databaseWorkerClient.listCourses(null, true)
+                : databaseWorkerClient.listVisibleCourses(authentication.getName()));
     }
 
     @GetMapping("/api/user/courses/{courseId}")
-    public ResponseEntity<?> getUserCourse(@PathVariable String courseId) {
-        return ResponseEntity.ok(databaseWorkerClient.getCourse(courseId, null, true));
+    public ResponseEntity<?> getUserCourse(@PathVariable String courseId, Authentication authentication) {
+        return ResponseEntity.ok(isAdmin(authentication)
+                ? databaseWorkerClient.getCourse(courseId, null, true)
+                : databaseWorkerClient.getVisibleCourse(courseId, authentication.getName()));
     }
 
     @GetMapping("/api/user/courses/{courseId}/lessons/{lessonId}")
     public ResponseEntity<?> getUserLesson(
             @PathVariable String courseId,
-            @PathVariable String lessonId) {
-        Map<String, Object> lesson = new HashMap<>(databaseWorkerClient.getLesson(courseId, lessonId, null, true));
-        lesson.put("materials", databaseWorkerClient.listLessonMaterials(courseId, lessonId, null, true));
+            @PathVariable String lessonId,
+            Authentication authentication) {
+        Map<String, Object> lesson;
+        if (isAdmin(authentication)) {
+            lesson = new HashMap<>(databaseWorkerClient.getLesson(courseId, lessonId, null, true));
+            lesson.put("materials", databaseWorkerClient.listLessonMaterials(courseId, lessonId, null, true));
+        } else {
+            String viewerId = authentication.getName();
+            lesson = new HashMap<>(databaseWorkerClient.getVisibleLesson(courseId, lessonId, viewerId));
+            lesson.put("materials", databaseWorkerClient.listVisibleLessonMaterials(courseId, lessonId, viewerId));
+        }
         return ResponseEntity.ok(lesson);
     }
 
@@ -75,11 +97,33 @@ public class CourseController {
             @RequestParam(value = "description", required = false) String description,
             @RequestParam(value = "skillType", required = false) String skillType,
             @RequestParam(value = "file", required = false) MultipartFile file,
+            @RequestParam(value = "sourceType", required = false) String sourceType,
+            @RequestParam(value = "linkUrl", required = false) String linkUrl,
+            @RequestParam(value = "visibility", required = false) String visibility,
+            @RequestParam(value = "classIds", required = false) List<String> classIds,
             Authentication authentication) throws IOException {
-        if (!isValidMaterialForm(title, description, skillType) || file == null || file.isEmpty()) {
+        String source = sourceType == null || sourceType.isBlank() ? UPLOAD : sourceType;
+        if (!isValidMaterialForm(title, description, skillType) || !isValidVisibility(visibility, classIds)
+                || !SOURCE_TYPES.contains(source)) {
             return badRequest("Thông tin tài liệu không hợp lệ");
         }
+        MaterialFields fields = materialFields(skillType, title, description, visibility, classIds);
 
+        if (!UPLOAD.equals(source)) {
+            MaterialFile link;
+            try {
+                link = linkMaterial(source, linkUrl, skillType);
+            } catch (IllegalArgumentException exception) {
+                return badRequest(exception.getMessage());
+            }
+            return ResponseEntity.status(HttpStatus.CREATED).body(databaseWorkerClient.createLessonMaterial(
+                    courseId, lessonId, ownerScope(authentication), isAdmin(authentication),
+                    authentication.getName(), fields, link));
+        }
+
+        if (file == null || file.isEmpty()) {
+            return badRequest("Vui lòng chọn file tài liệu");
+        }
         StoredMaterial stored;
         try {
             stored = materialStorage.store(file);
@@ -98,16 +142,11 @@ public class CourseController {
             material = databaseWorkerClient.createLessonMaterial(
                     courseId,
                     lessonId,
-                    isAdmin(authentication) ? null : authentication.getName(),
+                    ownerScope(authentication),
                     isAdmin(authentication),
                     authentication.getName(),
-                    skillType,
-                    cleanTitle(title),
-                    cleanDescription(description),
-                    stored.fileType(),
-                    stored.fileUrl(),
-                    stored.fileFormat(),
-                    stored.fileSizeBytes());
+                    fields,
+                    uploadedFile(stored));
         } catch (RuntimeException exception) {
             cleanupStoredFile(stored, exception);
             throw exception;
@@ -125,9 +164,24 @@ public class CourseController {
             @RequestParam(value = "description", required = false) String description,
             @RequestParam(value = "skillType", required = false) String skillType,
             @RequestParam(value = "file", required = false) MultipartFile file,
+            @RequestParam(value = "sourceType", required = false) String sourceType,
+            @RequestParam(value = "linkUrl", required = false) String linkUrl,
+            @RequestParam(value = "visibility", required = false) String visibility,
+            @RequestParam(value = "classIds", required = false) List<String> classIds,
             Authentication authentication) throws IOException {
-        if (!isValidMaterialForm(title, description, skillType)) {
+        String source = sourceType == null || sourceType.isBlank() ? UPLOAD : sourceType;
+        if (!isValidMaterialForm(title, description, skillType) || !isValidVisibility(visibility, classIds)
+                || !SOURCE_TYPES.contains(source)) {
             return badRequest("Thông tin tài liệu không hợp lệ");
+        }
+        MaterialFields fields = materialFields(skillType, title, description, visibility, classIds);
+        MaterialFile link = null;
+        if (!UPLOAD.equals(source)) {
+            try {
+                link = linkMaterial(source, linkUrl, skillType);
+            } catch (IllegalArgumentException exception) {
+                return badRequest(exception.getMessage());
+            }
         }
         String ownerId = isAdmin(authentication) ? null : authentication.getName();
         boolean all = isAdmin(authentication);
@@ -138,6 +192,20 @@ public class CourseController {
                 .orElse(null);
         if (existing == null) {
             return ResponseEntity.notFound().build();
+        }
+
+        if (link != null) {
+            Map<String, Object> material = databaseWorkerClient.updateLessonMaterial(
+                    courseId, lessonId, materialId, ownerId, all, fields, link);
+            // Chuyển từ file tải lên sang link: xóa file cũ trên ổ đĩa (link thì delete() bỏ qua).
+            if (existing.get("fileUrl") instanceof String oldFileUrl && !oldFileUrl.equals(link.fileUrl())) {
+                materialStorage.delete(oldFileUrl);
+            }
+            return ResponseEntity.ok(material);
+        }
+        if ((file == null || file.isEmpty()) && !UPLOAD.equals(existing.get("sourceType") == null
+                ? UPLOAD : existing.get("sourceType"))) {
+            return badRequest("Vui lòng chọn file để thay cho link hiện tại");
         }
 
         StoredMaterial replacement = null;
@@ -163,13 +231,8 @@ public class CourseController {
                     materialId,
                     ownerId,
                     all,
-                    skillType,
-                    cleanTitle(title),
-                    cleanDescription(description),
-                    replacement == null ? null : replacement.fileType(),
-                    replacement == null ? null : replacement.fileUrl(),
-                    replacement == null ? null : replacement.fileFormat(),
-                    replacement == null ? null : replacement.fileSizeBytes());
+                    fields,
+                    replacement == null ? null : uploadedFile(replacement));
         } catch (RuntimeException exception) {
             if (replacement != null) cleanupStoredFile(replacement, exception);
             throw exception;
@@ -221,9 +284,10 @@ public class CourseController {
         if (!isValidCourse(request)) {
             return badRequest("Thông tin khóa học không hợp lệ");
         }
-        return ResponseEntity.status(HttpStatus.CREATED).body(
-                databaseWorkerClient.createCourse(authentication.getName(), cleanTitle(request.title()),
-                        cleanDescription(request.description())));
+        return ResponseEntity.status(HttpStatus.CREATED).body(databaseWorkerClient.createCourse(
+                authentication.getName(), isAdmin(authentication), cleanTitle(request.title()),
+                cleanDescription(request.description()), visibilityOf(request.visibility()),
+                classIdsOf(request.visibility(), request.classIds())));
     }
 
     @PutMapping("/api/teacher/courses/{courseId}")
@@ -237,7 +301,8 @@ public class CourseController {
         }
         return ResponseEntity.ok(databaseWorkerClient.updateCourse(
                 courseId, isAdmin(authentication) ? null : authentication.getName(),
-                isAdmin(authentication), cleanTitle(request.title()), cleanDescription(request.description())));
+                isAdmin(authentication), cleanTitle(request.title()), cleanDescription(request.description()),
+                visibilityOf(request.visibility()), classIdsOf(request.visibility(), request.classIds())));
     }
 
     @DeleteMapping("/api/teacher/courses/{courseId}")
@@ -329,7 +394,51 @@ public class CourseController {
     private static boolean isValidCourse(CourseRequest request) {
         return request != null && request.title() != null
                 && !request.title().trim().isEmpty() && request.title().trim().length() <= 150
-                && (request.description() == null || request.description().length() <= 5000);
+                && (request.description() == null || request.description().length() <= 5000)
+                && isValidVisibility(request.visibility(), request.classIds());
+    }
+
+    /** PUBLIC (mặc định) hoặc CLASS kèm 1..50 lớp. */
+    private static boolean isValidVisibility(String visibility, List<String> classIds) {
+        if (visibility == null || visibility.isBlank() || PUBLIC.equals(visibility)) return true;
+        return CLASS.equals(visibility) && classIds != null && !classIds.isEmpty() && classIds.size() <= 50
+                && classIds.stream().allMatch(id -> id != null && id.matches("[A-Za-z0-9_-]{1,128}"));
+    }
+
+    private static String visibilityOf(String visibility) {
+        return CLASS.equals(visibility) ? CLASS : PUBLIC;
+    }
+
+    private static List<String> classIdsOf(String visibility, List<String> classIds) {
+        return CLASS.equals(visibility) ? List.copyOf(new java.util.LinkedHashSet<>(classIds)) : List.of();
+    }
+
+    private static MaterialFields materialFields(
+            String skillType, String title, String description, String visibility, List<String> classIds) {
+        return new MaterialFields(skillType, cleanTitle(title), cleanDescription(description),
+                visibilityOf(visibility), classIdsOf(visibility, classIds));
+    }
+
+    private static MaterialFile uploadedFile(StoredMaterial stored) {
+        return new MaterialFile(UPLOAD, stored.fileType(), stored.fileUrl(), stored.fileFormat(),
+                stored.fileSizeBytes());
+    }
+
+    /**
+     * Tài liệu dạng link: YouTube luôn là Video (không chọn kỹ năng);
+     * Drive là Video nếu không chọn kỹ năng, ngược lại là tài liệu của kỹ năng đó.
+     */
+    private static MaterialFile linkMaterial(String source, String linkUrl, String skillType) {
+        if (MaterialLinks.YOUTUBE.equals(source)) {
+            if (skillType != null) throw new IllegalArgumentException("Video YouTube không cần chọn kỹ năng");
+            return new MaterialFile(source, "VIDEO", MaterialLinks.canonicalYouTube(linkUrl), null, 0);
+        }
+        return new MaterialFile(source, skillType == null ? "VIDEO" : "DOCUMENT",
+                MaterialLinks.canonicalDrive(linkUrl), null, 0);
+    }
+
+    private static String ownerScope(Authentication authentication) {
+        return isAdmin(authentication) ? null : authentication.getName();
     }
 
     private static boolean isValidLesson(LessonRequest request) {
@@ -407,6 +516,6 @@ public class CourseController {
                 .body(Map.of("success", false, "message", message));
     }
 
-    public record CourseRequest(String title, String description) {}
+    public record CourseRequest(String title, String description, String visibility, List<String> classIds) {}
     public record LessonRequest(String title, String content) {}
 }

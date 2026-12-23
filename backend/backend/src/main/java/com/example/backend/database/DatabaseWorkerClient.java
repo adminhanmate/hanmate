@@ -182,6 +182,13 @@ public class DatabaseWorkerClient {
         return mapList(response.get("courses"));
     }
 
+    /** Khóa học học viên được xem: PUBLIC, của chính họ, hoặc chia sẻ cho lớp họ đã được duyệt. */
+    public List<Map<String, Object>> listVisibleCourses(String viewerId) {
+        Map<String, Object> response = get(
+                "/api/v1/internal/courses?all=true&ownerId=&viewerId={viewerId}", viewerId);
+        return mapList(response.get("courses"));
+    }
+
     public List<Map<String, Object>> listAllMaterials(String ownerId, boolean all) {
         Map<String, Object> response = get(
                 "/api/v1/internal/materials?all={all}&ownerId={ownerId}",
@@ -196,21 +203,35 @@ public class DatabaseWorkerClient {
         return mapValue(response.get("course"));
     }
 
-    public Map<String, Object> createCourse(String ownerId, String title, String description) {
-        Map<String, Object> body = new java.util.HashMap<>();
-        body.put("ownerId", ownerId);
-        body.put("title", title);
-        body.put("description", description);
-        return mapValue(post("/api/v1/internal/courses", body).get("course"));
+    public Map<String, Object> getVisibleCourse(String courseId, String viewerId) {
+        Map<String, Object> response = get(
+                "/api/v1/internal/courses/{courseId}?all=true&ownerId=&viewerId={viewerId}",
+                courseId, viewerId);
+        return mapValue(response.get("course"));
     }
 
-    public Map<String, Object> updateCourse(
-            String courseId, String ownerId, boolean all, String title, String description) {
+    public Map<String, Object> createCourse(
+            String ownerId, boolean all, String title, String description, String visibility, List<String> classIds) {
         Map<String, Object> body = new java.util.HashMap<>();
         body.put("ownerId", ownerId);
         body.put("all", all);
         body.put("title", title);
         body.put("description", description);
+        body.put("visibility", visibility);
+        body.put("classIds", classIds);
+        return mapValue(post("/api/v1/internal/courses", body).get("course"));
+    }
+
+    public Map<String, Object> updateCourse(
+            String courseId, String ownerId, boolean all, String title, String description,
+            String visibility, List<String> classIds) {
+        Map<String, Object> body = new java.util.HashMap<>();
+        body.put("ownerId", ownerId);
+        body.put("all", all);
+        body.put("title", title);
+        body.put("description", description);
+        body.put("visibility", visibility);
+        body.put("classIds", classIds);
         return mapValue(put("/api/v1/internal/courses/{courseId}", body, courseId).get("course"));
     }
 
@@ -227,6 +248,13 @@ public class DatabaseWorkerClient {
         return mapValue(response.get("lesson"));
     }
 
+    public Map<String, Object> getVisibleLesson(String courseId, String lessonId, String viewerId) {
+        Map<String, Object> response = get(
+                "/api/v1/internal/courses/{courseId}/lessons/{lessonId}?all=true&ownerId=&viewerId={viewerId}",
+                courseId, lessonId, viewerId);
+        return mapValue(response.get("lesson"));
+    }
+
     public List<Map<String, Object>> listLessonMaterials(
             String courseId, String lessonId, String ownerId, boolean all) {
         Map<String, Object> response = get(
@@ -235,30 +263,32 @@ public class DatabaseWorkerClient {
         return mapList(response.get("materials"));
     }
 
+    public List<Map<String, Object>> listVisibleLessonMaterials(String courseId, String lessonId, String viewerId) {
+        Map<String, Object> response = get(
+                "/api/v1/internal/courses/{courseId}/lessons/{lessonId}/materials"
+                        + "?all=true&ownerId=&viewerId={viewerId}",
+                courseId, lessonId, viewerId);
+        return mapList(response.get("materials"));
+    }
+
+    /** Nội dung tài liệu (không gồm file): kỹ năng, tên, mô tả, quyền xem. */
+    public record MaterialFields(
+            String skillType, String title, String description, String visibility, List<String> classIds) {}
+
+    /** File của tài liệu: file tải lên (UPLOAD) hoặc link YouTube/Drive đã chuẩn hóa. */
+    public record MaterialFile(
+            String sourceType, String fileType, String fileUrl, String fileFormat, long fileSizeBytes) {}
+
     public Map<String, Object> createLessonMaterial(
             String courseId,
             String lessonId,
             String ownerId,
             boolean all,
             String createdBy,
-            String skillType,
-            String title,
-            String description,
-            String fileType,
-            String fileUrl,
-            String fileFormat,
-            long fileSizeBytes) {
-        Map<String, Object> body = new java.util.HashMap<>();
-        body.put("ownerId", ownerId);
-        body.put("all", all);
+            MaterialFields fields,
+            MaterialFile file) {
+        Map<String, Object> body = materialBody(ownerId, all, fields, file);
         body.put("createdBy", createdBy);
-        body.put("skillType", skillType);
-        body.put("title", title);
-        body.put("description", description);
-        body.put("fileType", fileType);
-        body.put("fileUrl", fileUrl);
-        body.put("fileFormat", fileFormat);
-        body.put("fileSizeBytes", fileSizeBytes);
         return mapValue(post(
                 "/api/v1/internal/courses/{courseId}/lessons/{lessonId}/materials",
                 body,
@@ -266,37 +296,41 @@ public class DatabaseWorkerClient {
                 lessonId).get("material"));
     }
 
+    /** file = null: giữ nguyên file/link cũ, chỉ sửa thông tin. */
     public Map<String, Object> updateLessonMaterial(
             String courseId,
             String lessonId,
             String materialId,
             String ownerId,
             boolean all,
-            String skillType,
-            String title,
-            String description,
-            String fileType,
-            String fileUrl,
-            String fileFormat,
-            Long fileSizeBytes) {
-        Map<String, Object> body = new java.util.HashMap<>();
-        body.put("ownerId", ownerId);
-        body.put("all", all);
-        body.put("skillType", skillType);
-        body.put("title", title);
-        body.put("description", description);
-        if (fileUrl != null) {
-            body.put("fileType", fileType);
-            body.put("fileUrl", fileUrl);
-            body.put("fileFormat", fileFormat);
-            body.put("fileSizeBytes", fileSizeBytes);
-        }
+            MaterialFields fields,
+            MaterialFile file) {
         return mapValue(put(
                 "/api/v1/internal/courses/{courseId}/lessons/{lessonId}/materials/{materialId}",
-                body,
+                materialBody(ownerId, all, fields, file),
                 courseId,
                 lessonId,
                 materialId).get("material"));
+    }
+
+    private static Map<String, Object> materialBody(
+            String ownerId, boolean all, MaterialFields fields, MaterialFile file) {
+        Map<String, Object> body = new java.util.HashMap<>();
+        body.put("ownerId", ownerId);
+        body.put("all", all);
+        body.put("skillType", fields.skillType());
+        body.put("title", fields.title());
+        body.put("description", fields.description());
+        body.put("visibility", fields.visibility());
+        body.put("classIds", fields.classIds());
+        if (file != null) {
+            body.put("sourceType", file.sourceType());
+            body.put("fileType", file.fileType());
+            body.put("fileUrl", file.fileUrl());
+            body.put("fileFormat", file.fileFormat());
+            body.put("fileSizeBytes", file.fileSizeBytes());
+        }
+        return body;
     }
 
     public Map<String, Object> deleteLessonMaterial(
@@ -313,6 +347,74 @@ public class DatabaseWorkerClient {
                 .retrieve()
                 .body(MAP_TYPE);
         return mapValue(requireSuccess(response).get("material"));
+    }
+
+    // ---------- lớp học ----------
+
+    public List<Map<String, Object>> listClasses(String ownerId, boolean all) {
+        return mapList(get("/api/v1/internal/classes?all={all}&ownerId={ownerId}",
+                all, ownerId == null ? "" : ownerId).get("classes"));
+    }
+
+    public Map<String, Object> createClass(String ownerId, String name, String description, boolean requireApproval) {
+        Map<String, Object> body = new java.util.HashMap<>();
+        body.put("ownerId", ownerId);
+        body.put("name", name);
+        body.put("description", description);
+        body.put("requireApproval", requireApproval);
+        return mapValue(post("/api/v1/internal/classes", body).get("class"));
+    }
+
+    public Map<String, Object> getClassDetail(String classId, String ownerId, boolean all) {
+        return mapValue(get("/api/v1/internal/classes/{classId}?all={all}&ownerId={ownerId}",
+                classId, all, ownerId == null ? "" : ownerId).get("class"));
+    }
+
+    public Map<String, Object> updateClass(
+            String classId, String ownerId, boolean all, String name, String description, boolean requireApproval) {
+        Map<String, Object> body = new java.util.HashMap<>();
+        body.put("ownerId", ownerId);
+        body.put("all", all);
+        body.put("name", name);
+        body.put("description", description);
+        body.put("requireApproval", requireApproval);
+        return mapValue(put("/api/v1/internal/classes/{classId}", body, classId).get("class"));
+    }
+
+    public Map<String, Object> rotateClassCode(String classId, String ownerId, boolean all) {
+        Map<String, Object> body = new java.util.HashMap<>();
+        body.put("ownerId", ownerId);
+        body.put("all", all);
+        return mapValue(post("/api/v1/internal/classes/{classId}/code", body, classId).get("class"));
+    }
+
+    public void deleteClass(String classId, String ownerId, boolean all) {
+        delete("/api/v1/internal/classes/{classId}?all={all}&ownerId={ownerId}",
+                classId, all, ownerId == null ? "" : ownerId);
+    }
+
+    public void approveClassMember(String classId, String userId, String ownerId, boolean all) {
+        Map<String, Object> body = new java.util.HashMap<>();
+        body.put("ownerId", ownerId);
+        body.put("all", all);
+        post("/api/v1/internal/classes/{classId}/members/{userId}/approve", body, classId, userId);
+    }
+
+    public void removeClassMember(String classId, String userId, String ownerId, boolean all) {
+        delete("/api/v1/internal/classes/{classId}/members/{userId}?all={all}&ownerId={ownerId}",
+                classId, userId, all, ownerId == null ? "" : ownerId);
+    }
+
+    public Map<String, Object> joinClass(String userId, String code) {
+        return post("/api/v1/internal/classes/join", Map.of("userId", userId, "code", code));
+    }
+
+    public List<Map<String, Object>> listMyClasses(String userId) {
+        return mapList(get("/api/v1/internal/users/{userId}/classes", userId).get("classes"));
+    }
+
+    public void leaveClass(String userId, String classId) {
+        delete("/api/v1/internal/users/{userId}/classes/{classId}", userId, classId);
     }
 
     public Map<String, Object> createLesson(
