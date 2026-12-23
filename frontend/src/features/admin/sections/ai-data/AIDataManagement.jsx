@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Database,
+  Download,
   FilePlus2,
   Pencil,
   Play,
@@ -24,6 +25,8 @@ import {
   createDatasetRecordApi,
   deleteAITrainingExampleApi,
   deleteDatasetRecordApi,
+  downloadDatasetCsvTemplateApi,
+  getDatasetQuotaApi,
   getEvaluationResultsApi,
   getResearchStatusApi,
   putEvaluationScoreApi,
@@ -31,6 +34,7 @@ import {
   importDatasetDocumentsApi,
   listAITrainingExamplesApi,
   listAIDocumentsApi,
+  listDatasetCsvTemplatesApi,
   listDatasetRecordsApi,
   listDatasetVersionsApi,
   listAITestCasesApi,
@@ -45,6 +49,7 @@ import {
 import TTSVoiceManagement from './TTSVoiceManagement';
 import SentencePatternManager from '../../../sentence-patterns/SentencePatternManager';
 import DatasetPairplot from './DatasetPairplot';
+import DatasetQuotaBoard from './DatasetQuotaBoard';
 import './AIDataManagement.css';
 
 const EMPTY_DOCUMENT = {
@@ -84,6 +89,73 @@ const HUMAN_SCORE_FIELDS = [
   'usefulness',
   'grounding',
 ];
+
+const DATASET_TOPICS = ['airport', 'hotel', 'restaurant', 'shopping', 'directions', 'transport', 'general_travel'];
+const DATASET_CATEGORIES = [
+  'qa', 'vocabulary', 'grammar', 'correction', 'dialogue', 'generation', 'missing_evidence', 'out_of_scope',
+];
+const ERROR_TYPES = [
+  'none', 'measure_word', 'word_order', 'wrong_word', 'missing_word', 'extra_word',
+  'particle', 'wrong_character', 'grammar_pattern', 'other',
+];
+const PARTS_OF_SPEECH = [
+  'noun', 'verb', 'adjective', 'adverb', 'measure_word', 'pronoun',
+  'preposition', 'conjunction', 'particle', 'number', 'phrase', 'other',
+];
+// Trường riêng theo nhóm của bộ dữ liệu v4 (gửi kèm khi lưu mẫu).
+const V4_CATEGORY_FIELDS = {
+  vocabulary: ['term_zh', 'term_pinyin', 'term_vi', 'part_of_speech'],
+  grammar: ['pattern', 'explanation_vi'],
+  correction: ['wrong_zh', 'is_correct', 'error_type', 'explanation_vi'],
+};
+const EMPTY_DATASET_FORM = {
+  user_text: '',
+  assistant_zh: '',
+  assistant_pinyin: '',
+  assistant_vi: '',
+  category: 'qa',
+  topic: 'airport',
+  split: 'train',
+  usage: 'trainable',
+  term_zh: '',
+  term_pinyin: '',
+  term_vi: '',
+  part_of_speech: '',
+  pattern: '',
+  explanation_vi: '',
+  wrong_zh: '',
+  is_correct: false,
+  error_type: 'other',
+};
+
+function datasetPayload(form, version) {
+  const payload = {
+    user_text: form.user_text,
+    assistant_zh: form.assistant_zh,
+    assistant_pinyin: form.assistant_pinyin,
+    assistant_vi: form.assistant_vi,
+    category: form.category,
+    topic: form.topic,
+    split: form.split,
+  };
+  if (version !== 'v4') return payload;
+  payload.usage = form.usage;
+  (V4_CATEGORY_FIELDS[form.category] || []).forEach((field) => {
+    payload[field] = field === 'is_correct' ? Boolean(form.is_correct) : form[field];
+  });
+  return payload;
+}
+
+function saveBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 const TEST_CATEGORIES = [
   'qa',
@@ -126,11 +198,11 @@ export default function AIDataManagement({ accessToken }) {
   const [csvFile, setCsvFile] = useState(null);
   const [csvSource, setCsvSource] = useState('');
   const [csvLicense, setCsvLicense] = useState('');
-  const [csvSplit, setCsvSplit] = useState('train');
+  const [csvTemplates, setCsvTemplates] = useState([]);
   const [csvImporting, setCsvImporting] = useState(false);
   const [csvResult, setCsvResult] = useState(null);
   const [datasetVersions, setDatasetVersions] = useState([]);
-  const [datasetVersion, setDatasetVersion] = useState('v3');
+  const [datasetVersion, setDatasetVersion] = useState('v4');
   const [datasetSplit, setDatasetSplit] = useState('test');
   const [datasetRecords, setDatasetRecords] = useState([]);
   const [datasetPage, setDatasetPage] = useState(1);
@@ -138,10 +210,10 @@ export default function AIDataManagement({ accessToken }) {
   const [datasetTotal, setDatasetTotal] = useState(0);
   const [datasetLoading, setDatasetLoading] = useState(false);
   const [datasetSearch, setDatasetSearch] = useState('');
-  const [datasetForm, setDatasetForm] = useState({
-    user_text: '', assistant_zh: '', assistant_pinyin: '', assistant_vi: '',
-    category: 'qa', topic: 'general_travel', split: 'train',
-  });
+  const [datasetTopic, setDatasetTopic] = useState('');
+  const [datasetCategory, setDatasetCategory] = useState('');
+  const [datasetQuota, setDatasetQuota] = useState(null);
+  const [datasetForm, setDatasetForm] = useState(EMPTY_DATASET_FORM);
   const [editingDatasetRecordId, setEditingDatasetRecordId] = useState(null);
   const [showDatasetForm, setShowDatasetForm] = useState(false);
   const [savingDatasetRecord, setSavingDatasetRecord] = useState(false);
@@ -651,7 +723,13 @@ export default function AIDataManagement({ accessToken }) {
     let active = true;
     setDatasetLoading(true);
     listDatasetRecordsApi(accessToken, {
-      version: datasetVersion, split: datasetSplit, page: datasetPage, pageSize: 20, q: datasetSearch,
+      version: datasetVersion,
+      split: datasetSplit,
+      page: datasetPage,
+      pageSize: 20,
+      q: datasetSearch,
+      topic: datasetTopic,
+      category: datasetCategory,
     })
       .then((result) => {
         if (!active) return;
@@ -668,15 +746,77 @@ export default function AIDataManagement({ accessToken }) {
     return () => {
       active = false;
     };
-  }, [accessToken, datasetPage, datasetSearch, datasetSplit, datasetVersion, datasetVersions, isDatasetTab]);
+  }, [
+    accessToken, datasetCategory, datasetPage, datasetSearch, datasetSplit,
+    datasetTopic, datasetVersion, datasetVersions, isDatasetTab,
+  ]);
+
+  async function refreshDatasetQuota() {
+    if (datasetVersion !== 'v4') return;
+    try {
+      setDatasetQuota(await getDatasetQuotaApi(accessToken, datasetVersion));
+    } catch {
+      setDatasetQuota(null); // bản v4 chưa build: bảng hạn mức chỉ ẩn đi
+    }
+  }
+
+  useEffect(() => {
+    if (!isDatasetTab || datasetVersion !== 'v4' || !datasetVersions.includes(datasetVersion)) {
+      return undefined;
+    }
+    let active = true;
+    getDatasetQuotaApi(accessToken, datasetVersion)
+      .then((result) => {
+        if (active) setDatasetQuota(result);
+      })
+      .catch(() => {
+        if (active) setDatasetQuota(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [accessToken, datasetVersion, datasetVersions, isDatasetTab]);
+
+  useEffect(() => {
+    if (!isCsvImportTab) return undefined;
+    let active = true;
+    listDatasetCsvTemplatesApi(accessToken)
+      .then((result) => {
+        if (active) setCsvTemplates(result.templates || []);
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [accessToken, isCsvImportTab]);
+
+  async function downloadCsvTemplate(name) {
+    setError('');
+    try {
+      saveBlob(await downloadDatasetCsvTemplateApi(accessToken, name), name);
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }
+
+  function selectDatasetCell(topic, category) {
+    setDatasetTopic(topic);
+    setDatasetCategory(category);
+    setDatasetPage(1);
+  }
 
   async function reloadDatasetRecords() {
+    void refreshDatasetQuota();
     const result = await listDatasetRecordsApi(accessToken, {
       version: datasetVersion,
       split: datasetSplit,
       page: datasetPage,
       pageSize: 20,
       q: datasetSearch,
+      topic: datasetTopic,
+      category: datasetCategory,
     });
     setDatasetTotal(result.total);
     setDatasetTotalPages(result.total_pages);
@@ -693,17 +833,15 @@ export default function AIDataManagement({ accessToken }) {
     setError('');
     setNotice('');
     try {
+      const payload = datasetPayload(datasetForm, datasetVersion);
       if (editingDatasetRecordId) {
-        await updateDatasetRecordApi(accessToken, datasetVersion, editingDatasetRecordId, datasetForm);
+        await updateDatasetRecordApi(accessToken, datasetVersion, editingDatasetRecordId, payload);
       } else {
-        await createDatasetRecordApi(accessToken, datasetVersion, datasetForm);
+        await createDatasetRecordApi(accessToken, datasetVersion, payload);
       }
       setEditingDatasetRecordId(null);
       setShowDatasetForm(false);
-      setDatasetForm({
-        user_text: '', assistant_zh: '', assistant_pinyin: '', assistant_vi: '',
-        category: 'qa', topic: 'general_travel', split: 'train',
-      });
+      setDatasetForm(EMPTY_DATASET_FORM);
       await reloadDatasetRecords();
       setNotice(t('dashboard.admin.aiData.dataset.saved'));
     } catch (requestError) {
@@ -716,14 +854,16 @@ export default function AIDataManagement({ accessToken }) {
   function editDatasetRecord(record) {
     setShowDatasetForm(true);
     setEditingDatasetRecordId(record.id);
+    const v4Fields = Object.fromEntries(
+      Object.keys(EMPTY_DATASET_FORM).map((field) => [field, record[field] ?? EMPTY_DATASET_FORM[field]]),
+    );
     setDatasetForm({
-      user_text: record.user_text || '',
-      assistant_zh: record.assistant_zh || '',
-      assistant_pinyin: record.assistant_pinyin || '',
-      assistant_vi: record.assistant_vi || '',
+      ...v4Fields,
       category: record.category || 'qa',
       topic: record.topic || 'general_travel',
       split: record.split || datasetSplit,
+      usage: record.usage || 'trainable',
+      is_correct: record.is_correct === true,
     });
     setError('');
   }
@@ -838,7 +978,7 @@ export default function AIDataManagement({ accessToken }) {
         file: csvFile,
         source: csvSource,
         license: csvLicense,
-        split: csvSplit,
+        split: 'train', // v4 chia tập phân tầng, bỏ qua tập mặc định
       });
       setCsvResult(result);
       setNotice(t('dashboard.admin.aiData.csvImport.saved'));
@@ -921,10 +1061,7 @@ export default function AIDataManagement({ accessToken }) {
                 setShowDatasetForm((prev) => !prev);
                 if (showDatasetForm) {
                   setEditingDatasetRecordId(null);
-                  setDatasetForm({
-                    user_text: '', assistant_zh: '', assistant_pinyin: '', assistant_vi: '',
-                    category: 'qa', topic: 'general_travel', split: 'train',
-                  });
+                  setDatasetForm(EMPTY_DATASET_FORM);
                 }
               }}
             >
@@ -959,6 +1096,28 @@ export default function AIDataManagement({ accessToken }) {
                 t={t}
               />
             </Field>
+            <Field label={t('dashboard.admin.aiData.dataset.filterTopic')}>
+              <select
+                value={datasetTopic}
+                onChange={(event) => selectDatasetCell(event.target.value, datasetCategory)}
+              >
+                <option value="">{t('dashboard.admin.aiData.dataset.allTopics')}</option>
+                {DATASET_TOPICS.map((topic) => (
+                  <option key={topic} value={topic}>{t(`dashboard.admin.aiData.dataset.topics.${topic}`)}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t('dashboard.admin.aiData.dataset.filterCategory')}>
+              <select
+                value={datasetCategory}
+                onChange={(event) => selectDatasetCell(datasetTopic, event.target.value)}
+              >
+                <option value="">{t('dashboard.admin.aiData.dataset.allCategories')}</option>
+                {DATASET_CATEGORIES.map((category) => (
+                  <option key={category} value={category}>{t(`dashboard.admin.aiData.categories.${category}`)}</option>
+                ))}
+              </select>
+            </Field>
             <Field label={t('dashboard.admin.aiData.dataset.search')} wide>
               <input
                 value={datasetSearch}
@@ -970,8 +1129,30 @@ export default function AIDataManagement({ accessToken }) {
               />
             </Field>
           </div>
+          {datasetVersion === 'v4' ? (
+            <DatasetQuotaBoard
+              quota={datasetQuota?.quota}
+              pinyinAuto={datasetQuota?.pinyin_auto_records || 0}
+              pinyinWarnings={datasetQuota?.pinyin_warnings || []}
+              qualityWarnings={datasetQuota?.quality_warnings || []}
+              activeTopic={datasetTopic}
+              activeCategory={datasetCategory}
+              onSelect={selectDatasetCell}
+              t={t}
+            />
+          ) : (
+            <p className="ai-data-rubric-help">{t('dashboard.admin.aiData.dataset.quota.unavailable')}</p>
+          )}
           <p className="ai-data-rubric-help">
             {t('dashboard.admin.aiData.dataset.count', { count: datasetTotal })}
+            {(datasetTopic || datasetCategory) && (
+              <>
+                {' · '}
+                <button type="button" className="ai-dataset-clear-filter" onClick={() => selectDatasetCell('', '')}>
+                  {t('dashboard.admin.aiData.dataset.quota.clearFilter')}
+                </button>
+              </>
+            )}
           </p>
           <button
             type="button"
@@ -984,14 +1165,89 @@ export default function AIDataManagement({ accessToken }) {
             {t('dashboard.admin.aiData.dataset.importKnowledge')}
           </button>
 
-          {showDatasetForm && (
+          {showDatasetForm && datasetForm.category === 'dialogue' && (
+            <p className="ai-data-rubric-help">{t('dashboard.admin.aiData.dataset.dialogueViaCsv')}</p>
+          )}
+          {showDatasetForm && datasetForm.category !== 'dialogue' && (
           <form onSubmit={saveDatasetRecord}>
             <div className="ai-data-form-grid">
+              {datasetVersion === 'v4' && datasetForm.category === 'vocabulary' && (
+                <>
+                  <Field label={t('dashboard.admin.aiData.dataset.termZh')}>
+                    <input required lang="zh-Hans" value={datasetForm.term_zh} maxLength={64}
+                      onChange={(event) => setDatasetForm((prev) => ({ ...prev, term_zh: event.target.value }))} />
+                  </Field>
+                  <Field label={t('dashboard.admin.aiData.dataset.termPinyin')}>
+                    <input value={datasetForm.term_pinyin} maxLength={128}
+                      onChange={(event) => setDatasetForm((prev) => ({ ...prev, term_pinyin: event.target.value }))} />
+                  </Field>
+                  <Field label={t('dashboard.admin.aiData.dataset.termVi')}>
+                    <input required value={datasetForm.term_vi} maxLength={255}
+                      onChange={(event) => setDatasetForm((prev) => ({ ...prev, term_vi: event.target.value }))} />
+                  </Field>
+                  <Field label={t('dashboard.admin.aiData.dataset.partOfSpeech')}>
+                    <select value={datasetForm.part_of_speech}
+                      onChange={(event) => setDatasetForm((prev) => ({ ...prev, part_of_speech: event.target.value }))}>
+                      <option value="">—</option>
+                      {PARTS_OF_SPEECH.map((pos) => (
+                        <option key={pos} value={pos}>{t(`dashboard.admin.aiData.dataset.partsOfSpeech.${pos}`)}</option>
+                      ))}
+                    </select>
+                  </Field>
+                </>
+              )}
+              {datasetVersion === 'v4' && datasetForm.category === 'grammar' && (
+                <Field label={t('dashboard.admin.aiData.dataset.pattern')} wide>
+                  <input required value={datasetForm.pattern} maxLength={255}
+                    onChange={(event) => setDatasetForm((prev) => ({ ...prev, pattern: event.target.value }))} />
+                </Field>
+              )}
+              {datasetVersion === 'v4' && datasetForm.category === 'correction' && (
+                <>
+                  <Field label={t('dashboard.admin.aiData.dataset.wrongZh')} wide>
+                    <input required lang="zh-Hans" value={datasetForm.wrong_zh} maxLength={500}
+                      onChange={(event) => setDatasetForm((prev) => ({ ...prev, wrong_zh: event.target.value }))} />
+                  </Field>
+                  <Field label={t('dashboard.admin.aiData.dataset.isCorrect')}>
+                    <select value={datasetForm.is_correct ? 'yes' : 'no'}
+                      onChange={(event) => {
+                        const isCorrect = event.target.value === 'yes';
+                        setDatasetForm((prev) => ({
+                          ...prev,
+                          is_correct: isCorrect,
+                          error_type: isCorrect ? 'none' : (prev.error_type === 'none' ? 'other' : prev.error_type),
+                          assistant_zh: isCorrect ? prev.wrong_zh : prev.assistant_zh,
+                        }));
+                      }}>
+                      <option value="no">{t('dashboard.admin.aiData.dataset.no')}</option>
+                      <option value="yes">{t('dashboard.admin.aiData.dataset.yes')}</option>
+                    </select>
+                  </Field>
+                  <Field label={t('dashboard.admin.aiData.dataset.errorType')}>
+                    <select value={datasetForm.error_type} disabled={datasetForm.is_correct}
+                      onChange={(event) => setDatasetForm((prev) => ({ ...prev, error_type: event.target.value }))}>
+                      {ERROR_TYPES.filter((type) => type !== 'none' || datasetForm.is_correct).map((type) => (
+                        <option key={type} value={type}>{t(`dashboard.admin.aiData.dataset.errorTypes.${type}`)}</option>
+                      ))}
+                    </select>
+                  </Field>
+                </>
+              )}
               <Field label={t('dashboard.admin.aiData.dataset.userText')} wide>
-                <input required value={datasetForm.user_text} maxLength={2000}
+                <input
+                  required={!(datasetVersion === 'v4' && Object.hasOwn(V4_CATEGORY_FIELDS, datasetForm.category))}
+                  value={datasetForm.user_text}
+                  maxLength={2000}
                   onChange={(event) => setDatasetForm((prev) => ({ ...prev, user_text: event.target.value }))} />
               </Field>
-              <Field label={t('dashboard.admin.aiData.trainingExamples.answerZh')} wide>
+              <Field
+                label={datasetVersion === 'v4' && ['vocabulary', 'grammar'].includes(datasetForm.category)
+                  ? t('dashboard.admin.aiData.dataset.exampleZh')
+                  : (datasetVersion === 'v4' && datasetForm.category === 'correction'
+                    ? t('dashboard.admin.aiData.dataset.correctedZh')
+                    : t('dashboard.admin.aiData.trainingExamples.answerZh'))}
+                wide
+              >
                 <input required value={datasetForm.assistant_zh} maxLength={500}
                   onChange={(event) => setDatasetForm((prev) => ({ ...prev, assistant_zh: event.target.value }))} />
               </Field>
@@ -1003,23 +1259,39 @@ export default function AIDataManagement({ accessToken }) {
                 <input required value={datasetForm.assistant_vi} maxLength={1000}
                   onChange={(event) => setDatasetForm((prev) => ({ ...prev, assistant_vi: event.target.value }))} />
               </Field>
+              {datasetVersion === 'v4' && ['grammar', 'correction'].includes(datasetForm.category) && (
+                <Field label={t('dashboard.admin.aiData.dataset.explanationVi')} wide>
+                  <input required value={datasetForm.explanation_vi} maxLength={1000}
+                    onChange={(event) => setDatasetForm((prev) => ({ ...prev, explanation_vi: event.target.value }))} />
+                </Field>
+              )}
               <Field label={t('dashboard.admin.aiData.dataset.category')}>
-                <select value={datasetForm.category}
+                <select value={datasetForm.category} disabled={Boolean(editingDatasetRecordId)}
                   onChange={(event) => setDatasetForm((prev) => ({ ...prev, category: event.target.value }))}>
-                  {['qa', 'vocabulary', 'grammar', 'correction', 'generation', 'missing_evidence', 'out_of_scope'].map((c) => (
-                    <option key={c} value={c}>{c}</option>
+                  {DATASET_CATEGORIES.filter((c) => c !== 'dialogue' || datasetForm.category === 'dialogue').map((c) => (
+                    <option key={c} value={c}>{t(`dashboard.admin.aiData.categories.${c}`)}</option>
                   ))}
                 </select>
               </Field>
               <Field label={t('dashboard.admin.aiData.dataset.topic')}>
                 <select value={datasetForm.topic}
                   onChange={(event) => setDatasetForm((prev) => ({ ...prev, topic: event.target.value }))}>
-                  {['airport', 'hotel', 'restaurant', 'shopping', 'directions', 'transport', 'general_travel'].map((tp) => (
-                    <option key={tp} value={tp}>{tp}</option>
+                  {DATASET_TOPICS.map((tp) => (
+                    <option key={tp} value={tp}>{t(`dashboard.admin.aiData.dataset.topics.${tp}`)}</option>
                   ))}
                 </select>
               </Field>
-              {!editingDatasetRecordId && (
+              {datasetVersion === 'v4' && ['missing_evidence', 'out_of_scope'].includes(datasetForm.category) && (
+                <Field label={t('dashboard.admin.aiData.dataset.usage')}>
+                  <select value={datasetForm.usage}
+                    onChange={(event) => setDatasetForm((prev) => ({ ...prev, usage: event.target.value }))}>
+                    {['trainable', 'evaluation_only'].map((usage) => (
+                      <option key={usage} value={usage}>{t(`dashboard.admin.aiData.dataset.usages.${usage}`)}</option>
+                    ))}
+                  </select>
+                </Field>
+              )}
+              {datasetVersion !== 'v4' && !editingDatasetRecordId && (
                 <Field label={t('dashboard.admin.aiData.dataset.split')}>
                   <SplitSelect
                     value={datasetForm.split}
@@ -1041,10 +1313,7 @@ export default function AIDataManagement({ accessToken }) {
                 <button type="button" className="ai-data-secondary-button"
                   onClick={() => {
                     setEditingDatasetRecordId(null);
-                    setDatasetForm({
-                      user_text: '', assistant_zh: '', assistant_pinyin: '', assistant_vi: '',
-                      category: 'qa', topic: 'general_travel', split: 'train',
-                    });
+                    setDatasetForm(EMPTY_DATASET_FORM);
                   }}>
                   {t('dashboard.admin.aiData.trainingExamples.cancelEdit')}
                 </button>
@@ -1061,7 +1330,36 @@ export default function AIDataManagement({ accessToken }) {
                 <div key={record.id} className="admin-mini-row">
                   <div>
                     <strong>{record.user_text}</strong>
-                    <small>{record.id} · {record.category} · {record.topic}</small>
+                    <small>
+                      {record.id}
+                      {' · '}{t(`dashboard.admin.aiData.categories.${record.category}`, record.category)}
+                      {' · '}{t(`dashboard.admin.aiData.dataset.topics.${record.topic}`, record.topic)}
+                      {record.usage === 'evaluation_only' && <> · {t('dashboard.admin.aiData.dataset.usages.evaluation_only')}</>}
+                      {record.pinyin_auto && <span className="ai-dataset-badge is-warning">{t('dashboard.admin.aiData.dataset.pinyinAutoBadge')}</span>}
+                      {record.category === 'correction' && record.is_correct && (
+                        <span className="ai-dataset-badge">{t('dashboard.admin.aiData.dataset.correctBadge')}</span>
+                      )}
+                    </small>
+                    {record.category === 'vocabulary' && record.term_zh && (
+                      <small><span lang="zh-Hans">{record.term_zh}</span> ({record.term_pinyin}) — {record.term_vi}</small>
+                    )}
+                    {record.category === 'grammar' && record.pattern && (
+                      <small><span lang="zh-Hans">{record.pattern}</span> — {record.explanation_vi}</small>
+                    )}
+                    {record.category === 'correction' && record.wrong_zh && (
+                      <small>
+                        <span lang="zh-Hans">{record.wrong_zh}</span>
+                        {' → '}
+                        {record.error_type && t(`dashboard.admin.aiData.dataset.errorTypes.${record.error_type}`, record.error_type)}
+                        {record.explanation_vi && <> · {record.explanation_vi}</>}
+                      </small>
+                    )}
+                    {record.category === 'dialogue' && record.turns ? (
+                      <small>
+                        {record.scenario_vi} · {record.role_user} / {record.role_assistant}
+                        {' · '}{t('dashboard.admin.aiData.dataset.turns', { count: record.turns.length })}
+                      </small>
+                    ) : null}
                     <small><span lang="zh-Hans">{record.assistant_zh}</span> · {record.assistant_pinyin}</small>
                     <small>{record.assistant_vi}</small>
                   </div>
@@ -1135,6 +1433,32 @@ export default function AIDataManagement({ accessToken }) {
         <div className="ai-data-standalone-tabs">{renderTabs()}</div>
         {notice && <p className="ai-data-success" role="status">{notice}</p>}
         {error && !isSessionExpiredError && <p className="admin-error" role="alert">{error}</p>}
+        <section className="admin-panel ai-data-distribution ai-csv-templates" aria-labelledby="ai-csv-templates-title">
+          <div className="admin-panel-heading">
+            <div>
+              <h2 id="ai-csv-templates-title">{t('dashboard.admin.aiData.csvImport.templatesTitle')}</h2>
+              <p>{t('dashboard.admin.aiData.csvImport.templatesDescription')}</p>
+            </div>
+          </div>
+          <div className="ai-csv-template-list">
+            {csvTemplates.map((template) => {
+              const label = t(`dashboard.admin.aiData.csvImport.templateNames.${template.name}`, template.name);
+              return (
+                <button
+                  key={template.name}
+                  type="button"
+                  className={template.name.endsWith('.md') ? 'ai-data-primary-button' : 'ai-data-secondary-button'}
+                  aria-label={t('dashboard.admin.aiData.csvImport.download', { name: template.name })}
+                  onClick={() => void downloadCsvTemplate(template.name)}
+                >
+                  <Download size={15} aria-hidden="true" />
+                  <span>{label}</span>
+                  <small>{template.name}</small>
+                </button>
+              );
+            })}
+          </div>
+        </section>
         <form className="admin-panel ai-data-distribution" onSubmit={handleCsvImport}>
           <div className="ai-data-form-grid">
             <Field label={t('dashboard.admin.aiData.csvImport.file')} wide>
@@ -1156,13 +1480,6 @@ export default function AIDataManagement({ accessToken }) {
                 value={csvLicense}
                 maxLength={255}
                 onChange={(event) => setCsvLicense(event.target.value)}
-              />
-            </Field>
-            <Field label={t('dashboard.admin.aiData.csvImport.split')}>
-              <SplitSelect
-                value={csvSplit}
-                onChange={(event) => setCsvSplit(event.target.value)}
-                t={t}
               />
             </Field>
           </div>
@@ -1202,6 +1519,14 @@ export default function AIDataManagement({ accessToken }) {
                   {' · validation '}{csvResult.by_split?.validation ?? '—'}
                   {' · test '}{csvResult.by_split?.test ?? '—'}
                 </p>
+                {csvResult.quota_required ? (
+                  <p>
+                    {t('dashboard.admin.aiData.csvImport.quotaResult', {
+                      present: csvResult.quota_present,
+                      required: csvResult.quota_required,
+                    })}
+                  </p>
+                ) : null}
               </div>
             </div>
             {csvResult.errors?.length > 0 && (

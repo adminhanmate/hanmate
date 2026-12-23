@@ -19,11 +19,13 @@ from ..dataset_pipeline import (
     write_jsonl,
 )
 
+# phiên bản -> (file nguồn, tên phiên bản, hồ sơ build, seed chia tập)
 VERSIONS = {
-    "v1": ("travel_zh_v1.jsonl", "hanmate-travel-zh-v1"),
-    "v2": ("travel_zh_v2.jsonl", "hanmate-travel-zh-v2"),
-    "v3": ("travel_zh_v3.jsonl", "hanmate-travel-zh-v3"),
+    "v1": ("travel_zh_v1.jsonl", "hanmate-travel-zh-v1", "legacy", "hanmate-travel-zh-v1"),
+    "v2": ("travel_zh_v2.jsonl", "hanmate-travel-zh-v2", "legacy", "hanmate-travel-zh-v1"),
+    "v4": ("travel_zh_v4.jsonl", "hanmate-travel-zh-v4", "v4", "hanmate-travel-zh-v4"),
 }
+CURRENT_VERSION = "v4"
 
 EDITABLE_FIELDS = (
     "user_text",
@@ -32,14 +34,74 @@ EDITABLE_FIELDS = (
     "assistant_vi",
     "category",
     "topic",
+    "usage",
+)
+# Trường riêng theo nhóm của v4 (đề cương 1.2: từ vựng, cấu trúc, câu đúng/sai và câu sửa).
+V4_FIELDS = (
+    "term_zh",
+    "term_pinyin",
+    "term_vi",
+    "part_of_speech",
+    "pattern",
+    "explanation_vi",
+    "wrong_zh",
+    "is_correct",
+    "error_type",
+    "scenario_vi",
+    "role_user",
+    "role_assistant",
+    "turns",
 )
 
 
 def _version_info(version: str) -> tuple[str, str]:
     try:
-        return VERSIONS[version]
+        filename, name, _, _ = VERSIONS[version]
     except KeyError:
         raise ValueError(f"Unknown dataset version: {version}") from None
+    return filename, name
+
+
+def version_profile(version: str) -> tuple[str, str]:
+    """(hồ sơ build, seed) của một phiên bản."""
+    _version_info(version)
+    _, _, profile, seed = VERSIONS[version]
+    return profile, seed
+
+
+def rebuild_version(datasets_dir: Path, version: str) -> dict[str, Any]:
+    """Build lại train/validation/test + manifest của một phiên bản từ file nguồn."""
+    _, dataset_version = _version_info(version)
+    profile, seed = version_profile(version)
+    return build_from_file(
+        source_path(datasets_dir, version),
+        built_dir(datasets_dir, version),
+        version=dataset_version,
+        profile=profile,
+        seed=seed,
+    )
+
+
+def dataset_quota(datasets_dir: Path, version: str = CURRENT_VERSION) -> dict[str, Any]:
+    """Bảng hạn mức trong manifest của bản đã build (chỉ hồ sơ v4 có)."""
+    import json
+
+    path = built_dir(datasets_dir, version) / "manifest.json"
+    if not path.exists():
+        raise FileNotFoundError(f"Dataset manifest not found: {path}")
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    if "quota" not in manifest:
+        raise ValueError(f"Dataset {version} has no quota report (only v4 does)")
+    return {
+        "version": version,
+        "dataset_version": manifest.get("dataset_version"),
+        "total_records": manifest.get("total_records"),
+        "by_split": manifest.get("by_split"),
+        "quota": manifest["quota"],
+        "pinyin_auto_records": len(manifest.get("pinyin_auto_records") or []),
+        "pinyin_warnings": manifest.get("pinyin_warnings") or [],
+        "quality_warnings": manifest.get("quality_warnings") or [],
+    }
 
 
 def source_path(datasets_dir: Path, version: str) -> Path:
@@ -78,12 +140,21 @@ def search_dataset_records(
     query: str = "",
     page: int = 1,
     page_size: int = 20,
+    topic: str = "",
+    category: str = "",
 ) -> tuple[list[dict[str, Any]], int]:
-    """Lọc theo từ khóa rồi phân trang; trả (items của trang, tổng số mẫu khớp)."""
+    """Lọc theo chủ đề/nhóm/từ khóa rồi phân trang; trả (items của trang, tổng số mẫu khớp)."""
     records = list_dataset_records(datasets_dir, version, split)
+    if topic:
+        records = [record for record in records if record.get("topic") == topic]
+    if category:
+        records = [record for record in records if record.get("category") == category]
     keyword = (query or "").strip().casefold()
     if keyword:
-        fields = ("id", "user_text", "assistant_zh", "assistant_pinyin", "assistant_vi", "category", "topic")
+        fields = (
+            "id", "user_text", "assistant_zh", "assistant_pinyin", "assistant_vi", "category", "topic",
+            "term_zh", "pattern", "wrong_zh", "scenario_vi",
+        )
         records = [
             record for record in records
             if keyword in " ".join(str(record.get(field) or "") for field in fields).casefold()
@@ -104,12 +175,13 @@ def _load_source(datasets_dir: Path, version: str) -> list[dict[str, Any]]:
 
 def _rebuild(datasets_dir: Path, version: str, records: list[dict[str, Any]]) -> None:
     _, dataset_version = _version_info(version)
-    _, _, errors = build_dataset(records, version=dataset_version)
+    profile, seed = version_profile(version)
+    _, _, errors = build_dataset(records, version=dataset_version, profile=profile, seed=seed)
     if errors:
         raise ValueError("; ".join(errors))
     path = source_path(datasets_dir, version)
     write_jsonl(path, records)
-    build_from_file(path, built_dir(datasets_dir, version), version=dataset_version)
+    rebuild_version(datasets_dir, version)
 
 
 def _find_in_built(
@@ -120,6 +192,20 @@ def _find_in_built(
             if record["id"] == record_id:
                 return record
     return None
+
+
+def _apply_v4_fields(target: dict[str, Any], payload: dict[str, Any]) -> None:
+    for field in V4_FIELDS:
+        value = payload.get(field)
+        if value is None:
+            continue
+        if field == "turns" or isinstance(value, bool):
+            target[field] = value
+        else:
+            target[field] = str(value).strip()
+    # Người duyệt vừa lưu pinyin -> không còn là pinyin tự sinh.
+    if payload.get("assistant_pinyin"):
+        target.pop("pinyin_auto", None)
 
 
 def update_dataset_record(
@@ -135,6 +221,8 @@ def update_dataset_record(
     for field in EDITABLE_FIELDS:
         if field in payload and payload[field] is not None:
             target[field] = str(payload[field]).strip()
+    if version_profile(version)[0] == "v4":
+        _apply_v4_fields(target, payload)
     _rebuild(datasets_dir, version, records)
     updated = _find_in_built(datasets_dir, version, record_id)
     if updated is None:
@@ -170,6 +258,9 @@ def create_dataset_record(
         "license": str(payload.get("license") or "project-original-for-thesis").strip(),
         "usage": payload.get("usage") or "trainable",
     }
+    if version_profile(version)[0] == "v4":
+        record.pop("split", None)
+        _apply_v4_fields(record, payload)
     _rebuild(datasets_dir, version, [*records, record])
     created = _find_in_built(datasets_dir, version, record_id)
     if created is None:

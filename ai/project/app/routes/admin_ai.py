@@ -6,6 +6,7 @@ from typing import NoReturn
 
 import mysql.connector
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
+from fastapi.responses import FileResponse
 
 from ..admin_auth import require_admin
 from ..admin_repositories import (
@@ -59,6 +60,11 @@ from ..evaluation_score_repositories import (
 )
 from ..services.evaluation import load_evaluation_results
 from ..services.dataset_admin import (
+    CURRENT_VERSION,
+    dataset_quota,
+    rebuild_version,
+    source_path,
+    version_profile,
     build_topic_documents,
     dataset_pairplot_features,
     create_dataset_record,
@@ -386,7 +392,7 @@ def list_dataset_versions_endpoint() -> dict:
 
 
 @router.get("/dataset-pairplot", response_model=dict)
-def dataset_pairplot_endpoint(version: str = Query("v2")) -> dict:
+def dataset_pairplot_endpoint(version: str = Query(CURRENT_VERSION)) -> dict:
     try:
         features = dataset_pairplot_features(DATASETS_DIR, version)
     except (ValueError, FileNotFoundError) as exc:
@@ -396,15 +402,18 @@ def dataset_pairplot_endpoint(version: str = Query("v2")) -> dict:
 
 @router.get("/dataset-records", response_model=DatasetRecordsResponse)
 def list_dataset_records_endpoint(
-    version: str = Query("v3"),
+    version: str = Query(CURRENT_VERSION),
     split: str = Query("test"),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     q: str = Query(""),
+    topic: str = Query("", max_length=64),
+    category: str = Query("", max_length=64),
 ) -> DatasetRecordsResponse:
     try:
         items, total = search_dataset_records(
-            DATASETS_DIR, version, split, query=q, page=page, page_size=page_size
+            DATASETS_DIR, version, split, query=q, page=page, page_size=page_size,
+            topic=topic, category=category,
         )
     except (ValueError, FileNotFoundError) as exc:
         raise _dataset_error(exc) from exc
@@ -427,7 +436,7 @@ def list_dataset_records_endpoint(
 )
 def create_dataset_record_endpoint(
     payload: DatasetRecordPayload,
-    version: str = Query("v3"),
+    version: str = Query(CURRENT_VERSION),
 ) -> dict:
     try:
         return create_dataset_record(DATASETS_DIR, version, payload.model_dump())
@@ -460,9 +469,50 @@ def delete_dataset_record_endpoint(version: str, record_id: str) -> None:
         raise _dataset_error(exc) from exc
 
 
+@router.get("/dataset-quota", response_model=dict)
+def dataset_quota_endpoint(version: str = Query(CURRENT_VERSION)) -> dict:
+    """Bảng hạn mức 6 chủ đề × 6 nhóm (20 mẫu/ô) và mẫu kiểm tra phạm vi của bản v4."""
+    try:
+        return dataset_quota(DATASETS_DIR, version)
+    except (ValueError, FileNotFoundError) as exc:
+        raise _dataset_error(exc) from exc
+
+
+CSV_TEMPLATES_DIR = DATASETS_DIR / "templates" / "v4"
+
+
+def _csv_templates() -> list[Path]:
+    if not CSV_TEMPLATES_DIR.is_dir():
+        return []
+    return sorted(
+        path for path in CSV_TEMPLATES_DIR.iterdir()
+        if path.suffix in {".csv", ".md"} and path.is_file()
+    )
+
+
+@router.get("/dataset-csv-templates", response_model=dict)
+def list_dataset_csv_templates() -> dict:
+    return {
+        "templates": [
+            {"name": path.name, "size": path.stat().st_size}
+            for path in _csv_templates()
+        ]
+    }
+
+
+@router.get("/dataset-csv-templates/{name}")
+def download_dataset_csv_template(name: str) -> FileResponse:
+    # Chỉ trả file có trong danh sách mẫu (chặn ../ và tên tùy ý).
+    template = next((path for path in _csv_templates() if path.name == name), None)
+    if template is None:
+        raise HTTPException(status_code=404, detail="CSV template not found")
+    media_type = "text/csv; charset=utf-8" if template.suffix == ".csv" else "text/markdown; charset=utf-8"
+    return FileResponse(template, media_type=media_type, filename=template.name)
+
+
 @router.post("/dataset-documents/import-built", response_model=dict)
 def import_built_dataset_documents_endpoint(
-    version: str = Query("v3"),
+    version: str = Query(CURRENT_VERSION),
 ) -> dict:
     """Gom mẫu train của một phiên bản dataset theo chủ đề -> tài liệu kho tri thức."""
     try:
@@ -508,7 +558,12 @@ async def import_dataset_csv(
     license: str = Form(""),
     split: str = Form("train"),
 ) -> CsvImportResponse:
-    """Nhập CSV dữ liệu huấn luyện từ trang admin, gộp vào travel_zh_v3.jsonl."""
+    """Nhập CSV dữ liệu huấn luyện từ trang admin, gộp vào bản dữ liệu hiện hành (v4).
+
+    Dòng có cùng mã với mẫu đã có sẽ cập nhật mẫu đó; dòng lỗi được báo lại và
+    không làm mất mẫu cũ. Sau khi gộp, train/validation/test và manifest được
+    build lại để bảng hạn mức cập nhật ngay.
+    """
     if not (file.filename or "").lower().endswith(".csv"):
         raise HTTPException(status_code=422, detail="Chỉ chấp nhận file .csv")
     content = await file.read()
@@ -517,10 +572,12 @@ async def import_dataset_csv(
     if not content.strip():
         raise HTTPException(status_code=422, detail="File CSV trống")
 
-    project_root = Path(__file__).resolve().parents[2]
-    v3_path = project_root / "datasets" / "travel_zh_v3.jsonl"
-    v2_path = project_root / "datasets" / "travel_zh_v2.jsonl"
-    base_path = v3_path if v3_path.exists() else v2_path
+    target_path = source_path(DATASETS_DIR, CURRENT_VERSION)
+    if not target_path.exists():
+        raise HTTPException(
+            status_code=409,
+            detail="Chưa có travel_zh_v4.jsonl; chạy scripts/migrate_dataset_v4.py trước.",
+        )
 
     with tempfile.NamedTemporaryFile("wb", suffix=".csv", delete=False) as tmp:
         tmp.write(content)
@@ -537,15 +594,29 @@ async def import_dataset_csv(
     finally:
         tmp_path.unlink(missing_ok=True)
 
-    base_records = load_jsonl(base_path) if base_path.exists() else []
-    cleaned, manifest, errors = merge_with_base(base_records, imported)
-    write_jsonl(v3_path, cleaned)
+    profile, seed = version_profile(CURRENT_VERSION)
+    cleaned, manifest, errors = merge_with_base(
+        load_jsonl(target_path),
+        imported,
+        profile=profile,
+        version="hanmate-travel-zh-v4",
+        seed=seed,
+    )
+    # File nguồn không lưu "split": v4 luôn chia lại phân tầng khi build.
+    write_jsonl(target_path, [
+        {key: value for key, value in record.items() if key != "split"}
+        for record in cleaned
+    ])
+    manifest = rebuild_version(DATASETS_DIR, CURRENT_VERSION)
+    quota = manifest.get("quota") or {}
     return CsvImportResponse(
         imported_rows=len(imported),
         output_records=len(cleaned),
         by_split=manifest["by_split"],
         errors=errors,
-        output_file=v3_path.name,
+        output_file=target_path.name,
+        quota_present=quota.get("present"),
+        quota_required=quota.get("required"),
     )
 
 

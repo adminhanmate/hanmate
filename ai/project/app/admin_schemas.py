@@ -222,7 +222,8 @@ class DatasetRecordPayload(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id: str | None = Field(default=None, max_length=64)
-    user_text: str = Field(min_length=1, max_length=2000)
+    # Có thể để trống với Từ vựng/Ngữ pháp/Sửa câu của v4: pipeline tự điền câu hỏi chuẩn.
+    user_text: str = Field(default="", max_length=2000)
     assistant_zh: str = Field(min_length=1, max_length=500)
     assistant_pinyin: str = Field(min_length=1, max_length=500)
     assistant_vi: str = Field(min_length=1, max_length=1000)
@@ -234,6 +235,20 @@ class DatasetRecordPayload(BaseModel):
     source_uri: str | None = Field(default=None, max_length=1024)
     license: str | None = Field(default=None, max_length=255)
     usage: str | None = Field(default=None, max_length=32)
+    # --- trường riêng theo nhóm của v4 ---
+    term_zh: str | None = Field(default=None, max_length=64)
+    term_pinyin: str | None = Field(default=None, max_length=128)
+    term_vi: str | None = Field(default=None, max_length=255)
+    part_of_speech: str | None = Field(default=None, max_length=32)
+    pattern: str | None = Field(default=None, max_length=255)
+    explanation_vi: str | None = Field(default=None, max_length=1000)
+    wrong_zh: str | None = Field(default=None, max_length=500)
+    is_correct: bool | None = None
+    error_type: str | None = Field(default=None, max_length=32)
+    scenario_vi: str | None = Field(default=None, max_length=500)
+    role_user: str | None = Field(default=None, max_length=128)
+    role_assistant: str | None = Field(default=None, max_length=128)
+    turns: list[dict] | None = Field(default=None, max_length=12)
 
 
 class DatasetRecordsResponse(BaseModel):
@@ -272,6 +287,8 @@ class CsvImportResponse(BaseModel):
     by_split: dict
     errors: list[str]
     output_file: str
+    quota_present: int | None = None
+    quota_required: int | None = None
 
 
 class TTSModelMetadata(BaseModel):

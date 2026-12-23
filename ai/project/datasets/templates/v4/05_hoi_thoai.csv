@@ -1,0 +1,13 @@
+﻿Mã hội thoại,Chủ đề,Tình huống,Vai người học,Vai AI,Lượt,Người nói,Tiếng Trung,Pinyin,Tiếng Việt,Nguồn,Link nguồn,Giấy phép
+airport-dlg-001,Sân bay,Làm thủ tục ở quầy check-in,Hành khách,Nhân viên quầy thủ tục,1,Người học,你好，我要办理登机手续。,"Nǐ hǎo, wǒ yào bànlǐ dēngjī shǒuxù.","Xin chào, tôi muốn làm thủ tục lên máy bay.",HanMate project original (team-authored),,project-original-for-thesis
+airport-dlg-001,,,,,2,AI,好的，请出示您的护照和机票。,"Hǎo de, qǐng chūshì nín de hùzhào hé jīpiào.","Vâng, xin vui lòng xuất trình hộ chiếu và vé máy bay.",,,
+airport-dlg-001,,,,,3,Người học,给你。我想要一个靠窗的座位。,Gěi nǐ. Wǒ xiǎng yào yí ge kào chuāng de zuòwèi.,Của anh đây. Tôi muốn một ghế cạnh cửa sổ.,,,
+airport-dlg-001,,,,,4,AI,没问题。您有行李要托运吗？,Méi wèntí. Nín yǒu xíngli yào tuōyùn ma?,Không vấn đề gì. Anh/chị có hành lý cần ký gửi không?,,,
+airport-dlg-001,,,,,5,Người học,有，一个箱子。,"Yǒu, yí ge xiāngzi.","Có, một cái vali.",,,
+airport-dlg-001,,,,,6,AI,好的，这是您的登机牌，登机口是十二号。,"Hǎo de, zhè shì nín de dēngjīpái, dēngjīkǒu shì shí'èr hào.","Vâng, đây là thẻ lên máy bay, cổng lên máy bay là số 12.",,,
+airport-dlg-002,Sân bay,Hỏi đường đến cổng lên máy bay,Hành khách,Nhân viên sân bay,1,Người học,请问，十五号登机口怎么走？,"Qǐngwèn, shíwǔ hào dēngjīkǒu zěnme zǒu?","Xin hỏi, đi đến cổng số 15 thế nào?",HanMate project original (team-authored),,project-original-for-thesis
+airport-dlg-002,,,,,2,AI,过了安检以后一直往前走，然后左转。,"Guòle ānjiǎn yǐhòu yìzhí wǎng qián zǒu, ránhòu zuǒ zhuǎn.","Sau khi qua cửa an ninh, đi thẳng về phía trước rồi rẽ trái.",,,
+airport-dlg-002,,,,,3,Người học,走过去要多长时间？,Zǒu guòqu yào duō cháng shíjiān?,Đi bộ tới đó mất bao lâu?,,,
+airport-dlg-002,,,,,4,AI,大概十分钟。您的航班几点起飞？,Dàgài shí fēnzhōng. Nín de hángbān jǐ diǎn qǐfēi?,Khoảng mười phút. Chuyến bay của anh/chị mấy giờ cất cánh?,,,
+airport-dlg-002,,,,,5,Người học,十点半。,Shí diǎn bàn.,Mười giờ rưỡi.,,,
+airport-dlg-002,,,,,6,AI,时间还来得及，请不要着急。,"Shíjiān hái láidejí, qǐng búyào zháojí.","Vẫn còn kịp giờ, xin đừng lo lắng.",,,

@@ -93,23 +93,51 @@ class AdminAuthorizationTests(unittest.TestCase):
             "imp-1,qa,hotel,Phòng còn không?,酒店还有空房间吗？,"
             "Jiǔdiàn hái yǒu kōng fángjiān ma?,Khách sạn còn phòng trống không?,Nguồn A,CC-BY-4.0,train\n"
         ).encode("utf-8")
-        with (
-            patch.dict(os.environ, {"JWT_SECRET": secret}),
-            patch("app.routes.admin_ai.load_jsonl", return_value=[]),
-            patch("app.routes.admin_ai.write_jsonl") as write_jsonl,
-        ):
-            response = TestClient(app).post(
-                "/api/v1/admin/dataset-csv-import",
-                headers={"Authorization": f"Bearer {token}"},
-                files={"file": ("data.csv", io.BytesIO(csv_bytes), "text/csv")},
-                data={"source": "Nguồn A", "license": "CC-BY-4.0", "split": "train"},
-            )
-        self.assertEqual(response.status_code, 200)
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            datasets_dir = Path(tmp)
+            (datasets_dir / "travel_zh_v4.jsonl").write_text("", encoding="utf-8")
+            with (
+                patch.dict(os.environ, {"JWT_SECRET": secret}),
+                patch("app.routes.admin_ai.DATASETS_DIR", datasets_dir),
+            ):
+                response = TestClient(app).post(
+                    "/api/v1/admin/dataset-csv-import",
+                    headers={"Authorization": f"Bearer {token}"},
+                    files={"file": ("data.csv", io.BytesIO(csv_bytes), "text/csv")},
+                    data={"source": "Nguồn A", "license": "CC-BY-4.0", "split": "train"},
+                )
+                built = (datasets_dir / "built" / "v4" / "manifest.json").exists()
+                source = (datasets_dir / "travel_zh_v4.jsonl").read_text(encoding="utf-8")
+        self.assertEqual(response.status_code, 200, response.text)
         payload = response.json()
         self.assertEqual(payload["imported_rows"], 1)
         self.assertEqual(payload["output_records"], 1)
         self.assertEqual(payload["by_split"]["train"], 1)
-        write_jsonl.assert_called_once()
+        self.assertEqual(payload["output_file"], "travel_zh_v4.jsonl")
+        self.assertEqual((payload["quota_present"], payload["quota_required"]), (1, 720))
+        self.assertTrue(built)
+        self.assertIn("imp-1", source)
+
+    def test_admin_can_list_and_download_csv_templates(self):
+        token, secret = make_token("ADMIN")
+        headers = {"Authorization": f"Bearer {token}"}
+        with patch.dict(os.environ, {"JWT_SECRET": secret}):
+            client = TestClient(app)
+            listing = client.get("/api/v1/admin/dataset-csv-templates", headers=headers)
+            names = [item["name"] for item in listing.json()["templates"]]
+            download = client.get("/api/v1/admin/dataset-csv-templates/04_sua_cau.csv", headers=headers)
+            missing = client.get("/api/v1/admin/dataset-csv-templates/..%2F..%2Fmain.py", headers=headers)
+            anonymous = client.get("/api/v1/admin/dataset-csv-templates/04_sua_cau.csv")
+        self.assertEqual(listing.status_code, 200)
+        self.assertIn("05_hoi_thoai.csv", names)
+        self.assertIn("HUONG_DAN.md", names)
+        self.assertEqual(download.status_code, 200)
+        self.assertIn("Câu của người học", download.content.decode("utf-8-sig"))
+        self.assertEqual(missing.status_code, 404)
+        self.assertEqual(anonymous.status_code, 401)
 
     def test_admin_can_manage_training_examples(self):
         token, secret = make_token("ADMIN")

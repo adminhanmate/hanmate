@@ -1,0 +1,3 @@
+﻿Mã mẫu,Nhóm,Chủ đề,Câu của người học,Câu đã đúng,Loại lỗi,Câu đã sửa,Pinyin câu đã sửa,Nghĩa câu đã sửa,Giải thích,Câu hỏi của người học,Nguồn,Link nguồn,Giấy phép
+airport-corr-001,Sửa câu,Sân bay,我的护照丢。,Không,Trợ từ,我的护照丢了。,Wǒ de hùzhào diū le.,Hộ chiếu của tôi bị mất rồi.,Cần 了 sau 丢 để diễn tả việc đã xảy ra (hộ chiếu đã bị mất).,,HanMate project original (team-authored),,project-original-for-thesis
+airport-corr-002,Sửa câu,Sân bay,我的航班延误了两个小时。,Có,Không lỗi,,Wǒ de hángbān yánwù le liǎng ge xiǎoshí.,Chuyến bay của tôi bị trễ hai tiếng.,"Câu đã đúng: 延误 (bị trễ) + 了 + thời lượng, không cần sửa.",Câu này tôi viết đúng chưa: 我的航班延误了两个小时。,HanMate project original (team-authored),,project-original-for-thesis

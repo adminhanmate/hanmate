@@ -39,6 +39,7 @@ def get_research_status() -> dict[str, Any]:
         [Path(dataset_override)]
         if dataset_override
         else [
+            PROJECT_ROOT / "datasets" / "built" / "v4" / "manifest.json",
             PROJECT_ROOT / "datasets" / "built" / "v2" / "manifest.json",
             PROJECT_ROOT / "datasets" / "built" / "v1" / "manifest.json",
         ]

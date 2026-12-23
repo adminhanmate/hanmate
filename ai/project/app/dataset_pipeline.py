@@ -26,6 +26,7 @@ CATEGORIES = {
     "grammar",
     "correction",
     "generation",
+    "dialogue",
     "missing_evidence",
     "out_of_scope",
 }
@@ -55,6 +56,10 @@ REQUIRED_FIELDS = (
 
 SPLITS = ("train", "validation", "test")
 DEFAULT_SEED = "hanmate-travel-zh-v1"
+
+# Hồ sơ build: v1/v2 giữ cách chia băm cũ để tái lập kết quả đã báo cáo;
+# v4 kiểm tra trường theo nhóm, hạn mức 20 mẫu/ô và chia tập phân tầng.
+PROFILES = ("legacy", "v4")
 
 
 def normalize_text(value: str) -> str:
@@ -104,24 +109,41 @@ def assign_split(split_group: str, seed: str = DEFAULT_SEED) -> str:
     return "test"
 
 
+def check_record(record: Any, index: int, profile: str = "legacy") -> tuple[Any, list[str]]:
+    """Kiểm tra một bản ghi theo hồ sơ build; trả ``(bản ghi đã chuẩn bị, lỗi)``."""
+    if profile == "v4" and isinstance(record, dict):
+        from .dataset_schema_v4 import prepare_record
+
+        if record.get("category") not in CATEGORIES:
+            return record, [f"record[{index}]: unknown category '{record.get('category')}'"]
+        prepared, errors = prepare_record(record, f"record[{index}] ({record.get('id', '?')})")
+        if errors:
+            return prepared, errors
+        return prepared, validate_record(prepared, index)
+    return record, validate_record(record, index)
+
+
 def build_dataset(
     records: list[dict[str, Any]],
     *,
     version: str = DATASET_VERSION,
     seed: str = DEFAULT_SEED,
+    profile: str = "legacy",
 ) -> tuple[dict[str, list[dict[str, Any]]], dict[str, Any], list[str]]:
     """Kiểm tra, loại trùng, chia tập và tạo manifest.
 
     Trả về ``(splits, manifest, errors)``. Bản ghi có lỗi hoặc trùng bị loại
     khỏi kết quả và được nêu trong ``errors`` thay vì âm thầm đưa vào tập.
     """
+    if profile not in PROFILES:
+        raise ValueError(f"Unknown dataset profile: {profile}")
     errors: list[str] = []
     seen_ids: set[str] = set()
     seen_keys: set[str] = set()
     cleaned: list[dict[str, Any]] = []
 
     for index, raw in enumerate(records):
-        record_errors = validate_record(raw, index)
+        raw, record_errors = check_record(raw, index, profile)
         if record_errors:
             errors.extend(record_errors)
             continue
@@ -138,9 +160,14 @@ def build_dataset(
             continue
         seen_ids.add(record["id"])
 
-        dedupe_key = hashlib.sha256(
-            f"{record['user_text'].casefold()}\n{record['assistant_zh']}".encode("utf-8")
-        ).hexdigest()
+        if profile == "v4":
+            from .dataset_schema_v4 import dedupe_key as v4_dedupe_key
+
+            dedupe_key = v4_dedupe_key(record)
+        else:
+            dedupe_key = hashlib.sha256(
+                f"{record['user_text'].casefold()}\n{record['assistant_zh']}".encode("utf-8")
+            ).hexdigest()
         if dedupe_key in seen_keys:
             errors.append(f"record[{index}]: duplicate user/assistant pair")
             continue
@@ -151,13 +178,20 @@ def build_dataset(
         # Bản ghi có trường "split" hợp lệ (ví dụ dữ liệu ngoài chỉ dùng để mở
         # rộng tập train) được tôn trọng, nhưng vẫn kiểm tra rò rỉ theo nhóm.
         override = record.get("split")
-        if override in SPLITS:
+        if profile == "v4":
+            pass  # chia phân tầng sau khi đã có toàn bộ bản ghi
+        elif override in SPLITS:
             record["split"] = override
         elif record["usage"] == "evaluation_only":
             record["split"] = "test"
         else:
             record["split"] = assign_split(record["split_group"], seed)
         cleaned.append(record)
+
+    if profile == "v4":
+        from .dataset_schema_v4 import stratified_split
+
+        stratified_split(cleaned, seed)
 
     cleaned.sort(key=lambda item: item["id"])
     splits: dict[str, list[dict[str, Any]]] = {split: [] for split in SPLITS}
@@ -200,6 +234,39 @@ def build_dataset(
         "characters_zh": sum(len(r["assistant_zh"]) for r in cleaned),
         "leaked_split_groups": leaked,
     }
+    if profile == "v4":
+        from .dataset_schema_v4 import (
+            SCHEMA_VERSION,
+            pinyin_mismatch,
+            quota_report,
+            record_quality_issues,
+        )
+
+        manifest["schema"] = SCHEMA_VERSION
+        manifest["split_policy"] = (
+            "Stratified by (topic, category, usage): inside each cell split_groups are "
+            "ordered by SHA-256(seed:split_group) and assigned 15% test, 15% validation, "
+            "70% train (at least 1 test/validation when the cell has >= 5 records). "
+            "evaluation_only records are locked to test. Same split_group never spans two splits."
+        )
+        manifest["by_topic_and_category"] = {
+            topic: dict(Counter(r["category"] for r in cleaned if r["topic"] == topic).most_common())
+            for topic in sorted({r["topic"] for r in cleaned})
+        }
+        manifest["quota"] = quota_report(cleaned)
+        manifest["pinyin_auto_records"] = sorted(
+            r["id"] for r in cleaned
+            if r.get("pinyin_auto") or any(t.get("pinyin_auto") for t in r.get("turns") or [])
+        )
+        warnings = []
+        for r in cleaned:
+            expected = pinyin_mismatch(r["assistant_zh"], r["assistant_pinyin"])
+            if expected and not r.get("pinyin_auto"):
+                warnings.append({"id": r["id"], "zh": r["assistant_zh"], "pinyin": r["assistant_pinyin"], "suggested": expected})
+        manifest["pinyin_warnings"] = warnings
+        manifest["quality_warnings"] = [
+            {"id": r["id"], **issue} for r in cleaned for issue in record_quality_issues(r)
+        ]
     return splits, manifest, errors
 
 
@@ -226,11 +293,16 @@ def write_jsonl(path: Path, records: list[dict[str, Any]]) -> None:
 
 
 def build_from_file(
-    input_path: Path, output_dir: Path, *, version: str = DATASET_VERSION
+    input_path: Path,
+    output_dir: Path,
+    *,
+    version: str = DATASET_VERSION,
+    profile: str = "legacy",
+    seed: str = DEFAULT_SEED,
 ) -> dict[str, Any]:
     """Đọc JSONL nguồn, ghi train/validation/test.jsonl + manifest.json."""
     records = load_jsonl(input_path)
-    splits, manifest, errors = build_dataset(records, version=version)
+    splits, manifest, errors = build_dataset(records, version=version, profile=profile, seed=seed)
     if errors:
         raise ValueError("Dataset build failed:\n" + "\n".join(errors))
     for split, split_records in splits.items():

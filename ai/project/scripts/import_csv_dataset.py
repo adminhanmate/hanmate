@@ -1,12 +1,11 @@
 """Nhập dữ liệu CSV/Excel vào dataset JSONL của đồ án.
 
 Ví dụ (từ thư mục ai/project):
-    .\\.venv\\Scripts\\python.exe scripts\\import_csv_dataset.py --input data_cua_toi.csv --source "Nguồn của tôi" --license "CC-BY-4.0"
-    .\\.venv\\Scripts\\python.exe scripts\\build_dataset.py --input datasets/travel_zh_v3.jsonl --output-dir datasets/built/v3 --version hanmate-travel-zh-v3
+    .\\.venv\\Scripts\\python.exe scripts\\import_csv_dataset.py --input datasets/templates/v4/01_hoi_dap.csv
 
-Cột CSV được nhận diện linh hoạt (có/không dấu tiếng Việt), ví dụ:
-    id,category,topic,Câu hỏi,Tiếng Trung,Pinyin,Tiếng Việt,Nguồn,License,split
-Xem mẫu tại datasets/data_mau.csv.
+Mặc định gộp vào datasets/travel_zh_v4.jsonl (hồ sơ v4: dòng cùng mã sẽ cập
+nhật mẫu cũ) rồi build lại datasets/built/v4. Mẫu CSV cho từng nhóm và hướng
+dẫn điền: datasets/templates/v4/HUONG_DAN.md.
 """
 
 import argparse
@@ -19,13 +18,15 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from app.csv_import import merge_with_base, read_csv_records  # noqa: E402
 from app.dataset_pipeline import load_jsonl, write_jsonl  # noqa: E402
+from app.services.dataset_admin import rebuild_version  # noqa: E402
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, required=True, help="File CSV đầu vào")
-    parser.add_argument("--base", type=Path, default=PROJECT_ROOT / "datasets" / "travel_zh_v2.jsonl")
-    parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "datasets" / "travel_zh_v3.jsonl")
+    parser.add_argument("--base", type=Path, default=PROJECT_ROOT / "datasets" / "travel_zh_v4.jsonl")
+    parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "datasets" / "travel_zh_v4.jsonl")
+    parser.add_argument("--legacy", action="store_true", help="Dùng hồ sơ cũ (v1/v2), không kiểm tra trường v4")
     parser.add_argument("--source", default="", help="Tên nguồn mặc định khi cột nguồn trống")
     parser.add_argument("--license", default="", help="License mặc định khi cột license trống")
     parser.add_argument("--split", default="train", help="Tập mặc định cho dòng không ghi split")
@@ -38,8 +39,17 @@ def main() -> None:
         default_split=args.split,
     )
     base_records = load_jsonl(args.base) if args.base.exists() else []
-    cleaned, manifest, errors = merge_with_base(base_records, imported)
-    write_jsonl(args.output, cleaned)
+    if args.legacy:
+        cleaned, manifest, errors = merge_with_base(base_records, imported)
+        write_jsonl(args.output, cleaned)
+    else:
+        cleaned, manifest, errors = merge_with_base(
+            base_records, imported, profile="v4",
+            version="hanmate-travel-zh-v4", seed="hanmate-travel-zh-v4",
+        )
+        write_jsonl(args.output, [{k: v for k, v in r.items() if k != "split"} for r in cleaned])
+        if args.output.resolve() == (PROJECT_ROOT / "datasets" / "travel_zh_v4.jsonl").resolve():
+            manifest = rebuild_version(PROJECT_ROOT / "datasets", "v4")
 
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     print(json.dumps({
@@ -47,6 +57,10 @@ def main() -> None:
         "base_records": len(base_records),
         "output_records": len(cleaned),
         "by_split": manifest["by_split"],
+        "quota": (
+            f"{manifest['quota']['present']}/{manifest['quota']['required']}"
+            if "quota" in manifest else None
+        ),
         "rejected_or_errors": errors,
         "output": str(args.output),
     }, ensure_ascii=False, indent=2))

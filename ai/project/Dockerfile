@@ -42,6 +42,7 @@ COPY app ./app
 COPY sql ./sql
 # Manifest dataset + kết quả thực nghiệm để endpoint research-status hiển thị trên admin.
 COPY datasets/built ./datasets/built
+COPY datasets/templates ./datasets/templates
 COPY models/model_a/v2/result.json ./models/model_a/v2/result.json
 COPY models/model_b/v1/result.json ./models/model_b/v1/result.json
 COPY models/model_b/v1/adapter ./models/model_b/v1/adapter

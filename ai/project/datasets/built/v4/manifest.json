@@ -1,0 +1,443 @@
+{
+  "dataset_version": "hanmate-travel-zh-v4",
+  "seed": "hanmate-travel-zh-v4",
+  "total_records": 123,
+  "rejected_records": 0,
+  "content_sha256": "6ea79575231adb48862b677f954e877a1a7e764aa15a1304152a9c6e3f83cc5f",
+  "split_policy": "Stratified by (topic, category, usage): inside each cell split_groups are ordered by SHA-256(seed:split_group) and assigned 15% test, 15% validation, 70% train (at least 1 test/validation when the cell has >= 5 records). evaluation_only records are locked to test. Same split_group never spans two splits.",
+  "by_split": {
+    "train": 85,
+    "validation": 16,
+    "test": 22
+  },
+  "by_split_and_category": {
+    "train": {
+      "generation": 44,
+      "qa": 20,
+      "vocabulary": 8,
+      "grammar": 7,
+      "correction": 6
+    },
+    "validation": {
+      "generation": 10,
+      "qa": 6
+    },
+    "test": {
+      "generation": 10,
+      "qa": 6,
+      "missing_evidence": 3,
+      "out_of_scope": 3
+    }
+  },
+  "by_topic": {
+    "transport": 25,
+    "shopping": 23,
+    "directions": 20,
+    "hotel": 19,
+    "airport": 19,
+    "restaurant": 14,
+    "general_travel": 3
+  },
+  "by_category": {
+    "generation": 64,
+    "qa": 32,
+    "vocabulary": 8,
+    "grammar": 7,
+    "correction": 6,
+    "missing_evidence": 3,
+    "out_of_scope": 3
+  },
+  "licenses": {
+    "project-original-for-thesis": 66,
+    "CC BY 2.0 FR (Tatoeba)": 57
+  },
+  "sources": {
+    "HanMate project original (team-authored)": 66,
+    "Tatoeba (tatoeba.org)": 57
+  },
+  "trainable_records": 117,
+  "evaluation_only_records": 6,
+  "characters_zh": 1182,
+  "leaked_split_groups": [],
+  "schema": "v4",
+  "by_topic_and_category": {
+    "airport": {
+      "generation": 10,
+      "qa": 5,
+      "grammar": 2,
+      "vocabulary": 1,
+      "correction": 1
+    },
+    "directions": {
+      "generation": 11,
+      "qa": 5,
+      "vocabulary": 2,
+      "grammar": 1,
+      "correction": 1
+    },
+    "general_travel": {
+      "out_of_scope": 3
+    },
+    "hotel": {
+      "generation": 9,
+      "qa": 6,
+      "vocabulary": 1,
+      "correction": 1,
+      "grammar": 1,
+      "missing_evidence": 1
+    },
+    "restaurant": {
+      "qa": 5,
+      "generation": 4,
+      "vocabulary": 2,
+      "grammar": 1,
+      "correction": 1,
+      "missing_evidence": 1
+    },
+    "shopping": {
+      "generation": 15,
+      "qa": 5,
+      "vocabulary": 1,
+      "grammar": 1,
+      "correction": 1
+    },
+    "transport": {
+      "generation": 15,
+      "qa": 6,
+      "vocabulary": 1,
+      "grammar": 1,
+      "correction": 1,
+      "missing_evidence": 1
+    }
+  },
+  "quota": {
+    "topics": [
+      "airport",
+      "hotel",
+      "restaurant",
+      "shopping",
+      "directions",
+      "transport"
+    ],
+    "categories": [
+      "qa",
+      "vocabulary",
+      "grammar",
+      "correction",
+      "dialogue",
+      "generation"
+    ],
+    "target_per_cell": 20,
+    "cells": {
+      "airport": {
+        "qa": {
+          "count": 5,
+          "target": 20,
+          "missing": 15
+        },
+        "vocabulary": {
+          "count": 1,
+          "target": 20,
+          "missing": 19
+        },
+        "grammar": {
+          "count": 2,
+          "target": 20,
+          "missing": 18
+        },
+        "correction": {
+          "count": 1,
+          "target": 20,
+          "missing": 19
+        },
+        "dialogue": {
+          "count": 0,
+          "target": 20,
+          "missing": 20
+        },
+        "generation": {
+          "count": 10,
+          "target": 20,
+          "missing": 10
+        }
+      },
+      "hotel": {
+        "qa": {
+          "count": 6,
+          "target": 20,
+          "missing": 14
+        },
+        "vocabulary": {
+          "count": 1,
+          "target": 20,
+          "missing": 19
+        },
+        "grammar": {
+          "count": 1,
+          "target": 20,
+          "missing": 19
+        },
+        "correction": {
+          "count": 1,
+          "target": 20,
+          "missing": 19
+        },
+        "dialogue": {
+          "count": 0,
+          "target": 20,
+          "missing": 20
+        },
+        "generation": {
+          "count": 9,
+          "target": 20,
+          "missing": 11
+        }
+      },
+      "restaurant": {
+        "qa": {
+          "count": 5,
+          "target": 20,
+          "missing": 15
+        },
+        "vocabulary": {
+          "count": 2,
+          "target": 20,
+          "missing": 18
+        },
+        "grammar": {
+          "count": 1,
+          "target": 20,
+          "missing": 19
+        },
+        "correction": {
+          "count": 1,
+          "target": 20,
+          "missing": 19
+        },
+        "dialogue": {
+          "count": 0,
+          "target": 20,
+          "missing": 20
+        },
+        "generation": {
+          "count": 4,
+          "target": 20,
+          "missing": 16
+        }
+      },
+      "shopping": {
+        "qa": {
+          "count": 5,
+          "target": 20,
+          "missing": 15
+        },
+        "vocabulary": {
+          "count": 1,
+          "target": 20,
+          "missing": 19
+        },
+        "grammar": {
+          "count": 1,
+          "target": 20,
+          "missing": 19
+        },
+        "correction": {
+          "count": 1,
+          "target": 20,
+          "missing": 19
+        },
+        "dialogue": {
+          "count": 0,
+          "target": 20,
+          "missing": 20
+        },
+        "generation": {
+          "count": 15,
+          "target": 20,
+          "missing": 5
+        }
+      },
+      "directions": {
+        "qa": {
+          "count": 5,
+          "target": 20,
+          "missing": 15
+        },
+        "vocabulary": {
+          "count": 2,
+          "target": 20,
+          "missing": 18
+        },
+        "grammar": {
+          "count": 1,
+          "target": 20,
+          "missing": 19
+        },
+        "correction": {
+          "count": 1,
+          "target": 20,
+          "missing": 19
+        },
+        "dialogue": {
+          "count": 0,
+          "target": 20,
+          "missing": 20
+        },
+        "generation": {
+          "count": 11,
+          "target": 20,
+          "missing": 9
+        }
+      },
+      "transport": {
+        "qa": {
+          "count": 6,
+          "target": 20,
+          "missing": 14
+        },
+        "vocabulary": {
+          "count": 1,
+          "target": 20,
+          "missing": 19
+        },
+        "grammar": {
+          "count": 1,
+          "target": 20,
+          "missing": 19
+        },
+        "correction": {
+          "count": 1,
+          "target": 20,
+          "missing": 19
+        },
+        "dialogue": {
+          "count": 0,
+          "target": 20,
+          "missing": 20
+        },
+        "generation": {
+          "count": 15,
+          "target": 20,
+          "missing": 5
+        }
+      }
+    },
+    "required": 720,
+    "present": 117,
+    "missing": 603,
+    "scope": {
+      "missing_evidence_eval": {
+        "airport": {
+          "count": 0,
+          "target": 5,
+          "missing": 5
+        },
+        "hotel": {
+          "count": 1,
+          "target": 5,
+          "missing": 4
+        },
+        "restaurant": {
+          "count": 1,
+          "target": 5,
+          "missing": 4
+        },
+        "shopping": {
+          "count": 0,
+          "target": 5,
+          "missing": 5
+        },
+        "directions": {
+          "count": 0,
+          "target": 5,
+          "missing": 5
+        },
+        "transport": {
+          "count": 1,
+          "target": 5,
+          "missing": 4
+        }
+      },
+      "missing_evidence_train": {
+        "airport": {
+          "count": 0,
+          "target": 3,
+          "missing": 3
+        },
+        "hotel": {
+          "count": 0,
+          "target": 3,
+          "missing": 3
+        },
+        "restaurant": {
+          "count": 0,
+          "target": 3,
+          "missing": 3
+        },
+        "shopping": {
+          "count": 0,
+          "target": 3,
+          "missing": 3
+        },
+        "directions": {
+          "count": 0,
+          "target": 3,
+          "missing": 3
+        },
+        "transport": {
+          "count": 0,
+          "target": 3,
+          "missing": 3
+        }
+      },
+      "out_of_scope_eval": {
+        "count": 3,
+        "target": 30,
+        "missing": 27
+      },
+      "out_of_scope_train": {
+        "count": 0,
+        "target": 10,
+        "missing": 10
+      }
+    },
+    "scope_required": 88,
+    "scope_present": 6,
+    "correct_sentences": {
+      "airport": {
+        "count": 0,
+        "recommended_min": 3,
+        "recommended_max": 5
+      },
+      "hotel": {
+        "count": 0,
+        "recommended_min": 3,
+        "recommended_max": 5
+      },
+      "restaurant": {
+        "count": 0,
+        "recommended_min": 3,
+        "recommended_max": 5
+      },
+      "shopping": {
+        "count": 0,
+        "recommended_min": 3,
+        "recommended_max": 5
+      },
+      "directions": {
+        "count": 0,
+        "recommended_min": 3,
+        "recommended_max": 5
+      },
+      "transport": {
+        "count": 0,
+        "recommended_min": 3,
+        "recommended_max": 5
+      }
+    },
+    "complete": false
+  },
+  "pinyin_auto_records": [],
+  "pinyin_warnings": [],
+  "quality_warnings": []
+}

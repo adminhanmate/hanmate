@@ -240,7 +240,7 @@ export function putEvaluationScoreApi(accessToken, recordId, model, scores) {
   );
 }
 
-export function getDatasetPairplotApi(accessToken, version = 'v2') {
+export function getDatasetPairplotApi(accessToken, version = 'v4') {
   return request(
     `/api/v1/admin/dataset-pairplot?version=${encodeURIComponent(version)}`,
     accessToken,
@@ -282,9 +282,11 @@ export function listDatasetVersionsApi(accessToken) {
   return request('/api/v1/admin/dataset-records/versions', accessToken);
 }
 
-export function listDatasetRecordsApi(accessToken, { version, split, page = 1, pageSize = 20, q = '' }) {
+export function listDatasetRecordsApi(accessToken, {
+  version, split, page = 1, pageSize = 20, q = '', topic = '', category = '',
+}) {
   const query = new URLSearchParams({
-    version, split, page: String(page), page_size: String(pageSize), q,
+    version, split, page: String(page), page_size: String(pageSize), q, topic, category,
   });
   return request(`/api/v1/admin/dataset-records?${query.toString()}`, accessToken);
 }
@@ -319,6 +321,35 @@ export function importDatasetDocumentsApi(accessToken, version) {
     accessToken,
     { method: 'POST' },
   );
+}
+
+export function getDatasetQuotaApi(accessToken, version = 'v4') {
+  return request(
+    `/api/v1/admin/dataset-quota?version=${encodeURIComponent(version)}`,
+    accessToken,
+  );
+}
+
+export function listDatasetCsvTemplatesApi(accessToken) {
+  return request('/api/v1/admin/dataset-csv-templates', accessToken);
+}
+
+export async function downloadDatasetCsvTemplateApi(accessToken, name) {
+  let response;
+  try {
+    response = await fetchWithAccessToken(
+      `${API_BASE}/api/v1/admin/dataset-csv-templates/${encodeURIComponent(name)}`,
+      accessToken,
+      { headers: { Accept: 'text/csv, text/markdown' } },
+    );
+  } catch (error) {
+    if (error instanceof TypeError) throw createAIUnreachableError(error);
+    throw error;
+  }
+  if (!response.ok) {
+    throw createAIResponseError({ status: response.status });
+  }
+  return response.blob();
 }
 
 export function importDatasetCsvApi(accessToken, { file, source, license, split }) {
