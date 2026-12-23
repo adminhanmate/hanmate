@@ -176,9 +176,9 @@ export async function handleClassRoutes(request: Request, url: URL, env: Db): Pr
           WHERE m.user_id = ?
           ORDER BY m.status, cl.name
         `).bind(userId).all<Row>();
-        // Bài học riêng của từng lớp (chỉ lớp đã được duyệt) để học viên bấm thẳng vào.
+        // Bài học của từng lớp (riêng + công khai được gắn lớp; chỉ lớp đã được duyệt) để học viên bấm thẳng vào.
         const courses = await env.DB.prepare(`
-          SELECT cc.class_id AS classId, c.id, c.title, c.description,
+          SELECT cc.class_id AS classId, c.id, c.title, c.description, c.visibility,
                  (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id) AS lessonCount
           FROM class_members m
           INNER JOIN course_classes cc ON cc.class_id = m.class_id

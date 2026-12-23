@@ -68,7 +68,7 @@ export default function UserCourseDetailPage() {
     <StudentPageShell activeKey={fromClass ? 'classes' : 'lessons'}>
       <StudentPageHeader
         back={fromClass
-          ? { to: '/user?tab=classes', label: t('classes.backToClass', { name: fromClass.name }) }
+          ? { to: `/user?tab=classes&class=${encodeURIComponent(fromClass.id)}`, label: t('classes.backToClass', { name: fromClass.name }) }
           : { to: '/user', label: t('dashboard.courseDetail.backToList') }}
         title={loading ? '' : course?.title}
         subtitle={course?.description}

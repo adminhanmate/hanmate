@@ -287,7 +287,7 @@ public class CourseController {
         return ResponseEntity.status(HttpStatus.CREATED).body(databaseWorkerClient.createCourse(
                 authentication.getName(), isAdmin(authentication), cleanTitle(request.title()),
                 cleanDescription(request.description()), visibilityOf(request.visibility()),
-                classIdsOf(request.visibility(), request.classIds())));
+                courseClassIdsOf(request.classIds())));
     }
 
     @PutMapping("/api/teacher/courses/{courseId}")
@@ -302,7 +302,7 @@ public class CourseController {
         return ResponseEntity.ok(databaseWorkerClient.updateCourse(
                 courseId, isAdmin(authentication) ? null : authentication.getName(),
                 isAdmin(authentication), cleanTitle(request.title()), cleanDescription(request.description()),
-                visibilityOf(request.visibility()), classIdsOf(request.visibility(), request.classIds())));
+                visibilityOf(request.visibility()), courseClassIdsOf(request.classIds())));
     }
 
     @DeleteMapping("/api/teacher/courses/{courseId}")
@@ -395,7 +395,22 @@ public class CourseController {
         return request != null && request.title() != null
                 && !request.title().trim().isEmpty() && request.title().trim().length() <= 150
                 && (request.description() == null || request.description().length() <= 5000)
-                && isValidVisibility(request.visibility(), request.classIds());
+                && isValidCourseClasses(request.visibility(), request.classIds());
+    }
+
+    /**
+     * Bài học lớn: CLASS cần 1..50 lớp; PUBLIC có thể gắn thêm 0..50 lớp để bài
+     * công khai cũng hiện trong trang của các lớp đó.
+     */
+    private static boolean isValidCourseClasses(String visibility, List<String> classIds) {
+        if (CLASS.equals(visibility)) return isValidVisibility(visibility, classIds);
+        if (visibility != null && !visibility.isBlank() && !PUBLIC.equals(visibility)) return false;
+        return classIds == null || (classIds.size() <= 50
+                && classIds.stream().allMatch(id -> id != null && id.matches("[A-Za-z0-9_-]{1,128}")));
+    }
+
+    private static List<String> courseClassIdsOf(List<String> classIds) {
+        return classIds == null ? List.of() : List.copyOf(new java.util.LinkedHashSet<>(classIds));
     }
 
     /** PUBLIC (mặc định) hoặc CLASS kèm 1..50 lớp. */

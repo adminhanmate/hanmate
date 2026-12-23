@@ -5,12 +5,15 @@ import { useTranslation } from 'react-i18next';
  * - PUBLIC: mọi người dùng đều thấy.
  * - CLASS: chỉ thành viên đã được duyệt của các lớp được chọn (và chủ sở hữu, admin).
  * value = { visibility, classIds }, onChange nhận object mới cùng dạng.
+ * Bài học lớn (kind="course") công khai vẫn chọn thêm được lớp (không bắt buộc)
+ * để bài hiện trong trang của các lớp đó.
  */
 export default function VisibilityPicker({ value, classes, onChange, kind = 'course', disabled = false }) {
   const { t } = useTranslation();
   const visibility = value?.visibility || 'PUBLIC';
   const classIds = value?.classIds || [];
   const name = `visibility-${kind}`;
+  const showClasses = visibility === 'CLASS' || kind === 'course';
 
   function setVisibility(next) {
     onChange({ visibility: next, classIds });
@@ -55,11 +58,19 @@ export default function VisibilityPicker({ value, classes, onChange, kind = 'cou
           : t(kind === 'material' ? 'classes.visibilityClassHintMaterial' : 'classes.visibilityClassHint')}
       </div>
 
-      {visibility === 'CLASS' && (
+      {showClasses && visibility === 'PUBLIC' && classes.length > 0 && (
+        <div className="visibility-picker-hint" style={{ fontWeight: 600, opacity: 0.9 }}>
+          {t('classes.alsoShowInClasses')}
+        </div>
+      )}
+
+      {showClasses && (
         classes.length === 0 ? (
+          visibility === 'PUBLIC' ? null : (
           <div className="visibility-picker-hint" style={{ color: '#b45309', opacity: 1 }}>
             {t('classes.noClassesForVisibility')}
           </div>
+          )
         ) : (
           <div className="visibility-picker-classes">
             {classes.map((cls) => (

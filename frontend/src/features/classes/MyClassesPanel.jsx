@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useImperativeHandle, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
-import { ArrowUpRight, BookOpen, School } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ArrowUpRight, BookOpen, School } from 'lucide-react';
 import DataLoader from '../../components/common/DataLoader';
+import CourseBrowser from '../courses/components/CourseBrowser';
 import { getMyClassesApi, joinClassApi, leaveClassApi } from './classes.api';
 
 /**
@@ -10,6 +11,8 @@ import { getMyClassesApi, joinClassApi, leaveClassApi } from './classes.api';
  * (chờ duyệt / đã vào lớp) và rời lớp. onMembershipChange() được gọi sau khi
  * tham gia/rời lớp để trang tải lại danh sách bài học (bài học riêng của lớp).
  * ref.current.refresh(): làm mới danh sách lớp (dùng cho nút "Làm mới" ở đầu trang).
+ * Bấm vào một lớp đã được duyệt -> trang của lớp (?class=ID) liệt kê mọi bài học
+ * của lớp đó, cả bài riêng lẫn bài công khai được gắn lớp.
  */
 export default function MyClassesPanel({ accessToken, onMembershipChange, ref }) {
   const { t } = useTranslation();
@@ -20,6 +23,17 @@ export default function MyClassesPanel({ accessToken, onMembershipChange, ref })
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedClassId = searchParams.get('class');
+
+  function selectClass(classId) {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      if (classId) next.set('class', classId);
+      else next.delete('class');
+      return next;
+    });
+  }
 
   const load = useCallback(async ({ silent = false } = {}) => {
     if (!accessToken) return;
@@ -90,6 +104,43 @@ export default function MyClassesPanel({ accessToken, onMembershipChange, ref })
     }
   }
 
+  const selectedClass = classes.find((cls) => cls.id === selectedClassId && cls.status === 'APPROVED');
+
+  if (selectedClassId && !loading && selectedClass) {
+    const classCourses = selectedClass.courses || [];
+    return (
+      <section className="user-dashboard-section" aria-labelledby="user-class-title">
+        <button type="button" className="link-button class-back-button" onClick={() => selectClass(null)}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          {t('classes.backToMyClasses')}
+        </button>
+        <div className="user-dashboard-section-heading">
+          <div>
+            <h3 id="user-class-title">{selectedClass.name}</h3>
+            <p>
+              {selectedClass.ownerName ? t('classes.teacher', { name: selectedClass.ownerName }) : ''}
+              {selectedClass.description ? ` · ${selectedClass.description}` : ''}
+            </p>
+          </div>
+        </div>
+        {error && <p className="auth-error" style={{ marginTop: 10 }}>{error}</p>}
+        {classCourses.length === 0 ? (
+          <div className="user-dashboard-empty">
+            <BookOpen aria-hidden="true" size={24} />
+            <p>{t('classes.noClassCourses')}</p>
+          </div>
+        ) : (
+          <CourseBrowser
+            courses={classCourses}
+            showVisibility
+            idPrefix={`class-${selectedClass.id}`}
+            linkState={{ fromClass: { id: selectedClass.id, name: selectedClass.name } }}
+          />
+        )}
+      </section>
+    );
+  }
+
   return (
     <section className="user-dashboard-section" aria-labelledby="user-classes-title">
       <div className="user-dashboard-section-heading">
@@ -129,47 +180,34 @@ export default function MyClassesPanel({ accessToken, onMembershipChange, ref })
         ) : (
           <div className="class-grid">
             {classes.map((cls) => (
-              <div key={cls.id} className="dashboard-card" style={{ margin: 0, padding: 16, display: 'grid', gap: 6 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'start' }}>
-                  <strong>{cls.name}</strong>
-                  <span className={`class-status ${cls.status === 'APPROVED' ? 'class-status-approved' : 'class-status-pending'}`}>
-                    {cls.status === 'APPROVED' ? t('classes.statusApproved') : t('classes.statusPending')}
+              <div key={cls.id} className="dashboard-card class-member-card">
+                <button
+                  type="button"
+                  className="class-member-open"
+                  onClick={() => selectClass(cls.id)}
+                  disabled={cls.status !== 'APPROVED'}
+                  aria-label={t('classes.openClass', { name: cls.name })}
+                >
+                  <span className="class-member-top">
+                    <strong>{cls.name}</strong>
+                    <span className={`class-status ${cls.status === 'APPROVED' ? 'class-status-approved' : 'class-status-pending'}`}>
+                      {cls.status === 'APPROVED' ? t('classes.statusApproved') : t('classes.statusPending')}
+                    </span>
                   </span>
-                </div>
-                {cls.description && <span style={{ fontSize: 13, opacity: 0.75 }}>{cls.description}</span>}
-                <span style={{ fontSize: 13, opacity: 0.75 }}>
-                  {cls.ownerName ? t('classes.teacher', { name: cls.ownerName }) : ''}
-                  {cls.status === 'APPROVED'
-                    ? ` · ${t('classes.courseCount', { count: Number(cls.courseCount) || 0 })}`
-                    : ''}
-                </span>
-                {cls.status === 'APPROVED' && (
-                  (cls.courses || []).length === 0 ? (
-                    <span className="visibility-picker-hint">{t('classes.noClassCourses')}</span>
+                  {cls.description && <span className="class-member-meta">{cls.description}</span>}
+                  <span className="class-member-meta">
+                    {cls.ownerName ? t('classes.teacher', { name: cls.ownerName }) : ''}
+                  </span>
+                  {cls.status === 'APPROVED' ? (
+                    <span className="class-member-courses">
+                      <BookOpen size={16} aria-hidden="true" />
+                      {t('classes.viewClassCourses', { count: (cls.courses || []).length })}
+                      <ArrowUpRight size={16} aria-hidden="true" />
+                    </span>
                   ) : (
-                    // Bấm thẳng vào bài học của đúng lớp này - không phải tìm trong danh sách chung.
-                    <div className="class-course-links">
-                      {cls.courses.map((course) => (
-                        <Link
-                          key={course.id}
-                          to={`/user/courses/${course.id}`}
-                          state={{ fromClass: { id: cls.id, name: cls.name } }}
-                          className="class-course-link"
-                        >
-                          <BookOpen size={16} aria-hidden="true" />
-                          <span className="class-course-title">{course.title}</span>
-                          <span className="class-course-meta">
-                            {t('dashboard.user.lessonCount', { count: Number(course.lessonCount) || 0 })}
-                          </span>
-                          <ArrowUpRight size={16} aria-hidden="true" />
-                        </Link>
-                      ))}
-                    </div>
-                  )
-                )}
-                {cls.status === 'PENDING' && (
-                  <span className="visibility-picker-hint">{t('classes.pendingCoursesHint')}</span>
-                )}
+                    <span className="visibility-picker-hint">{t('classes.pendingCoursesHint')}</span>
+                  )}
+                </button>
                 <div>
                   <button
                     type="button"

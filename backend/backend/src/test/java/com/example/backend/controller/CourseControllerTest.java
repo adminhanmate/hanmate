@@ -185,4 +185,43 @@ class CourseControllerTest {
         assertEquals(HttpStatus.BAD_REQUEST, noClasses.getStatusCode());
         verifyNoInteractions(materialStorage);
     }
+
+    @Test
+    void publicCourseCanOptionallyBeLinkedToClasses() {
+        when(databaseWorkerClient.createCourse(any(), anyBoolean(), any(), any(), any(), any()))
+                .thenReturn(Map.of("success", true));
+        when(databaseWorkerClient.updateCourse(any(), any(), anyBoolean(), any(), any(), any(), any()))
+                .thenReturn(Map.of("success", true));
+
+        ResponseEntity<?> created = controller.createCourse(
+                new CourseController.CourseRequest("HSK 1", null, "PUBLIC", List.of("class-1", "class-1", "class-2")),
+                user("teacher-1", "TEACHER"));
+        ResponseEntity<?> withoutClasses = controller.createCourse(
+                new CourseController.CourseRequest("HSK 2", null, "PUBLIC", null),
+                user("teacher-1", "TEACHER"));
+        ResponseEntity<?> updated = controller.updateCourse("course-1",
+                new CourseController.CourseRequest("HSK 1", null, "PUBLIC", List.of("class-3")),
+                user("teacher-1", "TEACHER"));
+
+        assertEquals(HttpStatus.CREATED, created.getStatusCode());
+        assertEquals(HttpStatus.CREATED, withoutClasses.getStatusCode());
+        assertEquals(HttpStatus.OK, updated.getStatusCode());
+        verify(databaseWorkerClient).createCourse("teacher-1", false, "HSK 1", null, "PUBLIC", List.of("class-1", "class-2"));
+        verify(databaseWorkerClient).createCourse("teacher-1", false, "HSK 2", null, "PUBLIC", List.of());
+        verify(databaseWorkerClient).updateCourse("course-1", "teacher-1", false, "HSK 1", null, "PUBLIC", List.of("class-3"));
+    }
+
+    @Test
+    void rejectsPrivateCourseWithoutClassesAndInvalidClassIds() {
+        ResponseEntity<?> privateWithoutClasses = controller.createCourse(
+                new CourseController.CourseRequest("HSK 1", null, "CLASS", List.of()),
+                user("teacher-1", "TEACHER"));
+        ResponseEntity<?> publicWithBadId = controller.createCourse(
+                new CourseController.CourseRequest("HSK 1", null, "PUBLIC", java.util.Arrays.asList("class-1", " ")),
+                user("teacher-1", "TEACHER"));
+
+        assertEquals(HttpStatus.BAD_REQUEST, privateWithoutClasses.getStatusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, publicWithBadId.getStatusCode());
+        verify(databaseWorkerClient, never()).createCourse(any(), anyBoolean(), any(), any(), any(), any());
+    }
 }

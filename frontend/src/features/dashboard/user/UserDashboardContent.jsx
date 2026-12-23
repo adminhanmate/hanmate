@@ -6,6 +6,7 @@ import { useAuth } from '../../auth/AuthContext';
 import { getCoursesApi } from '../../courses/courses.api';
 import DataLoader from '../../../components/common/DataLoader';
 import MyClassesPanel from '../../classes/MyClassesPanel';
+import CourseBrowser from '../../courses/components/CourseBrowser';
 import RefreshButton from '../../../components/common/RefreshButton';
 
 /**
@@ -14,10 +15,9 @@ import RefreshButton from '../../../components/common/RefreshButton';
  * API endpoints are intentionally unchanged.
  */
 export default function UserDashboardContent({ activeTab = 'lessons' }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { user, accessToken } = useAuth();
   const [courses, setCourses] = useState([]);
-  const [courseSort, setCourseSort] = useState('ascending');
   const [loadingCourses, setLoadingCourses] = useState(true);
   const [error, setError] = useState('');
 
@@ -57,29 +57,15 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
         ? 'dashboard.user.navClasses'
         : 'dashboard.user.navLessons';
   const activeLabel = t(activeLabelKey);
-  const totalLessons = courses.reduce(
-    (total, course) => total + (Number(course.lessonCount) || 0),
-    0
+  // Tab "Bài học" chỉ gồm bài học công khai; bài học riêng của lớp nằm ở tab "Lớp học".
+  const publicCourses = useMemo(
+    () => courses.filter((course) => (course.visibility || 'PUBLIC') === 'PUBLIC'),
+    [courses],
   );
-  const sortedCourses = useMemo(() => {
-    if (courseSort === 'current') return [...courses];
-
-    return [...courses].sort((first, second) => {
-      const firstHsk = String(first.title || '').match(/\bHSK\s*(\d+)/i);
-      const secondHsk = String(second.title || '').match(/\bHSK\s*(\d+)/i);
-      const firstLevel = firstHsk ? Number(firstHsk[1]) : null;
-      const secondLevel = secondHsk ? Number(secondHsk[1]) : null;
-      const comparison = firstLevel !== null && secondLevel !== null && firstLevel !== secondLevel
-        ? firstLevel - secondLevel
-        : (first.title || '').localeCompare(
-          second.title || '',
-          i18n.language,
-          { numeric: true, sensitivity: 'base' }
-        );
-
-      return courseSort === 'ascending' ? comparison : -comparison;
-    });
-  }, [courseSort, courses, i18n.language]);
+  const totalLessons = publicCourses.reduce(
+    (total, course) => total + (Number(course.lessonCount) || 0),
+    0,
+  );
 
   return (
     <>
@@ -117,7 +103,7 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
                 <div className="user-dashboard-stat">
                   <span className="user-dashboard-stat-icon"><Layers aria-hidden="true" size={18} /></span>
                   <span className="user-dashboard-stat-copy">
-                    <strong>{courses.length}</strong>
+                    <strong>{publicCourses.length}</strong>
                     <span>{t('dashboard.user.courseSummary')}</span>
                   </span>
                 </div>
@@ -134,62 +120,13 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
 
           {loadingCourses ? (
             <DataLoader label={t('dashboard.user.loadingCourses')} />
-          ) : courses.length === 0 ? (
+          ) : publicCourses.length === 0 ? (
             <div className="user-dashboard-empty">
               <BookOpen aria-hidden="true" size={24} />
               <p>{t('dashboard.user.noCourses')}</p>
             </div>
           ) : (
-            <>
-              {courses.length > 1 && (
-                <div className="user-course-sort-toolbar">
-                  <label className="user-course-sort-control" htmlFor="user-course-sort">
-                    <span>{t('dashboard.user.sortCourses')}</span>
-                    <select
-                      id="user-course-sort"
-                      value={courseSort}
-                      onChange={(event) => setCourseSort(event.target.value)}
-                    >
-                      <option value="ascending">{t('dashboard.user.hskAscending')}</option>
-                      <option value="descending">{t('dashboard.user.hskDescending')}</option>
-                      <option value="current">{t('dashboard.user.currentCourseOrder')}</option>
-                    </select>
-                  </label>
-                </div>
-              )}
-              <div className="course-grid user-course-grid">
-                {sortedCourses.map((course, index) => (
-                  <Link
-                    key={course.id}
-                    to={`/user/courses/${course.id}`}
-                    className="course-card-link dashboard-card"
-                  >
-                    <span className="user-course-card-top">
-                      <span className="user-course-card-index">
-                        <BookOpen aria-hidden="true" size={18} />
-                        <span>{String(index + 1).padStart(2, '0')}</span>
-                      </span>
-                      <ArrowUpRight aria-hidden="true" size={20} />
-                    </span>
-                    <h4 className="user-course-card-title">{course.title}</h4>
-                    {course.visibility === 'CLASS' && (
-                      <span className="material-badge material-badge-private" style={{ marginLeft: 0, justifySelf: 'start' }}>
-                        {(course.classes || []).length
-                          ? t('classes.privateTo', { names: course.classes.map((cls) => cls.name).join(', ') })
-                          : t('classes.privateBadge')}
-                      </span>
-                    )}
-                    {course.description && (
-                      <p className="user-course-card-description">{course.description}</p>
-                    )}
-                    <span className="user-course-card-footer">
-                      <span>{t('dashboard.user.lessonCount', { count: course.lessonCount })}</span>
-                      <span>{t('dashboard.user.navLessons')}</span>
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </>
+            <CourseBrowser courses={publicCourses} idPrefix="public-courses" />
           )}
         </section>
       )}

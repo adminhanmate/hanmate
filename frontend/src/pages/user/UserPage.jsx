@@ -26,6 +26,8 @@ export default function UserPage() {
   function selectTab(tab) {
     setSearchParams((current) => {
       const next = new URLSearchParams(current);
+      // Đổi tab thì đóng trang lớp đang mở (?class=...).
+      next.delete('class');
       if (tab === 'lessons') next.delete('tab');
       else next.set('tab', tab);
       return next;

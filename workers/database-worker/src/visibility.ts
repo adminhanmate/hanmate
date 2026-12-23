@@ -36,16 +36,23 @@ export function validVisibility(value: unknown): value is "PUBLIC" | "CLASS" {
 
 /**
  * Validates visibility + classIds from a request body.
- * Returns the cleaned class list (empty for PUBLIC) or null when invalid:
+ * Returns the cleaned class list or null when invalid:
  * CLASS needs 1..50 existing classes the caller may use (own classes, or any class for admins).
+ * PUBLIC returns [] unless allowPublicClasses: then 0..50 optional classes (a public course
+ * that is also listed on those classes' pages).
  */
 export async function resolveClassIds(
   env: Db,
   visibility: "PUBLIC" | "CLASS",
   rawClassIds: unknown,
   scope: Scope,
+  allowPublicClasses = false,
 ): Promise<string[] | null> {
-  if (visibility === "PUBLIC") return [];
+  if (visibility === "PUBLIC") {
+    if (!allowPublicClasses || rawClassIds == null) return [];
+    if (!Array.isArray(rawClassIds)) return null;
+    if (rawClassIds.length === 0) return [];
+  }
   if (!Array.isArray(rawClassIds)) return null;
   const ids = [...new Set(rawClassIds)];
   if (ids.length === 0 || ids.length > MAX_CLASSES_PER_ITEM || !ids.every(isValidId)) return null;

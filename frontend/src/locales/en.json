@@ -52,7 +52,14 @@
     "officePreviewFailed": "Could not render a preview of this file. Please download it and open it with an app.",
     "refresh": "Refresh",
     "refreshing": "Refreshing...",
-    "refreshHint": "Reload the latest data without reloading the whole page"
+    "refreshHint": "Reload the latest data without reloading the whole page",
+    "pagination": {
+      "label": "Pagination",
+      "previous": "Previous page",
+      "next": "Next page",
+      "page": "Page {{page}}",
+      "summary": "{{from}}–{{to}} of {{total}} courses"
+    }
   },
   "header": {
     "appName": "HanMate",
@@ -317,7 +324,10 @@
       "confirmNewPassword": "Confirm new password",
       "passwordMismatch": "New password confirmation does not match",
       "passwordChanged": "Password changed successfully!",
-      "saving": "Saving..."
+      "saving": "Saving...",
+      "searchCourses": "Search courses by title or description...",
+      "searchResult": "Found {{count}} courses",
+      "noSearchResult": "No matching courses found."
     },
     "teacher": {
       "brandSubtitle": "Teacher dashboard",
@@ -1200,6 +1210,11 @@
     "confirmCancelRequest": "Cancel your request to join \"{{name}}\"?",
     "noClassCourses": "This class has no private courses yet.",
     "pendingCoursesHint": "The class courses appear once the owner approves you.",
-    "backToClass": "Back to class \"{{name}}\""
+    "backToClass": "Back to class \"{{name}}\"",
+    "backToMyClasses": "Back to my classes",
+    "openClass": "Open class {{name}}",
+    "viewClassCourses": "View {{count}} class courses",
+    "alsoShowInClasses": "Also show on these class pages (optional):",
+    "publicInClasses": "Public · classes: {{names}}"
   }
 }

@@ -434,7 +434,7 @@ export async function handleProfileAndCourseRoutes(
         .bind(body.ownerId).first();
       if (!owner) return json({ success: false, message: "Owner not found" }, 404);
       const scope: Scope = { all: body.all === true, ownerId: body.ownerId, viewerId: null };
-      const classIds = await resolveClassIds(env, visibility, body.classIds, scope);
+      const classIds = await resolveClassIds(env, visibility, body.classIds, scope, true);
       if (!classIds) return json({ success: false, message: "Invalid classes" }, 400);
       const id = crypto.randomUUID();
       await env.DB.batch([
@@ -769,7 +769,7 @@ export async function handleProfileAndCourseRoutes(
         // Older callers that do not send visibility keep the current visibility and classes.
         const visibilityChanged = body.visibility !== undefined;
         const visibility = (visibilityChanged ? body.visibility : existing.visibility) as "PUBLIC" | "CLASS";
-        const classIds = visibilityChanged ? await resolveClassIds(env, visibility, body.classIds, scope) : [];
+        const classIds = visibilityChanged ? await resolveClassIds(env, visibility, body.classIds, scope, true) : [];
         if (!classIds) return json({ success: false, message: "Invalid classes" }, 400);
         await env.DB.batch([
           env.DB.prepare(`

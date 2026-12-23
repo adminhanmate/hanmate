@@ -52,7 +52,14 @@
     "officePreviewFailed": "Không dựng được bản xem trước của tệp này. Hãy tải về để xem bằng phần mềm.",
     "refresh": "Làm mới",
     "refreshing": "Đang làm mới...",
-    "refreshHint": "Tải lại dữ liệu mới nhất mà không tải lại cả trang"
+    "refreshHint": "Tải lại dữ liệu mới nhất mà không tải lại cả trang",
+    "pagination": {
+      "label": "Phân trang",
+      "previous": "Trang trước",
+      "next": "Trang sau",
+      "page": "Trang {{page}}",
+      "summary": "{{from}}–{{to}} / {{total}} bài học"
+    }
   },
   "header": {
     "appName": "HanMate",
@@ -317,7 +324,10 @@
       "confirmNewPassword": "Xác nhận mật khẩu mới",
       "passwordMismatch": "Xác nhận mật khẩu mới không khớp",
       "passwordChanged": "Đổi mật khẩu thành công!",
-      "saving": "Đang lưu..."
+      "saving": "Đang lưu...",
+      "searchCourses": "Tìm bài học theo tên hoặc mô tả...",
+      "searchResult": "Tìm thấy {{count}} bài học",
+      "noSearchResult": "Không tìm thấy bài học phù hợp."
     },
     "teacher": {
       "brandSubtitle": "Trang giảng viên",
@@ -1200,6 +1210,11 @@
     "confirmCancelRequest": "Huỷ yêu cầu tham gia lớp \"{{name}}\"?",
     "noClassCourses": "Lớp chưa có bài học riêng.",
     "pendingCoursesHint": "Bài học của lớp sẽ hiện sau khi chủ lớp duyệt.",
-    "backToClass": "Quay lại lớp \"{{name}}\""
+    "backToClass": "Quay lại lớp \"{{name}}\"",
+    "backToMyClasses": "Quay lại danh sách lớp",
+    "openClass": "Mở lớp {{name}}",
+    "viewClassCourses": "Xem {{count}} bài học của lớp",
+    "alsoShowInClasses": "Hiển thị thêm trong trang lớp (không bắt buộc):",
+    "publicInClasses": "Công khai · lớp: {{names}}"
   }
 }

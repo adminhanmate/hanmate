@@ -52,7 +52,14 @@
     "officePreviewFailed": "无法生成该文件的预览，请下载后用软件打开。",
     "refresh": "刷新",
     "refreshing": "正在刷新...",
-    "refreshHint": "只重新加载最新数据，不刷新整个页面"
+    "refreshHint": "只重新加载最新数据，不刷新整个页面",
+    "pagination": {
+      "label": "分页",
+      "previous": "上一页",
+      "next": "下一页",
+      "page": "第 {{page}} 页",
+      "summary": "{{from}}–{{to}} / 共 {{total}} 门课程"
+    }
   },
   "header": {
     "appName": "HanMate",
@@ -317,7 +324,10 @@
       "confirmNewPassword": "确认新密码",
       "passwordMismatch": "确认新密码不一致",
       "passwordChanged": "密码修改成功！",
-      "saving": "正在保存..."
+      "saving": "正在保存...",
+      "searchCourses": "按标题或描述搜索课程...",
+      "searchResult": "找到 {{count}} 门课程",
+      "noSearchResult": "没有找到匹配的课程。"
     },
     "teacher": {
       "brandSubtitle": "教师主页",
@@ -1201,6 +1211,11 @@
     "confirmCancelRequest": "取消加入“{{name}}”的申请？",
     "noClassCourses": "该班级还没有专属课程。",
     "pendingCoursesHint": "班主审核通过后会显示班级课程。",
-    "backToClass": "返回班级“{{name}}”"
+    "backToClass": "返回班级“{{name}}”",
+    "backToMyClasses": "返回我的班级",
+    "openClass": "打开班级 {{name}}",
+    "viewClassCourses": "查看班级的 {{count}} 门课程",
+    "alsoShowInClasses": "同时显示在以下班级页面（可选）：",
+    "publicInClasses": "公开 · 班级：{{names}}"
   }
 }

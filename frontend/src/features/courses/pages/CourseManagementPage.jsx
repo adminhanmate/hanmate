@@ -269,7 +269,8 @@ export default function CourseManagementPage({ embedded = false }) {
         title: courseForm.title.trim(),
         description: courseForm.description.trim() || null,
         visibility: courseForm.visibility,
-        classIds: courseForm.visibility === 'CLASS' ? courseForm.classIds : [],
+        // Bài công khai vẫn gắn được lớp (tuỳ chọn) để hiện trong trang lớp.
+        classIds: courseForm.classIds,
       };
       if (courseForm.mode === 'create') {
         await createCourseApi(accessToken, payload);
@@ -641,6 +642,11 @@ export default function CourseManagementPage({ embedded = false }) {
                             {(c.classes || []).length
                               ? t('classes.privateTo', { names: c.classes.map((cls) => cls.name).join(', ') })
                               : t('classes.privateBadge')}
+                          </span>
+                        )}
+                        {c.visibility !== 'CLASS' && (c.classes || []).length > 0 && (
+                          <span className="material-badge material-badge-public">
+                            {t('classes.publicInClasses', { names: c.classes.map((cls) => cls.name).join(', ') })}
                           </span>
                         )}
                         {c.description && (
