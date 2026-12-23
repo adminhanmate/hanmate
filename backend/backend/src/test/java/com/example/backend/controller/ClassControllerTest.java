@@ -88,4 +88,41 @@ class ClassControllerTest {
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         verifyNoInteractions(databaseWorkerClient);
     }
+
+    @Test
+    void blockedStudentCannotRejoinWithTheCode() {
+        when(databaseWorkerClient.joinClass("student-1", "ABCD2345")).thenThrow(HttpClientErrorException.create(
+                HttpStatus.FORBIDDEN, "Forbidden", HttpHeaders.EMPTY, new byte[0], StandardCharsets.UTF_8));
+
+        ResponseEntity<?> response = controller.joinClass(
+                new ClassController.JoinRequest("ABCD2345"), user("student-1", "USER"));
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        assertEquals("CLASS_BLOCKED", ((Map<?, ?>) response.getBody()).get("code"));
+    }
+
+    @Test
+    void teacherBlocksAndUnblocksWithinOwnScope() {
+        controller.blockMember("class-1", "student-1", user("teacher-1", "TEACHER"));
+        controller.unblockMember("class-1", "student-1", user("teacher-1", "TEACHER"));
+        controller.blockMember("class-1", "student-1", user("admin-1", "ADMIN"));
+
+        verify(databaseWorkerClient).blockClassMember("class-1", "student-1", "teacher-1", false, "teacher-1");
+        verify(databaseWorkerClient).unblockClassMember("class-1", "student-1", "teacher-1", false);
+        verify(databaseWorkerClient).blockClassMember("class-1", "student-1", null, true, "admin-1");
+    }
+
+    @Test
+    void examLockNeedsAnExplicitStateAndIsScopedToTheClass() {
+        ResponseEntity<?> missing = controller.setExamLock(
+                "class-1", "student-1", new ClassController.ExamLockRequest(null), user("teacher-1", "TEACHER"));
+        assertEquals(HttpStatus.BAD_REQUEST, missing.getStatusCode());
+        verifyNoInteractions(databaseWorkerClient);
+
+        ResponseEntity<?> locked = controller.setExamLock(
+                "class-1", "student-1", new ClassController.ExamLockRequest(true), user("teacher-1", "TEACHER"));
+
+        assertEquals(HttpStatus.OK, locked.getStatusCode());
+        verify(databaseWorkerClient).setClassExamLock("class-1", "student-1", "teacher-1", false, "teacher-1", true);
+    }
 }

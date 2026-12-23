@@ -16,6 +16,7 @@ import DataLoader from '../../../components/common/DataLoader';
 import MaterialViewer, { MaterialBadges } from '../../../components/common/MaterialViewer';
 import MaterialIcon from '../../../components/common/MaterialIcon';
 import StudentPageShell, { StudentPageHeader } from '../../../layouts/StudentPageShell';
+import MyExamsList from '../../exams/components/MyExamsList';
 
 // 4 kỹ năng - phải khớp với enum SkillType bên backend.
 const SKILL_ORDER = ['LISTENING', 'SPEAKING', 'READING', 'WRITING'];
@@ -46,7 +47,7 @@ export default function UserCourseDetailPage() {
   // Mở từ trang lớp ở tab "Lớp học" thì giữ ngữ cảnh để quay lại đúng lớp.
   const fromClass = useLocation().state?.fromClass;
   const [searchParams, setSearchParams] = useSearchParams();
-  const { accessToken } = useAuth();
+  const { user, accessToken } = useAuth();
 
   const [course, setCourse] = useState(null);
   const [loadingCourse, setLoadingCourse] = useState(true);
@@ -351,6 +352,9 @@ export default function UserCourseDetailPage() {
               <h3 className="course-learning-lesson-title">{currentLesson.title}</h3>
             )}
             {renderMain()}
+            {!lessonId && user?.role === 'USER' && (
+              <MyExamsList accessToken={accessToken} courseId={course.id} hideWhenEmpty />
+            )}
           </div>
         </div>
       )}

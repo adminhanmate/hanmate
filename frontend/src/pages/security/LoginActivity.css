@@ -298,6 +298,7 @@
 .login-session-details span {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: 28px;
   padding: 5px 9px;
   border: 1px solid var(--border-color);
@@ -417,5 +418,31 @@
 
   .login-session-details span {
     max-width: 100%;
+  }
+}
+
+/* Tách nhóm "Đang đăng nhập" khỏi hàng tóm tắt + nút phía trên. */
+.login-session-group:first-of-type {
+  margin-top: 20px;
+}
+
+/* Điện thoại: "Làm mới" và nút đăng xuất thiết bị khác / kết thúc thi chung một hàng, cao bằng nhau. */
+@media (max-width: 700px) {
+  .login-activity-toolbar > .dashboard-header-actions {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .login-activity-toolbar > .dashboard-header-actions > * {
+    min-height: 40px;
+  }
+
+  .login-activity-toolbar > .dashboard-header-actions .login-activity-revoke-all,
+  .login-activity-toolbar > .dashboard-header-actions .login-activity-end-exam {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    padding: 8px 12px;
+    white-space: normal;
   }
 }

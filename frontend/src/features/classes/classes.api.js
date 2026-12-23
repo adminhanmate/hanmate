@@ -40,6 +40,23 @@ export function removeClassMemberApi(accessToken, classId, userId) {
   return authFetch(`/teacher/classes/${classId}/members/${userId}`, accessToken, { method: 'DELETE' });
 }
 
+/** Chặn: đưa học viên ra khỏi lớp, không cho dùng mã lớp vào lại cho tới khi bỏ chặn. */
+export function blockClassMemberApi(accessToken, classId, userId) {
+  return authFetch(`/teacher/classes/${classId}/members/${userId}/block`, accessToken, { method: 'POST' });
+}
+
+export function unblockClassMemberApi(accessToken, classId, userId) {
+  return authFetch(`/teacher/classes/${classId}/blocks/${userId}`, accessToken, { method: 'DELETE' });
+}
+
+/** Khóa / mở khóa làm bài kiểm tra của học viên với các bài kiểm tra thuộc lớp. */
+export function setClassExamLockApi(accessToken, classId, userId, locked) {
+  return authFetch(`/teacher/classes/${classId}/members/${userId}/exam-lock`, accessToken, {
+    method: 'POST',
+    body: JSON.stringify({ locked }),
+  });
+}
+
 // ---------- Học viên: tham gia lớp bằng mã ----------
 
 export function getMyClassesApi(accessToken) {

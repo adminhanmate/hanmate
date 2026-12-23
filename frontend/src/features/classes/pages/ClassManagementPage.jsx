@@ -16,6 +16,9 @@ import {
   rotateClassCodeApi,
   approveClassMemberApi,
   removeClassMemberApi,
+  blockClassMemberApi,
+  unblockClassMemberApi,
+  setClassExamLockApi,
 } from '../classes.api';
 
 const EMPTY_FORM = { name: '', description: '', requireApproval: true };
@@ -222,6 +225,47 @@ export default function ClassManagementPage({ embedded = false }) {
     }
   }
 
+  /** Chạy một thao tác trên học viên rồi tải lại chi tiết lớp. */
+  async function runMemberAction(member, action, confirmKey) {
+    if (confirmKey && !window.confirm(t(confirmKey, { name: member.fullName }))) return;
+    setError('');
+    setNotice('');
+    setBusyMember(member.userId);
+    try {
+      await action();
+      await refreshDetail();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusyMember(null);
+    }
+  }
+
+  function handleToggleExamLock(member) {
+    const locking = !member.examLocked;
+    return runMemberAction(
+      member,
+      () => setClassExamLockApi(accessToken, activeClass.id, member.userId, locking),
+      locking ? 'classes.confirmExamLock' : null,
+    );
+  }
+
+  function handleBlock(member) {
+    return runMemberAction(
+      member,
+      () => blockClassMemberApi(accessToken, activeClass.id, member.userId),
+      'classes.confirmBlock',
+    );
+  }
+
+  function handleUnblock(member) {
+    return runMemberAction(
+      member,
+      () => unblockClassMemberApi(accessToken, activeClass.id, member.userId),
+      'classes.confirmUnblock',
+    );
+  }
+
   const classForm = form && (
     <div className="dashboard-card" style={{ padding: 20, marginBottom: 16 }}>
       <h3 style={{ marginTop: 0 }}>
@@ -276,7 +320,7 @@ export default function ClassManagementPage({ embedded = false }) {
   const approved = members.filter((m) => m.status === 'APPROVED');
 
   const memberTable = (list, isPending) => (
-    <table className="data-table">
+    <table className="data-table class-member-table">
       <thead>
         <tr>
           <th>{t('classes.memberName')}</th>
@@ -288,11 +332,36 @@ export default function ClassManagementPage({ embedded = false }) {
       <tbody>
         {list.map((m) => (
           <tr key={m.userId}>
-            <td>{m.fullName}</td>
+            <td>
+              {m.fullName}
+              {!isPending && m.examLocked && (
+                <span className="status-pill disabled class-exam-locked-pill">{t('classes.examLockedBadge')}</span>
+              )}
+            </td>
             <td>{m.email}</td>
             <td>{formatDate(isPending ? m.requestedAt : m.approvedAt, i18n.language)}</td>
             <td>
               <div className="row-actions">
+                {!isPending && (
+                  <button
+                    type="button"
+                    className="btn"
+                    disabled={busyMember === m.userId}
+                    onClick={() => handleToggleExamLock(m)}
+                  >
+                    {m.examLocked ? t('classes.unlockExam') : t('classes.lockExam')}
+                  </button>
+                )}
+                {!isPending && (
+                  <button
+                    type="button"
+                    className="btn btn-danger"
+                    disabled={busyMember === m.userId}
+                    onClick={() => handleBlock(m)}
+                  >
+                    {t('classes.blockMember')}
+                  </button>
+                )}
                 {isPending && (
                   <button
                     type="button"
@@ -444,6 +513,44 @@ export default function ClassManagementPage({ embedded = false }) {
               memberTable(approved, false)
             )}
           </div>
+
+          {(activeClass.blocked || []).length > 0 && (
+            <div className="dashboard-card" style={{ padding: 20, marginBottom: 16 }}>
+              <h4 style={{ marginTop: 0 }}>{t('classes.blockedTitle', { count: activeClass.blocked.length })}</h4>
+              <p className="visibility-picker-hint">{t('classes.blockedHint')}</p>
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>{t('classes.memberName')}</th>
+                    <th>{t('classes.memberEmail')}</th>
+                    <th>{t('classes.blockedAt')}</th>
+                    <th>{t('dashboard.courseManagement.colActions')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {activeClass.blocked.map((b) => (
+                    <tr key={b.userId}>
+                      <td>{b.fullName}</td>
+                      <td>{b.email}</td>
+                      <td>{formatDate(b.blockedAt, i18n.language)}</td>
+                      <td>
+                        <div className="row-actions">
+                          <button
+                            type="button"
+                            className="btn"
+                            disabled={busyMember === b.userId}
+                            onClick={() => handleUnblock(b)}
+                          >
+                            {t('classes.unblockMember')}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
           <div className="dashboard-card" style={{ padding: 20 }}>
             <h4 style={{ marginTop: 0 }}>{t('classes.sharedContentTitle')}</h4>

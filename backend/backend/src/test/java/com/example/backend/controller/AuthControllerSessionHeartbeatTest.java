@@ -107,6 +107,44 @@ class AuthControllerSessionHeartbeatTest {
                 .anyMatch(cookie -> cookie.startsWith("hanmate_device_id=")));
     }
 
+    @Test
+    void listsSessionsForSameOriginGetWithoutOriginHeader() {
+        // Trình duyệt không gửi Origin với GET cùng origin: dùng Referer thay thế.
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/auth/sessions");
+        request.addHeader("Referer", "http://localhost:5174/security?section=devices");
+        request.addHeader("X-Requested-With", "HanMate");
+        request.setAttribute("hanmate.sessionId", "current-session");
+        when(authentication.getName()).thenReturn("user-id");
+
+        ResponseEntity<?> response = controller.sessions(authentication, request);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(databaseWorkerClient).listSessions("user-id", "current-session");
+    }
+
+    @Test
+    void rejectsSessionListFromAnUnlistedReferer() {
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/auth/sessions");
+        request.addHeader("Referer", "https://evil.example/security");
+        request.addHeader("X-Requested-With", "HanMate");
+
+        ResponseEntity<?> response = controller.sessions(authentication, request);
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+    }
+
+    @Test
+    void writeRequestsStillRequireTheOriginHeader() {
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/auth/sessions/revoke-others");
+        request.addHeader("Referer", "http://localhost:5174/security");
+        request.addHeader("X-Requested-With", "HanMate");
+        request.setAttribute("hanmate.sessionId", "current-session");
+
+        ResponseEntity<?> response = controller.revokeOtherSessions(authentication, request);
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+    }
+
     private MockHttpServletRequest trustedRequest() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("Origin", "http://localhost:5174");

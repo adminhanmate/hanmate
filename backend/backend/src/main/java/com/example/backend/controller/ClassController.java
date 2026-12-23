@@ -100,6 +100,42 @@ public class ClassController {
         return ResponseEntity.noContent().build();
     }
 
+    /** Chặn: đưa học viên ra khỏi lớp và không cho dùng mã lớp vào lại cho tới khi mở chặn. */
+    @PostMapping("/api/teacher/classes/{classId}/members/{userId}/block")
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    public ResponseEntity<?> blockMember(
+            @PathVariable String classId,
+            @PathVariable String userId,
+            Authentication authentication) {
+        databaseWorkerClient.blockClassMember(
+                classId, userId, ownerScope(authentication), isAdmin(authentication), authentication.getName());
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/api/teacher/classes/{classId}/blocks/{userId}")
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    public ResponseEntity<?> unblockMember(
+            @PathVariable String classId,
+            @PathVariable String userId,
+            Authentication authentication) {
+        databaseWorkerClient.unblockClassMember(classId, userId, ownerScope(authentication), isAdmin(authentication));
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Khóa / mở khóa làm bài kiểm tra của học viên với các bài kiểm tra thuộc lớp này. */
+    @PostMapping("/api/teacher/classes/{classId}/members/{userId}/exam-lock")
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    public ResponseEntity<?> setExamLock(
+            @PathVariable String classId,
+            @PathVariable String userId,
+            @RequestBody ExamLockRequest request,
+            Authentication authentication) {
+        if (request == null || request.locked() == null) return badRequest("Thiếu trạng thái khóa làm bài");
+        databaseWorkerClient.setClassExamLock(classId, userId, ownerScope(authentication), isAdmin(authentication),
+                authentication.getName(), request.locked());
+        return ResponseEntity.ok(Map.of("success", true, "examLocked", request.locked()));
+    }
+
     // ---------- học viên ----------
 
     @GetMapping("/api/user/classes")
@@ -119,6 +155,11 @@ public class ClassController {
         } catch (HttpClientErrorException.Conflict exception) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("success", false, "message", "Bạn là chủ lớp này nên không cần tham gia"));
+        } catch (HttpClientErrorException.Forbidden exception) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
+                    "success", false,
+                    "code", "CLASS_BLOCKED",
+                    "message", "Bạn đã bị giáo viên chặn khỏi lớp này"));
         }
     }
 
@@ -154,4 +195,6 @@ public class ClassController {
     public record ClassRequest(String name, String description, boolean requireApproval) {}
 
     public record JoinRequest(String code) {}
+
+    public record ExamLockRequest(Boolean locked) {}
 }

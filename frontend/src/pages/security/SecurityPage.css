@@ -767,3 +767,8 @@
   background: rgba(24, 119, 242, .12);
   border-color: rgba(24, 119, 242, .28);
 }
+
+/* Khoảng cách giữa các khối trong thẻ Hoạt động tài khoản / Quản lý thiết bị. */
+.security-info-grid + .security-option-list {
+  margin-top: 14px;
+}

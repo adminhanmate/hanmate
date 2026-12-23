@@ -7,7 +7,7 @@ import { getStudentsApi } from '../../teaching/students/students.api';
 import { getClassesApi } from '../../classes/classes.api';
 import DataLoader from '../../../components/common/DataLoader';
 import RefreshButton from '../../../components/common/RefreshButton';
-import StudentSessionsDialog from '../../../pages/security/StudentSessionsDialog';
+import StudentClassActionsDialog from '../../classes/StudentClassActionsDialog';
 
 function isStudentOnline(student) {
   return Boolean(student.enabled && isRecentlyOnline(student.lastSeenAt));
@@ -39,12 +39,12 @@ function formatOfflineDuration(value, t) {
  */
 export default function TeacherDashboardContent() {
   const { t, i18n } = useTranslation();
-  const { user, accessToken } = useAuth();
+  const { accessToken } = useAuth();
   const [students, setStudents] = useState([]);
   const [error, setError] = useState('');
   const [loadingList, setLoadingList] = useState(true);
   const [keyword, setKeyword] = useState('');
-  const [selectedStudent, setSelectedStudent] = useState(null);
+  const [selectedStudentId, setSelectedStudentId] = useState(null);
   const [classes, setClasses] = useState([]);
   const [classesLoaded, setClassesLoaded] = useState(false);
   const [classFilter, setClassFilter] = useState('ALL');
@@ -75,6 +75,8 @@ export default function TeacherDashboardContent() {
       ? students
       : students.filter((student) => (student.classes || []).some((cls) => cls.id === activeClassFilter))
   ), [students, activeClassFilter]);
+  // Lấy từ danh sách mới nhất để hộp thoại cập nhật ngay sau mỗi thao tác (và tự đóng khi học viên không còn ở lớp nào).
+  const selectedStudent = students.find((student) => student.id === selectedStudentId) || null;
   const pendingTotal = classes.reduce((total, cls) => total + (Number(cls.pendingCount) || 0), 0);
 
   const loadStudents = useCallback(async (searchKeyword, { silent = false } = {}) => {
@@ -209,9 +211,9 @@ export default function TeacherDashboardContent() {
                     <button
                       type="button"
                       className="btn btn-primary"
-                      onClick={() => setSelectedStudent(student)}
+                      onClick={() => setSelectedStudentId(student.id)}
                     >
-                      {t('security.viewDevices')}
+                      {t('classes.manageStudent')}
                     </button>
                   </td>
                 </tr>
@@ -220,12 +222,14 @@ export default function TeacherDashboardContent() {
           </table>
         )}
       </div>
-      <StudentSessionsDialog
-        student={selectedStudent}
-        accessToken={accessToken}
-        viewerRole={user.role}
-        onClose={() => setSelectedStudent(null)}
-      />
+      {selectedStudent && (
+        <StudentClassActionsDialog
+          student={selectedStudent}
+          accessToken={accessToken}
+          onClose={() => setSelectedStudentId(null)}
+          onChanged={() => Promise.all([loadClasses(), loadStudents(keyword, { silent: true })])}
+        />
+      )}
     </>
   );
 }

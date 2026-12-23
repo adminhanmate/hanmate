@@ -227,7 +227,7 @@ export default function MyClassesPanel({ accessToken, onMembershipChange }) {
                 <div className="class-member-leave">
                   <button
                     type="button"
-                    className="btn"
+                    className="btn btn-danger"
                     disabled={busyId === cls.id}
                     onClick={() => handleLeave(cls)}
                   >

@@ -15,6 +15,7 @@ const ForgotPassword = lazy(() => import('../features/auth/pages/ForgotPasswordP
 const ResetPassword = lazy(() => import('../features/auth/pages/ResetPasswordPage'))
 const UserPage = lazy(() => import('../pages/user/UserPage'))
 const ExamPage = lazy(() => import('../features/exams/pages/ExamPage'))
+const ExamListPage = lazy(() => import('../features/exams/pages/ExamListPage'))
 const UserCourseDetailPage = lazy(() => import('../features/courses/pages/UserCourseDetailPage'))
 const CourseManagementPage = lazy(() => import('../features/courses/pages/CourseManagementPage'))
 const AllMaterialsPage = lazy(() => import('../features/materials/pages/AllMaterialsPage'))
@@ -69,6 +70,14 @@ function AppRoutes() {
       />
       <Route
         path="/user/exam"
+        element={
+          <RoleRoute allowedRoles={['USER']}>
+            <ExamListPage />
+          </RoleRoute>
+        }
+      />
+      <Route
+        path="/user/exams/:examId"
         element={
           <RoleRoute allowedRoles={['USER']}>
             <ExamPage />

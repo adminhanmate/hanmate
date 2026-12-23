@@ -1,6 +1,7 @@
 import { handleProfileAndCourseRoutes } from "./courses";
 import { handleClassRoutes } from "./classes";
 import { handleAdminRoutes } from "./admin";
+import { handleExamRoutes } from "./exams";
 import { hasUserExamLockColumn } from "./database-schema";
 import { migrateLegacyAvatar, parseAvatarDataUrl, publicAvatarKey } from "./avatars";
 
@@ -1277,156 +1278,6 @@ export default {
       }
     }
 
-    if (url.pathname === "/api/v1/internal/exams/start" && request.method === "POST") {
-      const body = await readJsonObject(request);
-      if (!body || !isValidId(body.userId) || !isValidId(body.sessionId) || !isValidId(body.attemptId)) {
-        return json({ success: false, message: "Invalid exam start request" }, 400);
-      }
-
-      try {
-        const user = await getSessionUser(env, body.userId);
-        if (!user || !Array.isArray(user.roles) || !user.roles.includes("STUDENT")) {
-          return json({ success: false, code: "EXAM_ACCESS_DENIED", message: "Student exam access is required" }, 403);
-        }
-        if (Number(user.examLocked ?? 0) !== 0) {
-          return json({ success: false, code: "EXAM_ACCESS_LOCKED", message: "Exam access is locked" }, 403);
-        }
-
-        const validSession = await env.DB.prepare(`
-          SELECT id
-          FROM user_sessions
-          WHERE id = ? AND user_id = ? AND revoked_at IS NULL
-            AND julianday(expires_at) > julianday('now')
-        `).bind(body.sessionId, body.userId).first<{ id: string }>();
-        if (!validSession) {
-          return json({ success: false, code: "SESSION_INVALID", message: "Login session is no longer active" }, 401);
-        }
-
-        const latestSession = await env.DB.prepare(`
-          SELECT id
-          FROM user_sessions
-          WHERE user_id = ? AND revoked_at IS NULL
-            AND julianday(expires_at) > julianday('now')
-          ORDER BY created_at DESC, rowid DESC
-          LIMIT 1
-        `).bind(body.userId).first<{ id: string }>();
-        if (latestSession?.id !== body.sessionId) {
-          return json({ success: false, code: "EXAM_DEVICE_SUPERSEDED", message: "Only the latest login session may access the exam" }, 409);
-        }
-
-        const activeAttempt = await env.DB.prepare(`
-          SELECT id, session_id, started_at
-          FROM exam_attempts
-          WHERE user_id = ? AND ended_at IS NULL
-          LIMIT 1
-        `).bind(body.userId).first<{ id: string; session_id: string; started_at: string }>();
-        if (activeAttempt) {
-          if (activeAttempt.session_id !== body.sessionId) {
-            return json({ success: false, code: "EXAM_IN_PROGRESS", message: "An exam is active on another device" }, 409);
-          }
-          return json({ success: true, attemptId: activeAttempt.id, startedAt: activeAttempt.started_at, resumed: true });
-        }
-
-        try {
-          await env.DB.batch([
-            env.DB.prepare(`
-              INSERT INTO exam_attempts (id, user_id, session_id)
-              SELECT ?, ?, ?
-              WHERE EXISTS (
-                SELECT 1 FROM user_sessions
-                WHERE id = ? AND user_id = ? AND revoked_at IS NULL
-                  AND julianday(expires_at) > julianday('now')
-              )
-              AND ? = (
-                SELECT id FROM user_sessions
-                WHERE user_id = ? AND revoked_at IS NULL
-                  AND julianday(expires_at) > julianday('now')
-                ORDER BY created_at DESC, rowid DESC
-                LIMIT 1
-              )
-              ON CONFLICT DO NOTHING
-            `).bind(
-              body.attemptId,
-              body.userId,
-              body.sessionId,
-              body.sessionId,
-              body.userId,
-              body.sessionId,
-              body.userId),
-          ]);
-        } catch (error) {
-          const message = error instanceof Error ? error.message : "";
-          if (!/UNIQUE constraint failed/i.test(message)) throw error;
-        }
-
-        const createdAttempt = await env.DB.prepare(`
-          SELECT id, session_id, started_at
-          FROM exam_attempts
-          WHERE user_id = ? AND ended_at IS NULL
-          LIMIT 1
-        `).bind(body.userId).first<{ id: string; session_id: string; started_at: string }>();
-        if (!createdAttempt) {
-          return json({ success: false, code: "EXAM_DEVICE_SUPERSEDED", message: "Only the latest login session may access the exam" }, 409);
-        }
-        if (createdAttempt.session_id !== body.sessionId) {
-          return json({ success: false, code: "EXAM_IN_PROGRESS", message: "An exam is active on another device" }, 409);
-        }
-        return json({
-          success: true,
-          attemptId: createdAttempt.id,
-          startedAt: createdAttempt.started_at,
-          resumed: createdAttempt.id !== body.attemptId,
-        });
-      } catch (error) {
-        console.error("Unable to start exam attempt", error);
-        return json({ success: false, message: "Unable to start exam attempt" }, 500);
-      }
-    }
-
-    const examSubmitMatch = url.pathname.match(/^\/api\/v1\/internal\/exams\/([^/]+)\/submit$/);
-    if (examSubmitMatch && request.method === "POST") {
-      let attemptId: string;
-      try { attemptId = decodeURIComponent(examSubmitMatch[1]); }
-      catch { return json({ success: false, message: "Invalid attempt ID" }, 400); }
-      const body = await readJsonObject(request);
-      if (!body || !isValidId(attemptId) || !isValidId(body.userId) || !isValidId(body.sessionId)
-        || typeof body.score !== "number" || !Number.isFinite(body.score) || body.score < 0 || body.score > 10) {
-        return json({ success: false, message: "Invalid exam submission" }, 400);
-      }
-      try {
-        const result = await env.DB.prepare(`
-          UPDATE exam_attempts
-          SET ended_at = CURRENT_TIMESTAMP, end_reason = 'SUBMITTED', score = ?
-          WHERE id = ? AND user_id = ? AND session_id = ? AND ended_at IS NULL
-            AND EXISTS (
-              SELECT 1
-              FROM user_sessions s
-              INNER JOIN users u ON u.id = s.user_id
-              WHERE s.id = exam_attempts.session_id
-                AND s.user_id = exam_attempts.user_id
-                AND s.revoked_at IS NULL
-                AND julianday(s.expires_at) > julianday('now')
-                AND u.status = 'ACTIVE'
-                AND u.deleted_at IS NULL
-            )
-            AND ? = (
-              SELECT id FROM user_sessions
-              WHERE user_id = ? AND revoked_at IS NULL
-                AND julianday(expires_at) > julianday('now')
-              ORDER BY created_at DESC, rowid DESC
-              LIMIT 1
-            )
-        `).bind(body.score, attemptId, body.userId, body.sessionId, body.sessionId, body.userId).run();
-        if (Number(result.meta?.changes ?? 0) !== 1) {
-          return json({ success: false, code: "EXAM_ATTEMPT_INVALID", message: "Exam attempt is not active on this device" }, 409);
-        }
-        return json({ success: true });
-      } catch (error) {
-        console.error("Unable to submit exam attempt", error);
-        return json({ success: false, message: "Unable to submit exam attempt" }, 500);
-      }
-    }
-
     const examEndMatch = url.pathname.match(/^\/api\/v1\/internal\/users\/([^/]+)\/exam\/end$/);
     if (examEndMatch && request.method === "POST") {
       let userId: string;
@@ -1568,6 +1419,10 @@ export default {
         return json({ success: false, message: "Unable to revoke session" }, 500);
       }
     }
+
+    // Bài kiểm tra (quản lý + làm bài). Phải đứng trước course routes vì dùng /courses/{id}/exams.
+    const examResponse = await handleExamRoutes(request, url, env);
+    if (examResponse) return examResponse;
 
     // Private classes (create, join by code, approve members).
     const classResponse = await handleClassRoutes(request, url, env);

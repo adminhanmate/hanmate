@@ -1,8 +1,6 @@
 package com.example.backend.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -66,45 +64,23 @@ class TeacherControllerTest {
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
     }
 
+    /** Giáo viên không được xem/thu hồi thiết bị đăng nhập hay kết thúc bài thi qua TeacherController. */
     @Test
-    void teacherCannotSeeSessionsOfAStudentOutsideTheirClasses() {
-        when(databaseWorkerClient.isClassStudent("student-9", "teacher-1", false)).thenReturn(false);
+    void teacherControllerExposesNoDeviceOrSessionEndpoints() {
+        List<String> paths = java.util.Arrays.stream(TeacherController.class.getDeclaredMethods())
+                .flatMap(method -> java.util.stream.Stream.of(
+                        method.getAnnotation(org.springframework.web.bind.annotation.GetMapping.class) == null
+                                ? new String[0]
+                                : method.getAnnotation(org.springframework.web.bind.annotation.GetMapping.class).value(),
+                        method.getAnnotation(org.springframework.web.bind.annotation.PostMapping.class) == null
+                                ? new String[0]
+                                : method.getAnnotation(org.springframework.web.bind.annotation.PostMapping.class).value(),
+                        method.getAnnotation(org.springframework.web.bind.annotation.DeleteMapping.class) == null
+                                ? new String[0]
+                                : method.getAnnotation(org.springframework.web.bind.annotation.DeleteMapping.class).value()))
+                .flatMap(java.util.Arrays::stream)
+                .toList();
 
-        ResponseEntity<?> response = controller.getStudentSessions("student-9", user("teacher-1", "TEACHER"));
-
-        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-        verify(databaseWorkerClient, never()).listStudentSessions(anyString());
-    }
-
-    @Test
-    void teacherManagesSessionsOfAStudentInTheirClass() {
-        when(databaseWorkerClient.isClassStudent("student-1", "teacher-1", false)).thenReturn(true);
-        when(databaseWorkerClient.listStudentSessions("student-1")).thenReturn(Map.of("sessions", List.of()));
-
-        ResponseEntity<?> response = controller.getStudentSessions("student-1", user("teacher-1", "TEACHER"));
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-    }
-
-    @Test
-    void teacherCannotRevokeOrEndExamForStudentsOutsideTheirClasses() {
-        when(databaseWorkerClient.isClassStudent("student-9", "teacher-1", false)).thenReturn(false);
-
-        assertEquals(HttpStatus.NOT_FOUND,
-                controller.revokeStudentSession("student-9", "s-1", user("teacher-1", "TEACHER")).getStatusCode());
-        assertEquals(HttpStatus.NOT_FOUND,
-                controller.endStudentExam("student-9", user("teacher-1", "TEACHER")).getStatusCode());
-        verify(databaseWorkerClient, never()).revokeStudentSession(anyString(), anyString());
-        verify(databaseWorkerClient, never()).endExamAttempt(anyString(), anyString());
-    }
-
-    @Test
-    void adminManagesAnyStudentWithoutMembershipCheck() {
-        when(databaseWorkerClient.listStudentSessions("student-9")).thenReturn(Map.of("sessions", List.of()));
-
-        ResponseEntity<?> response = controller.getStudentSessions("student-9", user("admin-1", "ADMIN"));
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        verify(databaseWorkerClient, never()).isClassStudent(anyString(), anyString(), org.mockito.ArgumentMatchers.anyBoolean());
+        assertEquals(List.of("/api/teacher/students"), paths);
     }
 }

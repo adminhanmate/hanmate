@@ -3428,3 +3428,748 @@ li.is-open .material-file-chevron {
     font-size: 1.2rem;
   }
 }
+
+/* Thẻ lớp của học viên: nút "Rời lớp" (đỏ) ở góc trên bên phải; trạng thái đứng cạnh tên lớp. */
+.class-member-card {
+  align-items: start;
+}
+
+.class-member-card > .class-member-leave {
+  padding: 12px 12px 0 0;
+}
+
+.class-member-card .class-member-top {
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* ---------- Hộp thoại dùng chung (AppDialog) ---------- */
+
+.app-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 32px 16px;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, .55);
+}
+
+.app-dialog {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100vh - 64px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--body-color);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+}
+
+.app-dialog-lg {
+  max-width: 920px;
+}
+
+.app-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.app-dialog-header h3 {
+  margin: 0;
+  font-size: 1.8rem;
+  overflow-wrap: anywhere;
+}
+
+.app-dialog-close {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+}
+
+.app-dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 18px 20px;
+  overflow-y: auto;
+}
+
+.app-dialog-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border-color);
+}
+
+.btn-icon {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+
+.btn-icon:disabled {
+  opacity: .45;
+}
+
+/* ---------- Giáo viên: quản lý học viên theo lớp ---------- */
+
+.student-class-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.student-class-actions li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.class-exam-locked-pill {
+  margin-left: 8px;
+  padding: 2px 10px;
+  font-size: 1.1rem;
+  white-space: nowrap;
+}
+
+/* ---------- Bài kiểm tra: danh sách ---------- */
+
+.course-exams-panel {
+  margin-top: 16px;
+}
+
+.course-exams-head,
+.my-exams-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.my-exams-head {
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.course-exams-head h3,
+.my-exams-head h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 1.8rem;
+}
+
+.my-exams-head .user-exam-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  color: var(--primary-strong);
+  background: rgba(var(--primary-rgb), .1);
+}
+
+.my-exams-head .user-exam-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.my-exams-head .user-exam-copy p {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 1.35rem;
+  line-height: 1.5;
+}
+
+.course-exams-group {
+  margin: 16px 0 8px;
+  font-size: 1.4rem;
+  color: var(--text-muted);
+}
+
+.course-exam-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-exam-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--body-color);
+}
+
+.course-exam-item.is-locked {
+  opacity: .8;
+}
+
+.course-exam-main {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.course-exam-main strong {
+  font-size: 1.55rem;
+  overflow-wrap: anywhere;
+}
+
+.course-exam-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 1.25rem;
+}
+
+.course-exam-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.course-exam-pill.is-published {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success);
+}
+
+.course-exam-pill.is-draft,
+.course-exam-pill.is-progress {
+  background: rgba(var(--primary-rgb), .1);
+  border-color: rgba(var(--primary-rgb), .35);
+  color: var(--primary-strong);
+}
+
+.course-exam-pill.is-locked {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+/* ---------- Bài kiểm tra: soạn đề ---------- */
+
+.simple-form.exam-editor {
+  max-width: none;
+}
+
+.exam-editor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 14px;
+}
+
+.exam-editor-grid .exam-editor-wide {
+  grid-column: 1 / -1;
+}
+
+.simple-form .exam-editor-check {
+  flex-direction: row;
+  align-items: center;
+  grid-column: span 3;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.exam-editor-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.exam-editor-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 8px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.exam-editor-question {
+  padding: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: rgba(var(--primary-rgb), .03);
+}
+
+.exam-editor-question.has-error {
+  border-color: var(--danger);
+}
+
+.exam-editor-question-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.simple-form .exam-editor-question-head select {
+  width: auto;
+}
+
+.simple-form .exam-editor-points {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.simple-form .exam-editor-points input {
+  width: 76px;
+}
+
+.exam-editor-question-tools {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.exam-editor-audio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.exam-editor-audio > input,
+.exam-editor-audio > select:last-child:not(:first-of-type) {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.exam-editor-audio-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.exam-editor-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+
+.exam-editor-options legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.exam-editor-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.exam-editor-option input[type="text"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.exam-editor-option input[type="radio"],
+.exam-editor-option input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.exam-editor-add-option {
+  align-self: flex-start;
+}
+
+.exam-editor-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.exam-editor-summary {
+  margin-right: auto;
+  color: var(--text-muted);
+  font-size: 1.3rem;
+}
+
+.exam-option-letter {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(var(--primary-rgb), .12);
+  color: var(--primary-strong);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.exam-audio {
+  display: block;
+  width: 100%;
+  margin: 6px 0 12px;
+}
+
+.exam-audio-embed .material-embed-video {
+  max-height: 260px;
+}
+
+/* ---------- Bài kiểm tra: làm bài ---------- */
+
+.exam-intro h3 {
+  margin: 4px 0;
+  font-size: 2.2rem;
+}
+
+.exam-intro-course {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.exam-intro-description {
+  white-space: pre-line;
+}
+
+.exam-intro-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.exam-intro-facts div {
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--body-color);
+}
+
+.exam-intro-facts dt {
+  color: var(--text-muted);
+  font-size: 1.2rem;
+}
+
+.exam-intro-facts dd {
+  margin: 4px 0 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.exam-intro-rules {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  color: var(--text-muted);
+  font-size: 1.35rem;
+  line-height: 1.6;
+}
+
+.exam-take-bar {
+  position: sticky;
+  top: calc(var(--header-height, 64px) + 8px);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  background: var(--body-color);
+  box-shadow: 0 6px 18px var(--shadow-color, rgba(0, 0, 0, .12));
+}
+
+.exam-take-title {
+  flex: 1 1 200px;
+  min-width: 0;
+  font-size: 1.6rem;
+  overflow-wrap: anywhere;
+}
+
+.exam-take-progress {
+  color: var(--text-muted);
+  font-size: 1.3rem;
+}
+
+.exam-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: rgba(var(--primary-rgb), .12);
+  color: var(--primary-strong);
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.exam-timer.is-urgent {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.exam-question-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exam-question-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.exam-question-points {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 1.25rem;
+}
+
+.exam-question-audio {
+  margin-top: 10px;
+}
+
+.exam-question-prompt {
+  margin: 12px 0;
+  font-size: 1.6rem;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.exam-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.exam-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--body-color);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+
+.exam-option:hover {
+  border-color: rgba(var(--primary-rgb), .45);
+}
+
+.exam-option.is-checked {
+  border-color: rgba(var(--primary-rgb), .7);
+  background: rgba(var(--primary-rgb), .1);
+}
+
+.exam-option input {
+  flex: 0 0 auto;
+  accent-color: var(--primary);
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.exam-short-input {
+  width: 100%;
+  max-width: 420px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: rgba(var(--surface-rgb), .05);
+  color: var(--text-color);
+  font-size: 1.6rem;
+  font-family: inherit;
+}
+
+.exam-short-input:focus {
+  outline: none;
+  border-color: rgba(var(--primary-rgb), .55);
+}
+
+.exam-result-summary {
+  text-align: center;
+}
+
+.exam-result-summary h3 {
+  margin: 0;
+}
+
+.exam-result-score {
+  margin: 8px 0;
+  color: var(--primary-strong);
+  font-size: 4.4rem;
+  font-weight: 800;
+}
+
+.exam-result-score small {
+  color: var(--text-muted);
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.exam-result-summary .dashboard-footer {
+  justify-content: center;
+  gap: 8px;
+}
+
+.exam-review.is-correct {
+  border-left: 4px solid var(--success);
+}
+
+.exam-review.is-wrong {
+  border-left: 4px solid var(--danger);
+}
+
+.exam-review.is-correct .exam-review-icon {
+  color: var(--success);
+}
+
+.exam-review.is-wrong .exam-review-icon {
+  color: var(--danger);
+}
+
+.exam-review p {
+  margin: 6px 0;
+  font-size: 1.4rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.exam-review-label {
+  font-weight: 700;
+}
+
+.exam-review-explanation {
+  color: var(--text-muted);
+}
+
+.exam-device-help {
+  margin-bottom: 16px;
+}
+
+@media (max-width: 760px) {
+  .app-dialog-backdrop {
+    padding: 0;
+  }
+
+  .app-dialog {
+    max-height: 100vh;
+    min-height: 100vh;
+    border-radius: 0;
+  }
+
+  .exam-editor-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .simple-form .exam-editor-check {
+    grid-column: 1 / -1;
+  }
+
+  .exam-editor-question-tools {
+    margin-left: 0;
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .exam-intro-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .my-exams-head {
+    flex-wrap: wrap;
+  }
+
+  .my-exams-head .user-exam-copy {
+    flex-basis: calc(100% - 64px);
+  }
+
+  .my-exams-head > :last-child {
+    margin-left: auto;
+  }
+
+  .course-exam-item > .btn,
+  .course-exam-item > .row-actions {
+    width: 100%;
+  }
+
+  .course-exam-item > .btn {
+    justify-content: center;
+  }
+
+  .exam-take-bar {
+    top: 8px;
+  }
+
+  .exam-take-bar .btn-primary {
+    margin-left: auto;
+  }
+}
+
+/* Bảng thành viên lớp: các nút thao tác trên một hàng (bảng cuộn ngang trên mobile). */
+.class-member-table .row-actions {
+  flex-wrap: nowrap;
+}
+
+.class-member-table td {
+  white-space: nowrap;
+}

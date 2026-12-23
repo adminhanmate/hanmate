@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight, BookOpen, ClipboardCheck } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { getCoursesApi } from '../../courses/courses.api';
 import DataLoader from '../../../components/common/DataLoader';
 import MyClassesPanel from '../../classes/MyClassesPanel';
 import CourseBrowser from '../../courses/components/CourseBrowser';
 import RefreshButton from '../../../components/common/RefreshButton';
+import MyExamsList from '../../exams/components/MyExamsList';
 
 /**
  * User dashboard content.
@@ -16,7 +16,7 @@ import RefreshButton from '../../../components/common/RefreshButton';
  */
 export default function UserDashboardContent({ activeTab = 'lessons' }) {
   const { t } = useTranslation();
-  const { user, accessToken } = useAuth();
+  const { accessToken } = useAuth();
   const [courses, setCourses] = useState([]);
   const [loadingCourses, setLoadingCourses] = useState(true);
   const [error, setError] = useState('');
@@ -101,25 +101,7 @@ export default function UserDashboardContent({ activeTab = 'lessons' }) {
         />
       )}
 
-      {activeTab === 'exam' && (
-        <section className="dashboard-card user-exam-panel" aria-labelledby="user-exam-title">
-          <span className="user-exam-icon"><ClipboardCheck aria-hidden="true" size={24} /></span>
-          <div className="user-exam-copy">
-            <h3 id="user-exam-title">{activeLabel}</h3>
-            <p>{t('dashboard.user.examHint')}</p>
-          </div>
-          {user.examLocked ? (
-            <p className="auth-error user-exam-notice">
-              {t('dashboard.user.examLockedNotice')}
-            </p>
-          ) : (
-            <Link to="/user/exam" className="btn btn-primary user-exam-action">
-              {t('dashboard.user.goToExam')}
-              <ArrowUpRight aria-hidden="true" size={17} />
-            </Link>
-          )}
-        </section>
-      )}
+      {activeTab === 'exam' && <MyExamsList accessToken={accessToken} />}
 
     </>
   );

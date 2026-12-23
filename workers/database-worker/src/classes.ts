@@ -56,10 +56,12 @@ async function findOwnedClass(env: Db, classId: string, scope: Scope): Promise<R
 }
 
 async function classDetail(env: Db, cls: Row): Promise<Row> {
-  const [members, courses, materials] = await Promise.all([
+  const [members, courses, materials, blocked] = await Promise.all([
     env.DB.prepare(`
       SELECT m.user_id AS userId, u.full_name AS fullName, u.email, m.status,
-             m.requested_at AS requestedAt, m.approved_at AS approvedAt
+             m.requested_at AS requestedAt, m.approved_at AS approvedAt,
+             EXISTS (SELECT 1 FROM class_exam_locks lk WHERE lk.class_id = m.class_id AND lk.user_id = m.user_id)
+               AS examLocked
       FROM class_members m
       INNER JOIN users u ON u.id = m.user_id
       WHERE m.class_id = ? AND u.deleted_at IS NULL
@@ -78,8 +80,21 @@ async function classDetail(env: Db, cls: Row): Promise<Row> {
       INNER JOIN courses c ON c.id = l.course_id
       WHERE mc.class_id = ? ORDER BY c.title, l.title, m.title
     `).bind(cls.id).all<Row>(),
+    env.DB.prepare(`
+      SELECT b.user_id AS userId, u.full_name AS fullName, u.email, b.blocked_at AS blockedAt
+      FROM class_blocks b
+      INNER JOIN users u ON u.id = b.user_id
+      WHERE b.class_id = ? AND u.deleted_at IS NULL
+      ORDER BY b.blocked_at DESC
+    `).bind(cls.id).all<Row>(),
   ]);
-  return { ...cls, members: members.results, courses: courses.results, materials: materials.results };
+  return {
+    ...cls,
+    members: members.results.map((member) => ({ ...member, examLocked: Number(member.examLocked) === 1 })),
+    blocked: blocked.results,
+    courses: courses.results,
+    materials: materials.results,
+  };
 }
 
 async function insertClassWithCode(
@@ -117,6 +132,19 @@ async function rotateJoinCode(env: Db, classId: string): Promise<void> {
   throw new Error("Could not generate a unique class code");
 }
 
+/** Kết thúc lượt làm bài đang dở của học viên nếu bài kiểm tra thuộc bài học lớn gắn với lớp. */
+function endClassExamAttempts(env: Db, classId: string, userId: string, actorId: string, reason: string) {
+  return env.DB.prepare(`
+    UPDATE exam_attempts
+    SET ended_at = CURRENT_TIMESTAMP, ended_by = ?, end_reason = ?, score = COALESCE(score, 0)
+    WHERE user_id = ? AND ended_at IS NULL
+      AND exam_id IN (
+        SELECT e.id FROM exams e INNER JOIN course_classes cc ON cc.course_id = e.course_id
+        WHERE cc.class_id = ?
+      )
+  `).bind(actorId, reason, userId, classId);
+}
+
 export async function handleClassRoutes(request: Request, url: URL, env: Db): Promise<Response | null> {
   const path = url.pathname;
   const method = request.method;
@@ -140,6 +168,12 @@ export async function handleClassRoutes(request: Request, url: URL, env: Db): Pr
       if (!cls) return json({ success: false, message: "Class not found" }, 404);
       if (cls.ownerId === body.userId) {
         return json({ success: false, message: "You own this class" }, 409);
+      }
+      const blocked = await env.DB.prepare(
+        "SELECT 1 AS ok FROM class_blocks WHERE class_id = ? AND user_id = ? LIMIT 1",
+      ).bind(cls.id, body.userId).first<Row>();
+      if (blocked) {
+        return json({ success: false, code: "CLASS_BLOCKED", message: "You were blocked from this class" }, 403);
       }
 
       const status = Number(cls.requireApproval) === 1 ? "PENDING" : "APPROVED";
@@ -258,6 +292,8 @@ export async function handleClassRoutes(request: Request, url: URL, env: Db): Pr
         SELECT u.id, u.full_name AS fullName, u.email,
                CASE WHEN u.status = 'ACTIVE' THEN 1 ELSE 0 END AS enabled,
                cl.id AS classId, cl.name AS className, m.approved_at AS joinedAt,
+               EXISTS (SELECT 1 FROM class_exam_locks lk WHERE lk.class_id = cl.id AND lk.user_id = u.id)
+                 AS examLocked,
                (SELECT strftime('%Y-%m-%dT%H:%M:%fZ', MAX(s.created_at))
                   FROM user_sessions s WHERE s.user_id = u.id) AS lastLoginAt,
                (SELECT strftime('%Y-%m-%dT%H:%M:%fZ', MAX(s.last_used_at))
@@ -277,7 +313,9 @@ export async function handleClassRoutes(request: Request, url: URL, env: Db): Pr
       for (const row of result.results) {
         const id = String(row.id);
         const existing = students.get(id);
-        const cls = { id: row.classId, name: row.className, joinedAt: row.joinedAt };
+        const cls = {
+          id: row.classId, name: row.className, joinedAt: row.joinedAt, examLocked: Number(row.examLocked) === 1,
+        };
         if (existing) {
           (existing.classes as Row[]).push(cls);
         } else {
@@ -311,21 +349,83 @@ export async function handleClassRoutes(request: Request, url: URL, env: Db): Pr
       return json({ success: true, member: Boolean(row) });
     }
 
-    const memberMatch = path.match(/^\/api\/v1\/internal\/classes\/([^/]+)\/members\/([^/]+)(\/approve)?$/);
+    // Mở chặn: học viên dùng lại mã lớp để vào (và chờ duyệt nếu lớp yêu cầu).
+    const blockMatch = path.match(/^\/api\/v1\/internal\/classes\/([^/]+)\/blocks\/([^/]+)$/);
+    if (blockMatch && method === "DELETE") {
+      const classId = decodeId(blockMatch[1]);
+      const userId = decodeId(blockMatch[2]);
+      const scope = scopeFromQuery(url);
+      if (!classId || !userId || !scope || scope.viewerId) return json({ success: false, message: "Invalid request" }, 400);
+      if (!(await findOwnedClass(env, classId, scope))) {
+        return json({ success: false, message: "Class not found" }, 404);
+      }
+      const result = await env.DB.prepare("DELETE FROM class_blocks WHERE class_id = ? AND user_id = ?")
+        .bind(classId, userId).run();
+      if (!result.meta.changes) return json({ success: false, message: "Block not found" }, 404);
+      return json({ success: true });
+    }
+
+    const memberMatch = path.match(/^\/api\/v1\/internal\/classes\/([^/]+)\/members\/([^/]+)(\/approve|\/block|\/exam-lock)?$/);
     if (memberMatch) {
       const classId = decodeId(memberMatch[1]);
       const userId = decodeId(memberMatch[2]);
       if (!classId || !userId) return json({ success: false, message: "Invalid identifier" }, 400);
-      const approve = memberMatch[3] !== undefined;
-      if (approve ? method !== "POST" : method !== "DELETE") return null;
+      const action = memberMatch[3]?.slice(1) ?? "remove";
+      if (action === "remove" ? method !== "DELETE" : method !== "POST") return null;
 
-      const body = approve ? await readBody(request, SMALL_BODY_LIMIT) : null;
-      const scope = approve ? (body ? scopeFromBody(body) : null) : scopeFromQuery(url);
+      const body = action === "remove" ? null : await readBody(request, SMALL_BODY_LIMIT);
+      const scope = action === "remove" ? scopeFromQuery(url) : (body ? scopeFromBody(body) : null);
       if (!scope || scope.viewerId) return json({ success: false, message: "Invalid access scope" }, 400);
+      if ((action === "block" || action === "exam-lock") && !isValidId(body?.actorId)) {
+        return json({ success: false, message: "Invalid request" }, 400);
+      }
+      if (action === "exam-lock" && typeof body?.locked !== "boolean") {
+        return json({ success: false, message: "Invalid request" }, 400);
+      }
       if (!(await findOwnedClass(env, classId, scope))) {
         return json({ success: false, message: "Class not found" }, 404);
       }
-      const result = approve
+
+      if (action === "block") {
+        const actorId = String(body!.actorId);
+        const member = await env.DB.prepare(
+          "SELECT 1 AS ok FROM class_members WHERE class_id = ? AND user_id = ? LIMIT 1",
+        ).bind(classId, userId).first<Row>();
+        if (!member) return json({ success: false, message: "Membership not found" }, 404);
+        await env.DB.batch([
+          endClassExamAttempts(env, classId, userId, actorId, "CLASS_BLOCKED"),
+          env.DB.prepare("DELETE FROM class_members WHERE class_id = ? AND user_id = ?").bind(classId, userId),
+          env.DB.prepare(`
+            INSERT INTO class_blocks (class_id, user_id, blocked_by) VALUES (?, ?, ?)
+            ON CONFLICT (class_id, user_id) DO NOTHING
+          `).bind(classId, userId, actorId),
+        ]);
+        return json({ success: true });
+      }
+
+      if (action === "exam-lock") {
+        const actorId = String(body!.actorId);
+        const member = await env.DB.prepare(
+          "SELECT 1 AS ok FROM class_members WHERE class_id = ? AND user_id = ? AND status = 'APPROVED' LIMIT 1",
+        ).bind(classId, userId).first<Row>();
+        if (!member) return json({ success: false, message: "Membership not found" }, 404);
+        if (body!.locked) {
+          await env.DB.batch([
+            env.DB.prepare(`
+              INSERT INTO class_exam_locks (class_id, user_id, locked_by) VALUES (?, ?, ?)
+              ON CONFLICT (class_id, user_id) DO NOTHING
+            `).bind(classId, userId, actorId),
+            // Đang làm bài của lớp này thì dừng ngay.
+            endClassExamAttempts(env, classId, userId, actorId, "CLASS_EXAM_LOCKED"),
+          ]);
+        } else {
+          await env.DB.prepare("DELETE FROM class_exam_locks WHERE class_id = ? AND user_id = ?")
+            .bind(classId, userId).run();
+        }
+        return json({ success: true, examLocked: body!.locked });
+      }
+
+      const result = action === "approve"
         ? await env.DB.prepare(`
             UPDATE class_members SET status = 'APPROVED', approved_at = CURRENT_TIMESTAMP
             WHERE class_id = ? AND user_id = ? AND status = 'PENDING'

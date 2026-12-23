@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../features/auth/AuthContext';
 import { isRecentlyOnline, parsePresenceTimestamp } from '../../features/auth/presence';
-import { changePasswordApi, changeFullNameApi, changeAvatarApi, deleteAccountApi } from '../../features/auth/auth.api';
+import { changePasswordApi, changeFullNameApi, changeAvatarApi, deleteAccountApi, loginSessionsApi } from '../../features/auth/auth.api';
 import LoginActivity from './LoginActivity';
 import { buildTeacherMobileTabs, buildUserMobileTabs } from '../../components/dashboard/dashboard.config';
 import { getHomePathForRole } from '../../app/routing/roleHome';
@@ -73,12 +73,30 @@ export default function SecurityPage() {
   const [deleteSubmitting, setDeleteSubmitting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const [clock, setClock] = useState(Date.now());
+  // Backend không trả lastLoginAt trong hồ sơ: lấy thời điểm đăng nhập mới nhất từ danh sách phiên.
+  const [latestLoginAt, setLatestLoginAt] = useState(null);
 
   useEffect(() => setFullName(user?.fullName || ''), [user?.fullName]);
   useEffect(() => {
     const timer = setInterval(() => setClock(Date.now()), 30 * 1000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (activeSection !== 'activity' || !accessToken) return undefined;
+    let cancelled = false;
+    loginSessionsApi(accessToken)
+      .then(({ sessions }) => {
+        if (cancelled) return;
+        const latest = sessions
+          .map((session) => ({ value: session.loginAt, time: parsePresenceTimestamp(session.loginAt) }))
+          .filter((item) => item.time !== null)
+          .sort((a, b) => b.time - a.time)[0];
+        setLatestLoginAt(latest?.value ?? null);
+      })
+      .catch(() => { /* giữ "—" nếu không tải được danh sách phiên */ });
+    return () => { cancelled = true; };
+  }, [activeSection, accessToken]);
 
   const status = useMemo(() => getOnlineState(user?.lastSeenAt, {
     online: t('security.online'), offline: t('security.offline'), unknown: t('security.unknown')
@@ -405,7 +423,7 @@ export default function SecurityPage() {
             <button type="button" className="security-section-back" onClick={() => setActiveSection('account')}>← {t('security.backToSettings')}</button>
             <div className="security-card-title"><span aria-hidden="true"><NavIcon icon="clock" /></span><div><h2>{t('security.activityTitle')}</h2><p>{t('security.activityDescription')}</p></div></div>
             <div className="security-info-grid">
-              <div><span>{t('security.lastLogin')}</span><strong>{formatDateTime(user.lastLoginAt, i18n.language)}</strong></div>
+              <div><span>{t('security.lastLogin')}</span><strong>{formatDateTime(user.lastLoginAt || latestLoginAt, i18n.language)}</strong></div>
               <div><span>{t('security.lastSeen')}</span><strong>{formatDateTime(user.lastSeenAt, i18n.language)}</strong></div>
               <div><span>{t('security.status')}</span><strong className={status.online ? 'text-online' : 'text-offline'}>{status.online ? `● ${t('security.online')}` : `○ ${t('security.offline')}`}</strong></div>
               <div><span>{t('security.offlineFor')}</span><strong>{status.online ? '—' : formatOfflineDuration(user.lastSeenAt, t)}</strong></div>

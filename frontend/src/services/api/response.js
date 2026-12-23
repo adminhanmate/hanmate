@@ -28,6 +28,7 @@ export async function handleResponse(res) {
     if (isJson) {
       error.code = data?.code;
       error.resetToken = data?.resetToken;
+      error.data = data;
     }
     throw error;
   }

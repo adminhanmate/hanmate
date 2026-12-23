@@ -32,6 +32,7 @@ import RefreshButton from '../../../components/common/RefreshButton';
 import TransferProgress from '../../../components/common/TransferProgress';
 import { createTransferProgressReporter } from '../../../services/api/transferProgress';
 import SentencePatternManager from '../../sentence-patterns/SentencePatternManager';
+import CourseExamsPanel from '../../exams/components/CourseExamsPanel';
 
 const EMPTY_COURSE_FORM = { title: '', description: '', visibility: 'PUBLIC', classIds: [] };
 
@@ -1066,6 +1067,8 @@ export default function CourseManagementPage({ embedded = false }) {
                   </div>
                 )}
               </div>
+
+              <CourseExamsPanel key={activeCourse.id} accessToken={accessToken} course={activeCourse} />
             </>
           )}
         </>

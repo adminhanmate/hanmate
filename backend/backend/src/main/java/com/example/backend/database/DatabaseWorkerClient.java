@@ -152,14 +152,6 @@ public class DatabaseWorkerClient {
         return mapList(response.get("students"));
     }
 
-    /** Học viên có đang là thành viên (đã duyệt) của ít nhất một lớp do giáo viên này sở hữu không. */
-    public boolean isClassStudent(String userId, String ownerId, boolean all) {
-        Map<String, Object> response = get(
-                "/api/v1/internal/classes/students/{userId}?all={all}&ownerId={ownerId}",
-                userId, all, ownerId == null ? "" : ownerId);
-        return Boolean.TRUE.equals(response.get("member"));
-    }
-
     public void updateAdminUserRole(String userId, String actorId, String role) {
         put("/api/v1/internal/admin/users/{userId}/role",
                 Map.of("actorId", actorId, "role", role), userId);
@@ -515,9 +507,6 @@ public class DatabaseWorkerClient {
         return mapSessions(listSessions(userId), currentSessionId);
     }
 
-    public Map<String, Object> listStudentSessions(String userId) {
-        return mapSessions(fetchSessions(userId, true), null);
-    }
 
     private Map<String, Object> fetchSessions(String userId, boolean studentOnly) {
         return restClient.get()
@@ -552,21 +541,84 @@ public class DatabaseWorkerClient {
         restClient.post().uri("/api/v1/internal/users/{userId}/sessions/{sessionId}/revoke", userId, sessionId).retrieve().toBodilessEntity();
     }
 
-    public void revokeStudentSession(String userId, String sessionId) {
-        restClient.post().uri(
-                "/api/v1/internal/users/{userId}/sessions/{sessionId}/revoke?studentOnly=true",
-                userId,
-                sessionId).retrieve().toBodilessEntity();
+
+    // ---------- bài kiểm tra: giáo viên / admin ----------
+
+    private static Map<String, Object> scopeBody(String ownerId, boolean all) {
+        Map<String, Object> body = new java.util.HashMap<>();
+        body.put("ownerId", ownerId);
+        body.put("all", all);
+        return body;
     }
 
-    public Map<String, Object> startExamAttempt(String userId, String sessionId, String attemptId) {
-        return post("/api/v1/internal/exams/start",
-                Map.of("userId", userId, "sessionId", sessionId, "attemptId", attemptId));
+    public List<Map<String, Object>> listCourseExams(String courseId, String ownerId, boolean all) {
+        return mapList(get("/api/v1/internal/courses/{courseId}/exams?all={all}&ownerId={ownerId}",
+                courseId, all, ownerId == null ? "" : ownerId).get("exams"));
     }
 
-    public void submitExamAttempt(String userId, String sessionId, String attemptId, double score) {
-        post("/api/v1/internal/exams/{attemptId}/submit",
-                Map.of("userId", userId, "sessionId", sessionId, "score", score), attemptId);
+    public Map<String, Object> getManagedExam(String examId, String ownerId, boolean all) {
+        return mapValue(get("/api/v1/internal/exams/{examId}?all={all}&ownerId={ownerId}",
+                examId, all, ownerId == null ? "" : ownerId).get("exam"));
+    }
+
+    public Map<String, Object> createExam(
+            String courseId, String ownerId, boolean all, String actorId, Map<String, Object> fields) {
+        Map<String, Object> body = scopeBody(ownerId, all);
+        body.putAll(fields);
+        body.put("actorId", actorId);
+        return mapValue(post("/api/v1/internal/courses/{courseId}/exams", body, courseId).get("exam"));
+    }
+
+    public Map<String, Object> updateExam(String examId, String ownerId, boolean all, Map<String, Object> fields) {
+        Map<String, Object> body = scopeBody(ownerId, all);
+        body.putAll(fields);
+        return mapValue(put("/api/v1/internal/exams/{examId}", body, examId).get("exam"));
+    }
+
+    public void deleteExam(String examId, String ownerId, boolean all) {
+        delete("/api/v1/internal/exams/{examId}?all={all}&ownerId={ownerId}",
+                examId, all, ownerId == null ? "" : ownerId);
+    }
+
+    // ---------- bài kiểm tra: học viên ----------
+
+    /** { examLocked, exams[] } - bài kiểm tra đã công bố của các bài học lớn học viên được xem. */
+    public Map<String, Object> listStudentExams(String userId, String courseId) {
+        return courseId == null
+                ? get("/api/v1/internal/users/{userId}/exams", userId)
+                : get("/api/v1/internal/users/{userId}/exams?courseId={courseId}", userId, courseId);
+    }
+
+    public Map<String, Object> startExam(String examId, String userId, String sessionId, String attemptId) {
+        return post("/api/v1/internal/exams/{examId}/start",
+                Map.of("userId", userId, "sessionId", sessionId, "attemptId", attemptId), examId);
+    }
+
+    public Map<String, Object> submitExam(
+            String attemptId, String userId, String sessionId, Map<String, Object> answers) {
+        return post("/api/v1/internal/exam-attempts/{attemptId}/submit",
+                Map.of("userId", userId, "sessionId", sessionId, "answers", answers), attemptId);
+    }
+
+    // ---------- lớp học: chặn / khóa thi ----------
+
+    public void blockClassMember(String classId, String userId, String ownerId, boolean all, String actorId) {
+        Map<String, Object> body = scopeBody(ownerId, all);
+        body.put("actorId", actorId);
+        post("/api/v1/internal/classes/{classId}/members/{userId}/block", body, classId, userId);
+    }
+
+    public void unblockClassMember(String classId, String userId, String ownerId, boolean all) {
+        delete("/api/v1/internal/classes/{classId}/blocks/{userId}?all={all}&ownerId={ownerId}",
+                classId, userId, all, ownerId == null ? "" : ownerId);
+    }
+
+    public void setClassExamLock(
+            String classId, String userId, String ownerId, boolean all, String actorId, boolean locked) {
+        Map<String, Object> body = scopeBody(ownerId, all);
+        body.put("actorId", actorId);
+        body.put("locked", locked);
+        post("/api/v1/internal/classes/{classId}/members/{userId}/exam-lock", body, classId, userId);
     }
 
     public Map<String, Object> endExamAttempt(String userId, String endedBy) {

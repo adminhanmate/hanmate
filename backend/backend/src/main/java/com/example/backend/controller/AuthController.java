@@ -1,5 +1,6 @@
 package com.example.backend.controller;
 
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
@@ -631,10 +632,43 @@ public class AuthController {
     }
 
     private boolean isTrustedBrowserRequest(HttpServletRequest request) {
-        String origin = request.getHeader("Origin");
+        String origin = requestOrigin(request);
         String customHeader = request.getHeader("X-Requested-With");
         return origin != null && allowedOrigins.contains(origin)
                 && "HanMate".equals(customHeader);
+    }
+
+    /**
+     * Origin của request. Trình duyệt không gửi header Origin với GET cùng origin
+     * (frontend gọi /api qua proxy nginx), nên với GET/HEAD lấy origin từ Referer.
+     * Các method ghi (POST/DELETE...) vẫn bắt buộc có Origin.
+     */
+    private static String requestOrigin(HttpServletRequest request) {
+        String origin = request.getHeader("Origin");
+        if (origin != null && !origin.isBlank()) {
+            return origin.trim();
+        }
+        String method = request.getMethod();
+        if (!"GET".equalsIgnoreCase(method) && !"HEAD".equalsIgnoreCase(method)) {
+            return null;
+        }
+        String referer = request.getHeader("Referer");
+        if (referer == null || referer.isBlank()) {
+            return null;
+        }
+        try {
+            URI uri = URI.create(referer.trim());
+            String scheme = uri.getScheme();
+            String host = uri.getHost();
+            if (scheme == null || host == null) {
+                return null;
+            }
+            int port = uri.getPort();
+            return scheme.toLowerCase(Locale.ROOT) + "://" + host.toLowerCase(Locale.ROOT)
+                    + (port == -1 ? "" : ":" + port);
+        } catch (IllegalArgumentException exception) {
+            return null;
+        }
     }
 
     private static String normalizeSameSite(String value) {
