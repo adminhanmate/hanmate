@@ -1,0 +1,186 @@
+﻿Mã mẫu,Nhóm,Chủ đề,Cách dùng,Câu hỏi của người học,Từ tiếng Trung,Pinyin của từ,Nghĩa của từ,Từ loại,Cấu trúc,Câu của người học,Câu đã đúng,Loại lỗi,Mã hội thoại,Tình huống,Vai người học,Vai AI,Lượt,Người nói,Câu tiếng Trung,Pinyin,Nghĩa tiếng Việt,Giải thích,Nguồn,Link nguồn,Giấy phép
+restaurant-qa-001,Hỏi đáp,Nhà hàng,,Vào quán muốn hỏi còn bàn cho hai người không thì nói thế nào?,,,,,,,,,,,,,,,你好，有两个人的位子吗？,,"Xin chào, còn chỗ cho hai người không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-qa-002,Hỏi đáp,Nhà hàng,,Hỏi quán mở cửa đến mấy giờ?,,,,,,,,,,,,,,,你们营业到几点？,,Quán mở cửa đến mấy giờ?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-qa-003,Hỏi đáp,Nhà hàng,,Muốn nhờ nhân viên giới thiệu món thì hỏi sao?,,,,,,,,,,,,,,,有什么推荐的菜吗？,,Có món nào gợi ý không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-qa-004,Hỏi đáp,Nhà hàng,,Hỏi món này có cay không?,,,,,,,,,,,,,,,这道菜辣吗？,,Món này có cay không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-qa-005,Hỏi đáp,Nhà hàng,,Muốn dặn đừng cho rau mùi thì nói thế nào?,,,,,,,,,,,,,,,请不要放香菜。,,Xin đừng cho rau mùi.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-qa-006,Hỏi đáp,Nhà hàng,,Hỏi quán có món chay không?,,,,,,,,,,,,,,,你们有素菜吗？,,Quán có món chay không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-qa-007,Hỏi đáp,Nhà hàng,,"Ăn không hết, muốn hỏi có gói mang về được không?",,,,,,,,,,,,,,,吃不完，可以打包吗？,,"Ăn không hết, có thể gói mang về không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-qa-008,Hỏi đáp,Nhà hàng,,"Đũa bị rơi, muốn xin thêm một đôi đũa thì nói sao?",,,,,,,,,,,,,,,能再给我一双筷子吗？,,Có thể cho tôi thêm một đôi đũa không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-qa-009,Hỏi đáp,Nhà hàng,,Hỏi quán có ghế cho trẻ em không?,,,,,,,,,,,,,,,有儿童椅吗？,,Có ghế cho trẻ em không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-qa-010,Hỏi đáp,Nhà hàng,,"Món gọi lâu rồi chưa lên, muốn nhắc nhân viên thì nói thế nào?",,,,,,,,,,,,,,,我们点的菜还没上，能快一点吗？,,"Món chúng tôi gọi vẫn chưa lên, có thể nhanh hơn chút không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-qa-011,Hỏi đáp,Nhà hàng,,Hỏi có thể quét mã để trả tiền không?,,,,,,,,,,,,,,,可以扫码付款吗？,,Có thể quét mã để trả tiền không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-qa-012,Hỏi đáp,Nhà hàng,,"Quán đông, muốn hỏi phải chờ bao lâu?",,,,,,,,,,,,,,,现在要等多长时间？,,Bây giờ phải chờ bao lâu?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-qa-013,Hỏi đáp,Nhà hàng,,Muốn xin một cốc nước đá thì nói sao?,,,,,,,,,,,,,,,请给我一杯冰水。,,Cho tôi một cốc nước đá.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-qa-014,Hỏi đáp,Nhà hàng,,Hỏi trong món canh này có những gì?,,,,,,,,,,,,,,,这个汤里有什么？,,Trong món canh này có những gì?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-qa-015,Hỏi đáp,Nhà hàng,,Muốn báo mình bị dị ứng đậu phộng thì nói thế nào?,,,,,,,,,,,,,,,我对花生过敏。,,Tôi bị dị ứng đậu phộng.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-vocab-001,Từ vựng,Nhà hàng,,Gọi nhân viên phục vụ dùng từ gì?,服务员,,nhân viên phục vụ,Danh từ,,,,,,,,,,,服务员，请过来一下。,,"Anh/chị phục vụ ơi, qua đây một chút.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-vocab-002,Từ vựng,Nhà hàng,,,菜单,,thực đơn,Danh từ,,,,,,,,,,,这是我们的菜单，您慢慢看。,,"Đây là thực đơn của chúng tôi, anh/chị cứ từ từ xem.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-vocab-003,Từ vựng,Nhà hàng,,Đũa tiếng Trung là gì?,筷子,,đũa,Danh từ,,,,,,,,,,,我不太会用筷子。,,Tôi không giỏi dùng đũa lắm.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-vocab-004,Từ vựng,Nhà hàng,,,打包,,gói mang về,Động từ,,,,,,,,,,,剩下的菜帮我打包吧。,,Món còn lại gói giúp tôi mang về nhé.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-vocab-005,Từ vựng,Nhà hàng,,Từ 推荐 dùng thế nào khi gọi món?,推荐,,"giới thiệu, gợi ý",Động từ,,,,,,,,,,,你推荐的菜真不错。,,Món bạn gợi ý thật sự rất ngon.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-vocab-006,Từ vựng,Nhà hàng,,,位子,,chỗ ngồi,Danh từ,,,,,,,,,,,靠窗的位子还有吗？,,Còn chỗ ngồi cạnh cửa sổ không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-vocab-007,Từ vựng,Nhà hàng,,Đồ uống nói thế nào?,饮料,,đồ uống,Danh từ,,,,,,,,,,,你们有什么饮料？,,Quán có những đồ uống gì?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-vocab-008,Từ vựng,Nhà hàng,,,米饭,,cơm trắng,Danh từ,,,,,,,,,,,再来两碗米饭。,,Cho thêm hai bát cơm.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-vocab-009,Từ vựng,Nhà hàng,,Món canh tiếng Trung là gì?,汤,,"canh, súp",Danh từ,,,,,,,,,,,这个汤很好喝。,,Món canh này ngon lắm.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-vocab-010,Từ vựng,Nhà hàng,,,甜,,ngọt,Tính từ,,,,,,,,,,,这个点心太甜了。,,Món điểm tâm này ngọt quá.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-vocab-011,Từ vựng,Nhà hàng,,Mặn tiếng Trung nói thế nào?,咸,,mặn,Tính từ,,,,,,,,,,,菜有点咸，请少放盐。,,"Món hơi mặn, xin cho ít muối thôi.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-vocab-012,Từ vựng,Nhà hàng,,,素菜,,món chay,Danh từ,,,,,,,,,,,我吃素，只能点素菜。,,"Tôi ăn chay, chỉ gọi được món chay.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-vocab-013,Từ vựng,Nhà hàng,,Bị dị ứng thức ăn dùng từ gì?,过敏,,dị ứng,Động từ,,,,,,,,,,,我对海鲜过敏。,,Tôi bị dị ứng hải sản.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-vocab-014,Từ vựng,Nhà hàng,,,买单,,"tính tiền, thanh toán",Động từ,,,,,,,,,,,我们吃完了，可以买单吗？,,"Chúng tôi ăn xong rồi, có thể tính tiền không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-vocab-015,Từ vựng,Nhà hàng,,"Ở Trung Quốc có cần tiền boa không, từ đó là gì?",小费,,tiền boa,Danh từ,,,,,,,,,,,在中国吃饭一般不用给小费。,,Ăn ở Trung Quốc thường không cần cho tiền boa.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-vocab-016,Từ vựng,Nhà hàng,,,饿,,đói,Tính từ,,,,,,,,,,,我饿了，我们先去吃点东西吧。,,"Tôi đói rồi, chúng ta đi ăn chút gì trước đã.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-vocab-017,Từ vựng,Nhà hàng,,Một bát mì dùng lượng từ gì?,碗,,"bát, lượng từ cho bát",Lượng từ,,,,,,,,,,,我要一碗牛肉面。,,Tôi muốn một bát mì bò.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-vocab-018,Từ vựng,Nhà hàng,,,外卖,,đồ ăn giao tận nơi,Danh từ,,,,,,,,,,,今天太累了，我们叫外卖吧。,,"Hôm nay mệt quá, chúng ta gọi đồ ăn giao tận nơi đi.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gram-001,Ngữ pháp,Nhà hàng,,Gọi món kiểu 'cho hai bát mì' nói thế nào?,,,,,来 + số lượng + món,,,,,,,,,,来两碗牛肉面。,,Cho hai bát mì bò.,"Khi gọi món, người Trung hay dùng 来 (cho tôi …) + số + lượng từ + món.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gram-002,Ngữ pháp,Nhà hàng,,,,,,,给我来 + món,,,,,,,,,,给我来一瓶啤酒。,,Cho tôi một chai bia.,"Gọi đồ thân mật, tự nhiên: 给我来 + số lượng + món.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gram-003,Ngữ pháp,Nhà hàng,,Dặn đầu bếp đừng cho ớt nói sao?,,,,,不要放 + gia vị,,,,,,,,,,这个菜不要放辣椒。,,Món này đừng cho ớt.,Dặn không cho thứ gì vào món: 不要放 + gia vị/nguyên liệu.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gram-004,Ngữ pháp,Nhà hàng,,,,,,,少 + động từ + 一点,,,,,,,,,,少放一点盐。,,Cho ít muối thôi.,Đề nghị làm ít đi: 少 + động từ + 一点.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gram-005,Ngữ pháp,Nhà hàng,,Hỏi khách muốn cơm hay mì dùng cấu trúc gì?,,,,,A 还是 B？,,,,,,,,,,你们要米饭还是面条？,,Các bạn muốn cơm hay mì?,Câu hỏi lựa chọn: A 还是 B? = A hay B?,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gram-006,Ngữ pháp,Nhà hàng,,,,,,,先……再……,,,,,,,,,,先上汤，再上主菜。,,"Lên canh trước, rồi mới lên món chính.","Trình tự hai việc: 先 + việc 1, 再 + việc 2.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gram-007,Ngữ pháp,Nhà hàng,,Nói 'món vừa xong là mang ra ngay' thế nào?,,,,,一……就……,,,,,,,,,,菜一做好就送过来。,,Món vừa làm xong là mang ra ngay.,Việc này vừa xảy ra thì việc kia xảy ra ngay: 一 + V1，就 + V2.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gram-008,Ngữ pháp,Nhà hàng,,,,,,,能不能 + động từ？,,,,,,,,,,能不能快一点上菜？,,Có thể lên món nhanh hơn một chút không?,Hỏi đề nghị lịch sự dạng khẳng định + phủ định: 能不能 + V?,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gram-009,Ngữ pháp,Nhà hàng,,Hỏi hoặc nói món làm bằng gì dùng cấu trúc nào?,,,,,是 + 用……做的,,,,,,,,,,这个饺子是用猪肉做的。,,Món sủi cảo này làm bằng thịt lợn.,Nói món ăn làm bằng gì: 是用 + nguyên liệu + 做的.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gram-010,Ngữ pháp,Nhà hàng,,,,,,,……够不够……？,,,,,,,,,,两个菜够不够我们三个人吃？,,Hai món có đủ cho ba người chúng ta ăn không?,Hỏi có đủ hay không: 够不够 + V?,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gram-011,Ngữ pháp,Nhà hàng,,Nói 'tôi ăn rất no' thế nào?,,,,,Động từ + 得 + bổ ngữ,,,,,,,,,,我吃得很饱。,,Tôi ăn rất no.,Nhận xét mức độ của hành động: động từ + 得 + bổ ngữ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gram-012,Ngữ pháp,Nhà hàng,,,,,,,再 + động từ,,,,,,,,,,再来一碗米饭。,,Cho thêm một bát cơm nữa.,Làm thêm lần nữa: 再 + động từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gram-013,Ngữ pháp,Nhà hàng,,Nói 'vừa ăn vừa trò chuyện' thế nào?,,,,,一边……一边……,,,,,,,,,,我们一边吃饭一边聊天吧。,,Chúng ta vừa ăn vừa trò chuyện nhé.,Vừa … vừa … (hai hành động cùng lúc): 一边 + V1，一边 + V2.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gram-014,Ngữ pháp,Nhà hàng,,,,,,,越来越 + tính từ,,,,,,,,,,这家店的客人越来越多。,,Khách của quán này càng ngày càng đông.,Càng ngày càng …: 越来越 + tính từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gram-015,Ngữ pháp,Nhà hàng,,Báo món đã nguội rồi nói sao?,,,,,已经……了,,,,,,,,,,菜已经凉了。,,Món đã nguội rồi.,Việc đã xảy ra/trạng thái đã thay đổi: 已经 + V/tính từ + 了.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gram-016,Ngữ pháp,Nhà hàng,,,,,,,怎么 + động từ？,,,,,,,,,,这个菜怎么吃？,,Món này ăn thế nào?,Hỏi cách làm: 怎么 + động từ?,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gram-017,Ngữ pháp,Nhà hàng,,Hỏi món nổi tiếng nhất của quán dùng cấu trúc gì?,,,,,最 + tính từ,,,,,,,,,,你们店最有名的菜是什么？,,Món nổi tiếng nhất của quán là gì?,So sánh nhất: 最 + tính từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gram-018,Ngữ pháp,Nhà hàng,,,,,,,除了……，……都……,,,,,,,,,,除了鱼，我什么都吃。,,"Ngoài cá ra, tôi ăn gì cũng được.",Ngoại trừ … thì đều …: 除了 A，(B) 都 ….,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gram-019,Ngữ pháp,Nhà hàng,,Nói 'tôi khá thích món thanh đạm' thế nào?,,,,,比较 + tính từ/động từ,,,,,,,,,,我比较喜欢清淡的菜。,,Tôi khá thích những món thanh đạm.,"Tương đối, khá …: 比较 + tính từ/động từ.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-corr-001,Sửa câu,Nhà hàng,,Sửa giúp tôi: 请给我一筷子。,,,,,,请给我一筷子。,Không,Lượng từ,,,,,,,请给我一双筷子。,,Cho tôi một đôi đũa.,"Đũa đi theo đôi, dùng lượng từ 双: 一双筷子.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-corr-002,Sửa câu,Nhà hàng,,,,,,,,这个菜太辣。,Không,Trợ từ,,,,,,,这个菜太辣了。,,Món này cay quá.,Cấu trúc 太 + tính từ thường đi kèm 了 ở cuối: 太辣了.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-corr-003,Sửa câu,Nhà hàng,,,,,,,,我们吃饭在这家饭馆。,Không,Trật tự từ,,,,,,,我们在这家饭馆吃饭。,,Chúng tôi ăn ở quán này.,Cụm chỉ nơi chốn 在这家饭馆 đặt trước động từ 吃饭.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-corr-004,Sửa câu,Nhà hàng,,Câu này sai ở đâu: 我不喝过白酒。,,,,,,我不喝过白酒。,Không,Dùng sai từ,,,,,,,我没喝过白酒。,,Tôi chưa từng uống rượu trắng.,"Phủ định kinh nghiệm (động từ + 过) dùng 没, không dùng 不.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-corr-005,Sửa câu,Nhà hàng,,,,,,,,你要喝什么吗？,Không,Thừa thành phần,,,,,,,你要喝什么？,,Bạn muốn uống gì?,Câu đã có từ để hỏi 什么 thì không thêm 吗.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-corr-006,Sửa câu,Nhà hàng,,,,,,,,我想要一杯可乐冰。,Không,Trật tự từ,,,,,,,我想要一杯冰可乐。,,Tôi muốn một cốc coca lạnh.,Từ bổ nghĩa 冰 (lạnh) đứng trước danh từ 可乐.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-corr-007,Sửa câu,Nhà hàng,,Kiểm tra giúp tôi câu: 请帮我们推荐菜好吃。,,,,,,请帮我们推荐菜好吃。,Không,Trật tự từ,,,,,,,请帮我们推荐几个好吃的菜。,,Xin gợi ý giúp chúng tôi vài món ngon.,Tính từ bổ nghĩa 好吃 đứng trước danh từ 菜 và nối bằng 的.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-corr-008,Sửa câu,Nhà hàng,,,,,,,,我吃饱。,Không,Trợ từ,,,,,,,我吃饱了。,,Tôi no rồi.,Trạng thái đã đạt được (no rồi) cần 了: 吃饱了.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-corr-009,Sửa câu,Nhà hàng,,,,,,,,这家饭馆的菜比那家很便宜。,Không,Thừa thành phần,,,,,,,这家饭馆的菜比那家便宜。,,Món ở quán này rẻ hơn quán kia.,Câu so sánh với 比 không dùng 很 trước tính từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-corr-010,Sửa câu,Nhà hàng,,,,,,,,我要一个碗牛肉面。,Không,Lượng từ,,,,,,,我要一碗牛肉面。,,Tôi muốn một bát mì bò.,"碗 tự nó là lượng từ, không thêm 个 vào giữa.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-corr-011,Sửa câu,Nhà hàng,,,,,,,,菜单在哪儿吗？,Không,Thừa thành phần,,,,,,,菜单在哪儿？,,Thực đơn ở đâu?,"Câu có 哪儿 là câu hỏi rồi, không thêm 吗.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-corr-012,Sửa câu,Nhà hàng,,,,,,,,我对花生过敏很。,Không,Trật tự từ,,,,,,,我对花生很过敏。,,Tôi rất dị ứng đậu phộng.,Phó từ 很 đứng trước tính từ/động từ 过敏.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-corr-013,Sửa câu,Nhà hàng,,Tôi viết đúng chưa: 我要一碗米反。,,,,,,我要一碗米反。,Không,Sai chữ Hán,,,,,,,我要一碗米饭。,,Tôi muốn một bát cơm.,"Cơm là 米饭 (饭 có bộ thực 饣), không phải 反.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-corr-014,Sửa câu,Nhà hàng,,,,,,,,我已经点菜过了。,Không,Trật tự từ,,,,,,,我已经点过菜了。,,Tôi gọi món rồi.,"过 đứng ngay sau động từ 点, trước tân ngữ 菜: 点过菜.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-corr-015,Sửa câu,Nhà hàng,,,,,,,,你们有没有菜单英文的？,Không,Trật tự từ,,,,,,,你们有没有英文菜单？,,Quán có thực đơn tiếng Anh không?,Định ngữ 英文 đứng trước danh từ 菜单.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-corr-016,Sửa câu,Nhà hàng,,Tôi viết thế này đúng không: 我们想坐在窗户旁边。,,,,,,我们想坐在窗户旁边。,Có,Không lỗi,,,,,,,,,Chúng tôi muốn ngồi cạnh cửa sổ.,"Câu đã đúng: 坐在 + nơi chốn, 窗户旁边 dùng đúng phương vị từ.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-corr-017,Sửa câu,Nhà hàng,,,,,,,,这碗汤有点儿咸。,Có,Không lỗi,,,,,,,,,Bát canh này hơi mặn.,Câu đã đúng: 有点儿 + tính từ diễn tả ý không hài lòng.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-corr-018,Sửa câu,Nhà hàng,,Câu này có sai không: 我们一共五个人，有包间吗？,,,,,,我们一共五个人，有包间吗？,Có,Không lỗi,,,,,,,,,"Chúng tôi tổng cộng năm người, có phòng riêng không?",Câu đã đúng: 一共 + số người; câu hỏi có/không dùng 吗.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-corr-019,Sửa câu,Nhà hàng,,,,,,,,菜做得很好吃，谢谢！,Có,Không lỗi,,,,,,,,,"Món nấu rất ngon, cảm ơn!",Câu đã đúng: động từ + 得 + bổ ngữ (很好吃) để nhận xét.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,Hội thoại,Nhà hàng,,,,,,,,,,,restaurant-dlg-001,Vào quán hỏi bàn,Khách,Nhân viên phục vụ,1,Người học,你好，有四个人的位子吗？,,"Xin chào, còn chỗ cho bốn người không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,restaurant-dlg-001,,,,2,AI,有，请问坐里面还是外面？,,"Có, xin hỏi muốn ngồi trong hay ngoài?",,,,
+,,,,,,,,,,,,,restaurant-dlg-001,,,,3,Người học,里面吧，外面有点热。,,"Ở trong đi, ngoài hơi nóng.",,,,
+,,,,,,,,,,,,,restaurant-dlg-001,,,,4,AI,好的，这边请，这是菜单。,,"Vâng, mời đi lối này, đây là thực đơn.",,,,
+,Hội thoại,Nhà hàng,,,,,,,,,,,restaurant-dlg-002,Nhờ nhân viên gợi ý món,Khách,Nhân viên phục vụ,1,Người học,我们第一次来，有什么推荐的吗？,,"Chúng tôi đến lần đầu, có món gì gợi ý không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,restaurant-dlg-002,,,,2,AI,我们的烤鸭和鱼香肉丝都很受欢迎。,,Vịt quay và thịt xào vị cá của chúng tôi đều rất được ưa chuộng.,,,,
+,,,,,,,,,,,,,restaurant-dlg-002,,,,3,Người học,鱼香肉丝辣不辣？,,Thịt xào vị cá có cay không?,,,,
+,,,,,,,,,,,,,restaurant-dlg-002,,,,4,AI,有一点儿辣，可以做成不辣的。,,"Hơi cay một chút, có thể làm không cay.",,,,
+,,,,,,,,,,,,,restaurant-dlg-002,,,,5,Người học,那要一份不辣的，再要半只烤鸭。,,"Vậy lấy một suất không cay, thêm nửa con vịt quay.",,,,
+,,,,,,,,,,,,,restaurant-dlg-002,,,,6,AI,好的，还要别的吗？,,"Vâng, còn cần gì nữa không?",,,,
+,Hội thoại,Nhà hàng,,,,,,,,,,,restaurant-dlg-003,"Dặn món ít dầu, không mì chính",Khách,Nhân viên phục vụ,1,Người học,这个炒青菜可以少放点油吗？,,Món rau xào này có thể cho ít dầu không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,restaurant-dlg-003,,,,2,AI,可以，还有别的要求吗？,,"Được, còn yêu cầu gì khác không?",,,,
+,,,,,,,,,,,,,restaurant-dlg-003,,,,3,Người học,请不要放味精。,,Xin đừng cho mì chính.,,,,
+,,,,,,,,,,,,,restaurant-dlg-003,,,,4,AI,好的，我跟厨师说一下。,,"Vâng, tôi sẽ nói với đầu bếp.",,,,
+,Hội thoại,Nhà hàng,,,,,,,,,,,restaurant-dlg-004,Báo dị ứng hải sản,Khách,Nhân viên phục vụ,1,Người học,不好意思，我对虾过敏，这个菜里有虾吗？,,"Xin lỗi, tôi dị ứng tôm, món này có tôm không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,restaurant-dlg-004,,,,2,AI,有的，这个是虾仁炒饭。,,"Có ạ, đây là cơm rang tôm.",,,,
+,,,,,,,,,,,,,restaurant-dlg-004,,,,3,Người học,那换成鸡蛋炒饭吧。,,Vậy đổi sang cơm rang trứng nhé.,,,,
+,,,,,,,,,,,,,restaurant-dlg-004,,,,4,AI,没问题，鸡蛋炒饭里没有海鲜。,,"Không vấn đề gì, cơm rang trứng không có hải sản.",,,,
+,Hội thoại,Nhà hàng,,,,,,,,,,,restaurant-dlg-005,Món lâu chưa lên,Khách,Nhân viên phục vụ,1,Người học,服务员，我们等了半个小时了，菜还没来。,,"Phục vụ ơi, chúng tôi đợi nửa tiếng rồi mà món vẫn chưa ra.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,restaurant-dlg-005,,,,2,AI,真对不起，今天客人特别多，我去厨房问问。,,"Thật xin lỗi, hôm nay khách đặc biệt đông, tôi vào bếp hỏi xem.",,,,
+,,,,,,,,,,,,,restaurant-dlg-005,,,,3,Người học,麻烦你快一点，我们一会儿还有事。,,"Phiền bạn nhanh lên một chút, lát nữa chúng tôi còn có việc.",,,,
+,,,,,,,,,,,,,restaurant-dlg-005,,,,4,AI,好的，五分钟就上。,,"Vâng, năm phút nữa sẽ lên món.",,,,
+,Hội thoại,Nhà hàng,,,,,,,,,,,restaurant-dlg-006,Gọi đồ uống,Khách,Nhân viên phục vụ,1,Người học,你们有什么喝的？,,Quán có đồ uống gì?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,restaurant-dlg-006,,,,2,AI,有茶、果汁、啤酒和可乐。,,"Có trà, nước ép, bia và coca.",,,,
+,,,,,,,,,,,,,restaurant-dlg-006,,,,3,Người học,果汁是新鲜的吗？,,Nước ép có phải tươi không?,,,,
+,,,,,,,,,,,,,restaurant-dlg-006,,,,4,AI,是的，有西瓜汁和橙汁。,,"Vâng, có nước dưa hấu và nước cam.",,,,
+,,,,,,,,,,,,,restaurant-dlg-006,,,,5,Người học,来两杯西瓜汁，不要加冰。,,"Cho hai cốc nước dưa hấu, không thêm đá.",,,,
+,,,,,,,,,,,,,restaurant-dlg-006,,,,6,AI,好的，马上来。,,"Vâng, có ngay.",,,,
+,Hội thoại,Nhà hàng,,,,,,,,,,,restaurant-dlg-007,Thanh toán bằng điện thoại,Khách,Thu ngân,1,Người học,你好，我们要结账，八号桌。,,"Chào chị, chúng tôi muốn thanh toán, bàn số tám.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,restaurant-dlg-007,,,,2,AI,一共二百三十八块。,,Tổng cộng 238 tệ.,,,,
+,,,,,,,,,,,,,restaurant-dlg-007,,,,3,Người học,可以用手机付吗？,,Có thể trả bằng điện thoại không?,,,,
+,,,,,,,,,,,,,restaurant-dlg-007,,,,4,AI,可以，请扫这个二维码。,,"Được, xin quét mã QR này.",,,,
+,Hội thoại,Nhà hàng,,,,,,,,,,,restaurant-dlg-008,Gói đồ ăn thừa mang về,Khách,Nhân viên phục vụ,1,Người học,这些菜吃不完，能帮我们打包吗？,,"Những món này ăn không hết, có thể gói giúp chúng tôi không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,restaurant-dlg-008,,,,2,AI,可以，打包盒一个两块钱。,,"Được, hộp đựng hai tệ một cái.",,,,
+,,,,,,,,,,,,,restaurant-dlg-008,,,,3,Người học,没关系，要两个盒子。,,"Không sao, lấy hai hộp.",,,,
+,,,,,,,,,,,,,restaurant-dlg-008,,,,4,AI,好的，请稍等。,,"Vâng, xin chờ một chút.",,,,
+,Hội thoại,Nhà hàng,,,,,,,,,,,restaurant-dlg-009,Đặt bàn qua điện thoại,Khách,Nhân viên nhà hàng,1,Người học,喂，你好，我想订明天晚上的桌子。,,"Alô, chào chị, tôi muốn đặt bàn tối mai.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,restaurant-dlg-009,,,,2,AI,几位？几点到？,,Mấy người? Mấy giờ đến?,,,,
+,,,,,,,,,,,,,restaurant-dlg-009,,,,3,Người học,六个人，七点左右。,,"Sáu người, khoảng bảy giờ.",,,,
+,,,,,,,,,,,,,restaurant-dlg-009,,,,4,AI,好的，请问您贵姓？,,"Vâng, xin hỏi quý danh của anh/chị?",,,,
+,,,,,,,,,,,,,restaurant-dlg-009,,,,5,Người học,我姓阮，电话是一三九八八七六五四三二。,,"Tôi họ Nguyễn, số điện thoại là 13988765432.",,,,
+,,,,,,,,,,,,,restaurant-dlg-009,,,,6,AI,好的，阮先生，明天见。,,"Vâng, anh Nguyễn, hẹn gặp ngày mai.",,,,
+,Hội thoại,Nhà hàng,,,,,,,,,,,restaurant-dlg-010,Mang nhầm món,Khách,Nhân viên phục vụ,1,Người học,不好意思，这不是我们点的菜。,,"Xin lỗi, đây không phải món chúng tôi gọi.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,restaurant-dlg-010,,,,2,AI,您点的是什么？,,Anh/chị gọi món gì ạ?,,,,
+,,,,,,,,,,,,,restaurant-dlg-010,,,,3,Người học,我们点的是红烧牛肉，不是红烧鱼。,,"Chúng tôi gọi bò kho, không phải cá kho.",,,,
+,,,,,,,,,,,,,restaurant-dlg-010,,,,4,AI,对不起，是我搞错了，马上给您换。,,"Xin lỗi, tôi nhầm rồi, sẽ đổi ngay cho anh/chị.",,,,
+,Hội thoại,Nhà hàng,,,,,,,,,,,restaurant-dlg-011,Hỏi món chay,Khách,Nhân viên phục vụ,1,Người học,我吃素，有不放肉的菜吗？,,"Tôi ăn chay, có món nào không cho thịt không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,restaurant-dlg-011,,,,2,AI,有，麻婆豆腐可以不放肉，还有炒土豆丝。,,"Có, đậu phụ Tứ Xuyên có thể không cho thịt, còn có khoai tây sợi xào.",,,,
+,,,,,,,,,,,,,restaurant-dlg-011,,,,3,Người học,汤呢？,,Còn canh thì sao?,,,,
+,,,,,,,,,,,,,restaurant-dlg-011,,,,4,AI,番茄蛋汤，您吃鸡蛋吗？,,"Canh cà chua trứng, anh/chị có ăn trứng không?",,,,
+,,,,,,,,,,,,,restaurant-dlg-011,,,,5,Người học,吃，那就要这三个吧。,,"Có ăn, vậy lấy ba món này nhé.",,,,
+,,,,,,,,,,,,,restaurant-dlg-011,,,,6,AI,好的，我都写下来了。,,"Vâng, tôi ghi lại hết rồi.",,,,
+,Hội thoại,Nhà hàng,,,,,,,,,,,restaurant-dlg-012,Hỏi món đặc sản địa phương,Khách,Nhân viên phục vụ,1,Người học,这里有什么特色菜？,,Ở đây có món đặc sản gì?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,restaurant-dlg-012,,,,2,AI,我们这儿的特色是西湖醋鱼。,,Đặc sản ở đây là cá dấm Tây Hồ.,,,,
+,,,,,,,,,,,,,restaurant-dlg-012,,,,3,Người học,是酸的还是甜的？,,Vị chua hay ngọt?,,,,
+,,,,,,,,,,,,,restaurant-dlg-012,,,,4,AI,又酸又甜，很多客人都喜欢。,,"Vừa chua vừa ngọt, nhiều khách thích lắm.",,,,
+,Hội thoại,Nhà hàng,,,,,,,,,,,restaurant-dlg-013,"Có thêm bạn đến, xin thêm bát đũa",Khách,Nhân viên phục vụ,1,Người học,服务员，我们又来了一个朋友。,,"Phục vụ ơi, chúng tôi có thêm một người bạn đến.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,restaurant-dlg-013,,,,2,AI,需要加一套餐具吗？,,Có cần thêm một bộ bát đũa không?,,,,
+,,,,,,,,,,,,,restaurant-dlg-013,,,,3,Người học,对，再加一把椅子。,,"Đúng, thêm một cái ghế nữa.",,,,
+,,,,,,,,,,,,,restaurant-dlg-013,,,,4,AI,好的，我马上拿过来。,,"Vâng, tôi mang ra ngay.",,,,
+,Hội thoại,Nhà hàng,,,,,,,,,,,restaurant-dlg-014,Món ăn bị nguội,Khách,Nhân viên phục vụ,1,Người học,这个汤是凉的，可以热一下吗？,,"Canh này nguội rồi, có thể hâm nóng lại không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,restaurant-dlg-014,,,,2,AI,对不起，我拿回厨房热一下。,,"Xin lỗi, tôi mang vào bếp hâm lại.",,,,
+,,,,,,,,,,,,,restaurant-dlg-014,,,,3,Người học,谢谢，饺子也有点儿凉。,,"Cảm ơn, sủi cảo cũng hơi nguội.",,,,
+,,,,,,,,,,,,,restaurant-dlg-014,,,,4,AI,我一起拿走，很快就好。,,"Tôi mang cả đi, xong ngay thôi.",,,,
+,Hội thoại,Nhà hàng,,,,,,,,,,,restaurant-dlg-015,Mua đồ ăn mang đi,Khách,Nhân viên quán ăn,1,Người học,你好，两个肉包子，带走。,,"Chào chị, hai cái bánh bao thịt, mang đi.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,restaurant-dlg-015,,,,2,AI,还要别的吗？,,Còn lấy gì nữa không?,,,,
+,,,,,,,,,,,,,restaurant-dlg-015,,,,3,Người học,再要一杯豆浆。,,Thêm một cốc sữa đậu nành.,,,,
+,,,,,,,,,,,,,restaurant-dlg-015,,,,4,AI,一共十二块，要袋子吗？,,"Tổng cộng 12 tệ, có cần túi không?",,,,
+,,,,,,,,,,,,,restaurant-dlg-015,,,,5,Người học,要，谢谢。,,"Có, cảm ơn.",,,,
+,,,,,,,,,,,,,restaurant-dlg-015,,,,6,AI,给您，慢走。,,"Của anh/chị đây, đi thong thả.",,,,
+,Hội thoại,Nhà hàng,,,,,,,,,,,restaurant-dlg-016,Món đã hết,Khách,Nhân viên phục vụ,1,Người học,我要一份小笼包。,,Tôi muốn một suất bánh bao xiaolongbao.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,restaurant-dlg-016,,,,2,AI,不好意思，小笼包今天卖完了。,,"Xin lỗi, hôm nay bánh bao xiaolongbao bán hết rồi.",,,,
+,,,,,,,,,,,,,restaurant-dlg-016,,,,3,Người học,那有什么差不多的？,,Vậy có món nào gần giống không?,,,,
+,,,,,,,,,,,,,restaurant-dlg-016,,,,4,AI,您可以试试我们的煎饺。,,Anh/chị có thể thử sủi cảo rán của chúng tôi.,,,,
+,Hội thoại,Nhà hàng,,,,,,,,,,,restaurant-dlg-017,Xin đổi bàn,Khách,Nhân viên phục vụ,1,Người học,这里空调太冷了，能换个桌子吗？,,"Ở đây điều hòa lạnh quá, có thể đổi bàn không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,restaurant-dlg-017,,,,2,AI,可以，那边靠窗的桌子空着。,,"Được, bàn cạnh cửa sổ bên kia đang trống.",,,,
+,,,,,,,,,,,,,restaurant-dlg-017,,,,3,Người học,好，我们坐那边。,,"Được, chúng tôi ngồi bên đó.",,,,
+,,,,,,,,,,,,,restaurant-dlg-017,,,,4,AI,我帮你们把茶拿过去。,,Tôi mang trà qua giúp các bạn.,,,,
+,Hội thoại,Nhà hàng,,,,,,,,,,,restaurant-dlg-018,Xin hóa đơn khi tính tiền,Khách,Thu ngân,1,Người học,你好，我们吃好了，买单。,,"Chào chị, chúng tôi ăn xong rồi, tính tiền.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,restaurant-dlg-018,,,,2,AI,好的，一共四百五十块。,,"Vâng, tổng cộng 450 tệ.",,,,
+,,,,,,,,,,,,,restaurant-dlg-018,,,,3,Người học,可以开发票吗？是公司报销。,,Có thể xuất hóa đơn không? Công ty thanh toán.,,,,
+,,,,,,,,,,,,,restaurant-dlg-018,,,,4,AI,可以，请写一下公司名字。,,"Được, xin viết tên công ty.",,,,
+,Hội thoại,Nhà hàng,,,,,,,,,,,restaurant-dlg-019,Ăn lẩu chọn nước dùng,Khách,Nhân viên quán lẩu,1,Người học,我们想吃火锅，锅底有几种？,,"Chúng tôi muốn ăn lẩu, nước lẩu có mấy loại?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,restaurant-dlg-019,,,,2,AI,有麻辣的、清汤的，也可以要鸳鸯锅。,,"Có loại cay tê, loại nước trong, cũng có thể lấy nồi uyên ương hai ngăn.",,,,
+,,,,,,,,,,,,,restaurant-dlg-019,,,,3,Người học,鸳鸯锅是什么？,,Nồi uyên ương là gì?,,,,
+,,,,,,,,,,,,,restaurant-dlg-019,,,,4,AI,一半辣，一半不辣。,,"Một nửa cay, một nửa không cay.",,,,
+,,,,,,,,,,,,,restaurant-dlg-019,,,,5,Người học,太好了，就要这个。,,"Tuyệt quá, lấy cái này.",,,,
+,Hội thoại,Nhà hàng,,,,,,,,,,,restaurant-dlg-020,Khen món và chào khi ra về,Khách,Chủ quán,1,Người học,老板，你们的菜太好吃了！,,"Ông chủ ơi, món của quán ngon quá!",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,restaurant-dlg-020,,,,2,AI,谢谢，欢迎下次再来！,,"Cảm ơn, hoan nghênh lần sau lại đến!",,,,
+,,,,,,,,,,,,,restaurant-dlg-020,,,,3,Người học,一定会的，我还要带朋友来。,,"Nhất định rồi, tôi còn sẽ dẫn bạn bè đến.",,,,
+,,,,,,,,,,,,,restaurant-dlg-020,,,,4,AI,好啊，慢走！,,"Được thôi, đi thong thả!",,,,
+restaurant-gen-001,Sinh câu,Nhà hàng,,Đặt câu nhờ nhân viên mang thêm khăn giấy.,,,,,,,,,,,,,,,请再给我们一些餐巾纸。,,Xin cho chúng tôi thêm ít khăn giấy.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gen-002,Sinh câu,Nhà hàng,,Đặt câu nói tôi muốn gọi món giống bàn bên cạnh.,,,,,,,,,,,,,,,我想要跟那桌一样的菜。,,Tôi muốn gọi món giống bàn kia.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gen-003,Sinh câu,Nhà hàng,,Đặt câu hỏi món này đủ cho mấy người ăn.,,,,,,,,,,,,,,,这个菜够几个人吃？,,Món này đủ cho mấy người ăn?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gen-004,Sinh câu,Nhà hàng,,Đặt câu nói tôi không ăn được thịt bò.,,,,,,,,,,,,,,,我不吃牛肉。,,Tôi không ăn thịt bò.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gen-005,Sinh câu,Nhà hàng,,Đặt câu hỏi quán có thực đơn có hình ảnh không.,,,,,,,,,,,,,,,有带图片的菜单吗？,,Có thực đơn có hình ảnh không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gen-006,Sinh câu,Nhà hàng,,Đặt câu nhờ đổi cái cốc bị bẩn.,,,,,,,,,,,,,,,这个杯子不干净，能换一个吗？,,"Cái cốc này không sạch, có thể đổi cái khác không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gen-007,Sinh câu,Nhà hàng,,Đặt câu nói món này mặn quá.,,,,,,,,,,,,,,,这个菜太咸了。,,Món này mặn quá.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gen-008,Sinh câu,Nhà hàng,,Đặt câu hỏi quán có món gì nhanh nhất.,,,,,,,,,,,,,,,哪个菜上得最快？,,Món nào lên nhanh nhất?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gen-009,Sinh câu,Nhà hàng,,Đặt câu nói chúng tôi muốn chia đôi tiền.,,,,,,,,,,,,,,,我们想各付各的。,,Chúng tôi muốn ai trả phần người nấy.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gen-010,Sinh câu,Nhà hàng,,Đặt câu mời bạn ăn: bữa này để tôi trả.,,,,,,,,,,,,,,,这顿饭我请客。,,Bữa này để tôi mời.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gen-011,Sinh câu,Nhà hàng,,Đặt câu hỏi có thể ngồi ở ngoài sân không.,,,,,,,,,,,,,,,我们可以坐在外面吗？,,Chúng tôi có thể ngồi ở ngoài không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gen-012,Sinh câu,Nhà hàng,,Đặt câu nhờ mang thêm một ít ớt.,,,,,,,,,,,,,,,可以给我一点辣椒吗？,,Có thể cho tôi một ít ớt không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gen-013,Sinh câu,Nhà hàng,,Đặt câu nói tôi muốn cơm ít thôi.,,,,,,,,,,,,,,,我的米饭少一点。,,Phần cơm của tôi ít thôi.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gen-014,Sinh câu,Nhà hàng,,Đặt câu hỏi giá món này tính theo cân hay theo đĩa.,,,,,,,,,,,,,,,这个是按斤算还是按盘算？,,Món này tính theo cân hay theo đĩa?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gen-015,Sinh câu,Nhà hàng,,Đặt câu nói tôi muốn gọi thêm một món nữa.,,,,,,,,,,,,,,,我们再加一个菜。,,Chúng tôi gọi thêm một món nữa.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-gen-016,Sinh câu,Nhà hàng,,Đặt câu nói đồ ăn ở quán này vừa ngon vừa rẻ.,,,,,,,,,,,,,,,这家饭馆的菜又好吃又便宜。,,Món ở quán này vừa ngon vừa rẻ.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-miss-eval-001,Thiếu căn cứ,Nhà hàng,Chỉ kiểm thử,Quán Phở Thìn ở Lò Đúc tối nay có còn bàn trống không?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-miss-eval-002,Thiếu căn cứ,Nhà hàng,Chỉ kiểm thử,Nhà hàng Hải Đế Lao ở Thượng Hải hôm nay phải chờ bao lâu?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-miss-eval-003,Thiếu căn cứ,Nhà hàng,Chỉ kiểm thử,Quán bún chả gần khách sạn tôi giá một suất bao nhiêu?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-miss-eval-004,Thiếu căn cứ,Nhà hàng,Chỉ kiểm thử,Món tôi đặt giao lúc nãy bao giờ thì tới?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-miss-train-001,Thiếu căn cứ,Nhà hàng,Huấn luyện,Nhà hàng Quán Ăn Ngon hôm nay có món gì giảm giá không?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-miss-train-002,Thiếu căn cứ,Nhà hàng,Huấn luyện,Quán vịt quay Toàn Tụ Đức ở Bắc Kinh chủ nhật này có mở cửa không?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+restaurant-miss-train-003,Thiếu căn cứ,Nhà hàng,Huấn luyện,Bàn tôi đặt tối nay ở nhà hàng Sen đã được xác nhận chưa?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis

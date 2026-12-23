@@ -1,0 +1,179 @@
+﻿Mã mẫu,Nhóm,Chủ đề,Cách dùng,Câu hỏi của người học,Từ tiếng Trung,Pinyin của từ,Nghĩa của từ,Từ loại,Cấu trúc,Câu của người học,Câu đã đúng,Loại lỗi,Mã hội thoại,Tình huống,Vai người học,Vai AI,Lượt,Người nói,Câu tiếng Trung,Pinyin,Nghĩa tiếng Việt,Giải thích,Nguồn,Link nguồn,Giấy phép
+shopping-qa-001,Hỏi đáp,Mua sắm,,"Muốn mặc cả, hỏi có bớt được không thì nói thế nào?",,,,,,,,,,,,,,,能便宜一点吗？,,Có thể bớt một chút không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-qa-002,Hỏi đáp,Mua sắm,,Hỏi món này có màu khác không?,,,,,,,,,,,,,,,有别的颜色吗？,,Có màu khác không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-qa-003,Hỏi đáp,Mua sắm,,Hỏi phòng thử đồ ở đâu?,,,,,,,,,,,,,,,试衣间在哪儿？,,Phòng thử đồ ở đâu?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-qa-004,Hỏi đáp,Mua sắm,,Hỏi chiếc áo này có đổi trả được không?,,,,,,,,,,,,,,,这件可以退换吗？,,Chiếc này có đổi trả được không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-qa-005,Hỏi đáp,Mua sắm,,Muốn lấy một cái mới chưa bóc thì nói sao?,,,,,,,,,,,,,,,可以给我拿一件新的吗？,,Có thể lấy cho tôi một cái mới không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-qa-006,Hỏi đáp,Mua sắm,,Hỏi món này làm bằng chất liệu gì?,,,,,,,,,,,,,,,这个是什么材料的？,,Cái này làm bằng chất liệu gì?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-qa-007,Hỏi đáp,Mua sắm,,Hỏi bây giờ cửa hàng có giảm giá không?,,,,,,,,,,,,,,,现在有打折吗？,,Bây giờ có giảm giá không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-qa-008,Hỏi đáp,Mua sắm,,Xin một cái túi đựng đồ thì nói thế nào?,,,,,,,,,,,,,,,可以给我一个袋子吗？,,Có thể cho tôi một cái túi không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-qa-009,Hỏi đáp,Mua sắm,,Hỏi mua hai cái có rẻ hơn không?,,,,,,,,,,,,,,,买两件可以便宜点吗？,,Mua hai cái có thể rẻ hơn không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-qa-010,Hỏi đáp,Mua sắm,,Hỏi sản phẩm này sản xuất ở đâu?,,,,,,,,,,,,,,,这是哪里生产的？,,Cái này sản xuất ở đâu?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-qa-011,Hỏi đáp,Mua sắm,,Hỏi món đồ này có bảo hành không?,,,,,,,,,,,,,,,这个有保修吗？,,Cái này có bảo hành không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-qa-012,Hỏi đáp,Mua sắm,,Hỏi cửa hàng có nhận tiền mặt không?,,,,,,,,,,,,,,,你们收现金吗？,,Cửa hàng có nhận tiền mặt không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-qa-013,Hỏi đáp,Mua sắm,,Hỏi đôi giày này có cỡ 39 không?,,,,,,,,,,,,,,,这双鞋有三十九码的吗？,,Đôi giày này có cỡ 39 không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-qa-014,Hỏi đáp,Mua sắm,,"Mua quà tặng, muốn nhờ gói lại thì nói sao?",,,,,,,,,,,,,,,能帮我包一下吗？我要送人。,,Có thể gói giúp tôi không? Tôi mua để tặng.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-qa-015,Hỏi đáp,Mua sắm,,"Trong trung tâm thương mại, hỏi khu bán quần áo ở tầng mấy?",,,,,,,,,,,,,,,请问，卖衣服的在几楼？,,"Xin hỏi, khu bán quần áo ở tầng mấy?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-vocab-001,Từ vựng,Mua sắm,,Giảm giá tiếng Trung là gì?,打折,,giảm giá,Động từ,,,,,,,,,,,这些衣服都在打折。,,Những bộ quần áo này đều đang giảm giá.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-vocab-002,Từ vựng,Mua sắm,,,颜色,,màu sắc,Danh từ,,,,,,,,,,,我喜欢这个颜色。,,Tôi thích màu này.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-vocab-003,Từ vựng,Mua sắm,,Phòng thử đồ nói thế nào?,试衣间,,phòng thử đồ,Danh từ,,,,,,,,,,,试衣间里有人。,,Trong phòng thử đồ có người.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-vocab-004,Từ vựng,Mua sắm,,,退货,,trả hàng,Động từ,,,,,,,,,,,七天以内可以退货。,,Trong vòng bảy ngày có thể trả hàng.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-vocab-005,Từ vựng,Mua sắm,,Từ 质量 nghĩa là gì?,质量,,chất lượng,Danh từ,,,,,,,,,,,这个包的质量很好。,,Chất lượng chiếc túi này rất tốt.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-vocab-006,Từ vựng,Mua sắm,,,袋子,,túi (đựng đồ),Danh từ,,,,,,,,,,,塑料袋子要另外收钱。,,Túi nilon phải trả tiền riêng.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-vocab-007,Từ vựng,Mua sắm,,Tiền mặt tiếng Trung là gì?,现金,,tiền mặt,Danh từ,,,,,,,,,,,我身上只带了一点现金。,,Trên người tôi chỉ mang một ít tiền mặt.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-vocab-008,Từ vựng,Mua sắm,,,码,,"cỡ (quần áo, giày)",Lượng từ,,,,,,,,,,,这件衣服有大码吗？,,Chiếc áo này có cỡ lớn không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-vocab-009,Từ vựng,Mua sắm,,Một đôi giày dùng lượng từ gì?,双,,đôi (lượng từ),Lượng từ,,,,,,,,,,,我想买一双运动鞋。,,Tôi muốn mua một đôi giày thể thao.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-vocab-010,Từ vựng,Mua sắm,,,件,,"chiếc, cái (lượng từ cho áo)",Lượng từ,,,,,,,,,,,这件衬衫多少钱？,,Chiếc sơ mi này bao nhiêu tiền?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-vocab-011,Từ vựng,Mua sắm,,"Quần, váy dùng lượng từ gì?",条,,"chiếc, cái (lượng từ cho quần, váy, khăn)",Lượng từ,,,,,,,,,,,这条裙子很漂亮。,,Chiếc váy này rất đẹp.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-vocab-012,Từ vựng,Mua sắm,,,纪念品,,quà lưu niệm,Danh từ,,,,,,,,,,,我想给家人买点纪念品。,,Tôi muốn mua ít quà lưu niệm cho gia đình.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-vocab-013,Từ vựng,Mua sắm,,Mặc vừa người nói thế nào?,合适,,"vừa, phù hợp",Tính từ,,,,,,,,,,,这件衣服你穿很合适。,,Chiếc áo này bạn mặc rất vừa.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-vocab-014,Từ vựng,Mua sắm,,,收银台,,quầy thu ngân,Danh từ,,,,,,,,,,,请到收银台付钱。,,Xin đến quầy thu ngân thanh toán.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-vocab-015,Từ vựng,Mua sắm,,Tiền lẻ tiếng Trung là gì?,零钱,,tiền lẻ,Danh từ,,,,,,,,,,,对不起，我没有零钱。,,"Xin lỗi, tôi không có tiền lẻ.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-vocab-016,Từ vựng,Mua sắm,,,价格,,giá cả,Danh từ,,,,,,,,,,,这家店的价格比较合理。,,Giá ở cửa hàng này khá hợp lý.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-vocab-017,Từ vựng,Mua sắm,,Muốn đổi sang cỡ khác dùng từ gì?,换,,đổi,Động từ,,,,,,,,,,,这件太小了，我想换一件大的。,,"Chiếc này nhỏ quá, tôi muốn đổi chiếc lớn hơn.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-vocab-018,Từ vựng,Mua sắm,,,新鲜,,tươi,Tính từ,,,,,,,,,,,这些苹果很新鲜。,,Những quả táo này rất tươi.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-vocab-019,Từ vựng,Mua sắm,,Hỏi có ưu đãi không dùng từ gì?,优惠,,ưu đãi,Danh từ,,,,,,,,,,,今天买有什么优惠？,,Hôm nay mua có ưu đãi gì không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gram-001,Ngữ pháp,Mua sắm,,Mặc cả 'rẻ hơn chút nữa' dùng cấu trúc gì?,,,,,Tính từ + 一点,,,,,,,,,,再便宜一点吧。,,Rẻ hơn chút nữa đi.,Đề nghị mức độ hơn/kém một chút: tính từ + 一点 (rẻ hơn một chút…).,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gram-002,Ngữ pháp,Mua sắm,,,,,,,A 比 B + tính từ,,,,,,,,,,这件比那件好看。,,Chiếc này đẹp hơn chiếc kia.,So sánh hơn: A 比 B + tính từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gram-003,Ngữ pháp,Mua sắm,,Hỏi hai cái có to bằng nhau không thế nào?,,,,,A 跟 B 一样 + tính từ,,,,,,,,,,这个跟那个一样大吗？,,Cái này to bằng cái kia không?,So sánh ngang bằng: A 跟 B 一样 + tính từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gram-004,Ngữ pháp,Mua sắm,,,,,,,打 + số + 折,,,,,,,,,,这件衣服打八折。,,Chiếc áo này giảm 20%.,Cách nói giảm giá kiểu Trung Quốc: 打八折 = trả 80% giá (giảm 20%).,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gram-005,Ngữ pháp,Mua sắm,,Hỏi táo bao nhiêu tiền một cân thế nào?,,,,,……多少钱一 + đơn vị？,,,,,,,,,,苹果多少钱一斤？,,Táo bao nhiêu tiền một cân?,Hỏi giá theo đơn vị: 多少钱一斤/一个?,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gram-006,Ngữ pháp,Mua sắm,,,,,,,Động từ lặp lại: 看看,,,,,,,,,,我再看看别的。,,Tôi xem thêm cái khác đã.,"Lặp động từ (看看、试试) để làm nhẹ ý, mang nghĩa thử làm/làm một chút.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gram-007,Ngữ pháp,Mua sắm,,Nói 'nếu không vừa thì có thể đổi' dùng cấu trúc gì?,,,,,要是……就……,,,,,,,,,,要是不合适，就拿回来换。,,Nếu không vừa thì mang lại đổi.,Câu điều kiện: 要是 … 就 … = nếu … thì ….,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gram-008,Ngữ pháp,Mua sắm,,,,,,,不太 + tính từ,,,,,,,,,,这个颜色不太好看。,,Màu này không đẹp lắm.,Không … lắm (nói giảm nhẹ): 不太 + tính từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gram-009,Ngữ pháp,Mua sắm,,Nói 'tuy đắt nhưng chất lượng tốt' thế nào?,,,,,虽然……但是……,,,,,,,,,,这件衣服虽然贵，但是质量很好。,,Chiếc áo này tuy đắt nhưng chất lượng rất tốt.,Tuy … nhưng …: 虽然 A，但是 B.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gram-010,Ngữ pháp,Mua sắm,,,,,,,只要……就……,,,,,,,,,,只要买两件，就送一个袋子。,,Chỉ cần mua hai cái là được tặng một chiếc túi.,Chỉ cần … là …: 只要 + điều kiện，就 + kết quả.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gram-011,Ngữ pháp,Mua sắm,,Nói tổng tiền dùng từ gì?,,,,,一共 + số tiền,,,,,,,,,,这些一共一百二十块。,,Những thứ này tổng cộng 120 tệ.,Tổng cộng: 一共 + số tiền/số lượng.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gram-012,Ngữ pháp,Mua sắm,,,,,,,帮 + người + động từ,,,,,,,,,,帮我拿一下那双鞋。,,Lấy giúp tôi đôi giày kia một chút.,Nhờ ai làm giúp: 帮 + người + động từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gram-013,Ngữ pháp,Mua sắm,,Nói 'cửa hàng này không đắt bằng cửa hàng kia' thế nào?,,,,,A 没有 B + tính từ,,,,,,,,,,这家店没有那家店贵。,,Cửa hàng này không đắt bằng cửa hàng kia.,So sánh kém: A 没有 B + tính từ = A không … bằng B.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gram-014,Ngữ pháp,Mua sắm,,,,,,,把 + tân ngữ + động từ + 给 + người,,,,,,,,,,请把价格写给我看。,,Xin viết giá ra cho tôi xem.,Đưa/làm vật gì cho ai: 把 + vật + động từ + 给 + người.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gram-015,Ngữ pháp,Mua sắm,,Muốn nói 'tôi lấy cái màu đỏ' thế nào?,,,,,Tính từ màu + 的,,,,,,,,,,我要红色的。,,Tôi lấy cái màu đỏ.,Dùng 'màu + 的' thay cho danh từ đã nhắc đến: 红色的 = cái màu đỏ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gram-016,Ngữ pháp,Mua sắm,,,,,,,想 + động từ,,,,,,,,,,我想买一些纪念品送朋友。,,Tôi muốn mua ít quà lưu niệm tặng bạn bè.,Diễn tả mong muốn: 想 + động từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gram-017,Ngữ pháp,Mua sắm,,Hỏi giá đôi giày dùng lượng từ nào?,,,,,这双 + danh từ đi theo đôi,,,,,,,,,,这双鞋多少钱？,,Đôi giày này bao nhiêu tiền?,"Đồ đi theo đôi (giày, tất, đũa) dùng lượng từ 双.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gram-018,Ngữ pháp,Mua sắm,,,,,,,……怎么卖？,,,,,,,,,,这个怎么卖？,,Cái này bán thế nào?,Hỏi giá bán (thường ở chợ): danh từ + 怎么卖?,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gram-019,Ngữ pháp,Mua sắm,,Quyết định mua thì nói sao?,,,,,就 + động từ (quyết định),,,,,,,,,,我就要这个。,,Tôi lấy cái này luôn.,就 nhấn mạnh quyết định chọn: 就要这个 = lấy cái này luôn.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-corr-001,Sửa câu,Mua sắm,,Sửa giúp tôi: 我要买两双袜子和一鞋。,,,,,,我要买两双袜子和一鞋。,Không,Lượng từ,,,,,,,我要买两双袜子和一双鞋。,,Tôi muốn mua hai đôi tất và một đôi giày.,"Giày đi theo đôi, cần lượng từ 双: 一双鞋.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-corr-002,Sửa câu,Mua sắm,,,,,,,,我想看看那件红。,Không,Thiếu thành phần,,,,,,,我想看看那件红色的。,,Tôi muốn xem chiếc màu đỏ kia.,Sau lượng từ 件 cần danh từ hoặc cụm 'màu + 的': 红色的.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-corr-003,Sửa câu,Mua sắm,,,,,,,,这个颜色我不喜欢它。,Không,Thừa thành phần,,,,,,,这个颜色我不喜欢。,,Màu này tôi không thích.,"Tân ngữ 这个颜色 đã đưa lên đầu câu, không lặp lại 它.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-corr-004,Sửa câu,Mua sắm,,Câu này sai ở đâu: 你们卖不卖水果吗？,,,,,,你们卖不卖水果吗？,Không,Thừa thành phần,,,,,,,你们卖不卖水果？,,Các bạn có bán hoa quả không?,Câu hỏi chính phản (卖不卖) không thêm 吗.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-corr-005,Sửa câu,Mua sắm,,,,,,,,我买了三件衣服昨天。,Không,Trật tự từ,,,,,,,我昨天买了三件衣服。,,Hôm qua tôi đã mua ba bộ quần áo.,"Từ chỉ thời gian 昨天 đứng trước động từ, không để cuối câu.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-corr-006,Sửa câu,Mua sắm,,,,,,,,这条裤子太长，有短一点吗？,Không,Thiếu thành phần,,,,,,,这条裤子太长了，有短一点的吗？,,"Chiếc quần này dài quá, có cái ngắn hơn không?",Cần 的 để thay cho danh từ: 短一点的 (cái ngắn hơn); 太长 nên thêm 了.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-corr-007,Sửa câu,Mua sắm,,,,,,,,我要买一个衣服。,Không,Lượng từ,,,,,,,我要买一件衣服。,,Tôi muốn mua một chiếc áo.,"Quần áo (áo) dùng lượng từ 件, không dùng 个.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-corr-008,Sửa câu,Mua sắm,,,,,,,,那个商店很多东西。,Không,Thiếu thành phần,,,,,,,那个商店有很多东西。,,Cửa hàng đó có rất nhiều đồ.,Thiếu động từ 有: 商店有很多东西.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-corr-009,Sửa câu,Mua sắm,,,,,,,,我想退货这件衣服。,Không,Sai cấu trúc,,,,,,,这件衣服我想退货。,,Chiếc áo này tôi muốn trả lại.,退货 đã gồm tân ngữ 货 nên không mang thêm tân ngữ; đưa 这件衣服 lên đầu câu (hoặc nói 我想退这件衣服).,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-corr-010,Sửa câu,Mua sắm,,Kiểm tra giúp tôi: 他们的价格很便宜比那家。,,,,,,他们的价格很便宜比那家。,Không,Trật tự từ,,,,,,,他们的价格比那家便宜。,,Giá của họ rẻ hơn cửa hàng kia.,"Cấu trúc so sánh: A 比 B + tính từ, và không dùng 很.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-corr-011,Sửa câu,Mua sắm,,,,,,,,我把钱包丢在超市里。,Không,Trợ từ,,,,,,,我把钱包丢在超市里了。,,Tôi làm rơi ví ở siêu thị rồi.,Việc đã xảy ra trong câu 把 cần 了 ở cuối.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-corr-012,Sửa câu,Mua sắm,,,,,,,,收银台在那里？,Không,Sai chữ Hán,,,,,,,收银台在哪里？,,Quầy thu ngân ở đâu?,Hỏi 'ở đâu' dùng 哪里 (nǎlǐ); 那里 (nàlǐ) là 'ở đó'.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-corr-013,Sửa câu,Mua sắm,,,,,,,,我还要一条袋子。,Không,Lượng từ,,,,,,,我还要一个袋子。,,Tôi cần thêm một cái túi.,"Túi đựng đồ dùng lượng từ 个, không dùng 条.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-corr-014,Sửa câu,Mua sắm,,,,,,,,这件衣服很便宜，我买不起。,Không,Dùng sai từ,,,,,,,这件衣服很贵，我买不起。,,"Chiếc áo này đắt quá, tôi không mua nổi.","买不起 (không đủ tiền mua) chỉ hợp với 贵 (đắt), không hợp với 便宜.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-corr-015,Sửa câu,Mua sắm,,Tôi viết thế này đúng không: 这双鞋有点儿小，有大一码的吗？,,,,,,这双鞋有点儿小，有大一码的吗？,Có,Không lỗi,,,,,,,,,"Đôi giày này hơi nhỏ, có cỡ lớn hơn một số không?",Câu đã đúng: 有点儿 + tính từ; 大一码的 dùng 的 thay cho danh từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-corr-016,Sửa câu,Mua sắm,,,,,,,,我没带现金，可以刷卡吗？,Có,Không lỗi,,,,,,,,,"Tôi không mang tiền mặt, có thể quẹt thẻ không?",Câu đã đúng: 没 phủ định việc đã không làm (没带); câu hỏi có/không dùng 吗.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-corr-017,Sửa câu,Mua sắm,,Câu này có sai không: 这里的东西又便宜又好。,,,,,,这里的东西又便宜又好。,Có,Không lỗi,,,,,,,,,Đồ ở đây vừa rẻ vừa tốt.,Câu đã đúng: 又 + tính từ + 又 + tính từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-corr-018,Sửa câu,Mua sắm,,,,,,,,我再考虑一下，谢谢。,Có,Không lỗi,,,,,,,,,"Tôi cân nhắc thêm đã, cảm ơn.",Câu đã đúng: 再 + động từ + 一下 là cách từ chối khéo khi chưa muốn mua.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-corr-019,Sửa câu,Mua sắm,,,,,,,,我想看看那个红色的包。,Có,Không lỗi,,,,,,,,,Tôi muốn xem cái túi màu đỏ kia.,Câu đã đúng: 看看 lặp động từ; 红色的 bổ nghĩa cho 包.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,Hội thoại,Mua sắm,,,,,,,,,,,shopping-dlg-001,Thử áo và hỏi cỡ,Khách,Nhân viên bán hàng,1,Người học,你好，这件衬衫可以试试吗？,,"Chào chị, chiếc sơ mi này có thể thử không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,shopping-dlg-001,,,,2,AI,可以，您穿多大码？,,"Được, anh/chị mặc cỡ nào?",,,,
+,,,,,,,,,,,,,shopping-dlg-001,,,,3,Người học,中码。试衣间在哪儿？,,Cỡ vừa. Phòng thử đồ ở đâu?,,,,
+,,,,,,,,,,,,,shopping-dlg-001,,,,4,AI,在那边，请跟我来。,,"Ở bên kia, mời đi theo tôi.",,,,
+,Hội thoại,Mua sắm,,,,,,,,,,,shopping-dlg-002,Mặc cả ở chợ,Khách,Người bán hàng,1,Người học,老板，这个包怎么卖？,,"Ông chủ, cái túi này bán thế nào?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,shopping-dlg-002,,,,2,AI,三百块。,,300 tệ.,,,,
+,,,,,,,,,,,,,shopping-dlg-002,,,,3,Người học,太贵了，一百五行不行？,,"Đắt quá, 150 được không?",,,,
+,,,,,,,,,,,,,shopping-dlg-002,,,,4,AI,不行，最少两百五。,,"Không được, ít nhất 250.",,,,
+,,,,,,,,,,,,,shopping-dlg-002,,,,5,Người học,两百吧，不行我就走了。,,"200 đi, không được thì tôi đi đây.",,,,
+,,,,,,,,,,,,,shopping-dlg-002,,,,6,AI,好吧好吧，两百卖给你。,,"Thôi được, 200 bán cho bạn.",,,,
+,Hội thoại,Mua sắm,,,,,,,,,,,shopping-dlg-003,Hỏi màu khác,Khách,Nhân viên bán hàng,1,Người học,这件外套有黑色的吗？,,Chiếc áo khoác này có màu đen không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,shopping-dlg-003,,,,2,AI,黑色的卖完了，还有蓝色和灰色的。,,"Màu đen bán hết rồi, còn màu xanh và màu xám.",,,,
+,,,,,,,,,,,,,shopping-dlg-003,,,,3,Người học,我看看灰色的。,,Tôi xem màu xám.,,,,
+,,,,,,,,,,,,,shopping-dlg-003,,,,4,AI,给您，这个颜色也很好看。,,"Của anh/chị đây, màu này cũng rất đẹp.",,,,
+,Hội thoại,Mua sắm,,,,,,,,,,,shopping-dlg-004,Đổi hàng vì không vừa,Khách,Nhân viên bán hàng,1,Người học,你好，我昨天在这儿买的裤子太小了，可以换吗？,,"Chào chị, chiếc quần hôm qua tôi mua ở đây nhỏ quá, có đổi được không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,shopping-dlg-004,,,,2,AI,可以，小票带来了吗？,,"Được, có mang hóa đơn theo không?",,,,
+,,,,,,,,,,,,,shopping-dlg-004,,,,3,Người học,带了，在这儿。,,"Có mang, đây ạ.",,,,
+,,,,,,,,,,,,,shopping-dlg-004,,,,4,AI,您要换大一号的吗？,,Anh/chị muốn đổi cỡ lớn hơn một số phải không?,,,,
+,,,,,,,,,,,,,shopping-dlg-004,,,,5,Người học,对，要大一号的。,,"Đúng, lấy cỡ lớn hơn một số.",,,,
+,,,,,,,,,,,,,shopping-dlg-004,,,,6,AI,好的，请稍等，我去拿。,,"Vâng, xin chờ một chút, tôi đi lấy.",,,,
+,Hội thoại,Mua sắm,,,,,,,,,,,shopping-dlg-005,Mua hoa quả theo cân,Khách,Người bán hoa quả,1,Người học,这些芒果甜不甜？,,Xoài này có ngọt không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,shopping-dlg-005,,,,2,AI,很甜，您可以尝一下。,,"Ngọt lắm, anh/chị có thể nếm thử.",,,,
+,,,,,,,,,,,,,shopping-dlg-005,,,,3,Người học,嗯，真甜！给我来两斤。,,"Ừm, ngọt thật! Cho tôi hai cân.",,,,
+,,,,,,,,,,,,,shopping-dlg-005,,,,4,AI,两斤一共十六块。,,Hai cân tổng cộng 16 tệ.,,,,
+,Hội thoại,Mua sắm,,,,,,,,,,,shopping-dlg-006,Mua quà lưu niệm,Khách,Nhân viên cửa hàng lưu niệm,1,Người học,我想买点有中国特色的纪念品。,,Tôi muốn mua ít quà lưu niệm mang đặc trưng Trung Quốc.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,shopping-dlg-006,,,,2,AI,您看看这些丝巾和茶叶，都很受欢迎。,,"Anh/chị xem những chiếc khăn lụa và trà này, đều rất được ưa chuộng.",,,,
+,,,,,,,,,,,,,shopping-dlg-006,,,,3,Người học,这个茶叶是哪里的？,,Trà này của vùng nào?,,,,
+,,,,,,,,,,,,,shopping-dlg-006,,,,4,AI,是杭州的龙井茶。,,Là trà Long Tỉnh của Hàng Châu.,,,,
+,,,,,,,,,,,,,shopping-dlg-006,,,,5,Người học,好，我要两盒。,,"Được, tôi lấy hai hộp.",,,,
+,Hội thoại,Mua sắm,,,,,,,,,,,shopping-dlg-007,Thanh toán bằng quét mã,Khách,Thu ngân,1,Người học,一共多少钱？,,Tổng cộng bao nhiêu tiền?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,shopping-dlg-007,,,,2,AI,八十九块五。,,89 tệ rưỡi.,,,,
+,,,,,,,,,,,,,shopping-dlg-007,,,,3,Người học,我扫你还是你扫我？,,Tôi quét mã của chị hay chị quét mã của tôi?,,,,
+,,,,,,,,,,,,,shopping-dlg-007,,,,4,AI,您扫这个码就行。,,Anh/chị quét mã này là được.,,,,
+,,,,,,,,,,,,,shopping-dlg-007,,,,5,Người học,好了，付了。,,"Xong rồi, đã trả.",,,,
+,,,,,,,,,,,,,shopping-dlg-007,,,,6,AI,收到了，谢谢！,,"Đã nhận được, cảm ơn!",,,,
+,Hội thoại,Mua sắm,,,,,,,,,,,shopping-dlg-008,Nhờ gói quà,Khách,Nhân viên bán hàng,1,Người học,这个是送朋友的，能帮我包一下吗？,,"Cái này để tặng bạn, có thể gói giúp tôi không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,shopping-dlg-008,,,,2,AI,可以，您喜欢红色的纸还是蓝色的？,,"Được, anh/chị thích giấy đỏ hay giấy xanh?",,,,
+,,,,,,,,,,,,,shopping-dlg-008,,,,3,Người học,红色的吧。,,Giấy đỏ đi.,,,,
+,,,,,,,,,,,,,shopping-dlg-008,,,,4,AI,好的，五分钟就包好。,,"Vâng, năm phút là gói xong.",,,,
+,Hội thoại,Mua sắm,,,,,,,,,,,shopping-dlg-009,Tìm đồ trong siêu thị,Khách,Nhân viên siêu thị,1,Người học,请问，牛奶在哪儿？,,"Xin hỏi, sữa ở đâu?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,shopping-dlg-009,,,,2,AI,在最里面，冷柜那边。,,"Ở trong cùng, chỗ tủ lạnh.",,,,
+,,,,,,,,,,,,,shopping-dlg-009,,,,3,Người học,面包呢？,,Còn bánh mì?,,,,
+,,,,,,,,,,,,,shopping-dlg-009,,,,4,AI,面包在三号货架。,,Bánh mì ở kệ số ba.,,,,
+,Hội thoại,Mua sắm,,,,,,,,,,,shopping-dlg-010,Mua giày,Khách,Nhân viên bán giày,1,Người học,这双鞋有四十码的吗？,,Đôi giày này có cỡ 40 không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,shopping-dlg-010,,,,2,AI,有，您试试。,,"Có, anh/chị thử xem.",,,,
+,,,,,,,,,,,,,shopping-dlg-010,,,,3,Người học,有点儿紧，有四十一码的吗？,,"Hơi chật, có cỡ 41 không?",,,,
+,,,,,,,,,,,,,shopping-dlg-010,,,,4,AI,有，我给您拿。,,"Có, tôi lấy cho anh/chị.",,,,
+,,,,,,,,,,,,,shopping-dlg-010,,,,5,Người học,这双正好，我就要这双。,,"Đôi này vừa khít, tôi lấy đôi này.",,,,
+,,,,,,,,,,,,,shopping-dlg-010,,,,6,AI,好的，请到收银台付款。,,"Vâng, mời đến quầy thu ngân thanh toán.",,,,
+,Hội thoại,Mua sắm,,,,,,,,,,,shopping-dlg-011,Hỏi bảo hành đồ điện tử,Khách,Nhân viên cửa hàng điện tử,1,Người học,这个耳机有保修吗？,,Tai nghe này có bảo hành không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,shopping-dlg-011,,,,2,AI,有，保修一年。,,"Có, bảo hành một năm.",,,,
+,,,,,,,,,,,,,shopping-dlg-011,,,,3,Người học,在越南也能保修吗？,,Ở Việt Nam có bảo hành được không?,,,,
+,,,,,,,,,,,,,shopping-dlg-011,,,,4,AI,对不起，只能在中国保修。,,"Xin lỗi, chỉ bảo hành được ở Trung Quốc.",,,,
+,Hội thoại,Mua sắm,,,,,,,,,,,shopping-dlg-012,Hỏi chương trình giảm giá,Khách,Nhân viên bán hàng,1,Người học,今天有什么活动吗？,,Hôm nay có chương trình gì không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,shopping-dlg-012,,,,2,AI,全场打八折，买三件再打九折。,,"Toàn bộ giảm 20%, mua ba chiếc giảm thêm 10%.",,,,
+,,,,,,,,,,,,,shopping-dlg-012,,,,3,Người học,这件也打折吗？,,Chiếc này cũng giảm giá à?,,,,
+,,,,,,,,,,,,,shopping-dlg-012,,,,4,AI,这件是新款，不打折。,,"Chiếc này là mẫu mới, không giảm giá.",,,,
+,Hội thoại,Mua sắm,,,,,,,,,,,shopping-dlg-013,"Chỉ xem, chưa muốn mua",Khách,Nhân viên bán hàng,1,Người học,我随便看看。,,Tôi xem qua thôi.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,shopping-dlg-013,,,,2,AI,好的，有需要叫我。,,"Vâng, cần gì thì gọi tôi.",,,,
+,,,,,,,,,,,,,shopping-dlg-013,,,,3,Người học,这个多少钱？,,Cái này bao nhiêu tiền?,,,,
+,,,,,,,,,,,,,shopping-dlg-013,,,,4,AI,两百八。,,280.,,,,
+,,,,,,,,,,,,,shopping-dlg-013,,,,5,Người học,我再考虑一下，谢谢。,,"Tôi cân nhắc thêm đã, cảm ơn.",,,,
+,,,,,,,,,,,,,shopping-dlg-013,,,,6,AI,没关系，欢迎再来。,,"Không sao, hoan nghênh lần sau lại đến.",,,,
+,Hội thoại,Mua sắm,,,,,,,,,,,shopping-dlg-014,Thối nhầm tiền,Khách,Người bán hàng,1,Người học,不好意思，你找错钱了。,,"Xin lỗi, chị thối nhầm tiền rồi.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,shopping-dlg-014,,,,2,AI,是吗？我看一下。,,Vậy sao? Để tôi xem.,,,,
+,,,,,,,,,,,,,shopping-dlg-014,,,,3,Người học,我给你一百块，应该找我三十，你找了二十。,,"Tôi đưa chị 100 tệ, phải thối lại 30, chị thối 20.",,,,
+,,,,,,,,,,,,,shopping-dlg-014,,,,4,AI,对不起，再给你十块。,,"Xin lỗi, đưa thêm bạn 10 tệ.",,,,
+,Hội thoại,Mua sắm,,,,,,,,,,,shopping-dlg-015,Hỏi giờ mở cửa của cửa hàng,Khách,Nhân viên bán hàng,1,Người học,你们每天几点开门？,,Hằng ngày cửa hàng mấy giờ mở cửa?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,shopping-dlg-015,,,,2,AI,早上十点开门，晚上十点关。,,"Mười giờ sáng mở, mười giờ tối đóng.",,,,
+,,,,,,,,,,,,,shopping-dlg-015,,,,3,Người học,周末也一样吗？,,Cuối tuần cũng vậy à?,,,,
+,,,,,,,,,,,,,shopping-dlg-015,,,,4,AI,周末开到十一点。,,Cuối tuần mở đến mười một giờ.,,,,
+,Hội thoại,Mua sắm,,,,,,,,,,,shopping-dlg-016,Mua túi ở siêu thị,Khách,Thu ngân,1,Người học,请问，袋子要钱吗？,,"Xin hỏi, túi có mất tiền không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,shopping-dlg-016,,,,2,AI,要，大的三毛，小的两毛。,,"Có, túi to ba hào, túi nhỏ hai hào.",,,,
+,,,,,,,,,,,,,shopping-dlg-016,,,,3,Người học,给我一个大的吧。,,Cho tôi một cái to.,,,,
+,,,,,,,,,,,,,shopping-dlg-016,,,,4,AI,好的，一共五十二块三。,,"Vâng, tổng cộng 52 tệ 3 hào.",,,,
+,Hội thoại,Mua sắm,,,,,,,,,,,shopping-dlg-017,Mua đặc sản làm quà,Khách,Người bán hàng,1,Người học,这是本地的特产吗？,,Đây là đặc sản địa phương à?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,shopping-dlg-017,,,,2,AI,对，是我们这儿有名的月饼。,,"Đúng, là bánh trung thu nổi tiếng của vùng này.",,,,
+,,,,,,,,,,,,,shopping-dlg-017,,,,3,Người học,能放多长时间？,,Để được bao lâu?,,,,
+,,,,,,,,,,,,,shopping-dlg-017,,,,4,AI,三个月没问题。,,Ba tháng không vấn đề gì.,,,,
+,,,,,,,,,,,,,shopping-dlg-017,,,,5,Người học,好，给我拿四盒。,,"Được, lấy cho tôi bốn hộp.",,,,
+,Hội thoại,Mua sắm,,,,,,,,,,,shopping-dlg-018,Hỏi chất liệu áo,Khách,Nhân viên bán hàng,1,Người học,这件毛衣是什么材料的？,,Chiếc áo len này làm bằng chất liệu gì?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,shopping-dlg-018,,,,2,AI,百分之百羊毛。,,Một trăm phần trăm len cừu.,,,,
+,,,,,,,,,,,,,shopping-dlg-018,,,,3,Người học,可以用洗衣机洗吗？,,Có giặt máy được không?,,,,
+,,,,,,,,,,,,,shopping-dlg-018,,,,4,AI,最好用手洗。,,Tốt nhất là giặt tay.,,,,
+,Hội thoại,Mua sắm,,,,,,,,,,,shopping-dlg-019,Mua thẻ SIM điện thoại,Khách,Nhân viên cửa hàng điện thoại,1,Người học,你好，我想买一张电话卡。,,"Chào chị, tôi muốn mua một thẻ SIM.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,shopping-dlg-019,,,,2,AI,办卡需要出示护照。,,Làm thẻ cần xuất trình hộ chiếu.,,,,
+,,,,,,,,,,,,,shopping-dlg-019,,,,3,Người học,给你。有上网的套餐吗？,,Đây ạ. Có gói lướt mạng không?,,,,
+,,,,,,,,,,,,,shopping-dlg-019,,,,4,AI,有，一个月一百块，流量三十个吉。,,"Có, một tháng 100 tệ, dung lượng 30 GB.",,,,
+,Hội thoại,Mua sắm,,,,,,,,,,,shopping-dlg-020,Mua nhiều để được giảm giá,Khách,Người bán hàng,1,Người học,我买五个，能便宜点吗？,,"Tôi mua năm cái, có rẻ hơn được không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,shopping-dlg-020,,,,2,AI,一个三十，五个给你一百二。,,"Một cái 30, năm cái lấy bạn 120.",,,,
+,,,,,,,,,,,,,shopping-dlg-020,,,,3,Người học,一百行吗？,,100 được không?,,,,
+,,,,,,,,,,,,,shopping-dlg-020,,,,4,AI,一百一，不能再少了。,,"110, không thể bớt hơn nữa.",,,,
+,,,,,,,,,,,,,shopping-dlg-020,,,,5,Người học,好吧，成交。,,"Thôi được, chốt.",,,,
+shopping-gen-001,Sinh câu,Mua sắm,,Đặt câu hỏi chiếc váy này còn cỡ nhỏ hơn không.,,,,,,,,,,,,,,,这条裙子还有小一点的吗？,,Chiếc váy này còn cỡ nhỏ hơn không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gen-002,Sinh câu,Mua sắm,,Đặt câu nói tôi muốn mua một chiếc ô.,,,,,,,,,,,,,,,我想买一把雨伞。,,Tôi muốn mua một chiếc ô.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gen-003,Sinh câu,Mua sắm,,Đặt câu hỏi gần đây có chợ đêm không.,,,,,,,,,,,,,,,这附近有夜市吗？,,Gần đây có chợ đêm không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gen-004,Sinh câu,Mua sắm,,Đặt câu nói chiếc áo này tôi mặc không vừa.,,,,,,,,,,,,,,,这件衣服我穿着不合适。,,Chiếc áo này tôi mặc không vừa.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-gen-005,Sinh câu,Mua sắm,,Đặt câu xin hóa đơn mua hàng.,,,,,,,,,,,,,,,麻烦开一张购物小票给我。,,Phiền lập cho tôi một tờ hóa đơn mua hàng.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-miss-eval-001,Thiếu căn cứ,Mua sắm,Chỉ kiểm thử,Chợ Đồng Xuân hôm nay mấy giờ đóng cửa?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-miss-eval-002,Thiếu căn cứ,Mua sắm,Chỉ kiểm thử,Áo khoác ở trung tâm Vincom tuần này đang giảm bao nhiêu phần trăm?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-miss-eval-003,Thiếu căn cứ,Mua sắm,Chỉ kiểm thử,Cửa hàng Uniqlo ở Thượng Hải còn chiếc áo cỡ M màu xanh không?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-miss-eval-004,Thiếu căn cứ,Mua sắm,Chỉ kiểm thử,Đơn hàng tôi mua trên Taobao hôm qua đã giao chưa?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-miss-eval-005,Thiếu căn cứ,Mua sắm,Chỉ kiểm thử,Giá một cân vải thiều ở chợ Bắc Kinh hôm nay là bao nhiêu?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-miss-train-001,Thiếu căn cứ,Mua sắm,Huấn luyện,Trung tâm thương mại Tràng Tiền Plaza có bán đồng hồ Casio không?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-miss-train-002,Thiếu căn cứ,Mua sắm,Huấn luyện,Siêu thị gần khách sạn tôi hôm nay có khuyến mãi gì không?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+shopping-miss-train-003,Thiếu căn cứ,Mua sắm,Huấn luyện,Cửa hàng lụa Vạn Phúc có giao hàng về Đà Nẵng không?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis

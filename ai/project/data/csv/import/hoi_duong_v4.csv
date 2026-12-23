@@ -1,0 +1,175 @@
+﻿Mã mẫu,Nhóm,Chủ đề,Cách dùng,Câu hỏi của người học,Từ tiếng Trung,Pinyin của từ,Nghĩa của từ,Từ loại,Cấu trúc,Câu của người học,Câu đã đúng,Loại lỗi,Mã hội thoại,Tình huống,Vai người học,Vai AI,Lượt,Người nói,Câu tiếng Trung,Pinyin,Nghĩa tiếng Việt,Giải thích,Nguồn,Link nguồn,Giấy phép
+directions-qa-001,Hỏi đáp,Hỏi đường,,Hỏi đường đến quảng trường Thiên An Môn thế nào?,,,,,,,,,,,,,,,请问，去天安门广场怎么走？,,"Xin hỏi, đi đến quảng trường Thiên An Môn thế nào?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-qa-002,Hỏi đáp,Hỏi đường,,Hỏi đi tàu điện ngầm đến đó có tiện không?,,,,,,,,,,,,,,,坐地铁去方便吗？,,Đi tàu điện ngầm đến đó có tiện không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-qa-003,Hỏi đáp,Hỏi đường,,Hỏi đi bộ từ đây qua đó mất bao lâu?,,,,,,,,,,,,,,,从这儿走过去要多长时间？,,Đi bộ từ đây qua đó mất bao lâu?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-qa-004,Hỏi đáp,Hỏi đường,,Nhờ người chỉ trên bản đồ thì nói thế nào?,,,,,,,,,,,,,,,能在地图上指给我看吗？,,Có thể chỉ cho tôi xem trên bản đồ không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-qa-005,Hỏi đáp,Hỏi đường,,Hỏi bảo tàng ở phía bên nào của đường?,,,,,,,,,,,,,,,博物馆在马路的哪一边？,,Bảo tàng ở phía bên nào của đường?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-qa-006,Hỏi đáp,Hỏi đường,,Hỏi con đường này tên là gì?,,,,,,,,,,,,,,,这条路叫什么名字？,,Con đường này tên là gì?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-qa-007,Hỏi đáp,Hỏi đường,,"Bị lạc, muốn hỏi đây là đâu thì nói sao?",,,,,,,,,,,,,,,你能告诉我这是哪儿吗？,,Bạn có thể cho tôi biết đây là đâu không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-qa-008,Hỏi đáp,Hỏi đường,,Hỏi đường đến hiệu thuốc gần nhất?,,,,,,,,,,,,,,,最近的药店怎么走？,,Hiệu thuốc gần nhất đi thế nào?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-qa-009,Hỏi đáp,Hỏi đường,,Hỏi có phải sang đường không?,,,,,,,,,,,,,,,要过马路吗？,,Có phải sang đường không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-qa-010,Hỏi đáp,Hỏi đường,,Hỏi đến ngã tư phía trước thì rẽ hướng nào?,,,,,,,,,,,,,,,前面那个路口往哪边拐？,,Đến ngã tư phía trước thì rẽ về phía nào?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-qa-011,Hỏi đáp,Hỏi đường,,Hỏi chỗ đó có dễ tìm không?,,,,,,,,,,,,,,,那个地方好找吗？,,Chỗ đó có dễ tìm không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-qa-012,Hỏi đáp,Hỏi đường,,Hỏi bưu điện có ở đối diện ngân hàng không?,,,,,,,,,,,,,,,邮局在银行的对面吗？,,Bưu điện có ở đối diện ngân hàng không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-qa-013,Hỏi đáp,Hỏi đường,,Hỏi nên rẽ ở ngã tư thứ mấy?,,,,,,,,,,,,,,,我应该在第几个路口拐弯？,,Tôi nên rẽ ở ngã tư thứ mấy?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-qa-014,Hỏi đáp,Hỏi đường,,Hỏi gần đây chỗ nào có nhà vệ sinh công cộng?,,,,,,,,,,,,,,,这附近哪里有公共厕所？,,Gần đây chỗ nào có nhà vệ sinh công cộng?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-qa-015,Hỏi đáp,Hỏi đường,,Hỏi lối vào ga tàu điện ngầm ở đâu?,,,,,,,,,,,,,,,地铁站的入口在哪儿？,,Lối vào ga tàu điện ngầm ở đâu?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-vocab-001,Từ vựng,Hỏi đường,,Ngã tư tiếng Trung là gì?,路口,,"ngã tư, giao lộ",Danh từ,,,,,,,,,,,到了路口往左边看。,,Đến ngã tư thì nhìn sang bên trái.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-vocab-002,Từ vựng,Hỏi đường,,,拐弯,,"rẽ, quẹo",Động từ,,,,,,,,,,,前面不能拐弯。,,Phía trước không được rẽ.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-vocab-003,Từ vựng,Hỏi đường,,Đối diện nói thế nào?,对面,,đối diện,Danh từ,,,,,,,,,,,银行就在酒店对面。,,Ngân hàng ở ngay đối diện khách sạn.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-vocab-004,Từ vựng,Hỏi đường,,,旁边,,bên cạnh,Danh từ,,,,,,,,,,,书店在电影院旁边。,,Hiệu sách ở bên cạnh rạp chiếu phim.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-vocab-005,Từ vựng,Hỏi đường,,Bản đồ tiếng Trung là gì?,地图,,bản đồ,Danh từ,,,,,,,,,,,手机地图上找不到这个地方。,,Trên bản đồ điện thoại không tìm thấy chỗ này.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-vocab-006,Từ vựng,Hỏi đường,,,马路,,"đường phố, lòng đường",Danh từ,,,,,,,,,,,过马路要看车。,,Sang đường phải nhìn xe.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-vocab-007,Từ vựng,Hỏi đường,,Từ 往 dùng thế nào khi chỉ đường?,往,,"về phía, hướng về",Giới từ,,,,,,,,,,,往南走就是海边。,,Đi về phía nam là ra bờ biển.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-vocab-008,Từ vựng,Hỏi đường,,,一直,,"thẳng, suốt",Phó từ,,,,,,,,,,,沿着河一直走，你会看到一座桥。,,"Cứ đi dọc theo sông, bạn sẽ thấy một cây cầu.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-vocab-009,Từ vựng,Hỏi đường,,Phía bắc nói thế nào?,北边,,phía bắc,Danh từ,,,,,,,,,,,公园的北边有一个湖。,,Phía bắc công viên có một cái hồ.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-vocab-010,Từ vựng,Hỏi đường,,,附近,,"gần đây, lân cận",Danh từ,,,,,,,,,,,酒店附近有很多小吃店。,,Gần khách sạn có nhiều quán ăn vặt.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-vocab-011,Từ vựng,Hỏi đường,,Gần tiếng Trung là gì?,近,,gần,Tính từ,,,,,,,,,,,从这儿到地铁站很近。,,Từ đây đến ga tàu điện ngầm rất gần.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-vocab-012,Từ vựng,Hỏi đường,,,人行横道,,vạch sang đường,Danh từ,,,,,,,,,,,请走人行横道过马路。,,Xin đi trên vạch sang đường.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-vocab-013,Từ vựng,Hỏi đường,,Cầu vượt cho người đi bộ gọi là gì?,天桥,,cầu vượt (cho người đi bộ),Danh từ,,,,,,,,,,,这里不能过马路，要走天桥。,,"Ở đây không được sang đường, phải đi cầu vượt.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-vocab-014,Từ vựng,Hỏi đường,,,地址,,địa chỉ,Danh từ,,,,,,,,,,,这是酒店的地址，你知道在哪儿吗？,,"Đây là địa chỉ khách sạn, bạn có biết ở đâu không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-vocab-015,Từ vựng,Hỏi đường,,Dùng điện thoại chỉ đường gọi là gì?,导航,,chỉ đường (định vị),Động từ,,,,,,,,,,,我用手机导航，可是还是找不到。,,Tôi dùng điện thoại chỉ đường mà vẫn không tìm thấy.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-vocab-016,Từ vựng,Hỏi đường,,,尽头,,cuối (đường),Danh từ,,,,,,,,,,,邮局在这条街的尽头。,,Bưu điện ở cuối con phố này.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-vocab-017,Từ vựng,Hỏi đường,,Đi bộ tiếng Trung nói thế nào?,走路,,đi bộ,Động từ,,,,,,,,,,,走路过去大概十分钟。,,Đi bộ qua đó khoảng mười phút.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-vocab-018,Từ vựng,Hỏi đường,,,后面,,phía sau,Danh từ,,,,,,,,,,,停车场在大楼后面。,,Bãi đỗ xe ở phía sau tòa nhà.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gram-001,Ngữ pháp,Hỏi đường,,Nói 'đi về phía đông' thế nào?,,,,,往 + hướng + 走,,,,,,,,,,往东走五分钟就到了。,,Đi về phía đông năm phút là tới.,Chỉ hướng đi: 往 + 东/西/南/北/左/右 + 走.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gram-002,Ngữ pháp,Hỏi đường,,,,,,,A 离 B 很近,,,,,,,,,,邮局离这儿很近。,,Bưu điện cách đây rất gần.,Nói khoảng cách: A 离 B + 很近/很远.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gram-003,Ngữ pháp,Hỏi đường,,Nói 'ngân hàng ở đối diện siêu thị' thế nào?,,,,,A 在 B 的 + phương vị,,,,,,,,,,银行在超市的对面。,,Ngân hàng ở đối diện siêu thị.,Vị trí: A 在 B 的 + 对面/旁边/后面/前面.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gram-004,Ngữ pháp,Hỏi đường,,,,,,,从 A 到 B,,,,,,,,,,从这儿到地铁站要走多久？,,Từ đây đến ga tàu điện ngầm đi bộ mất bao lâu?,Từ A đến B: 从 + nơi 1 + 到 + nơi 2.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gram-005,Ngữ pháp,Hỏi đường,,Nói 'đi dọc theo con sông' dùng cấu trúc gì?,,,,,沿着 + con đường + động từ,,,,,,,,,,沿着这条河走就能看到那座桥。,,Đi dọc theo con sông này là thấy cây cầu đó.,Đi dọc theo: 沿着 + đường/sông + 走.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gram-006,Ngữ pháp,Hỏi đường,,,,,,,Động từ + 到 + nơi chốn,,,,,,,,,,我们走到前面的路口再问问吧。,,Chúng ta đi đến ngã tư phía trước rồi hỏi lại nhé.,Hành động đến một nơi: 走到/开到 + nơi chốn.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gram-007,Ngữ pháp,Hỏi đường,,Nói 'qua cầu là đến phố cổ' thế nào?,,,,,过了……就是……,,,,,,,,,,过了这座桥就是老街。,,Qua cây cầu này là đến phố cổ.,Qua … là đến …: 过了 + mốc，就是 + nơi.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gram-008,Ngữ pháp,Hỏi đường,,,,,,,就在 + nơi chốn,,,,,,,,,,邮局就在银行旁边。,,Bưu điện ở ngay cạnh ngân hàng.,Nhấn mạnh 'ở ngay': 就在 + nơi chốn.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gram-009,Ngữ pháp,Hỏi đường,,"Chỉ đường theo trình tự 'trước rẽ trái, sau đó sang đường' thế nào?",,,,,先……然后……,,,,,,,,,,先往左拐，然后过马路。,,"Trước tiên rẽ trái, sau đó sang đường.",Trình tự: 先 + việc 1，然后 + việc 2.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gram-010,Ngữ pháp,Hỏi đường,,,,,,,第 + số + 个 + 路口,,,,,,,,,,在第二个路口往右拐。,,Đến ngã tư thứ hai thì rẽ phải.,Số thứ tự: 第 + số + 个 + danh từ (ngã tư thứ mấy).,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gram-011,Ngữ pháp,Hỏi đường,,Hỏi 'từ đây có nhìn thấy không' thế nào?,,,,,Động từ + 得见,,,,,,,,,,从这儿看得见那座塔吗？,,Từ đây có nhìn thấy ngọn tháp đó không?,Bổ ngữ khả năng: 看得见 (nhìn thấy được) / 看不见 (không nhìn thấy).,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gram-012,Ngữ pháp,Hỏi đường,,,,,,,大概 + thời lượng,,,,,,,,,,走路大概要十五分钟。,,Đi bộ khoảng mười lăm phút.,Ước lượng: 大概 + 要 + thời gian.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gram-013,Ngữ pháp,Hỏi đường,,Dặn 'nếu không tìm được thì gọi cho tôi' thế nào?,,,,,如果……就……,,,,,,,,,,如果找不到，就给我打电话。,,Nếu không tìm được thì gọi điện cho tôi.,Câu điều kiện: 如果 … 就 ….,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gram-014,Ngữ pháp,Hỏi đường,,,,,,,……是不是……？,,,,,,,,,,这条路是不是去博物馆的？,,Con đường này có phải đi đến bảo tàng không?,Hỏi xác nhận: chủ ngữ + 是不是 + …?,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gram-015,Ngữ pháp,Hỏi đường,,Nói 'đi về hướng bắc ba trăm mét' thế nào?,,,,,向 + hướng + 走 + khoảng cách,,,,,,,,,,向北走三百米就到了。,,Đi về hướng bắc ba trăm mét là tới.,Chỉ hướng và quãng đường: 向 + hướng + 走 + số mét.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gram-016,Ngữ pháp,Hỏi đường,,,,,,,不用 + động từ,,,,,,,,,,不用过马路，就在这边。,,"Không cần sang đường, ở ngay bên này.",Không cần làm gì: 不用 + động từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gram-017,Ngữ pháp,Hỏi đường,,Nói 'bạn cứ đi theo tôi' thế nào?,,,,,跟着 + người + 走,,,,,,,,,,你跟着我走吧，我也去那儿。,,"Bạn đi theo tôi nhé, tôi cũng đến đó.",Đi theo ai: 跟着 + người + 走.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gram-018,Ngữ pháp,Hỏi đường,,,,,,,离……还有多远？,,,,,,,,,,离地铁站还有多远？,,Còn bao xa nữa thì đến ga tàu điện ngầm?,Hỏi còn bao xa: 离 + nơi + 还有多远?,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gram-019,Ngữ pháp,Hỏi đường,,Nói 'ra khỏi ga thì rẽ trái' thế nào?,,,,,从 + nơi + 出来,,,,,,,,,,从地铁站出来以后往左拐。,,Ra khỏi ga tàu điện ngầm thì rẽ trái.,Bổ ngữ xu hướng: 从 + nơi + 出来 (đi ra)/进去 (đi vào).,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-corr-001,Sửa câu,Hỏi đường,,Sửa giúp tôi: 我迷路，不知道怎么回酒店。,,,,,,我迷路，不知道怎么回酒店。,Không,Trợ từ,,,,,,,我迷路了，不知道怎么回酒店。,,"Tôi bị lạc rồi, không biết về khách sạn thế nào.",Việc đã xảy ra (bị lạc) cần 了: 迷路了.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-corr-002,Sửa câu,Hỏi đường,,,,,,,,地铁站在对面超市。,Không,Trật tự từ,,,,,,,地铁站在超市对面。,,Ga tàu điện ngầm ở đối diện siêu thị.,Phương vị từ 对面 đứng sau danh từ mốc: 超市对面.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-corr-003,Sửa câu,Hỏi đường,,,,,,,,请问，邮局怎么去走？,Không,Thừa thành phần,,,,,,,请问，邮局怎么走？,,"Xin hỏi, bưu điện đi thế nào?","Hỏi đường dùng 怎么走, không thêm 去.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-corr-004,Sửa câu,Hỏi đường,,Câu này sai ở đâu: 你往左拐在第二个路口。,,,,,,你往左拐在第二个路口。,Không,Trật tự từ,,,,,,,你在第二个路口往左拐。,,Bạn rẽ trái ở ngã tư thứ hai.,Cụm nơi chốn 在第二个路口 đặt trước động từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-corr-005,Sửa câu,Hỏi đường,,,,,,,,我走路去十分钟。,Không,Thiếu thành phần,,,,,,,我走路去要十分钟。,,Tôi đi bộ đến đó mất mười phút.,Nói thời gian cần thiết phải có 要: 要十分钟.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-corr-006,Sửa câu,Hỏi đường,,,,,,,,博物馆在公园北。,Không,Thiếu thành phần,,,,,,,博物馆在公园北边。,,Bảo tàng ở phía bắc công viên.,Chỉ vị trí dùng phương vị từ đầy đủ: 北边/北面.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-corr-007,Sửa câu,Hỏi đường,,,,,,,,从这里到车站有多远吗？,Không,Thừa thành phần,,,,,,,从这里到车站有多远？,,Từ đây đến bến xe bao xa?,"Câu có 多远 đã là câu hỏi, không thêm 吗.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-corr-008,Sửa câu,Hỏi đường,,,,,,,,你会看见一个公园在左边。,Không,Trật tự từ,,,,,,,你会在左边看见一个公园。,,Bạn sẽ thấy một công viên ở bên trái.,Cụm nơi chốn 在左边 đứng trước động từ 看见.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-corr-009,Sửa câu,Hỏi đường,,,,,,,,请问，这附近有地铁站没有吗？,Không,Thừa thành phần,,,,,,,请问，这附近有没有地铁站？,,"Xin hỏi, gần đây có ga tàu điện ngầm không?","Câu hỏi chính phản dùng 有没有 + danh từ, không thêm 吗.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-corr-010,Sửa câu,Hỏi đường,,Kiểm tra giúp tôi câu: 我不认识路去博物馆。,,,,,,我不认识路去博物馆。,Không,Trật tự từ,,,,,,,我不认识去博物馆的路。,,Tôi không biết đường đến bảo tàng.,Định ngữ 去博物馆 đứng trước 路 và nối bằng 的.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-corr-011,Sửa câu,Hỏi đường,,,,,,,,走路过去要半个小时多。,Không,Trật tự từ,,,,,,,走路过去要半个多小时。,,Đi bộ qua đó mất hơn nửa tiếng.,多 (hơn) đứng sau lượng từ 个: 半个多小时.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-corr-012,Sửa câu,Hỏi đường,,,,,,,,他走得很慢地。,Không,Thừa thành phần,,,,,,,他走得很慢。,,Anh ấy đi rất chậm.,Sau bổ ngữ trình độ (得很慢) không thêm 地.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-corr-013,Sửa câu,Hỏi đường,,,,,,,,我在这里等你在门口。,Không,Trật tự từ,,,,,,,我在门口等你。,,Tôi đợi bạn ở cửa.,"Chỉ dùng một cụm nơi chốn, đặt trước động từ: 在门口等你.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-corr-014,Sửa câu,Hỏi đường,,,,,,,,去火车站，你要坐车三站。,Không,Trật tự từ,,,,,,,去火车站，你要坐三站车。,,"Đến ga tàu, bạn phải đi xe ba trạm.",Số lượng (三站) đứng giữa động từ và tân ngữ: 坐三站车.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-corr-015,Sửa câu,Hỏi đường,,Tôi viết thế này đúng không: 这儿离那儿很远吗？,,,,,,这儿离那儿很远吗？,Có,Không lỗi,,,,,,,,,Ở đây có cách chỗ đó xa không?,Câu đã đúng: A 离 B + 很远 + 吗.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-corr-016,Sửa câu,Hỏi đường,,,,,,,,我找不到这个地址，你能帮我看看吗？,Có,Không lỗi,,,,,,,,,"Tôi không tìm được địa chỉ này, bạn có thể xem giúp tôi không?",Câu đã đúng: bổ ngữ khả năng 找不到; 帮 + người + động từ lặp lại.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-corr-017,Sửa câu,Hỏi đường,,Câu này có sai không: 过马路的时候要小心。,,,,,,过马路的时候要小心。,Có,Không lỗi,,,,,,,,,Khi sang đường phải cẩn thận.,Câu đã đúng: … 的时候 = khi …; 要 + tính từ (phải …).,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-corr-018,Sửa câu,Hỏi đường,,,,,,,,这条路很窄，车很多，你小心点儿。,Có,Không lỗi,,,,,,,,,"Con đường này rất hẹp, nhiều xe, bạn cẩn thận nhé.",Câu đã đúng: 小心点儿 là lời dặn tự nhiên trong khẩu ngữ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-corr-019,Sửa câu,Hỏi đường,,,,,,,,邮局在银行和超市中间。,Có,Không lỗi,,,,,,,,,Bưu điện ở giữa ngân hàng và siêu thị.,Câu đã đúng: 在 A 和 B 中间 = ở giữa A và B.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,Hội thoại,Hỏi đường,,,,,,,,,,,directions-dlg-001,Hỏi đường đến ga tàu điện ngầm,Du khách,Người qua đường,1,Người học,你好，请问附近有地铁站吗？,,"Chào bạn, xin hỏi gần đây có ga tàu điện ngầm không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,directions-dlg-001,,,,2,AI,有，往前走两个路口就是。,,"Có, đi thẳng qua hai ngã tư là đến.",,,,
+,,,,,,,,,,,,,directions-dlg-001,,,,3,Người học,在马路左边还是右边？,,Ở bên trái hay bên phải đường?,,,,
+,,,,,,,,,,,,,directions-dlg-001,,,,4,AI,右边，银行旁边。,,"Bên phải, cạnh ngân hàng.",,,,
+,Hội thoại,Hỏi đường,,,,,,,,,,,directions-dlg-002,Hỏi đường đến bảo tàng,Du khách,Người dân địa phương,1,Người học,请问，去省博物馆怎么走？,,"Xin hỏi, đi đến bảo tàng tỉnh thế nào?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,directions-dlg-002,,,,2,AI,你沿着这条路走，到第二个路口往左拐。,,"Bạn đi theo con đường này, đến ngã tư thứ hai thì rẽ trái.",,,,
+,,,,,,,,,,,,,directions-dlg-002,,,,3,Người học,走路要多长时间？,,Đi bộ mất bao lâu?,,,,
+,,,,,,,,,,,,,directions-dlg-002,,,,4,AI,大概十五分钟吧。,,Khoảng mười lăm phút.,,,,
+,,,,,,,,,,,,,directions-dlg-002,,,,5,Người học,有点远，有公交车吗？,,"Hơi xa, có xe buýt không?",,,,
+,,,,,,,,,,,,,directions-dlg-002,,,,6,AI,有，坐十二路，两站就到。,,"Có, đi tuyến 12, hai trạm là tới.",,,,
+,Hội thoại,Hỏi đường,,,,,,,,,,,directions-dlg-003,"Bị lạc, nhờ giúp",Du khách,Người qua đường,1,Người học,不好意思，我找不到我的酒店了。,,"Xin lỗi, tôi không tìm thấy khách sạn của mình.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,directions-dlg-003,,,,2,AI,你有酒店的地址吗？,,Bạn có địa chỉ khách sạn không?,,,,
+,,,,,,,,,,,,,directions-dlg-003,,,,3,Người học,有，在这儿。,,"Có, đây ạ.",,,,
+,,,,,,,,,,,,,directions-dlg-003,,,,4,AI,这家酒店不远，就在前面那条街。,,"Khách sạn này không xa, ở ngay con phố phía trước.",,,,
+,,,,,,,,,,,,,directions-dlg-003,,,,5,Người học,太感谢你了！,,Cảm ơn bạn nhiều lắm!,,,,
+,,,,,,,,,,,,,directions-dlg-003,,,,6,AI,不客气，往前走就能看到。,,"Không có gì, đi thẳng là thấy.",,,,
+,Hội thoại,Hỏi đường,,,,,,,,,,,directions-dlg-004,Tìm hiệu thuốc,Du khách,Nhân viên cửa hàng,1,Người học,请问，这附近哪儿有药店？,,"Xin hỏi, gần đây chỗ nào có hiệu thuốc?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,directions-dlg-004,,,,2,AI,过了天桥就有一家。,,Qua cầu vượt là có một hiệu.,,,,
+,,,,,,,,,,,,,directions-dlg-004,,,,3,Người học,现在还开门吗？,,Bây giờ còn mở cửa không?,,,,
+,,,,,,,,,,,,,directions-dlg-004,,,,4,AI,那家二十四小时都开。,,Hiệu đó mở cửa hai mươi bốn giờ.,,,,
+,Hội thoại,Hỏi đường,,,,,,,,,,,directions-dlg-005,Hỏi cảnh sát giao thông,Du khách,Cảnh sát,1,Người học,警察先生，请问去火车站是走这条路吗？,,"Anh cảnh sát ơi, xin hỏi đi ga tàu có phải đi đường này không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,directions-dlg-005,,,,2,AI,不是，你走反了，要往回走。,,"Không phải, bạn đi ngược rồi, phải quay lại.",,,,
+,,,,,,,,,,,,,directions-dlg-005,,,,3,Người học,往回走多远？,,Quay lại bao xa?,,,,
+,,,,,,,,,,,,,directions-dlg-005,,,,4,AI,走到红绿灯那儿往右拐，再走五分钟。,,"Đi đến chỗ đèn giao thông thì rẽ phải, đi thêm năm phút.",,,,
+,Hội thoại,Hỏi đường,,,,,,,,,,,directions-dlg-006,Hỏi nhà vệ sinh trong trung tâm thương mại,Khách,Nhân viên bảo vệ,1,Người học,请问，洗手间在几楼？,,"Xin hỏi, nhà vệ sinh ở tầng mấy?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,directions-dlg-006,,,,2,AI,每层都有，在电梯后面。,,"Tầng nào cũng có, ở phía sau thang máy.",,,,
+,,,,,,,,,,,,,directions-dlg-006,,,,3,Người học,这一层也有吗？,,Tầng này cũng có à?,,,,
+,,,,,,,,,,,,,directions-dlg-006,,,,4,AI,有，往里走，左手边就是。,,"Có, đi vào trong, bên tay trái là đến.",,,,
+,Hội thoại,Hỏi đường,,,,,,,,,,,directions-dlg-007,Hỏi đường đến trung tâm thương mại,Du khách,Người qua đường,1,Người học,你好，万达广场离这儿远吗？,,"Chào bạn, quảng trường Vạn Đạt có cách đây xa không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,directions-dlg-007,,,,2,AI,不远，走路二十分钟，打车五分钟。,,"Không xa, đi bộ hai mươi phút, đi taxi năm phút.",,,,
+,,,,,,,,,,,,,directions-dlg-007,,,,3,Người học,走路的话怎么走？,,Nếu đi bộ thì đi thế nào?,,,,
+,,,,,,,,,,,,,directions-dlg-007,,,,4,AI,一直往东走，看到一个大商场就是了。,,"Cứ đi về phía đông, thấy một trung tâm thương mại lớn là đúng.",,,,
+,Hội thoại,Hỏi đường,,,,,,,,,,,directions-dlg-008,Tìm trạm xe buýt,Du khách,Người dân địa phương,1,Người học,请问，八路车在哪儿坐？,,"Xin hỏi, xe tuyến số 8 bắt ở đâu?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,directions-dlg-008,,,,2,AI,在马路对面，你要过天桥。,,"Ở bên kia đường, bạn phải đi qua cầu vượt.",,,,
+,,,,,,,,,,,,,directions-dlg-008,,,,3,Người học,天桥在哪儿？,,Cầu vượt ở đâu?,,,,
+,,,,,,,,,,,,,directions-dlg-008,,,,4,AI,前面五十米就是。,,Năm mươi mét phía trước là tới.,,,,
+,Hội thoại,Hỏi đường,,,,,,,,,,,directions-dlg-009,Đi nhầm hướng,Du khách,Người qua đường,1,Người học,这条路是去西湖的吗？,,Con đường này có phải đi Tây Hồ không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,directions-dlg-009,,,,2,AI,不是，西湖在另一边。,,"Không phải, Tây Hồ ở phía bên kia.",,,,
+,,,,,,,,,,,,,directions-dlg-009,,,,3,Người học,哎呀，那我该怎么走？,,"Ôi, vậy tôi phải đi thế nào?",,,,
+,,,,,,,,,,,,,directions-dlg-009,,,,4,AI,你从这儿往回走，到路口往左拐。,,"Bạn từ đây quay lại, đến ngã tư thì rẽ trái.",,,,
+,,,,,,,,,,,,,directions-dlg-009,,,,5,Người học,要走多久？,,Phải đi bao lâu?,,,,
+,,,,,,,,,,,,,directions-dlg-009,,,,6,AI,十分钟左右。,,Khoảng mười phút.,,,,
+,Hội thoại,Hỏi đường,,,,,,,,,,,directions-dlg-010,Tìm máy rút tiền,Du khách,Nhân viên khách sạn,1,Người học,请问，哪里可以取钱？,,"Xin hỏi, chỗ nào có thể rút tiền?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,directions-dlg-010,,,,2,AI,大堂右边有一台自动取款机。,,Bên phải sảnh có một máy rút tiền tự động.,,,,
+,,,,,,,,,,,,,directions-dlg-010,,,,3,Người học,可以用外国的卡吗？,,Có dùng được thẻ nước ngoài không?,,,,
+,,,,,,,,,,,,,directions-dlg-010,,,,4,AI,可以，上面有银联和其他的标志。,,"Được, trên đó có biểu tượng UnionPay và các loại khác.",,,,
+,Hội thoại,Hỏi đường,,,,,,,,,,,directions-dlg-011,Hỏi đường đến công viên,Du khách,Người dân địa phương,1,Người học,请问，人民公园怎么走？,,"Xin hỏi, công viên Nhân Dân đi thế nào?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,directions-dlg-011,,,,2,AI,你看到那个高楼了吗？公园就在它后面。,,Bạn thấy tòa nhà cao kia không? Công viên ở ngay phía sau nó.,,,,
+,,,,,,,,,,,,,directions-dlg-011,,,,3,Người học,从这儿过去要过马路吗？,,Từ đây qua đó có phải sang đường không?,,,,
+,,,,,,,,,,,,,directions-dlg-011,,,,4,AI,要，走人行横道过去。,,"Có, đi qua vạch sang đường.",,,,
+,Hội thoại,Hỏi đường,,,,,,,,,,,directions-dlg-012,Tìm bệnh viện,Du khách,Người qua đường,1,Người học,你好，我朋友不舒服，最近的医院在哪儿？,,"Chào bạn, bạn tôi không khỏe, bệnh viện gần nhất ở đâu?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,directions-dlg-012,,,,2,AI,市第一医院离这儿不远，打车十分钟。,,"Bệnh viện số 1 thành phố cách đây không xa, đi taxi mười phút.",,,,
+,,,,,,,,,,,,,directions-dlg-012,,,,3,Người học,走路呢？,,Còn đi bộ thì sao?,,,,
+,,,,,,,,,,,,,directions-dlg-012,,,,4,AI,走路要半个多小时，还是打车吧。,,"Đi bộ phải hơn nửa tiếng, tốt hơn là đi taxi.",,,,
+,Hội thoại,Hỏi đường,,,,,,,,,,,directions-dlg-013,Hỏi đường đến phố cổ,Du khách,Nhân viên lễ tân,1,Người học,我想去老街看看，怎么走比较好？,,"Tôi muốn đi phố cổ xem, đi thế nào thì tốt?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,directions-dlg-013,,,,2,AI,你出了酒店往右走，过了桥就是老街。,,"Bạn ra khỏi khách sạn rẽ phải, qua cầu là đến phố cổ.",,,,
+,,,,,,,,,,,,,directions-dlg-013,,,,3,Người học,晚上那里热闹吗？,,Buổi tối ở đó có náo nhiệt không?,,,,
+,,,,,,,,,,,,,directions-dlg-013,,,,4,AI,很热闹，有很多小吃。,,"Rất náo nhiệt, có nhiều món ăn vặt.",,,,
+,Hội thoại,Hỏi đường,,,,,,,,,,,directions-dlg-014,Tìm nhà bạn trong khu chung cư,Khách,Bảo vệ khu chung cư,1,Người học,你好，请问七号楼在哪儿？,,"Chào anh, xin hỏi tòa số 7 ở đâu?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,directions-dlg-014,,,,2,AI,进门往里走，第三栋就是。,,"Vào cổng đi vào trong, tòa thứ ba là đến.",,,,
+,,,,,,,,,,,,,directions-dlg-014,,,,3,Người học,电梯在楼的哪边？,,Thang máy ở phía nào của tòa nhà?,,,,
+,,,,,,,,,,,,,directions-dlg-014,,,,4,AI,一进门左边就是电梯。,,"Vừa vào cửa, bên trái là thang máy.",,,,
+,Hội thoại,Hỏi đường,,,,,,,,,,,directions-dlg-015,Tìm lối vào ga tàu,Du khách,Nhân viên nhà ga,1,Người học,请问，进站口在哪儿？,,"Xin hỏi, cửa vào ga ở đâu?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,directions-dlg-015,,,,2,AI,在二楼，坐扶梯上去。,,"Ở tầng hai, đi thang cuốn lên.",,,,
+,,,,,,,,,,,,,directions-dlg-015,,,,3,Người học,取票的地方也在二楼吗？,,Chỗ lấy vé cũng ở tầng hai à?,,,,
+,,,,,,,,,,,,,directions-dlg-015,,,,4,AI,不是，取票在一楼东边。,,"Không, lấy vé ở phía đông tầng một.",,,,
+,Hội thoại,Hỏi đường,,,,,,,,,,,directions-dlg-016,Điện thoại chỉ đường sai,Du khách,Người qua đường,1,Người học,手机导航让我往这边走，可是我找不到那家店。,,Điện thoại chỉ tôi đi lối này nhưng tôi không tìm thấy cửa hàng đó.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,directions-dlg-016,,,,2,AI,哪家店？给我看看。,,Cửa hàng nào? Cho tôi xem.,,,,
+,,,,,,,,,,,,,directions-dlg-016,,,,3,Người học,就是这家书店。,,Chính là hiệu sách này.,,,,
+,,,,,,,,,,,,,directions-dlg-016,,,,4,AI,这家店已经搬走了，现在在河对面。,,"Cửa hàng này chuyển đi rồi, giờ ở bên kia sông.",,,,
+,Hội thoại,Hỏi đường,,,,,,,,,,,directions-dlg-017,Hỏi đường bằng địa danh,Du khách,Người dân địa phương,1,Người học,请问，钟楼怎么走？,,"Xin hỏi, tháp chuông đi thế nào?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,directions-dlg-017,,,,2,AI,你看到前面那个红色的大门了吗？,,Bạn có thấy cái cổng đỏ lớn phía trước không?,,,,
+,,,,,,,,,,,,,directions-dlg-017,,,,3,Người học,看到了。,,Thấy rồi.,,,,
+,,,,,,,,,,,,,directions-dlg-017,,,,4,AI,从大门进去，一直走就能看到钟楼。,,"Đi vào từ cổng, cứ đi thẳng là thấy tháp chuông.",,,,
+,Hội thoại,Hỏi đường,,,,,,,,,,,directions-dlg-018,Hỏi đường đến bến tàu thủy,Du khách,Người bán hàng,1,Người học,请问，码头离这儿远吗？,,"Xin hỏi, bến tàu cách đây xa không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,directions-dlg-018,,,,2,AI,不远，沿着河往北走就到了。,,"Không xa, đi dọc theo sông về phía bắc là tới.",,,,
+,,,,,,,,,,,,,directions-dlg-018,,,,3,Người học,大概几分钟？,,Khoảng mấy phút?,,,,
+,,,,,,,,,,,,,directions-dlg-018,,,,4,AI,十来分钟吧。,,Chừng mười phút.,,,,
+,Hội thoại,Hỏi đường,,,,,,,,,,,directions-dlg-019,Hỏi có đi bộ được không,Du khách,Nhân viên lễ tân,1,Người học,从酒店走路去夜市可以吗？,,Từ khách sạn đi bộ đến chợ đêm được không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,directions-dlg-019,,,,2,AI,可以，不过要走二十多分钟。,,"Được, nhưng phải đi hơn hai mươi phút.",,,,
+,,,,,,,,,,,,,directions-dlg-019,,,,3,Người học,路好走吗？,,Đường có dễ đi không?,,,,
+,,,,,,,,,,,,,directions-dlg-019,,,,4,AI,很好走，都是大路，晚上也很安全。,,"Rất dễ đi, toàn đường lớn, buổi tối cũng an toàn.",,,,
+,Hội thoại,Hỏi đường,,,,,,,,,,,directions-dlg-020,Nhờ dẫn đường,Du khách,Người qua đường,1,Người học,请问，图书馆在哪儿？我找了半天了。,,"Xin hỏi, thư viện ở đâu? Tôi tìm mãi rồi.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,directions-dlg-020,,,,2,AI,我正好也去那边，你跟我走吧。,,"Tôi cũng đang đi về phía đó, bạn đi cùng tôi nhé.",,,,
+,,,,,,,,,,,,,directions-dlg-020,,,,3,Người học,太好了，麻烦你了。,,"Tuyệt quá, phiền bạn rồi.",,,,
+,,,,,,,,,,,,,directions-dlg-020,,,,4,AI,没事，就在前面不远。,,"Không sao, ở ngay phía trước không xa.",,,,
+directions-gen-001,Sinh câu,Hỏi đường,,Đặt câu hỏi khách sạn Hòa Bình ở phía nào.,,,,,,,,,,,,,,,和平酒店在哪个方向？,,Khách sạn Hòa Bình ở hướng nào?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gen-002,Sinh câu,Hỏi đường,,Đặt câu nhờ người vẽ giúp bản đồ đơn giản.,,,,,,,,,,,,,,,能帮我画一个简单的地图吗？,,Có thể vẽ giúp tôi một tấm bản đồ đơn giản không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gen-003,Sinh câu,Hỏi đường,,Đặt câu nói tôi tìm mãi không thấy lối ra.,,,,,,,,,,,,,,,我找了半天也没找到出去的路。,,Tôi tìm mãi cũng không thấy đường ra.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gen-004,Sinh câu,Hỏi đường,,Đặt câu hỏi đi qua cây cầu này có tới chợ không.,,,,,,,,,,,,,,,过了这座桥能到市场吗？,,Qua cây cầu này có đến được chợ không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gen-005,Sinh câu,Hỏi đường,,Đặt câu nói nhà ga ở bên trái ngân hàng.,,,,,,,,,,,,,,,火车站在银行的左边。,,Ga tàu ở bên trái ngân hàng.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gen-006,Sinh câu,Hỏi đường,,Đặt câu nhờ người nói chậm lại khi chỉ đường.,,,,,,,,,,,,,,,请你说慢一点，我记一下。,,"Xin bạn nói chậm một chút, để tôi ghi lại.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gen-007,Sinh câu,Hỏi đường,,Đặt câu hỏi đi đường nào thì gần nhất.,,,,,,,,,,,,,,,走哪条路最近？,,Đi đường nào là gần nhất?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gen-008,Sinh câu,Hỏi đường,,Đặt câu nói tôi muốn đến quảng trường trung tâm.,,,,,,,,,,,,,,,我想去市中心的广场。,,Tôi muốn đến quảng trường trung tâm thành phố.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-gen-009,Sinh câu,Hỏi đường,,Đặt câu hỏi ở đây có được đi bộ sang đường không.,,,,,,,,,,,,,,,这儿可以走过去吗？,,Ở đây có thể đi bộ sang không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-miss-eval-001,Thiếu căn cứ,Hỏi đường,Chỉ kiểm thử,Hôm nay đường Tràng Tiền có cấm xe không?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-miss-eval-002,Thiếu căn cứ,Hỏi đường,Chỉ kiểm thử,Từ khách sạn tôi đang ở đến chùa Linh Ứng đi đường nào nhanh nhất lúc này?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-miss-eval-003,Thiếu căn cứ,Hỏi đường,Chỉ kiểm thử,Đoạn đường vào phố cổ Lệ Giang hôm nay có đang sửa không?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-miss-eval-004,Thiếu căn cứ,Hỏi đường,Chỉ kiểm thử,Quán cà phê bạn tôi hẹn ở Quận 1 nằm ở số nhà bao nhiêu?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-miss-eval-005,Thiếu căn cứ,Hỏi đường,Chỉ kiểm thử,Lối ra số 3 ga Đông Trực Môn hôm nay có mở không?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-miss-train-001,Thiếu căn cứ,Hỏi đường,Huấn luyện,Đi bộ từ chợ Hội An đến khách sạn của tôi bây giờ mất bao lâu?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-miss-train-002,Thiếu căn cứ,Hỏi đường,Huấn luyện,Cổng phía nam công viên Bắc Hải hôm nay có đóng không?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+directions-miss-train-003,Thiếu căn cứ,Hỏi đường,Huấn luyện,Bây giờ đường từ đây ra hồ Hoàn Kiếm có bị tắc không?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis

@@ -1,0 +1,184 @@
+﻿Mã mẫu,Nhóm,Chủ đề,Cách dùng,Câu hỏi của người học,Từ tiếng Trung,Pinyin của từ,Nghĩa của từ,Từ loại,Cấu trúc,Câu của người học,Câu đã đúng,Loại lỗi,Mã hội thoại,Tình huống,Vai người học,Vai AI,Lượt,Người nói,Câu tiếng Trung,Pinyin,Nghĩa tiếng Việt,Giải thích,Nguồn,Link nguồn,Giấy phép
+hotel-qa-001,Hỏi đáp,Khách sạn,,Muốn hỏi mấy giờ được nhận phòng thì nói thế nào?,,,,,,,,,,,,,,,请问，几点可以办理入住？,,"Xin hỏi, mấy giờ có thể làm thủ tục nhận phòng?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-qa-002,Hỏi đáp,Khách sạn,,Hỏi tiền phòng có bao gồm bữa sáng không?,,,,,,,,,,,,,,,房费包括早餐吗？,,Tiền phòng có bao gồm bữa sáng không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-qa-003,Hỏi đáp,Khách sạn,,Hỏi bữa sáng ăn ở đâu và mấy giờ bắt đầu?,,,,,,,,,,,,,,,早餐在哪里吃？几点开始？,,Bữa sáng ăn ở đâu? Mấy giờ bắt đầu?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-qa-004,Hỏi đáp,Khách sạn,,Hỏi mật khẩu wifi của khách sạn nói sao?,,,,,,,,,,,,,,,请问，无线网的密码是多少？,,"Xin hỏi, mật khẩu wifi là gì?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-qa-005,Hỏi đáp,Khách sạn,,"Trả phòng rồi, muốn gửi lại hành lý ở khách sạn thì hỏi thế nào?",,,,,,,,,,,,,,,退房以后，可以把行李寄存在这里吗？,,"Sau khi trả phòng, có thể gửi hành lý ở đây không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-qa-006,Hỏi đáp,Khách sạn,,Hỏi khách sạn có dịch vụ giặt là không?,,,,,,,,,,,,,,,酒店有洗衣服务吗？,,Khách sạn có dịch vụ giặt là không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-qa-007,Hỏi đáp,Khách sạn,,Muốn xin đổi sang phòng yên tĩnh hơn thì nói thế nào?,,,,,,,,,,,,,,,能给我换一个安静一点的房间吗？,,Có thể đổi cho tôi một phòng yên tĩnh hơn không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-qa-008,Hỏi đáp,Khách sạn,,Hỏi khách sạn có bãi đỗ xe không?,,,,,,,,,,,,,,,酒店有停车场吗？,,Khách sạn có bãi đỗ xe không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-qa-009,Hỏi đáp,Khách sạn,,Nhờ lễ tân gọi giúp taxi thì nói sao?,,,,,,,,,,,,,,,可以帮我叫一辆出租车吗？,,Có thể gọi giúp tôi một chiếc taxi không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-qa-010,Hỏi đáp,Khách sạn,,Hỏi phòng này có cửa sổ không?,,,,,,,,,,,,,,,这个房间有窗户吗？,,Phòng này có cửa sổ không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-qa-011,Hỏi đáp,Khách sạn,,Muốn xin trả phòng muộn hơn một chút thì nói thế nào?,,,,,,,,,,,,,,,我可以晚一点退房吗？,,Tôi có thể trả phòng muộn hơn một chút không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-qa-012,Hỏi đáp,Khách sạn,,Hỏi tiền đặt cọc phòng là bao nhiêu?,,,,,,,,,,,,,,,押金是多少？,,Tiền đặt cọc là bao nhiêu?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-qa-013,Hỏi đáp,Khách sạn,,Hỏi gần khách sạn có siêu thị không?,,,,,,,,,,,,,,,酒店附近有超市吗？,,Gần khách sạn có siêu thị không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-qa-014,Hỏi đáp,Khách sạn,,Hỏi có thể trả tiền phòng bằng thẻ tín dụng không?,,,,,,,,,,,,,,,可以用信用卡付房费吗？,,Có thể trả tiền phòng bằng thẻ tín dụng không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-vocab-001,Từ vựng,Khách sạn,,Nhận phòng khách sạn dùng từ gì?,入住,,"nhận phòng, vào ở",Động từ,,,,,,,,,,,我们今天下午入住。,,Chiều nay chúng tôi nhận phòng.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-vocab-002,Từ vựng,Khách sạn,,,前台,,quầy lễ tân,Danh từ,,,,,,,,,,,有问题可以打电话到前台。,,Có vấn đề gì có thể gọi điện xuống quầy lễ tân.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-vocab-003,Từ vựng,Khách sạn,,Thẻ phòng tiếng Trung là gì?,房卡,,thẻ phòng,Danh từ,,,,,,,,,,,进房间以后，把房卡插在这里就有电了。,,"Vào phòng rồi, cắm thẻ phòng vào đây là có điện.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-vocab-004,Từ vựng,Khách sạn,,,押金,,tiền đặt cọc,Danh từ,,,,,,,,,,,退房的时候会退还押金。,,Khi trả phòng sẽ được hoàn lại tiền đặt cọc.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-vocab-005,Từ vựng,Khách sạn,,Phòng tiêu chuẩn nói thế nào?,标准间,,phòng tiêu chuẩn (hai giường),Danh từ,,,,,,,,,,,标准间有两张床。,,Phòng tiêu chuẩn có hai giường.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-vocab-006,Từ vựng,Khách sạn,,,大床房,,phòng một giường lớn,Danh từ,,,,,,,,,,,大床房比标准间贵一点。,,Phòng giường lớn đắt hơn phòng tiêu chuẩn một chút.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-vocab-007,Từ vựng,Khách sạn,,Từ 预订 dùng thế nào?,预订,,đặt trước,Động từ,,,,,,,,,,,我在网上预订了三个晚上。,,Tôi đã đặt trước ba đêm trên mạng.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-vocab-008,Từ vựng,Khách sạn,,,早餐,,bữa sáng,Danh từ,,,,,,,,,,,早餐从七点开始。,,Bữa sáng bắt đầu từ bảy giờ.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-vocab-009,Từ vựng,Khách sạn,,Điều hòa tiếng Trung là gì?,空调,,điều hòa,Danh từ,,,,,,,,,,,房间的空调坏了。,,Điều hòa trong phòng bị hỏng rồi.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-vocab-010,Từ vựng,Khách sạn,,,毛巾,,"khăn (khăn mặt, khăn tắm)",Danh từ,,,,,,,,,,,浴室里没有毛巾了。,,Trong phòng tắm hết khăn rồi.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-vocab-011,Từ vựng,Khách sạn,,Máy sấy tóc nói thế nào?,吹风机,,máy sấy tóc,Danh từ,,,,,,,,,,,房间里有吹风机吗？,,Trong phòng có máy sấy tóc không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-vocab-012,Từ vựng,Khách sạn,,,叫醒服务,,dịch vụ gọi báo thức,Danh từ,,,,,,,,,,,我需要明天早上六点的叫醒服务。,,Tôi cần dịch vụ gọi báo thức lúc sáu giờ sáng mai.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-vocab-013,Từ vựng,Khách sạn,,Muốn ở thêm ngày dùng từ gì?,续住,,"ở thêm, gia hạn phòng",Động từ,,,,,,,,,,,我想续住两天。,,Tôi muốn ở thêm hai ngày.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-vocab-014,Từ vựng,Khách sạn,,,发票,,hóa đơn,Danh từ,,,,,,,,,,,退房的时候请给我开发票。,,Khi trả phòng xin xuất hóa đơn cho tôi.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-vocab-015,Từ vựng,Khách sạn,,"Từ 安静 nghĩa là gì, cho ví dụ ở khách sạn?",安静,,yên tĩnh,Tính từ,,,,,,,,,,,这个房间很安静。,,Phòng này rất yên tĩnh.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-vocab-016,Từ vựng,Khách sạn,,,干净,,sạch sẽ,Tính từ,,,,,,,,,,,床单不太干净，可以换一下吗？,,"Ga giường không sạch lắm, có thể thay không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-vocab-017,Từ vựng,Khách sạn,,Đồ trong phòng bị hỏng dùng từ gì?,坏,,hỏng,Tính từ,,,,,,,,,,,电视坏了，不能看。,,"Tivi hỏng rồi, không xem được.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-vocab-018,Từ vựng,Khách sạn,,,电梯,,thang máy,Danh từ,,,,,,,,,,,电梯在大堂的左边。,,Thang máy ở bên trái sảnh.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-vocab-019,Từ vựng,Khách sạn,,Đếm phòng dùng lượng từ gì?,间,,lượng từ dùng cho phòng,Lượng từ,,,,,,,,,,,我们需要两间房。,,Chúng tôi cần hai phòng.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gram-001,Ngữ pháp,Khách sạn,,Hỏi giá phòng một đêm dùng cấu trúc gì?,,,,,……一晚多少钱？,,,,,,,,,,这个房间一晚多少钱？,,Phòng này một đêm bao nhiêu tiền?,Hỏi giá phòng theo đêm: danh từ + 一晚多少钱? = … một đêm bao nhiêu tiền?,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gram-002,Ngữ pháp,Khách sạn,,,,,,,能……吗？,,,,,,,,,,能帮我把行李送到房间吗？,,Có thể giúp tôi mang hành lý lên phòng không?,Nhờ vả lịch sự: 能 + động từ + 吗? = có thể … không?,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gram-003,Ngữ pháp,Khách sạn,,Muốn nói 'đợi một chút' thì dùng cấu trúc nào?,,,,,Động từ + 一下,,,,,,,,,,请你等一下，我马上回来。,,"Xin đợi một chút, tôi quay lại ngay.","Làm một việc nhanh, nhẹ nhàng; khiến lời đề nghị mềm hơn: động từ + 一下.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gram-004,Ngữ pháp,Khách sạn,,,,,,,把 + tân ngữ + động từ + 到 + nơi chốn,,,,,,,,,,请把早餐送到我的房间。,,Xin hãy mang bữa sáng đến phòng tôi.,Đưa vật đến một nơi: 把 + vật + động từ + 到 + nơi chốn.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gram-005,Ngữ pháp,Khách sạn,,Nói 'chúng tôi định ở ba đêm' thế nào?,,,,,住 + thời lượng,,,,,,,,,,我们打算住三个晚上。,,Chúng tôi định ở ba đêm.,Nói ở bao lâu: 住 + số + 个晚上/天. Thời lượng đứng sau động từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gram-006,Ngữ pháp,Khách sạn,,,,,,,除了……以外，还……,,,,,,,,,,除了早餐以外，还有什么免费的服务？,,"Ngoài bữa sáng ra, còn dịch vụ miễn phí nào khác?",Ngoài … ra còn …: 除了 A 以外，还 + B.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gram-007,Ngữ pháp,Khách sạn,,Báo đèn trong phòng hỏng thì nói sao?,,,,,Danh từ + 坏了,,,,,,,,,,房间的灯坏了。,,Đèn trong phòng hỏng rồi.,Báo đồ vật bị hỏng: danh từ + 坏了.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gram-008,Ngữ pháp,Khách sạn,,,,,,,太……了,,,,,,,,,,房间太小了。,,Phòng nhỏ quá.,"Diễn tả mức độ quá cao, thường để phàn nàn: 太 + tính từ + 了.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gram-009,Ngữ pháp,Khách sạn,,Muốn nói phòng hơi lạnh dùng cấu trúc gì?,,,,,有点儿 + tính từ,,,,,,,,,,房间有点儿冷。,,Phòng hơi lạnh.,Hơi … (thường mang ý không hài lòng): 有点儿 + tính từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gram-010,Ngữ pháp,Khách sạn,,,,,,,Động từ + 不开,,,,,,,,,,房门打不开。,,Cửa phòng không mở được.,Không thể mở/không làm được (bổ ngữ khả năng): động từ + 不开.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gram-011,Ngữ pháp,Khách sạn,,Hỏi khách sạn có xa ga tàu không thì nói sao?,,,,,A 离 B 远吗？,,,,,,,,,,酒店离火车站远吗？,,Khách sạn có xa ga tàu không?,Hỏi khoảng cách: A 离 B 远吗? = A có xa B không?,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gram-012,Ngữ pháp,Khách sạn,,,,,,,给 + người + động từ,,,,,,,,,,请给我换一条新的床单。,,Xin hãy thay cho tôi một tấm ga giường mới.,Làm việc gì cho ai: 给 + người nhận + động từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gram-013,Ngữ pháp,Khách sạn,,Nói 'nếu trời mưa thì…' dùng cấu trúc nào?,,,,,……的话，就……,,,,,,,,,,下雨的话，我们就在酒店吃饭。,,Nếu trời mưa thì chúng ta ăn ở khách sạn.,Câu điều kiện: (nếu) … 的话，就 … = nếu … thì …,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gram-014,Ngữ pháp,Khách sạn,,,,,,,在 + nơi chốn + động từ,,,,,,,,,,我们在酒店大堂见面吧。,,Chúng ta gặp nhau ở sảnh khách sạn nhé.,Nơi diễn ra hành động đặt trước động từ: 在 + nơi chốn + động từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gram-015,Ngữ pháp,Khách sạn,,Hỏi bữa sáng khi nào kết thúc thế nào?,,,,,什么时候 + động từ？,,,,,,,,,,早餐什么时候结束？,,Bữa sáng khi nào kết thúc?,Hỏi thời điểm: 什么时候 (khi nào) đứng trước động từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gram-016,Ngữ pháp,Khách sạn,,,,,,,还有……吗？,,,,,,,,,,还有别的房间吗？,,Còn phòng khác không?,Hỏi còn gì nữa không: 还有 + danh từ + 吗?,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gram-017,Ngữ pháp,Khách sạn,,Khen khách sạn vừa sạch vừa rẻ dùng cấu trúc gì?,,,,,又……又……,,,,,,,,,,这家酒店又干净又便宜。,,Khách sạn này vừa sạch vừa rẻ.,Vừa … vừa …: 又 + tính từ 1 + 又 + tính từ 2.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gram-018,Ngữ pháp,Khách sạn,,,,,,,Động từ + 完,,,,,,,,,,收拾完以后请告诉我。,,Dọn dẹp xong rồi xin báo cho tôi.,Diễn tả hành động đã làm xong: động từ + 完.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gram-019,Ngữ pháp,Khách sạn,,Nói nhân viên đang dọn phòng thì sao?,,,,,正在 + động từ,,,,,,,,,,服务员正在打扫你的房间。,,Nhân viên đang dọn phòng của bạn.,Hành động đang diễn ra: 正在 + động từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-corr-001,Sửa câu,Khách sạn,,,,,,,,我住三晚上。,Không,Lượng từ,,,,,,,我住三个晚上。,,Tôi ở ba đêm.,Giữa số từ và 晚上 cần lượng từ 个: 三个晚上.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-corr-002,Sửa câu,Khách sạn,,Sửa giúp tôi: 我想换房间安静一点。,,,,,,我想换房间安静一点。,Không,Trật tự từ,,,,,,,我想换一个安静一点的房间。,,Tôi muốn đổi sang một phòng yên tĩnh hơn.,Thành phần bổ nghĩa (安静一点) đứng trước danh từ 房间 và nối bằng 的.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-corr-003,Sửa câu,Khách sạn,,,,,,,,我们退房后天中午。,Không,Trật tự từ,,,,,,,我们后天中午退房。,,Trưa ngày kia chúng tôi trả phòng.,Từ chỉ thời gian (后天中午) đứng trước động từ 退房.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-corr-004,Sửa câu,Khách sạn,,,,,,,,这个房间比那个房间很大。,Không,Thừa thành phần,,,,,,,这个房间比那个房间大。,,Phòng này to hơn phòng kia.,Trong câu so sánh với 比 không dùng 很 trước tính từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-corr-005,Sửa câu,Khách sạn,,Câu này sai ở đâu: 我不住过这家酒店。,,,,,,我不住过这家酒店。,Không,Dùng sai từ,,,,,,,我没住过这家酒店。,,Tôi chưa từng ở khách sạn này.,"Phủ định kinh nghiệm (động từ + 过) dùng 没, không dùng 不.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-corr-006,Sửa câu,Khách sạn,,,,,,,,请问，早餐在几楼吗？,Không,Thừa thành phần,,,,,,,请问，早餐在几楼？,,"Xin hỏi, bữa sáng ở tầng mấy?",Câu đã có từ để hỏi 几 thì không thêm 吗 ở cuối.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-corr-007,Sửa câu,Khách sạn,,,,,,,,我的房卡丢。,Không,Trợ từ,,,,,,,我的房卡丢了。,,Thẻ phòng của tôi bị mất rồi.,Việc đã xảy ra (mất thẻ) cần 了 sau động từ 丢.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-corr-008,Sửa câu,Khách sạn,,Kiểm tra giúp tôi câu: 请给我两毛巾。,,,,,,请给我两毛巾。,Không,Lượng từ,,,,,,,请给我两条毛巾。,,Xin cho tôi hai cái khăn.,Thiếu lượng từ: khăn dùng 条 (两条毛巾).,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-corr-009,Sửa câu,Khách sạn,,,,,,,,电视坏。,Không,Trợ từ,,,,,,,电视坏了。,,Tivi hỏng rồi.,Báo tình trạng đã thay đổi (bị hỏng) cần 了: 坏了.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-corr-010,Sửa câu,Khách sạn,,Tôi viết thế này đúng không: 这家酒店的早餐很好吃。,,,,,,这家酒店的早餐很好吃。,Có,Không lỗi,,,,,,,,,Bữa sáng của khách sạn này rất ngon.,"Câu đã đúng: 很 + tính từ làm vị ngữ, không cần sửa.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-corr-011,Sửa câu,Khách sạn,,,,,,,,我们订了两间标准间。,Có,Không lỗi,,,,,,,,,Chúng tôi đã đặt hai phòng tiêu chuẩn.,Câu đã đúng: phòng dùng lượng từ 间; 两 đứng trước lượng từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-corr-012,Sửa câu,Khách sạn,,Câu hỏi này có sai không: 请问，健身房几点开门？,,,,,,请问，健身房几点开门？,Có,Không lỗi,,,,,,,,,"Xin hỏi, phòng tập thể dục mấy giờ mở cửa?",Câu đã đúng: 几点 đứng trước động từ 开门.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-corr-013,Sửa câu,Khách sạn,,,,,,,,你的行李我已经送到房间了。,Có,Không lỗi,,,,,,,,,Hành lý của anh tôi đã mang lên phòng rồi.,Câu đã đúng: đưa tân ngữ 你的行李 lên đầu câu để nhấn mạnh là hợp lệ; 已经 … 了 diễn tả việc đã xong.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-corr-014,Sửa câu,Khách sạn,,,,,,,,我要一间房有两张床。,Không,Trật tự từ,,,,,,,我要一间有两张床的房间。,,Tôi muốn một phòng có hai giường.,Thành phần bổ nghĩa 有两张床 đứng trước danh từ và nối bằng 的.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-corr-015,Sửa câu,Khách sạn,,,,,,,,请帮我叫一辆出组车。,Không,Sai chữ Hán,,,,,,,请帮我叫一辆出租车。,,Xin gọi giúp tôi một chiếc taxi.,"Taxi là 出租车 (租: thuê), không phải 组.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-corr-016,Sửa câu,Khách sạn,,Sửa giúp tôi: 我们见面在大堂吧。,,,,,,我们见面在大堂吧。,Không,Trật tự từ,,,,,,,我们在大堂见面吧。,,Chúng ta gặp nhau ở sảnh nhé.,Cụm chỉ nơi chốn 在大堂 đặt trước động từ 见面.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-corr-017,Sửa câu,Khách sạn,,,,,,,,我想要一间安静。,Không,Thiếu thành phần,,,,,,,我想要一间安静的房间。,,Tôi muốn một phòng yên tĩnh.,Thiếu danh từ: sau lượng từ 间 phải có danh từ (安静的房间).,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-corr-018,Sửa câu,Khách sạn,,,,,,,,服务员把房间打扫。,Không,Sai cấu trúc,,,,,,,服务员把房间打扫干净了。,,Nhân viên đã dọn phòng sạch sẽ rồi.,Câu 把 không kết thúc bằng động từ trơn; cần thêm kết quả hoặc 了: 打扫干净了.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-corr-019,Sửa câu,Khách sạn,,,,,,,,这个房间有点儿干净。,Không,Dùng sai từ,,,,,,,这个房间很干净。,,Phòng này rất sạch.,有点儿 thường đi với ý không hài lòng (有点儿脏); khen thì dùng 很.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,Hội thoại,Khách sạn,,,,,,,,,,,hotel-dlg-001,Nhận phòng đã đặt trước,Khách,Nhân viên lễ tân,1,Người học,你好，我在网上订了房间，我姓黎。,,"Chào chị, tôi đã đặt phòng trên mạng, tôi họ Lê.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,hotel-dlg-001,,,,2,AI,好的，请出示您的护照。,,"Vâng, xin anh/chị xuất trình hộ chiếu.",,,,
+,,,,,,,,,,,,,hotel-dlg-001,,,,3,Người học,给你。早餐几点开始？,,Đây ạ. Bữa sáng mấy giờ bắt đầu?,,,,
+,,,,,,,,,,,,,hotel-dlg-001,,,,4,AI,早上七点到十点，在二楼餐厅。,,"Từ bảy đến mười giờ sáng, ở nhà hàng tầng hai.",,,,
+,,,,,,,,,,,,,hotel-dlg-001,,,,5,Người học,好的，谢谢。,,"Vâng, cảm ơn.",,,,
+,,,,,,,,,,,,,hotel-dlg-001,,,,6,AI,这是您的房卡，房间在八楼，电梯在右边。,,"Đây là thẻ phòng, phòng ở tầng tám, thang máy ở bên phải.",,,,
+,Hội thoại,Khách sạn,,,,,,,,,,,hotel-dlg-002,Đặt phòng qua điện thoại,Khách,Nhân viên đặt phòng,1,Người học,你好，我想订下周五的房间。,,"Chào chị, tôi muốn đặt phòng cho thứ Sáu tuần sau.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,hotel-dlg-002,,,,2,AI,您要几间？住几个晚上？,,Anh/chị cần mấy phòng? Ở mấy đêm?,,,,
+,,,,,,,,,,,,,hotel-dlg-002,,,,3,Người học,一间大床房，住两个晚上。,,"Một phòng giường lớn, ở hai đêm.",,,,
+,,,,,,,,,,,,,hotel-dlg-002,,,,4,AI,好的，一晚五百块，包括早餐。,,"Vâng, 500 tệ một đêm, bao gồm bữa sáng.",,,,
+,,,,,,,,,,,,,hotel-dlg-002,,,,5,Người học,可以，请帮我订吧。,,"Được, xin đặt giúp tôi.",,,,
+,,,,,,,,,,,,,hotel-dlg-002,,,,6,AI,请告诉我您的名字和电话号码。,,Xin cho biết tên và số điện thoại của anh/chị.,,,,
+,Hội thoại,Khách sạn,,,,,,,,,,,hotel-dlg-003,Báo điều hòa trong phòng bị hỏng,Khách,Nhân viên lễ tân,1,Người học,你好，我房间的空调不能用了。,,"Chào chị, điều hòa phòng tôi không dùng được nữa.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,hotel-dlg-003,,,,2,AI,对不起，您住几号房间？,,"Xin lỗi, anh/chị ở phòng số mấy?",,,,
+,,,,,,,,,,,,,hotel-dlg-003,,,,3,Người học,一零二五号。,,Phòng 1025.,,,,
+,,,,,,,,,,,,,hotel-dlg-003,,,,4,AI,我马上叫人去修。,,Tôi cho người lên sửa ngay.,,,,
+,,,,,,,,,,,,,hotel-dlg-003,,,,5,Người học,如果修不好，可以换房间吗？,,Nếu không sửa được thì có thể đổi phòng không?,,,,
+,,,,,,,,,,,,,hotel-dlg-003,,,,6,AI,可以，没问题。,,"Được, không vấn đề gì.",,,,
+,Hội thoại,Khách sạn,,,,,,,,,,,hotel-dlg-004,Xin thêm nước uống và khăn tắm,Khách,Nhân viên buồng phòng,1,Người học,你好，可以再给我两瓶水吗？,,"Chào chị, có thể cho tôi thêm hai chai nước không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,hotel-dlg-004,,,,2,AI,好的，还需要别的吗？,,"Vâng, còn cần gì nữa không?",,,,
+,,,,,,,,,,,,,hotel-dlg-004,,,,3,Người học,再要一条浴巾，谢谢。,,"Thêm một cái khăn tắm nữa, cảm ơn.",,,,
+,,,,,,,,,,,,,hotel-dlg-004,,,,4,AI,好的，我十分钟以后送过去。,,"Vâng, mười phút nữa tôi mang lên.",,,,
+,Hội thoại,Khách sạn,,,,,,,,,,,hotel-dlg-005,Trả phòng và lấy hóa đơn,Khách,Nhân viên lễ tân,1,Người học,你好，我要退房，这是房卡。,,"Chào chị, tôi muốn trả phòng, đây là thẻ phòng.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,hotel-dlg-005,,,,2,AI,好的，您用了房间里的饮料吗？,,"Vâng, anh/chị có dùng đồ uống trong phòng không?",,,,
+,,,,,,,,,,,,,hotel-dlg-005,,,,3,Người học,喝了一瓶可乐。,,Tôi uống một chai coca.,,,,
+,,,,,,,,,,,,,hotel-dlg-005,,,,4,AI,一共是一千零十块，押金退还给您。,,"Tổng cộng 1010 tệ, tiền đặt cọc xin hoàn lại cho anh/chị.",,,,
+,,,,,,,,,,,,,hotel-dlg-005,,,,5,Người học,可以给我开发票吗？,,Có thể xuất hóa đơn cho tôi không?,,,,
+,,,,,,,,,,,,,hotel-dlg-005,,,,6,AI,可以，请稍等。,,"Được, xin chờ một chút.",,,,
+,Hội thoại,Khách sạn,,,,,,,,,,,hotel-dlg-006,Gửi hành lý sau khi trả phòng,Khách,Nhân viên hành lý,1,Người học,我已经退房了，可以把行李放在这里吗？,,"Tôi đã trả phòng rồi, có thể để hành lý ở đây không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,hotel-dlg-006,,,,2,AI,可以，您几点回来拿？,,"Được, mấy giờ anh/chị quay lại lấy?",,,,
+,,,,,,,,,,,,,hotel-dlg-006,,,,3,Người học,下午四点左右。,,Khoảng bốn giờ chiều.,,,,
+,,,,,,,,,,,,,hotel-dlg-006,,,,4,AI,好的，这是您的行李牌，请拿好。,,"Vâng, đây là thẻ gửi hành lý, xin giữ cẩn thận.",,,,
+,Hội thoại,Khách sạn,,,,,,,,,,,hotel-dlg-007,Đặt dịch vụ gọi báo thức và taxi,Khách,Nhân viên lễ tân,1,Người học,你好，明天早上能叫醒我吗？,,"Chào chị, sáng mai có thể gọi báo thức cho tôi không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,hotel-dlg-007,,,,2,AI,当然可以。几点叫您？,,Tất nhiên được. Mấy giờ gọi anh/chị?,,,,
+,,,,,,,,,,,,,hotel-dlg-007,,,,3,Người học,五点半，我要赶飞机。,,"Năm rưỡi, tôi phải đi cho kịp chuyến bay.",,,,
+,,,,,,,,,,,,,hotel-dlg-007,,,,4,AI,好的。需要帮您叫出租车吗？,,Vâng. Có cần gọi taxi cho anh/chị không?,,,,
+,,,,,,,,,,,,,hotel-dlg-007,,,,5,Người học,要，六点出发。,,"Có, sáu giờ xuất phát.",,,,
+,,,,,,,,,,,,,hotel-dlg-007,,,,6,AI,没问题，六点车在门口等您。,,"Không vấn đề gì, sáu giờ xe sẽ đợi anh/chị ở cửa.",,,,
+,Hội thoại,Khách sạn,,,,,,,,,,,hotel-dlg-008,"Phòng ồn, xin đổi phòng",Khách,Nhân viên lễ tân,1,Người học,不好意思，我的房间太吵了，晚上睡不着。,,"Xin lỗi, phòng tôi ồn quá, tối không ngủ được.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,hotel-dlg-008,,,,2,AI,真对不起。您想换到什么样的房间？,,Thật xin lỗi. Anh/chị muốn đổi sang phòng như thế nào?,,,,
+,,,,,,,,,,,,,hotel-dlg-008,,,,3,Người học,安静一点的，最好在高一点的楼层。,,"Phòng yên tĩnh hơn, tốt nhất ở tầng cao hơn.",,,,
+,,,,,,,,,,,,,hotel-dlg-008,,,,4,AI,十五楼还有一间，我现在给您换。,,"Tầng 15 còn một phòng, tôi đổi cho anh/chị ngay.",,,,
+,Hội thoại,Khách sạn,,,,,,,,,,,hotel-dlg-009,Không kết nối được wifi,Khách,Nhân viên lễ tân,1,Người học,请问，房间里的网怎么连？,,"Xin hỏi, kết nối mạng trong phòng thế nào?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,hotel-dlg-009,,,,2,AI,无线网的名字和密码写在房卡的袋子上。,,Tên và mật khẩu wifi ghi trên bao đựng thẻ phòng.,,,,
+,,,,,,,,,,,,,hotel-dlg-009,,,,3,Người học,我试了，但是连不上。,,Tôi thử rồi nhưng không kết nối được.,,,,
+,,,,,,,,,,,,,hotel-dlg-009,,,,4,AI,请重新打开手机试试，还不行的话我们派人上去看看。,,"Xin khởi động lại điện thoại thử xem, nếu vẫn không được chúng tôi sẽ cử người lên xem.",,,,
+,Hội thoại,Khách sạn,,,,,,,,,,,hotel-dlg-010,Hỏi chỗ đi chơi gần khách sạn,Khách,Nhân viên lễ tân,1,Người học,附近有什么好玩的地方吗？,,Gần đây có chỗ nào chơi vui không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,hotel-dlg-010,,,,2,AI,走路十分钟有一个公园，晚上还有夜市。,,"Đi bộ mười phút có một công viên, buổi tối còn có chợ đêm.",,,,
+,,,,,,,,,,,,,hotel-dlg-010,,,,3,Người học,夜市几点开始？,,Chợ đêm mấy giờ bắt đầu?,,,,
+,,,,,,,,,,,,,hotel-dlg-010,,,,4,AI,晚上六点，一直开到十二点。,,"Sáu giờ tối, mở đến mười hai giờ đêm.",,,,
+,,,,,,,,,,,,,hotel-dlg-010,,,,5,Người học,太好了，可以给我一张地图吗？,,"Tuyệt quá, có thể cho tôi một tấm bản đồ không?",,,,
+,,,,,,,,,,,,,hotel-dlg-010,,,,6,AI,可以，这是酒店附近的地图。,,"Được, đây là bản đồ khu vực quanh khách sạn.",,,,
+,Hội thoại,Khách sạn,,,,,,,,,,,hotel-dlg-011,Ăn sáng tự chọn ở khách sạn,Khách,Nhân viên nhà hàng khách sạn,1,Người học,你好，我是八零六房间的客人。,,"Chào chị, tôi là khách phòng 806.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,hotel-dlg-011,,,,2,AI,欢迎，请问几位？,,"Chào mừng, xin hỏi mấy người ạ?",,,,
+,,,,,,,,,,,,,hotel-dlg-011,,,,3,Người học,两位。早餐是自助的吗？,,Hai người. Bữa sáng là tự chọn à?,,,,
+,,,,,,,,,,,,,hotel-dlg-011,,,,4,AI,是的，热菜在左边，水果和咖啡在右边。,,"Vâng, món nóng ở bên trái, hoa quả và cà phê ở bên phải.",,,,
+,Hội thoại,Khách sạn,,,,,,,,,,,hotel-dlg-012,Quên thẻ phòng trong phòng,Khách,Nhân viên lễ tân,1,Người học,你好，我把房卡忘在房间里了。,,"Chào chị, tôi để quên thẻ phòng trong phòng rồi.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,hotel-dlg-012,,,,2,AI,没关系，请告诉我您的房间号和名字。,,"Không sao, xin cho biết số phòng và tên của anh/chị.",,,,
+,,,,,,,,,,,,,hotel-dlg-012,,,,3,Người học,七一二，黎明。,,"Phòng 712, tên Lê Minh.",,,,
+,,,,,,,,,,,,,hotel-dlg-012,,,,4,AI,好的，请给我看一下您的护照。,,"Vâng, xin cho tôi xem hộ chiếu.",,,,
+,,,,,,,,,,,,,hotel-dlg-012,,,,5,Người học,在这儿。,,Đây ạ.,,,,
+,,,,,,,,,,,,,hotel-dlg-012,,,,6,AI,这是新的房卡，请拿好。,,"Đây là thẻ phòng mới, xin cầm lấy.",,,,
+,Hội thoại,Khách sạn,,,,,,,,,,,hotel-dlg-013,Xin ở thêm một đêm,Khách,Nhân viên lễ tân,1,Người học,你好，我想续住一个晚上，可以吗？,,"Chào chị, tôi muốn ở thêm một đêm, được không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,hotel-dlg-013,,,,2,AI,我查一下。可以，还住现在这个房间。,,"Để tôi kiểm tra. Được, vẫn ở phòng hiện tại.",,,,
+,,,,,,,,,,,,,hotel-dlg-013,,,,3,Người học,价格一样吗？,,Giá có như cũ không?,,,,
+,,,,,,,,,,,,,hotel-dlg-013,,,,4,AI,一样，明天中午以前付钱就可以。,,"Như cũ, thanh toán trước trưa mai là được.",,,,
+,Hội thoại,Khách sạn,,,,,,,,,,,hotel-dlg-014,Gửi quần áo đi giặt,Khách,Nhân viên buồng phòng,1,Người học,你好，我有几件衣服要洗。,,"Chào chị, tôi có mấy bộ quần áo cần giặt.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,hotel-dlg-014,,,,2,AI,请把衣服放在洗衣袋里，填好这张单子。,,Xin cho quần áo vào túi giặt và điền vào tờ phiếu này.,,,,
+,,,,,,,,,,,,,hotel-dlg-014,,,,3,Người học,什么时候能洗好？,,Khi nào giặt xong?,,,,
+,,,,,,,,,,,,,hotel-dlg-014,,,,4,AI,明天中午以前送回您的房间。,,Trước trưa mai sẽ mang trả về phòng anh/chị.,,,,
+,Hội thoại,Khách sạn,,,,,,,,,,,hotel-dlg-015,Phòng chưa được dọn,Khách,Nhân viên buồng phòng,1,Người học,你好，我的房间今天还没有收拾。,,"Chào chị, phòng tôi hôm nay vẫn chưa được dọn.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,hotel-dlg-015,,,,2,AI,对不起，您现在需要收拾吗？,,"Xin lỗi, bây giờ anh/chị có cần dọn không?",,,,
+,,,,,,,,,,,,,hotel-dlg-015,,,,3,Người học,是的，我出去吃饭，一个小时以后回来。,,"Vâng, tôi ra ngoài ăn, một tiếng nữa quay lại.",,,,
+,,,,,,,,,,,,,hotel-dlg-015,,,,4,AI,好的，您回来以前一定收拾好。,,"Vâng, trước khi anh/chị quay lại chắc chắn sẽ dọn xong.",,,,
+,Hội thoại,Khách sạn,,,,,,,,,,,hotel-dlg-016,Gọi đồ ăn lên phòng,Khách,Nhân viên phục vụ phòng,1,Người học,你好，我想点一份炒饭，送到房间。,,"Chào chị, tôi muốn gọi một suất cơm rang mang lên phòng.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,hotel-dlg-016,,,,2,AI,好的，还要喝的吗？,,"Vâng, anh/chị có cần đồ uống không?",,,,
+,,,,,,,,,,,,,hotel-dlg-016,,,,3,Người học,一杯橙汁。大概要多长时间？,,Một cốc nước cam. Khoảng bao lâu?,,,,
+,,,,,,,,,,,,,hotel-dlg-016,,,,4,AI,二十分钟左右，费用会算在房费里。,,"Khoảng hai mươi phút, chi phí sẽ tính vào tiền phòng.",,,,
+,Hội thoại,Khách sạn,,,,,,,,,,,hotel-dlg-017,Hỏi về bể bơi của khách sạn,Khách,Nhân viên lễ tân,1,Người học,请问，酒店有游泳池吗？,,"Xin hỏi, khách sạn có bể bơi không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,hotel-dlg-017,,,,2,AI,有，在三楼，早上六点到晚上十点开放。,,"Có, ở tầng ba, mở cửa từ sáu giờ sáng đến mười giờ tối.",,,,
+,,,,,,,,,,,,,hotel-dlg-017,,,,3,Người học,要另外付钱吗？,,Có phải trả thêm tiền không?,,,,
+,,,,,,,,,,,,,hotel-dlg-017,,,,4,AI,住店客人免费，请带好房卡。,,"Khách ở khách sạn được miễn phí, xin mang theo thẻ phòng.",,,,
+,Hội thoại,Khách sạn,,,,,,,,,,,hotel-dlg-018,Lễ tân không tìm thấy đặt phòng,Khách,Nhân viên lễ tân,1,Người học,你好，我订了两个晚上的房间，我叫黎明。,,"Chào chị, tôi đã đặt phòng hai đêm, tôi tên Lê Minh.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,hotel-dlg-018,,,,2,AI,对不起，我没有找到您的预订。您是在哪里订的？,,"Xin lỗi, tôi không tìm thấy đặt phòng của anh/chị. Anh/chị đặt ở đâu?",,,,
+,,,,,,,,,,,,,hotel-dlg-018,,,,3,Người học,在网上订的，这是确认邮件。,,"Đặt trên mạng, đây là email xác nhận.",,,,
+,,,,,,,,,,,,,hotel-dlg-018,,,,4,AI,我看到了，是我们的问题。请稍等，马上给您办理。,,"Tôi thấy rồi, là lỗi của chúng tôi. Xin chờ một chút, tôi làm thủ tục cho anh/chị ngay.",,,,
+,Hội thoại,Khách sạn,,,,,,,,,,,hotel-dlg-019,Hỏi cách dùng két an toàn trong phòng,Khách,Nhân viên lễ tân,1,Người học,房间里有保险箱吗？,,Trong phòng có két an toàn không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,hotel-dlg-019,,,,2,AI,有，在衣柜里面。,,"Có, ở trong tủ quần áo.",,,,
+,,,,,,,,,,,,,hotel-dlg-019,,,,3,Người học,怎么用？,,Dùng thế nào?,,,,
+,,,,,,,,,,,,,hotel-dlg-019,,,,4,AI,关上门，输入四位密码就可以了。,,"Đóng cửa két lại, nhập mật mã bốn số là được.",,,,
+,Hội thoại,Khách sạn,,,,,,,,,,,hotel-dlg-020,Cảm ơn và chào tạm biệt khi rời khách sạn,Khách,Nhân viên lễ tân,1,Người học,这几天住得很舒服，谢谢你们。,,"Mấy hôm nay ở rất thoải mái, cảm ơn các bạn.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,hotel-dlg-020,,,,2,AI,不客气，欢迎您下次再来！,,"Không có gì, hoan nghênh anh/chị lần sau lại đến!",,,,
+,,,,,,,,,,,,,hotel-dlg-020,,,,3,Người học,下次来中国，我还住这里。,,"Lần sau đến Trung Quốc, tôi vẫn sẽ ở đây.",,,,
+,,,,,,,,,,,,,hotel-dlg-020,,,,4,AI,太好了，祝您一路平安！,,"Tốt quá, chúc anh/chị thượng lộ bình an!",,,,
+hotel-gen-001,Sinh câu,Khách sạn,,Đặt câu hỏi khách sạn có phòng cho ba người không.,,,,,,,,,,,,,,,你们有三人间吗？,,Các bạn có phòng ba người không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gen-002,Sinh câu,Khách sạn,,Đặt câu nói tôi muốn một phòng không hút thuốc.,,,,,,,,,,,,,,,我要一间无烟房。,,Tôi muốn một phòng không hút thuốc.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gen-003,Sinh câu,Khách sạn,,Đặt câu báo phòng tắm không có nước nóng và nhờ người lên xem.,,,,,,,,,,,,,,,浴室没有热水，请派人来看看。,,"Phòng tắm không có nước nóng, xin cử người lên xem.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gen-004,Sinh câu,Khách sạn,,Đặt câu hỏi giá phòng có bao gồm thuế không.,,,,,,,,,,,,,,,房价包括税吗？,,Giá phòng có bao gồm thuế không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gen-005,Sinh câu,Khách sạn,,Đặt câu nhờ lễ tân đặt chỗ ở một quán ăn gần đó.,,,,,,,,,,,,,,,能帮我在附近的饭馆订个位子吗？,,Có thể giúp tôi đặt chỗ ở một quán ăn gần đây không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gen-006,Sinh câu,Khách sạn,,Đặt câu báo tôi sẽ đến muộn và xin giữ phòng.,,,,,,,,,,,,,,,我会晚一点到，请帮我留着房间。,,"Tôi sẽ đến muộn một chút, xin giữ phòng giúp tôi.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gen-007,Sinh câu,Khách sạn,,Đặt câu hỏi khách sạn có xe đưa đón ra sân bay không.,,,,,,,,,,,,,,,酒店有去机场的班车吗？,,Khách sạn có xe đưa đón ra sân bay không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gen-008,Sinh câu,Khách sạn,,Đặt câu xin thêm một cái gối.,,,,,,,,,,,,,,,可以再给我一个枕头吗？,,Có thể cho tôi thêm một cái gối không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gen-009,Sinh câu,Khách sạn,,Đặt câu báo bồn cầu trong nhà vệ sinh bị tắc.,,,,,,,,,,,,,,,卫生间的马桶堵了。,,Bồn cầu trong nhà vệ sinh bị tắc rồi.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gen-010,Sinh câu,Khách sạn,,Đặt câu hỏi có thể xem phòng trước khi đặt không.,,,,,,,,,,,,,,,订房以前，我可以先看看房间吗？,,"Trước khi đặt phòng, tôi có thể xem phòng trước không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-gen-011,Sinh câu,Khách sạn,,Đặt câu hỏi có phòng nhìn ra biển không.,,,,,,,,,,,,,,,有能看到海的房间吗？,,Có phòng nhìn ra biển không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-miss-eval-001,Thiếu căn cứ,Khách sạn,Chỉ kiểm thử,Tối nay khách sạn Sheraton Hà Nội còn phòng trống không?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-miss-eval-002,Thiếu căn cứ,Khách sạn,Chỉ kiểm thử,Giá phòng đôi khách sạn Mường Thanh Đà Nẵng cuối tuần này là bao nhiêu?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-miss-eval-003,Thiếu căn cứ,Khách sạn,Chỉ kiểm thử,Khách sạn Hilton Thượng Hải có cho mang thú cưng vào không?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-miss-eval-004,Thiếu căn cứ,Khách sạn,Chỉ kiểm thử,Khách sạn tôi đặt ở Bắc Kinh phục vụ bữa sáng lúc mấy giờ?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-miss-train-001,Thiếu căn cứ,Khách sạn,Huấn luyện,Khách sạn Lotte Hà Nội hôm nay có giảm giá không?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-miss-train-002,Thiếu căn cứ,Khách sạn,Huấn luyện,Phòng 506 ở khách sạn tôi đang ở đã được dọn chưa?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+hotel-miss-train-003,Thiếu căn cứ,Khách sạn,Huấn luyện,Mã đặt phòng HB2381 của tôi đã được xác nhận chưa?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis

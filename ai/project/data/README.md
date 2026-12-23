@@ -2,8 +2,11 @@
 
 Mọi file dữ liệu, CSV, SQL và kết quả đánh giá nằm trong thư mục này. Code lấy đường dẫn từ [`app/core/paths.py`](../app/core/paths.py). Muốn dời thư mục thì sửa file đó, cùng `Dockerfile` và `docker-compose.yml`.
 
+Danh mục mọi nguồn dữ liệu (đang dùng, dự kiến, đã loại; giấy phép; cách ghi nguồn vào CSV) nằm ở [`NGUON_DU_LIEU.md`](NGUON_DU_LIEU.md).
+
 ```text
 data/
+├─ NGUON_DU_LIEU.md    Danh mục nguồn dữ liệu và giấy phép
 ├─ datasets/           Dữ liệu dạy máy (JSONL)
 │  ├─ travel_zh_v1.jsonl   66 mẫu tự soạn (bản đầu, KHÔNG sửa)
 │  ├─ travel_zh_v2.jsonl   v1 + câu Tatoeba: đã dùng để train Mô hình A, B (KHÔNG sửa)
@@ -27,6 +30,7 @@ data/
 
 | Muốn làm gì | Làm ở đâu |
 |---|---|
+| Lấy dữ liệu từ nguồn mới | Ghi nguồn vào `NGUON_DU_LIEU.md` trước (mục 3: quy trình), tải file gốc vào `external/raw/` |
 | Soạn dữ liệu mới | Chép mẫu trong `csv/templates/v4/`, điền theo `HUONG_DAN.md`, lưu vào `csv/import/` |
 | Nạp dữ liệu | Trang admin → Tài liệu AI → Nhập dữ liệu CSV, hoặc `scripts/import_csv_dataset.py --input data/csv/import/<file>.csv` |
 | Xem/sửa từng mẫu | Trang admin → tab Bộ dữ liệu (ghi thẳng vào `datasets/travel_zh_v4.jsonl`) |

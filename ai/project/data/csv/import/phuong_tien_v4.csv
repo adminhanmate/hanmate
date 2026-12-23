@@ -1,0 +1,170 @@
+﻿Mã mẫu,Nhóm,Chủ đề,Cách dùng,Câu hỏi của người học,Từ tiếng Trung,Pinyin của từ,Nghĩa của từ,Từ loại,Cấu trúc,Câu của người học,Câu đã đúng,Loại lỗi,Mã hội thoại,Tình huống,Vai người học,Vai AI,Lượt,Người nói,Câu tiếng Trung,Pinyin,Nghĩa tiếng Việt,Giải thích,Nguồn,Link nguồn,Giấy phép
+transport-qa-001,Hỏi đáp,Phương tiện,,Hỏi đến Tây Hồ phải đi xe tuyến số mấy?,,,,,,,,,,,,,,,到西湖要坐几路车？,,Đến Tây Hồ phải đi xe tuyến số mấy?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-qa-002,Hỏi đáp,Phương tiện,,Hỏi chuyến tàu điện ngầm cuối cùng là mấy giờ?,,,,,,,,,,,,,,,地铁末班车是几点？,,Chuyến tàu điện ngầm cuối cùng là mấy giờ?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-qa-003,Hỏi đáp,Phương tiện,,Hỏi đi taxi đến trung tâm thành phố khoảng bao nhiêu tiền?,,,,,,,,,,,,,,,坐出租车到市中心大概多少钱？,,Đi taxi đến trung tâm thành phố khoảng bao nhiêu tiền?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-qa-004,Hỏi đáp,Phương tiện,,Hỏi ở đây có bắt được taxi không?,,,,,,,,,,,,,,,这儿能叫到出租车吗？,,Ở đây có gọi được taxi không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-qa-005,Hỏi đáp,Phương tiện,,Hỏi đây có phải xe đi sở thú không?,,,,,,,,,,,,,,,请问，这是去动物园的车吗？,,"Xin hỏi, đây có phải xe đi sở thú không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-qa-006,Hỏi đáp,Phương tiện,,Hỏi đi đến đó có cần đổi tuyến không?,,,,,,,,,,,,,,,去那儿需要换乘吗？,,Đi đến đó có cần chuyển tuyến không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-qa-007,Hỏi đáp,Phương tiện,,Hỏi một vé tàu điện ngầm bao nhiêu tiền?,,,,,,,,,,,,,,,一张地铁票多少钱？,,Một vé tàu điện ngầm bao nhiêu tiền?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-qa-008,Hỏi đáp,Phương tiện,,Hỏi tàu cao tốc ngày mai đi Quảng Châu còn vé không?,,,,,,,,,,,,,,,明天去广州的高铁还有票吗？,,Tàu cao tốc ngày mai đi Quảng Châu còn vé không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-qa-009,Hỏi đáp,Phương tiện,,Hỏi có thể mua vé tàu hỏa trên mạng không?,,,,,,,,,,,,,,,可以在网上买火车票吗？,,Có thể mua vé tàu hỏa trên mạng không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-qa-010,Hỏi đáp,Phương tiện,,"Đi taxi, muốn bảo tài xế dừng ở đây thì nói thế nào?",,,,,,,,,,,,,,,师傅，就在这儿停吧。,,"Bác tài, dừng ở đây nhé.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-qa-011,Hỏi đáp,Phương tiện,,Hỏi từ đây đi tàu điện ngầm đến Thiên Đàn mất bao lâu?,,,,,,,,,,,,,,,从这儿坐地铁到天坛要多久？,,Từ đây đi tàu điện ngầm đến Thiên Đàn mất bao lâu?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-qa-012,Hỏi đáp,Phương tiện,,Nhờ tài xế mở cốp xe để cất hành lý thì nói sao?,,,,,,,,,,,,,,,能开一下后备箱吗？,,Có thể mở cốp xe giúp không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-qa-013,Hỏi đáp,Phương tiện,,Trên xe muốn hỏi ghế này có ai ngồi chưa?,,,,,,,,,,,,,,,这个座位有人吗？,,Ghế này có ai ngồi chưa?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-qa-014,Hỏi đáp,Phương tiện,,"Đi quá trạm rồi, muốn hỏi phải làm sao?",,,,,,,,,,,,,,,我坐过站了，怎么办？,,"Tôi đi quá trạm rồi, phải làm sao?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-vocab-001,Từ vựng,Phương tiện,,Tàu điện ngầm tiếng Trung là gì?,地铁,,tàu điện ngầm,Danh từ,,,,,,,,,,,上下班的时候地铁人很多。,,Giờ đi làm và tan làm tàu điện ngầm rất đông.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-vocab-002,Từ vựng,Phương tiện,,,出租车,,xe taxi,Danh từ,,,,,,,,,,,下雨天出租车很难叫。,,Trời mưa rất khó gọi taxi.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-vocab-003,Từ vựng,Phương tiện,,Tàu cao tốc nói thế nào?,高铁,,tàu cao tốc,Danh từ,,,,,,,,,,,坐高铁去上海只要五个小时。,,Đi tàu cao tốc đến Thượng Hải chỉ mất năm tiếng.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-vocab-004,Từ vựng,Phương tiện,,,换乘,,"chuyển tuyến, đổi xe",Động từ,,,,,,,,,,,在人民广场站换乘二号线。,,Chuyển sang tuyến số 2 ở ga Quảng trường Nhân Dân.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-vocab-005,Từ vựng,Phương tiện,,Chuyến xe cuối trong ngày gọi là gì?,末班车,,chuyến xe cuối cùng,Danh từ,,,,,,,,,,,末班车已经走了。,,Chuyến xe cuối đã đi rồi.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-vocab-006,Từ vựng,Phương tiện,,,师傅,,bác tài (cách gọi tài xế lịch sự),Danh từ,,,,,,,,,,,师傅，去北京大学。,,"Bác tài, đi Đại học Bắc Kinh.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-vocab-007,Từ vựng,Phương tiện,,Chỗ ngồi trên xe tiếng Trung là gì?,座位,,chỗ ngồi,Danh từ,,,,,,,,,,,我的座位在靠窗的地方。,,Chỗ ngồi của tôi ở cạnh cửa sổ.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-vocab-008,Từ vựng,Phương tiện,,,站,,"trạm, ga",Danh từ,,,,,,,,,,,下一站是动物园。,,Trạm tiếp theo là sở thú.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-vocab-009,Từ vựng,Phương tiện,,Thẻ đi xe công cộng gọi là gì?,交通卡,,thẻ giao thông,Danh từ,,,,,,,,,,,用交通卡坐车比较方便。,,Dùng thẻ giao thông đi xe khá tiện.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-vocab-010,Từ vựng,Phương tiện,,,堵车,,tắc đường,Động từ,,,,,,,,,,,早上八点这条路经常堵车。,,Tám giờ sáng con đường này thường tắc.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-vocab-011,Từ vựng,Phương tiện,,Vé một chiều nói thế nào?,单程,,một chiều (vé),Tính từ,,,,,,,,,,,我只要单程的。,,Tôi chỉ cần vé một chiều.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-vocab-012,Từ vựng,Phương tiện,,,往返,,khứ hồi,Động từ,,,,,,,,,,,往返票比单程票便宜一点吗？,,Vé khứ hồi có rẻ hơn vé một chiều một chút không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-vocab-013,Từ vựng,Phương tiện,,Lên xe tiếng Trung là gì?,上车,,lên xe,Động từ,,,,,,,,,,,请大家排队上车。,,Mời mọi người xếp hàng lên xe.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-vocab-014,Từ vựng,Phương tiện,,,自行车,,xe đạp,Danh từ,,,,,,,,,,,在这个城市可以租自行车。,,Ở thành phố này có thể thuê xe đạp.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-vocab-015,Từ vựng,Phương tiện,,Dây an toàn nói thế nào?,安全带,,dây an toàn,Danh từ,,,,,,,,,,,上车以后请系好安全带。,,Lên xe xong xin thắt dây an toàn.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-vocab-016,Từ vựng,Phương tiện,,,司机,,tài xế,Danh từ,,,,,,,,,,,司机开得很稳。,,Tài xế lái rất êm.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-vocab-017,Từ vựng,Phương tiện,,Toa tàu tiếng Trung là gì?,车厢,,toa xe,Danh từ,,,,,,,,,,,我们在五号车厢。,,Chúng tôi ở toa số năm.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-vocab-018,Từ vựng,Phương tiện,,,检票口,,cửa soát vé,Danh từ,,,,,,,,,,,请到三号检票口排队。,,Xin đến cửa soát vé số ba xếp hàng.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-vocab-019,Từ vựng,Phương tiện,,开车 có mấy nghĩa?,开车,,"lái xe; (tàu, xe) chạy",Động từ,,,,,,,,,,,我不会开车。,,Tôi không biết lái xe.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gram-001,Ngữ pháp,Phương tiện,,Nói 'chúng ta đi tàu điện ngầm đến Cố Cung' thế nào?,,,,,坐 + phương tiện + 去 + nơi chốn,,,,,,,,,,我们坐地铁去故宫吧。,,Chúng ta đi tàu điện ngầm đến Cố Cung nhé.,Nói đi đâu bằng phương tiện gì: 坐 + phương tiện + 去 + nơi chốn.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gram-002,Ngữ pháp,Phương tiện,,,,,,,先坐……再换……,,,,,,,,,,先坐二号线，再换四号线。,,"Đi tuyến số 2 trước, rồi đổi sang tuyến số 4.",Chỉ cách chuyển tuyến: 先坐 + tuyến 1，再换 + tuyến 2.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gram-003,Ngữ pháp,Phương tiện,,So sánh tàu cao tốc rẻ hơn máy bay thế nào?,,,,,A 比 B + tính từ,,,,,,,,,,坐高铁比坐飞机便宜。,,Đi tàu cao tốc rẻ hơn đi máy bay.,So sánh hai phương tiện: A 比 B + tính từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gram-004,Ngữ pháp,Phương tiện,,,,,,,要 + thời lượng,,,,,,,,,,坐高铁要四个小时。,,Đi tàu cao tốc mất bốn tiếng.,Nói thời gian cần: (phương tiện) + 要 + thời lượng.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gram-005,Ngữ pháp,Phương tiện,,Nói 'xe sắp đến trạm rồi' thế nào?,,,,,快……了,,,,,,,,,,车快到站了。,,Xe sắp đến trạm rồi.,Sắp …: 快 + động từ/tính từ + 了.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gram-006,Ngữ pháp,Phương tiện,,,,,,,把 + vật + 放在 + nơi,,,,,,,,,,请把行李放在后备箱里。,,Xin để hành lý vào cốp xe.,Đặt vật ở đâu: 把 + vật + 放在 + nơi chốn.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gram-007,Ngữ pháp,Phương tiện,,Hỏi 'mấy giờ xuất phát từ khách sạn' thế nào?,,,,,从 + nơi + 出发,,,,,,,,,,我们几点从酒店出发？,,Mấy giờ chúng ta xuất phát từ khách sạn?,Khởi hành từ đâu: 从 + nơi chốn + 出发.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gram-008,Ngữ pháp,Phương tiện,,,,,,,离开车还有 + thời gian,,,,,,,,,,离开车还有十分钟。,,Còn mười phút nữa là tàu chạy.,Còn bao lâu nữa thì tàu/xe chạy: 离开车还有 + thời gian.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gram-009,Ngữ pháp,Phương tiện,,Nói 'tôi đi nhầm xe rồi' thế nào?,,,,,Động từ + 错,,,,,,,,,,我坐错车了。,,Tôi đi nhầm xe rồi.,Bổ ngữ kết quả 错 (làm sai): 坐错/走错/买错.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gram-010,Ngữ pháp,Phương tiện,,,,,,,来得及,,,,,,,,,,现在去还来得及吗？,,Bây giờ đi có còn kịp không?,Còn kịp (phủ định: 来不及): 还来得及 + 吗?,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gram-011,Ngữ pháp,Phương tiện,,Nói 'trên đường bị tắc một tiếng' thế nào?,,,,,被 + (tác nhân) + động từ,,,,,,,,,,我们在路上被堵了一个小时。,,Trên đường chúng tôi bị tắc một tiếng.,Câu bị động: 被 + động từ (bị …).,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gram-012,Ngữ pháp,Phương tiện,,,,,,,等……再……,,,,,,,,,,等车停稳了再下车。,,Đợi xe dừng hẳn rồi mới xuống.,Đợi … rồi mới …: 等 + điều kiện + 再 + hành động.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gram-013,Ngữ pháp,Phương tiện,,Nói 'xe chạy càng nhanh càng nguy hiểm' thế nào?,,,,,越……越……,,,,,,,,,,车开得越快越危险。,,Xe chạy càng nhanh càng nguy hiểm.,Càng … càng …: 越 + A，越 + B.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gram-014,Ngữ pháp,Phương tiện,,,,,,,麻烦你 + động từ,,,,,,,,,,麻烦你开慢一点。,,Phiền bạn lái chậm một chút.,Nhờ lịch sự: 麻烦你 + động từ (phiền bạn …).,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gram-015,Ngữ pháp,Phương tiện,,Chỉ 'xuống xe rồi thì rẽ phải' thế nào?,,,,,Động từ + 了 + …就……,,,,,,,,,,下了车就往右走。,,Xuống xe rồi thì đi về bên phải.,Làm xong việc 1 thì làm ngay việc 2: V1 + 了 + …，就 + V2.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gram-016,Ngữ pháp,Phương tiện,,,,,,,坐 + số + 路 + 车,,,,,,,,,,你坐三路车就能到。,,Bạn đi xe tuyến số 3 là đến được.,Nói tuyến xe buýt: 坐 + số + 路 + 车.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gram-017,Ngữ pháp,Phương tiện,,Nói 'chúng ta nên đến ga sớm nửa tiếng' thế nào?,,,,,应该 + động từ,,,,,,,,,,我们应该提前半个小时到车站。,,Chúng ta nên đến ga sớm nửa tiếng.,Nên làm gì: 应该 + động từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gram-018,Ngữ pháp,Phương tiện,,,,,,,别 + động từ + 了,,,,,,,,,,别等了，我们打车吧。,,"Đừng đợi nữa, chúng ta đi taxi đi.",Khuyên dừng việc đang làm: 别 + động từ + 了.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gram-019,Ngữ pháp,Phương tiện,,Hỏi 'chuyến xe này đi đâu' dùng lượng từ gì?,,,,,这趟 + phương tiện,,,,,,,,,,这趟车开往哪里？,,Chuyến xe này đi về đâu?,"趟 là lượng từ cho chuyến xe/tàu: 这趟车, 那趟火车.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-corr-001,Sửa câu,Phương tiện,,Sửa giúp tôi: 我每天坐地铁上班去。,,,,,,我每天坐地铁上班去。,Không,Trật tự từ,,,,,,,我每天坐地铁去上班。,,Hằng ngày tôi đi làm bằng tàu điện ngầm.,"去 đứng trước mục đích: 去上班, không đặt 去 ở cuối câu.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-corr-002,Sửa câu,Phương tiện,,,,,,,,那是一个出租车。,Không,Lượng từ,,,,,,,那是一辆出租车。,,Đó là một chiếc taxi.,Xe cộ dùng lượng từ 辆.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-corr-003,Sửa câu,Phương tiện,,,,,,,,火车开了十点。,Không,Trật tự từ,,,,,,,火车十点开。,,Tàu chạy lúc mười giờ.,Thời điểm (十点) đứng trước động từ 开.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-corr-004,Sửa câu,Phương tiện,,,,,,,,车已经走。,Không,Trợ từ,,,,,,,车已经走了。,,Xe đã đi rồi.,已经 thường đi kèm 了 ở cuối câu.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-corr-005,Sửa câu,Phương tiện,,Câu này sai ở đâu: 你下车在第三站。,,,,,,你下车在第三站。,Không,Trật tự từ,,,,,,,你在第三站下车。,,Bạn xuống xe ở trạm thứ ba.,Cụm nơi chốn 在第三站 đứng trước động từ 下车.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-corr-006,Sửa câu,Phương tiện,,,,,,,,从这里去机场要多长时间吗？,Không,Thừa thành phần,,,,,,,从这里去机场要多长时间？,,Từ đây ra sân bay mất bao lâu?,"Câu có 多长时间 đã là câu hỏi, không thêm 吗.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-corr-007,Sửa câu,Phương tiện,,,,,,,,我没有坐过高铁过。,Không,Thừa thành phần,,,,,,,我没有坐过高铁。,,Tôi chưa từng đi tàu cao tốc.,"过 chỉ đứng một lần, ngay sau động từ 坐.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-corr-008,Sửa câu,Phương tiện,,,,,,,,请你开车慢慢。,Không,Sai cấu trúc,,,,,,,请你开慢一点。,,Xin bạn lái chậm một chút.,"Đề nghị làm chậm hơn: động từ + 慢一点, không đặt 慢慢 ở cuối.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-corr-009,Sửa câu,Phương tiện,,Kiểm tra giúp tôi: 我们一共要三张火车票去上海。,,,,,,我们一共要三张火车票去上海。,Không,Trật tự từ,,,,,,,我们一共要三张去上海的火车票。,,Chúng tôi cần tổng cộng ba vé tàu đi Thượng Hải.,Định ngữ 去上海 đứng trước 火车票 và nối bằng 的.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-corr-010,Sửa câu,Phương tiện,,,,,,,,堵车得很厉害。,Không,Sai cấu trúc,,,,,,,堵车堵得很厉害。,,Tắc đường rất nghiêm trọng.,Động từ ly hợp có tân ngữ (堵车) khi thêm bổ ngữ trình độ phải lặp động từ: 堵车堵得…,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-corr-011,Sửa câu,Phương tiện,,,,,,,,他每天骑车自行车上学。,Không,Thừa thành phần,,,,,,,他每天骑自行车上学。,,Hằng ngày anh ấy đi xe đạp đến trường.,"骑 đã là động từ, 自行车 là tân ngữ; thừa chữ 车.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-corr-012,Sửa câu,Phương tiện,,,,,,,,这辆公交车去不去火车站吗？,Không,Thừa thành phần,,,,,,,这辆公交车去不去火车站？,,Xe buýt này có đến ga tàu không?,Câu hỏi chính phản (去不去) không thêm 吗.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-corr-013,Sửa câu,Phương tiện,,,,,,,,上车以前请买票先。,Không,Trật tự từ,,,,,,,上车以前请先买票。,,Trước khi lên xe xin mua vé trước.,Phó từ 先 đứng trước động từ: 先买票.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-corr-014,Sửa câu,Phương tiện,,Tôi viết thế này đúng không: 我们打车去吧，快一点。,,,,,,我们打车去吧，快一点。,Có,Không lỗi,,,,,,,,,"Chúng ta đi taxi đi, nhanh hơn.",Câu đã đúng: 吧 cuối câu để đề nghị; 快一点 bổ sung lý do.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-corr-015,Sửa câu,Phương tiện,,,,,,,,你坐几路车来的？,Có,Không lỗi,,,,,,,,,Bạn đi xe tuyến số mấy đến?,"Câu đã đúng: 是……的 lược 是, nhấn mạnh cách thức đến.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-corr-016,Sửa câu,Phương tiện,,Câu này có sai không: 师傅，请在前边停一下。,,,,,,师傅，请在前边停一下。,Có,Không lỗi,,,,,,,,,"Bác tài, xin dừng ở phía trước một chút.",Câu đã đúng: 在 + nơi chốn + 停一下.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-corr-017,Sửa câu,Phương tiện,,,,,,,,坐出租车太贵，我们坐地铁吧。,Có,Không lỗi,,,,,,,,,"Đi taxi đắt quá, chúng ta đi tàu điện ngầm đi.","Câu đã đúng: hai vế nối tự nhiên, 吧 diễn tả đề nghị.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-corr-018,Sửa câu,Phương tiện,,,,,,,,我错过了末班车，只好打车回酒店。,Có,Không lỗi,,,,,,,,,"Tôi lỡ chuyến xe cuối, đành phải đi taxi về khách sạn.",Câu đã đúng: 只好 (đành phải) đứng trước động từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-corr-019,Sửa câu,Phương tiện,,,,,,,,我买了两个地铁票。,Không,Lượng từ,,,,,,,我买了两张地铁票。,,Tôi đã mua hai vé tàu điện ngầm.,"Vé dùng lượng từ 张, không dùng 个.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,Hội thoại,Phương tiện,,,,,,,,,,,transport-dlg-001,Đi taxi về khách sạn,Hành khách,Tài xế taxi,1,Người học,师傅，去和平饭店。,,"Bác tài, đến khách sạn Hòa Bình.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,transport-dlg-001,,,,2,AI,好的，走高架还是走下面？,,"Vâng, đi đường trên cao hay đường dưới?",,,,
+,,,,,,,,,,,,,transport-dlg-001,,,,3,Người học,哪个快走哪个。,,Đường nào nhanh thì đi đường đó.,,,,
+,,,,,,,,,,,,,transport-dlg-001,,,,4,AI,那走高架，二十分钟左右。,,"Vậy đi đường trên cao, khoảng hai mươi phút.",,,,
+,Hội thoại,Phương tiện,,,,,,,,,,,transport-dlg-002,Mua vé tàu cao tốc,Hành khách,Nhân viên bán vé,1,Người học,你好，我要一张明天上午去南京的高铁票。,,"Chào chị, tôi muốn một vé tàu cao tốc đi Nam Kinh sáng mai.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,transport-dlg-002,,,,2,AI,九点和十点半的都有，您要哪趟？,,"Có chuyến chín giờ và mười giờ rưỡi, anh/chị lấy chuyến nào?",,,,
+,,,,,,,,,,,,,transport-dlg-002,,,,3,Người học,九点的，要二等座。,,"Chuyến chín giờ, ghế hạng hai.",,,,
+,,,,,,,,,,,,,transport-dlg-002,,,,4,AI,好的，请给我您的护照。,,"Vâng, xin đưa tôi hộ chiếu.",,,,
+,,,,,,,,,,,,,transport-dlg-002,,,,5,Người học,给你，多少钱？,,"Đây ạ, bao nhiêu tiền?",,,,
+,,,,,,,,,,,,,transport-dlg-002,,,,6,AI,一百四十四块五。,,144 tệ rưỡi.,,,,
+,Hội thoại,Phương tiện,,,,,,,,,,,transport-dlg-003,Mua vé ở máy bán vé tàu điện ngầm,Du khách,Nhân viên nhà ga,1,Người học,你好，这个机器怎么用？,,"Chào anh, cái máy này dùng thế nào?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,transport-dlg-003,,,,2,AI,先选你要去的站，再选张数。,,"Trước tiên chọn ga muốn đến, rồi chọn số vé.",,,,
+,,,,,,,,,,,,,transport-dlg-003,,,,3,Người học,可以用纸币吗？,,Có dùng được tiền giấy không?,,,,
+,,,,,,,,,,,,,transport-dlg-003,,,,4,AI,可以，也可以扫码付。,,"Được, cũng có thể quét mã thanh toán.",,,,
+,Hội thoại,Phương tiện,,,,,,,,,,,transport-dlg-004,Hỏi cách chuyển tuyến tàu điện ngầm,Du khách,Nhân viên nhà ga,1,Người học,请问，去外滩怎么坐地铁？,,"Xin hỏi, đi tàu điện ngầm đến Bến Thượng Hải thế nào?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,transport-dlg-004,,,,2,AI,先坐一号线到人民广场，再换二号线。,,"Đi tuyến số 1 đến Quảng trường Nhân Dân, rồi đổi sang tuyến số 2.",,,,
+,,,,,,,,,,,,,transport-dlg-004,,,,3,Người học,换乘要出站吗？,,Chuyển tuyến có phải ra khỏi ga không?,,,,
+,,,,,,,,,,,,,transport-dlg-004,,,,4,AI,不用，跟着牌子走就行。,,"Không cần, đi theo biển chỉ dẫn là được.",,,,
+,Hội thoại,Phương tiện,,,,,,,,,,,transport-dlg-005,Trả tiền xe buýt,Hành khách,Tài xế xe buýt,1,Người học,师傅，这车到不到大学城？,,"Bác tài, xe này có đến khu đại học không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,transport-dlg-005,,,,2,AI,到，上来吧。,,"Có, lên đi.",,,,
+,,,,,,,,,,,,,transport-dlg-005,,,,3,Người học,多少钱？,,Bao nhiêu tiền?,,,,
+,,,,,,,,,,,,,transport-dlg-005,,,,4,AI,两块，投币或者刷卡都可以。,,"Hai tệ, bỏ tiền xu hoặc quẹt thẻ đều được.",,,,
+,Hội thoại,Phương tiện,,,,,,,,,,,transport-dlg-006,Đi quá trạm,Hành khách,Hành khách khác,1,Người học,请问，博物馆站过了吗？,,"Xin hỏi, đã qua trạm Bảo tàng chưa?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,transport-dlg-006,,,,2,AI,已经过了两站了。,,Qua hai trạm rồi.,,,,
+,,,,,,,,,,,,,transport-dlg-006,,,,3,Người học,糟糕！那我应该怎么办？,,Chết rồi! Vậy tôi nên làm thế nào?,,,,
+,,,,,,,,,,,,,transport-dlg-006,,,,4,AI,你下一站下车，到对面坐回去。,,"Bạn xuống ở trạm sau, sang bên đối diện đi ngược lại.",,,,
+,Hội thoại,Phương tiện,,,,,,,,,,,transport-dlg-007,Lỡ chuyến tàu điện ngầm cuối,Du khách,Nhân viên nhà ga,1,Người học,请问，还有去机场的地铁吗？,,"Xin hỏi, còn tàu điện ngầm ra sân bay không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,transport-dlg-007,,,,2,AI,对不起，末班车十分钟前已经开走了。,,"Xin lỗi, chuyến cuối đã chạy mười phút trước rồi.",,,,
+,,,,,,,,,,,,,transport-dlg-007,,,,3,Người học,那我怎么去机场？,,Vậy tôi ra sân bay bằng cách nào?,,,,
+,,,,,,,,,,,,,transport-dlg-007,,,,4,AI,你可以坐机场大巴，或者打车。,,"Bạn có thể đi xe buýt sân bay, hoặc đi taxi.",,,,
+,Hội thoại,Phương tiện,,,,,,,,,,,transport-dlg-008,Thuê xe đạp công cộng,Du khách,Người dân địa phương,1,Người học,这些自行车可以随便骑吗？,,Những chiếc xe đạp này có tự do đạp được không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,transport-dlg-008,,,,2,AI,要用手机扫码才能开锁。,,Phải dùng điện thoại quét mã mới mở khóa được.,,,,
+,,,,,,,,,,,,,transport-dlg-008,,,,3,Người học,怎么收费？,,Tính phí thế nào?,,,,
+,,,,,,,,,,,,,transport-dlg-008,,,,4,AI,半个小时一块五。,,Nửa tiếng một tệ rưỡi.,,,,
+,,,,,,,,,,,,,transport-dlg-008,,,,5,Người học,骑完放在哪儿？,,Đạp xong để ở đâu?,,,,
+,,,,,,,,,,,,,transport-dlg-008,,,,6,AI,放在路边的白线里面就行。,,Để trong vạch trắng ven đường là được.,,,,
+,Hội thoại,Phương tiện,,,,,,,,,,,transport-dlg-009,Gọi xe công nghệ,Hành khách,Tài xế,1,Người học,喂，师傅，你到哪儿了？,,"Alô, bác tài, anh đến đâu rồi?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,transport-dlg-009,,,,2,AI,我在酒店门口，白色的车。,,"Tôi ở trước cửa khách sạn, xe màu trắng.",,,,
+,,,,,,,,,,,,,transport-dlg-009,,,,3,Người học,车牌号是多少？,,Biển số xe là bao nhiêu?,,,,
+,,,,,,,,,,,,,transport-dlg-009,,,,4,AI,尾号是三八六。,,Số đuôi là 386.,,,,
+,,,,,,,,,,,,,transport-dlg-009,,,,5,Người học,好，我马上出来。,,"Được, tôi ra ngay.",,,,
+,Hội thoại,Phương tiện,,,,,,,,,,,transport-dlg-010,Tắc đường khi ra sân bay,Hành khách,Tài xế taxi,1,Người học,师傅，怎么这么堵？,,"Bác tài, sao tắc thế này?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,transport-dlg-010,,,,2,AI,前面出了事故，大家都走不动。,,"Phía trước có tai nạn, mọi người đều không đi được.",,,,
+,,,,,,,,,,,,,transport-dlg-010,,,,3,Người học,我的飞机是四点的，来得及吗？,,"Máy bay của tôi lúc bốn giờ, có kịp không?",,,,
+,,,,,,,,,,,,,transport-dlg-010,,,,4,AI,别着急，我换条路走，应该来得及。,,"Đừng lo, tôi đổi đường khác, chắc là kịp.",,,,
+,Hội thoại,Phương tiện,,,,,,,,,,,transport-dlg-011,Cất hành lý lên taxi,Hành khách,Tài xế taxi,1,Người học,师傅，我有两个大箱子，放得下吗？,,"Bác tài, tôi có hai vali to, để vừa không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,transport-dlg-011,,,,2,AI,放得下，我帮你放进后备箱。,,"Vừa, tôi giúp bạn để vào cốp xe.",,,,
+,,,,,,,,,,,,,transport-dlg-011,,,,3,Người học,谢谢！去火车站南站。,,Cảm ơn! Đến ga phía nam.,,,,
+,,,,,,,,,,,,,transport-dlg-011,,,,4,AI,好的，请系好安全带。,,"Vâng, xin thắt dây an toàn.",,,,
+,Hội thoại,Phương tiện,,,,,,,,,,,transport-dlg-012,Có người ngồi nhầm ghế trên tàu,Hành khách,Hành khách khác,1,Người học,不好意思，这个座位好像是我的。,,"Xin lỗi, chỗ này hình như là của tôi.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,transport-dlg-012,,,,2,AI,是吗？你是几号？,,Vậy sao? Bạn số mấy?,,,,
+,,,,,,,,,,,,,transport-dlg-012,,,,3,Người học,六号车厢十二号。,,"Toa số sáu, ghế số 12.",,,,
+,,,,,,,,,,,,,transport-dlg-012,,,,4,AI,对不起，我坐错了，我是十三号。,,"Xin lỗi, tôi ngồi nhầm, tôi là số 13.",,,,
+,Hội thoại,Phương tiện,,,,,,,,,,,transport-dlg-013,Hỏi xe có đi qua nơi mình đến không,Hành khách,Tài xế xe buýt,1,Người học,师傅，这趟车经过中山公园吗？,,"Bác tài, chuyến xe này có đi qua công viên Trung Sơn không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,transport-dlg-013,,,,2,AI,经过，第六站就是。,,"Có qua, trạm thứ sáu là đến.",,,,
+,,,,,,,,,,,,,transport-dlg-013,,,,3,Người học,到了能告诉我一声吗？,,Đến nơi có thể báo tôi một tiếng không?,,,,
+,,,,,,,,,,,,,transport-dlg-013,,,,4,AI,没问题，你坐前面吧。,,"Không vấn đề gì, bạn ngồi phía trước đi.",,,,
+,Hội thoại,Phương tiện,,,,,,,,,,,transport-dlg-014,Tàu bị trễ,Hành khách,Nhân viên nhà ga,1,Người học,请问，去西安的火车为什么还没进站？,,"Xin hỏi, tàu đi Tây An sao vẫn chưa vào ga?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,transport-dlg-014,,,,2,AI,因为天气不好，晚点四十分钟。,,"Vì thời tiết xấu, trễ bốn mươi phút.",,,,
+,,,,,,,,,,,,,transport-dlg-014,,,,3,Người học,在哪个检票口上车？,,Lên tàu ở cửa soát vé nào?,,,,
+,,,,,,,,,,,,,transport-dlg-014,,,,4,AI,还是五号检票口，请注意听广播。,,"Vẫn là cửa soát vé số năm, xin chú ý nghe phát thanh.",,,,
+,Hội thoại,Phương tiện,,,,,,,,,,,transport-dlg-015,Mua vé khứ hồi đi tàu thủy,Hành khách,Nhân viên bán vé,1,Người học,你好，去岛上的船票多少钱？,,"Chào chị, vé tàu ra đảo bao nhiêu tiền?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,transport-dlg-015,,,,2,AI,单程八十，往返一百五。,,"Một chiều 80, khứ hồi 150.",,,,
+,,,,,,,,,,,,,transport-dlg-015,,,,3,Người học,要两张往返票。,,Cho hai vé khứ hồi.,,,,
+,,,,,,,,,,,,,transport-dlg-015,,,,4,AI,最后一班船下午五点回来，别错过了。,,"Chuyến tàu cuối quay về lúc năm giờ chiều, đừng để lỡ.",,,,
+,Hội thoại,Phương tiện,,,,,,,,,,,transport-dlg-016,Nhắc tài xế bật đồng hồ tính tiền,Hành khách,Tài xế taxi,1,Người học,师傅，请打表。,,"Bác tài, xin bật đồng hồ tính tiền.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,transport-dlg-016,,,,2,AI,好的，去哪儿？,,"Vâng, đi đâu?",,,,
+,,,,,,,,,,,,,transport-dlg-016,,,,3,Người học,去长城饭店，大概多少钱？,,"Đến khách sạn Trường Thành, khoảng bao nhiêu tiền?",,,,
+,,,,,,,,,,,,,transport-dlg-016,,,,4,AI,不堵车的话三十多块。,,Nếu không tắc thì hơn ba mươi tệ.,,,,
+,Hội thoại,Phương tiện,,,,,,,,,,,transport-dlg-017,Để quên đồ trên taxi,Hành khách,Nhân viên tổng đài taxi,1,Người học,你好，我把手机忘在出租车上了。,,"Chào chị, tôi để quên điện thoại trên taxi.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,transport-dlg-017,,,,2,AI,您记得车牌号吗？,,Anh/chị có nhớ biển số xe không?,,,,
+,,,,,,,,,,,,,transport-dlg-017,,,,3,Người học,不记得，但是我有发票。,,"Không nhớ, nhưng tôi có hóa đơn.",,,,
+,,,,,,,,,,,,,transport-dlg-017,,,,4,AI,发票上有车号，我帮您联系司机。,,"Trên hóa đơn có số xe, tôi liên hệ tài xế giúp anh/chị.",,,,
+,,,,,,,,,,,,,transport-dlg-017,,,,5,Người học,太谢谢你了！,,Cảm ơn chị nhiều lắm!,,,,
+,Hội thoại,Phương tiện,,,,,,,,,,,transport-dlg-018,Hỏi toa tàu,Hành khách,Nhân viên tàu,1,Người học,请问，八号车厢在前面还是后面？,,"Xin hỏi, toa số tám ở phía trước hay phía sau?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,transport-dlg-018,,,,2,AI,在后面，往那边走三节。,,"Ở phía sau, đi về phía kia ba toa.",,,,
+,,,,,,,,,,,,,transport-dlg-018,,,,3,Người học,餐车在哪儿？,,Toa ăn ở đâu?,,,,
+,,,,,,,,,,,,,transport-dlg-018,,,,4,AI,餐车在五号车厢。,,Toa ăn ở toa số năm.,,,,
+,Hội thoại,Phương tiện,,,,,,,,,,,transport-dlg-019,Nạp tiền thẻ giao thông,Du khách,Nhân viên nhà ga,1,Người học,你好，我想给交通卡充钱。,,"Chào chị, tôi muốn nạp tiền vào thẻ giao thông.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,transport-dlg-019,,,,2,AI,充多少？,,Nạp bao nhiêu?,,,,
+,,,,,,,,,,,,,transport-dlg-019,,,,3,Người học,一百块。,,100 tệ.,,,,
+,,,,,,,,,,,,,transport-dlg-019,,,,4,AI,好了，现在卡里一共有一百零八块。,,"Xong rồi, bây giờ trong thẻ tổng cộng có 108 tệ.",,,,
+,Hội thoại,Phương tiện,,,,,,,,,,,transport-dlg-020,Hỏi đi xe buýt sân bay,Du khách,Nhân viên lễ tân,1,Người học,请问，机场大巴在哪儿坐？,,"Xin hỏi, xe buýt sân bay bắt ở đâu?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,transport-dlg-020,,,,2,AI,酒店对面就有一个站。,,Đối diện khách sạn có một trạm.,,,,
+,,,,,,,,,,,,,transport-dlg-020,,,,3,Người học,多长时间一班？,,Bao lâu có một chuyến?,,,,
+,,,,,,,,,,,,,transport-dlg-020,,,,4,AI,半个小时一班，坐到机场大概一个小时。,,"Nửa tiếng một chuyến, đi đến sân bay khoảng một tiếng.",,,,
+transport-gen-001,Sinh câu,Phương tiện,,Đặt câu hỏi trạm tiếp theo là trạm nào.,,,,,,,,,,,,,,,下一站是哪儿？,,Trạm tiếp theo là đâu?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gen-002,Sinh câu,Phương tiện,,Đặt câu nói tôi muốn đổi vé sang chuyến muộn hơn.,,,,,,,,,,,,,,,我想把票改到晚一点的车次。,,Tôi muốn đổi vé sang chuyến muộn hơn.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gen-003,Sinh câu,Phương tiện,,Đặt câu hỏi xe buýt sân bay chạy đến mấy giờ.,,,,,,,,,,,,,,,机场大巴开到几点？,,Xe buýt sân bay chạy đến mấy giờ?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gen-004,Sinh câu,Phương tiện,,Đặt câu nhờ tài xế mở điều hòa.,,,,,,,,,,,,,,,师傅，可以开一下空调吗？,,"Bác tài, có thể bật điều hòa không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-gen-005,Sinh câu,Phương tiện,,Đặt câu nói đi xe đạp đến đó mất hai mươi phút.,,,,,,,,,,,,,,,骑自行车过去要二十分钟。,,Đạp xe qua đó mất hai mươi phút.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-miss-eval-001,Thiếu căn cứ,Phương tiện,Chỉ kiểm thử,Chuyến tàu SE1 tối nay có bị hoãn không?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-miss-eval-002,Thiếu căn cứ,Phương tiện,Chỉ kiểm thử,Bây giờ đi taxi từ Hoàn Kiếm ra Nội Bài hết bao nhiêu tiền?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-miss-eval-003,Thiếu căn cứ,Phương tiện,Chỉ kiểm thử,Tuyến tàu điện ngầm số 10 ở Bắc Kinh hôm nay có chạy bình thường không?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-miss-eval-004,Thiếu căn cứ,Phương tiện,Chỉ kiểm thử,Xe buýt số 86 hôm nay chuyến cuối là mấy giờ?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-miss-train-001,Thiếu căn cứ,Phương tiện,Huấn luyện,Vé tàu cao tốc Bắc Kinh đi Thượng Hải ngày mai còn ghế hạng nhất không?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-miss-train-002,Thiếu căn cứ,Phương tiện,Huấn luyện,Chuyến xe khách Hà Nội đi Sa Pa sáng mai còn chỗ không?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+transport-miss-train-003,Thiếu căn cứ,Phương tiện,Huấn luyện,Tài xế Grab tôi vừa đặt bao lâu nữa thì tới?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis

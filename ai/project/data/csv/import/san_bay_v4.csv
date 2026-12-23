@@ -1,0 +1,208 @@
+﻿Mã mẫu,Nhóm,Chủ đề,Cách dùng,Câu hỏi của người học,Từ tiếng Trung,Pinyin của từ,Nghĩa của từ,Từ loại,Cấu trúc,Câu của người học,Câu đã đúng,Loại lỗi,Mã hội thoại,Tình huống,Vai người học,Vai AI,Lượt,Người nói,Câu tiếng Trung,Pinyin,Nghĩa tiếng Việt,Giải thích,Nguồn,Link nguồn,Giấy phép
+airport-qa-001,Hỏi đáp,Sân bay,,Hỏi quầy làm thủ tục của hãng Air China ở đâu thì nói thế nào?,,,,,,,,,,,,,,,请问，国航的值机柜台在哪里？,"Qǐngwèn, Guóháng de zhíjī guìtái zài nǎlǐ?","Xin hỏi, quầy làm thủ tục của Air China ở đâu?",,HanMate project original (team-authored),,project-original-for-thesis
+airport-qa-002,Hỏi đáp,Sân bay,,Muốn hỏi hành lý ký gửi được mang bao nhiêu cân?,,,,,,,,,,,,,,,请问，托运行李可以带多少公斤？,"Qǐngwèn, tuōyùn xíngli kěyǐ dài duōshao gōngjīn?","Xin hỏi, hành lý ký gửi được mang bao nhiêu cân?",,HanMate project original (team-authored),,project-original-for-thesis
+airport-qa-003,Hỏi đáp,Sân bay,,Ở sân bay muốn hỏi chỗ đổi tiền thì nói thế nào?,,,,,,,,,,,,,,,请问，机场里哪里可以换钱？,,"Xin hỏi, trong sân bay chỗ nào có thể đổi tiền?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-qa-004,Hỏi đáp,Sân bay,,Hỏi nước uống có được mang qua cửa kiểm tra an ninh không?,,,,,,,,,,,,,,,请问，水可以带过安检吗？,,"Xin hỏi, nước có được mang qua cửa kiểm tra an ninh không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-qa-005,Hỏi đáp,Sân bay,,Muốn hỏi mấy giờ bắt đầu lên máy bay thì nói sao?,,,,,,,,,,,,,,,请问，几点开始登机？,,"Xin hỏi, mấy giờ bắt đầu lên máy bay?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-qa-006,Hỏi đáp,Sân bay,,"Xuống máy bay rồi, hỏi nhận hành lý ở đâu thế nào?",,,,,,,,,,,,,,,请问，在哪里取行李？,,"Xin hỏi, nhận hành lý ở đâu?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-qa-007,Hỏi đáp,Sân bay,,Hỏi sân bay có wifi miễn phí không?,,,,,,,,,,,,,,,请问，机场有免费的无线网吗？,,"Xin hỏi, sân bay có wifi miễn phí không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-qa-008,Hỏi đáp,Sân bay,,Hỏi chuyến bay đi Hà Nội làm thủ tục ở quầy số mấy?,,,,,,,,,,,,,,,请问，去河内的航班在几号柜台办理登机？,,"Xin hỏi, chuyến bay đi Hà Nội làm thủ tục ở quầy số mấy?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-qa-009,Hỏi đáp,Sân bay,,Muốn xin một ghế cạnh lối đi thì nói thế nào?,,,,,,,,,,,,,,,可以给我一个靠过道的座位吗？,,Có thể cho tôi một ghế cạnh lối đi không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-qa-010,Hỏi đáp,Sân bay,,Hỏi hành lý xách tay được mang tối đa mấy cân?,,,,,,,,,,,,,,,请问，手提行李最多可以带几公斤？,,"Xin hỏi, hành lý xách tay được mang tối đa mấy cân?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-qa-011,Hỏi đáp,Sân bay,,"Ra khỏi sân bay, muốn hỏi chỗ bắt taxi vào trung tâm thành phố?",,,,,,,,,,,,,,,请问，在哪里可以坐出租车去市区？,,"Xin hỏi, ở đâu có thể đi taxi vào trung tâm thành phố?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-qa-012,Hỏi đáp,Sân bay,,Hỏi chuyến bay quốc tế phải đến sân bay trước mấy tiếng?,,,,,,,,,,,,,,,国际航班要提前几个小时到机场？,,Chuyến bay quốc tế phải đến sân bay trước mấy tiếng?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-qa-013,Hỏi đáp,Sân bay,,"Không biết điền tờ khai nhập cảnh, hỏi nhân viên thế nào?",,,,,,,,,,,,,,,请问，这张入境卡怎么填？,,"Xin hỏi, thẻ nhập cảnh này điền thế nào?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-qa-014,Hỏi đáp,Sân bay,,Hỏi sạc dự phòng có được ký gửi không?,,,,,,,,,,,,,,,请问，充电宝可以托运吗？,,"Xin hỏi, sạc dự phòng có được ký gửi không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-qa-015,Hỏi đáp,Sân bay,,Muốn hỏi quầy hoàn thuế ở đâu thì nói sao?,,,,,,,,,,,,,,,请问，退税柜台在哪里？,,"Xin hỏi, quầy hoàn thuế ở đâu?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-vocab-001,Từ vựng,Sân bay,,,登机牌,dēngjīpái,thẻ lên máy bay,Danh từ,,,,,,,,,,,请出示您的登机牌。,Qǐng chūshì nín de dēngjīpái.,Xin vui lòng xuất trình thẻ lên máy bay của quý khách.,,HanMate project original (team-authored),,project-original-for-thesis
+airport-vocab-002,Từ vựng,Sân bay,,Từ 托运 dùng thế nào khi ở sân bay?,托运,tuōyùn,ký gửi (hành lý),Động từ,,,,,,,,,,,这个箱子我要托运。,Zhège xiāngzi wǒ yào tuōyùn.,Cái vali này tôi muốn ký gửi.,,HanMate project original (team-authored),,project-original-for-thesis
+airport-vocab-003,Từ vựng,Sân bay,,Hộ chiếu tiếng Trung là gì?,护照,,hộ chiếu,Danh từ,,,,,,,,,,,我的护照放在包里了。,,Hộ chiếu của tôi để trong túi rồi.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-vocab-004,Từ vựng,Sân bay,,,航班,,chuyến bay,Danh từ,,,,,,,,,,,我的航班是下午三点的。,,Chuyến bay của tôi là chuyến ba giờ chiều.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-vocab-005,Từ vựng,Sân bay,,Cửa lên máy bay nói thế nào?,登机口,,cửa lên máy bay,Danh từ,,,,,,,,,,,登机口改到了二十号。,,Cửa lên máy bay đã đổi sang số 20.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-vocab-006,Từ vựng,Sân bay,,,安检,,kiểm tra an ninh,Danh từ,,,,,,,,,,,过安检的时候要把电脑拿出来。,,Khi qua kiểm tra an ninh phải lấy máy tính ra.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-vocab-007,Từ vựng,Sân bay,,Chuyến bay bị trễ dùng từ gì?,延误,,"bị trễ, bị hoãn (chuyến bay)",Động từ,,,,,,,,,,,因为下雨，航班延误了。,,Vì trời mưa nên chuyến bay bị trễ.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-vocab-008,Từ vựng,Sân bay,,,起飞,,cất cánh,Động từ,,,,,,,,,,,飞机起飞以前，请关掉手机。,,"Trước khi máy bay cất cánh, xin hãy tắt điện thoại.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-vocab-009,Từ vựng,Sân bay,,"Hạ cánh tiếng Trung nói sao, cho ví dụ?",降落,,hạ cánh,Động từ,,,,,,,,,,,飞机降落以后，请不要马上站起来。,,"Sau khi máy bay hạ cánh, xin đừng đứng dậy ngay.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-vocab-010,Từ vựng,Sân bay,,,行李箱,,vali,Danh từ,,,,,,,,,,,我的行李箱是黑色的。,,Vali của tôi màu đen.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-vocab-011,Từ vựng,Sân bay,,Hành lý xách tay là từ gì?,手提行李,,hành lý xách tay,Danh từ,,,,,,,,,,,这个包是我的手提行李。,,Cái túi này là hành lý xách tay của tôi.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-vocab-012,Từ vựng,Sân bay,,,值机,,làm thủ tục lên máy bay (check-in),Động từ,,,,,,,,,,,我们可以在网上值机。,,Chúng ta có thể làm thủ tục lên máy bay trên mạng.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-vocab-013,Từ vựng,Sân bay,,Nối chuyến bay dùng từ nào?,转机,,"nối chuyến, quá cảnh",Động từ,,,,,,,,,,,我要在上海转机。,,Tôi phải nối chuyến ở Thượng Hải.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-vocab-014,Từ vựng,Sân bay,,,海关,,hải quan,Danh từ,,,,,,,,,,,过海关的时候，需要打开行李吗？,,Khi qua hải quan có cần mở hành lý không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-vocab-015,Từ vựng,Sân bay,,Visa tiếng Trung là gì?,签证,,thị thực (visa),Danh từ,,,,,,,,,,,我的签证下个月到期。,,Thị thực của tôi hết hạn vào tháng sau.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-vocab-016,Từ vựng,Sân bay,,,免税店,,cửa hàng miễn thuế,Danh từ,,,,,,,,,,,登机以前我想去免税店看看。,,Trước khi lên máy bay tôi muốn đi xem cửa hàng miễn thuế.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-vocab-017,Từ vựng,Sân bay,,Chỗ ngồi trên máy bay nói thế nào?,座位,,chỗ ngồi,Danh từ,,,,,,,,,,,我的座位在飞机后面。,,Chỗ ngồi của tôi ở phía sau máy bay.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-vocab-018,Từ vựng,Sân bay,,,广播,,thông báo qua loa,Danh từ,,,,,,,,,,,请注意听机场广播。,,Xin chú ý nghe thông báo của sân bay.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-vocab-019,Từ vựng,Sân bay,,"Từ 接 nghĩa là gì, đặt câu ở sân bay?",接,,đón (người),Động từ,,,,,,,,,,,我朋友会来机场接我。,,Bạn tôi sẽ đến sân bay đón tôi.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gram-001,Ngữ pháp,Sân bay,,,,,,,能不能 + động từ？,,,,,,,,,,我能不能换一个靠窗的座位？,Wǒ néng bu néng huàn yí ge kào chuāng de zuòwèi?,Tôi có thể đổi sang ghế cạnh cửa sổ được không?,Hỏi xin phép hoặc nhờ vả lịch sự: 能不能 + động từ? = có thể … được không?,HanMate project original (team-authored),,project-original-for-thesis
+airport-gram-002,Ngữ pháp,Sân bay,,Hỏi máy bay mấy giờ cất cánh dùng cấu trúc gì?,,,,,几点 + động từ？,,,,,,,,,,飞机几点起飞？,Fēijī jǐ diǎn qǐfēi?,Máy bay mấy giờ cất cánh?,Hỏi giờ diễn ra sự việc: 几点 (mấy giờ) đứng trước động từ.,HanMate project original (team-authored),,project-original-for-thesis
+airport-gram-003,Ngữ pháp,Sân bay,,Muốn nói vì… nên… thì dùng cấu trúc nào?,,,,,因为……，所以……,,,,,,,,,,因为雪太大，所以飞机不能起飞。,,Vì tuyết quá dày nên máy bay không thể cất cánh.,"Nối nguyên nhân và kết quả: 因为 (vì) + nguyên nhân, 所以 (nên) + kết quả.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gram-004,Ngữ pháp,Sân bay,,,,,,,A 还是 B？,,,,,,,,,,您要靠窗的座位还是靠过道的座位？,,Anh/chị muốn ghế cạnh cửa sổ hay ghế cạnh lối đi?,Câu hỏi lựa chọn: A 还是 B? = A hay B? Không thêm 吗 ở cuối câu.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gram-005,Ngữ pháp,Sân bay,,Nói máy bay sắp hạ cánh dùng cấu trúc gì?,,,,,要……了,,,,,,,,,,飞机要降落了，请大家回到座位上。,,"Máy bay sắp hạ cánh, mời mọi người trở về chỗ ngồi.",Diễn tả việc sắp xảy ra: 要 + động từ + 了 = sắp … rồi.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gram-006,Ngữ pháp,Sân bay,,,,,,,从……到……,,,,,,,,,,从这儿到登机口要走多久？,,Từ đây đến cửa lên máy bay phải đi bao lâu?,Chỉ điểm đầu và điểm cuối: 从 A 到 B = từ A đến B.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gram-007,Ngữ pháp,Sân bay,,Muốn nói làm việc này trước rồi làm việc kia thì sao?,,,,,先……，然后……,,,,,,,,,,先办理登机手续，然后过安检。,,"Làm thủ tục lên máy bay trước, sau đó qua kiểm tra an ninh.","Nói thứ tự hành động: 先 (trước) làm việc 1, 然后 (sau đó) làm việc 2.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gram-008,Ngữ pháp,Sân bay,,,,,,,Động từ + 过,,,,,,,,,,我坐过这家航空公司的飞机。,,Tôi đã từng đi máy bay của hãng hàng không này.,Diễn tả kinh nghiệm đã từng làm: động từ + 过 = đã từng …,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gram-009,Ngữ pháp,Sân bay,,Hỏi xin phép mang túi lên máy bay dùng cấu trúc nào?,,,,,可以……吗？,,,,,,,,,,我可以带这个包上飞机吗？,,Tôi có thể mang cái túi này lên máy bay không?,Hỏi xin phép: 可以 + động từ + 吗? = có thể … không?,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gram-010,Ngữ pháp,Sân bay,,,,,,,不能 + động từ,,,,,,,,,,安检口不能拍照。,,Ở cửa kiểm tra an ninh không được chụp ảnh.,Diễn tả việc bị cấm hoặc không được phép: 不能 + động từ = không được …,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gram-011,Ngữ pháp,Sân bay,,Nói 'khi lên máy bay' thì dùng cấu trúc gì?,,,,,……的时候,,,,,,,,,,登机的时候，请出示登机牌。,,"Khi lên máy bay, xin xuất trình thẻ lên máy bay.","Chỉ thời điểm: mệnh đề + 的时候 = khi …, đặt ở đầu câu.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gram-012,Ngữ pháp,Sân bay,,,,,,,A 比 B + tính từ,,,,,,,,,,这个登机口比那个远。,,Cửa lên máy bay này xa hơn cửa kia.,So sánh hơn: A 比 B + tính từ. Không dùng 很 hay 非常 trước tính từ trong câu 比.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gram-013,Ngữ pháp,Sân bay,,Nói 'tôi đã đợi ba tiếng' dùng cấu trúc nào?,,,,,Động từ + 了 + thời lượng,,,,,,,,,,我在机场等了三个小时。,,Tôi đã đợi ở sân bay ba tiếng.,Nói một việc đã kéo dài bao lâu: động từ + 了 + khoảng thời gian.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gram-014,Ngữ pháp,Sân bay,,,,,,,快……了,,,,,,,,,,快到登机时间了，我们走吧。,,"Sắp đến giờ lên máy bay rồi, chúng ta đi thôi.",Diễn tả việc sắp tới rất gần: 快 + động từ/danh từ + 了 = sắp … rồi.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gram-015,Ngữ pháp,Sân bay,,Muốn nói 'vừa lấy được hành lý là ra ngay' thì sao?,,,,,一……就……,,,,,,,,,,我一拿到行李就出去找你。,,Tôi vừa lấy được hành lý là ra tìm bạn ngay.,Hai việc xảy ra liền nhau: 一 + việc 1 + 就 + việc 2 = vừa … là … ngay.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gram-016,Ngữ pháp,Sân bay,,,,,,,还来得及 + động từ,,,,,,,,,,现在去登机口还来得及吗？,,Bây giờ đi tới cửa lên máy bay còn kịp không?,Hỏi hoặc nói còn kịp làm gì: 还来得及 = vẫn còn kịp.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gram-017,Ngữ pháp,Sân bay,,"Khi nhân viên hỏi đi bằng hãng nào, trả lời bằng cấu trúc gì?",,,,,是……的,,,,,,,,,,我是坐越南航空来的。,,Tôi đến bằng hãng hàng không Vietnam Airlines.,"Nhấn mạnh cách thức, thời gian hoặc nơi chốn của việc đã xảy ra: 是 + thông tin nhấn mạnh + động từ + 的.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gram-018,Ngữ pháp,Sân bay,,,,,,,请 + động từ,,,,,,,,,,请系好安全带。,,Xin hãy thắt dây an toàn.,Yêu cầu hoặc mời một cách lịch sự: 请 + động từ = xin/mời …,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-corr-001,Sửa câu,Sân bay,,,,,,,,我的护照丢。,Không,Trợ từ,,,,,,,我的护照丢了。,Wǒ de hùzhào diū le.,Hộ chiếu của tôi bị mất rồi.,Cần 了 sau 丢 để diễn tả việc đã xảy ra (hộ chiếu đã bị mất).,HanMate project original (team-authored),,project-original-for-thesis
+airport-corr-002,Sửa câu,Sân bay,,Câu này tôi viết đúng chưa: 我的航班延误了两个小时。,,,,,,我的航班延误了两个小时。,Có,Không lỗi,,,,,,,,Wǒ de hángbān yánwù le liǎng ge xiǎoshí.,Chuyến bay của tôi bị trễ hai tiếng.,"Câu đã đúng: 延误 (bị trễ) + 了 + thời lượng, không cần sửa.",HanMate project original (team-authored),,project-original-for-thesis
+airport-corr-003,Sửa câu,Sân bay,,,,,,,,我要两个张登机牌。,Không,Lượng từ,,,,,,,我要两张登机牌。,,Tôi cần hai thẻ lên máy bay.,"Thừa lượng từ 个: giữa số từ và danh từ chỉ dùng một lượng từ; thẻ, vé dùng 张.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-corr-004,Sửa câu,Sân bay,,Sửa giúp tôi câu: 我明天坐飞机去北京早上。,,,,,,我明天坐飞机去北京早上。,Không,Trật tự từ,,,,,,,我明天早上坐飞机去北京。,,Sáng mai tôi đi máy bay đến Bắc Kinh.,"Từ chỉ thời gian (明天早上) phải đứng trước động từ, không đặt ở cuối câu như tiếng Việt.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-corr-005,Sửa câu,Sân bay,,,,,,,,昨天我不坐飞机。,Không,Dùng sai từ,,,,,,,昨天我没坐飞机。,,Hôm qua tôi không đi máy bay.,"Phủ định việc đã xảy ra trong quá khứ dùng 没, không dùng 不.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-corr-006,Sửa câu,Sân bay,,Câu hỏi này có sai không: 请问，登机口在哪里吗？,,,,,,请问，登机口在哪里吗？,Không,Thừa thành phần,,,,,,,请问，登机口在哪里？,,"Xin hỏi, cửa lên máy bay ở đâu?",Câu đã có từ để hỏi 哪里 thì không thêm 吗 ở cuối câu.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-corr-007,Sửa câu,Sân bay,,,,,,,,我想换一个座位靠窗。,Không,Trật tự từ,,,,,,,我想换一个靠窗的座位。,,Tôi muốn đổi sang một ghế cạnh cửa sổ.,Thành phần bổ nghĩa (靠窗) đứng trước danh từ và nối bằng 的: 靠窗的座位.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-corr-008,Sửa câu,Sân bay,,,,,,,,他已经登机。,Không,Trợ từ,,,,,,,他已经登机了。,,Anh ấy đã lên máy bay rồi.,Câu có 已经 (đã) thường cần 了 ở cuối để báo việc đã hoàn thành.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-corr-009,Sửa câu,Sân bay,,Tôi viết thế này đúng không: 这是我第一次坐飞机去中国。,,,,,,这是我第一次坐飞机去中国。,Có,Không lỗi,,,,,,,,,Đây là lần đầu tiên tôi đi máy bay sang Trung Quốc.,"Câu đã đúng: 第一次 + động từ, trật tự từ đúng, không cần sửa.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-corr-010,Sửa câu,Sân bay,,,,,,,,他们在登机口等着我们。,Có,Không lỗi,,,,,,,,,Họ đang đợi chúng tôi ở cửa lên máy bay.,"Câu đã đúng: 在 + địa điểm đứng trước động từ, 着 diễn tả trạng thái đang tiếp diễn.","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-corr-011,Sửa câu,Sân bay,,Kiểm tra giúp tôi: 我有两件行李要托运。,,,,,,我有两件行李要托运。,Có,Không lỗi,,,,,,,,,Tôi có hai kiện hành lý cần ký gửi.,Câu đã đúng: hành lý dùng lượng từ 件; 两 (không phải 二) đứng trước lượng từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-corr-012,Sửa câu,Sân bay,,,,,,,,安检的时候，你要拿出来电脑。,Không,Sai cấu trúc,,,,,,,安检的时候，你要把电脑拿出来。,,"Khi kiểm tra an ninh, bạn phải lấy máy tính ra.",Tân ngữ không đứng sau bổ ngữ xu hướng 出来; dùng câu 把: 把 + tân ngữ + 拿出来.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-corr-013,Sửa câu,Sân bay,,,,,,,,我们在机场见面你。,Không,Sai cấu trúc,,,,,,,我们在机场跟你见面。,,Chúng tôi gặp bạn ở sân bay.,见面 không mang tân ngữ trực tiếp; phải nói 跟/和 + người + 见面.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-corr-014,Sửa câu,Sân bay,,Câu này sai ở đâu: 我买了一张飞机票去上海。,,,,,,我买了一张飞机票去上海。,Không,Trật tự từ,,,,,,,我买了一张去上海的飞机票。,,Tôi đã mua một vé máy bay đi Thượng Hải.,Thành phần bổ nghĩa 去上海 phải đứng trước danh từ 飞机票 và nối bằng 的.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-corr-015,Sửa câu,Sân bay,,,,,,,,我的行李比他的行李很重。,Không,Thừa thành phần,,,,,,,我的行李比他的行李重。,,Hành lý của tôi nặng hơn hành lý của anh ấy.,Trong câu so sánh với 比 không dùng 很 trước tính từ.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-corr-016,Sửa câu,Sân bay,,,,,,,,飞机晚点了三十分钟，所以我们等很久。,Không,Trợ từ,,,,,,,飞机晚点了三十分钟，所以我们等了很久。,,Máy bay trễ ba mươi phút nên chúng tôi đã đợi rất lâu.,Việc đợi đã xảy ra nên cần 了 sau động từ 等: 等了很久.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-corr-017,Sửa câu,Sân bay,,Sửa giúp tôi: 我没有带护照来机场了。,,,,,,我没有带护照来机场了。,Không,Thừa thành phần,,,,,,,我没有带护照来机场。,,Tôi không mang hộ chiếu đến sân bay.,Câu phủ định với 没(有) không dùng 了 ở cuối câu.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-corr-018,Sửa câu,Sân bay,,,,,,,,我的登记牌不见了。,Không,Sai chữ Hán,,,,,,,我的登机牌不见了。,,Thẻ lên máy bay của tôi không thấy đâu nữa.,"Thẻ lên máy bay là 登机牌 (机: máy bay), không phải 登记 (đăng ký).","HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-corr-019,Sửa câu,Sân bay,,,,,,,,我要去十号登机。,Không,Thiếu thành phần,,,,,,,我要去十号登机口。,,Tôi phải đến cửa lên máy bay số 10.,Thiếu 口: cửa lên máy bay là 登机口; 登机 chỉ là động từ 'lên máy bay'.,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,Hội thoại,Sân bay,,,,,,,,,,,airport-dlg-001,Làm thủ tục ở quầy check-in,Hành khách,Nhân viên quầy thủ tục,1,Người học,你好，我要办理登机手续。,"Nǐ hǎo, wǒ yào bànlǐ dēngjī shǒuxù.","Xin chào, tôi muốn làm thủ tục lên máy bay.",,HanMate project original (team-authored),,project-original-for-thesis
+,,,,,,,,,,,,,airport-dlg-001,,,,2,AI,好的，请出示您的护照和机票。,"Hǎo de, qǐng chūshì nín de hùzhào hé jīpiào.","Vâng, xin vui lòng xuất trình hộ chiếu và vé máy bay.",,,,
+,,,,,,,,,,,,,airport-dlg-001,,,,3,Người học,给你。我想要一个靠窗的座位。,Gěi nǐ. Wǒ xiǎng yào yí ge kào chuāng de zuòwèi.,Của anh đây. Tôi muốn một ghế cạnh cửa sổ.,,,,
+,,,,,,,,,,,,,airport-dlg-001,,,,4,AI,没问题。您有行李要托运吗？,Méi wèntí. Nín yǒu xíngli yào tuōyùn ma?,Không vấn đề gì. Anh/chị có hành lý cần ký gửi không?,,,,
+,,,,,,,,,,,,,airport-dlg-001,,,,5,Người học,有，一个箱子。,"Yǒu, yí ge xiāngzi.","Có, một cái vali.",,,,
+,,,,,,,,,,,,,airport-dlg-001,,,,6,AI,好的，这是您的登机牌，登机口是十二号。,"Hǎo de, zhè shì nín de dēngjīpái, dēngjīkǒu shì shí'èr hào.","Vâng, đây là thẻ lên máy bay, cổng lên máy bay là số 12.",,,,
+,Hội thoại,Sân bay,,,,,,,,,,,airport-dlg-002,Hỏi đường đến cổng lên máy bay,Hành khách,Nhân viên sân bay,1,Người học,请问，十五号登机口怎么走？,"Qǐngwèn, shíwǔ hào dēngjīkǒu zěnme zǒu?","Xin hỏi, đi đến cổng số 15 thế nào?",,HanMate project original (team-authored),,project-original-for-thesis
+,,,,,,,,,,,,,airport-dlg-002,,,,2,AI,过了安检以后一直往前走，然后左转。,"Guòle ānjiǎn yǐhòu yìzhí wǎng qián zǒu, ránhòu zuǒ zhuǎn.","Sau khi qua cửa an ninh, đi thẳng về phía trước rồi rẽ trái.",,,,
+,,,,,,,,,,,,,airport-dlg-002,,,,3,Người học,走过去要多长时间？,Zǒu guòqu yào duō cháng shíjiān?,Đi bộ tới đó mất bao lâu?,,,,
+,,,,,,,,,,,,,airport-dlg-002,,,,4,AI,大概十分钟。您的航班几点起飞？,Dàgài shí fēnzhōng. Nín de hángbān jǐ diǎn qǐfēi?,Khoảng mười phút. Chuyến bay của anh/chị mấy giờ cất cánh?,,,,
+,,,,,,,,,,,,,airport-dlg-002,,,,5,Người học,十点半。,Shí diǎn bàn.,Mười giờ rưỡi.,,,,
+,,,,,,,,,,,,,airport-dlg-002,,,,6,AI,时间还来得及，请不要着急。,"Shíjiān hái láidejí, qǐng búyào zháojí.","Vẫn còn kịp giờ, xin đừng lo lắng.",,,,
+,Hội thoại,Sân bay,,,,,,,,,,,airport-dlg-003,Qua cửa kiểm tra an ninh,Hành khách,Nhân viên an ninh,1,Người học,你好，这个包要放在哪里？,,"Chào anh, cái túi này để ở đâu?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,airport-dlg-003,,,,2,AI,请把包放在这个篮子里，电脑要单独拿出来。,,"Xin để túi vào cái khay này, máy tính phải lấy ra riêng.",,,,
+,,,,,,,,,,,,,airport-dlg-003,,,,3,Người học,手机也要拿出来吗？,,Điện thoại cũng phải lấy ra à?,,,,
+,,,,,,,,,,,,,airport-dlg-003,,,,4,AI,手机不用。您包里有水吗？,,Điện thoại thì không cần. Trong túi anh/chị có nước không?,,,,
+,,,,,,,,,,,,,airport-dlg-003,,,,5,Người học,有一瓶，我现在喝掉吧。,,"Có một chai, tôi uống hết luôn bây giờ nhé.",,,,
+,,,,,,,,,,,,,airport-dlg-003,,,,6,AI,好的，喝完以后请从这边走。,,"Vâng, uống xong xin đi lối này.",,,,
+,Hội thoại,Sân bay,,,,,,,,,,,airport-dlg-004,Hành lý ký gửi bị quá cân,Hành khách,Nhân viên quầy thủ tục,1,Người học,我要托运这个箱子。,,Tôi muốn ký gửi cái vali này.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,airport-dlg-004,,,,2,AI,您的箱子二十五公斤，超重了五公斤。,,"Vali của anh/chị nặng 25 cân, quá 5 cân.",,,,
+,,,,,,,,,,,,,airport-dlg-004,,,,3,Người học,超重的话要付多少钱？,,Nếu quá cân thì phải trả bao nhiêu tiền?,,,,
+,,,,,,,,,,,,,airport-dlg-004,,,,4,AI,每公斤一百块，一共五百块。,,"Mỗi cân 100 tệ, tổng cộng 500 tệ.",,,,
+,,,,,,,,,,,,,airport-dlg-004,,,,5,Người học,太贵了，我把一些东西拿出来吧。,,"Đắt quá, tôi lấy bớt một số đồ ra vậy.",,,,
+,,,,,,,,,,,,,airport-dlg-004,,,,6,AI,可以，您可以放到手提行李里。,,"Được, anh/chị có thể cho vào hành lý xách tay.",,,,
+,Hội thoại,Sân bay,,,,,,,,,,,airport-dlg-005,Chuyến bay bị trễ,Hành khách,Nhân viên hãng hàng không,1,Người học,请问，飞往胡志明市的航班为什么还不登机？,,"Xin hỏi, sao chuyến bay đi Thành phố Hồ Chí Minh vẫn chưa cho lên máy bay?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,airport-dlg-005,,,,2,AI,对不起，因为天气原因，航班延误了。,,"Xin lỗi, vì lý do thời tiết nên chuyến bay bị trễ.",,,,
+,,,,,,,,,,,,,airport-dlg-005,,,,3,Người học,要等多长时间？,,Phải đợi bao lâu?,,,,
+,,,,,,,,,,,,,airport-dlg-005,,,,4,AI,大概一个小时。我们会给您提供免费的饮料。,,Khoảng một tiếng. Chúng tôi sẽ phục vụ đồ uống miễn phí cho anh/chị.,,,,
+,,,,,,,,,,,,,airport-dlg-005,,,,5,Người học,好的，登机口会变吗？,,"Vâng, cửa lên máy bay có đổi không?",,,,
+,,,,,,,,,,,,,airport-dlg-005,,,,6,AI,不会变，请注意听广播。,,"Không đổi, xin chú ý nghe thông báo.",,,,
+,Hội thoại,Sân bay,,,,,,,,,,,airport-dlg-006,Báo mất hành lý ở quầy hành lý thất lạc,Hành khách,Nhân viên quầy hành lý,1,Người học,你好，我的行李箱没有出来。,,"Chào anh, vali của tôi không thấy ra.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,airport-dlg-006,,,,2,AI,请给我看一下您的行李牌和登机牌。,,Xin cho tôi xem thẻ hành lý và thẻ lên máy bay của anh/chị.,,,,
+,,,,,,,,,,,,,airport-dlg-006,,,,3,Người học,在这儿。我的箱子是蓝色的，很大。,,"Đây ạ. Vali của tôi màu xanh dương, rất to.",,,,
+,,,,,,,,,,,,,airport-dlg-006,,,,4,AI,好的，我们查一下。请留下您的电话和酒店地址。,,"Vâng, chúng tôi sẽ kiểm tra. Xin để lại số điện thoại và địa chỉ khách sạn.",,,,
+,,,,,,,,,,,,,airport-dlg-006,,,,5,Người học,找到以后可以送到酒店吗？,,Tìm thấy rồi có thể gửi đến khách sạn không?,,,,
+,,,,,,,,,,,,,airport-dlg-006,,,,6,AI,可以，找到以后我们马上给您送过去。,,"Được, tìm thấy chúng tôi sẽ gửi đến cho anh/chị ngay.",,,,
+,Hội thoại,Sân bay,,,,,,,,,,,airport-dlg-007,Làm thủ tục nhập cảnh,Hành khách,Nhân viên xuất nhập cảnh,1,Người học,你好，这是我的护照和入境卡。,,"Xin chào, đây là hộ chiếu và thẻ nhập cảnh của tôi.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,airport-dlg-007,,,,2,AI,您来中国做什么？,,Anh/chị đến Trung Quốc làm gì?,,,,
+,,,,,,,,,,,,,airport-dlg-007,,,,3,Người học,我来旅游。,,Tôi đến du lịch.,,,,
+,,,,,,,,,,,,,airport-dlg-007,,,,4,AI,您打算在中国待多长时间？,,Anh/chị định ở Trung Quốc bao lâu?,,,,
+,,,,,,,,,,,,,airport-dlg-007,,,,5,Người học,一个星期。,,Một tuần.,,,,
+,,,,,,,,,,,,,airport-dlg-007,,,,6,AI,住在哪里？,,Ở đâu?,,,,
+,,,,,,,,,,,,,airport-dlg-007,,,,7,Người học,我住在北京饭店。,,Tôi ở khách sạn Bắc Kinh.,,,,
+,,,,,,,,,,,,,airport-dlg-007,,,,8,AI,好的，请看一下摄像头。欢迎来中国！,,"Được rồi, xin nhìn vào camera. Chào mừng đến Trung Quốc!",,,,
+,Hội thoại,Sân bay,,,,,,,,,,,airport-dlg-008,Qua hải quan,Hành khách,Nhân viên hải quan,1,Người học,请问，我需要申报吗？,,"Xin hỏi, tôi có cần khai báo không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,airport-dlg-008,,,,2,AI,您带了多少现金？,,Anh/chị mang theo bao nhiêu tiền mặt?,,,,
+,,,,,,,,,,,,,airport-dlg-008,,,,3,Người học,大概两千美元。,,Khoảng hai nghìn đô la Mỹ.,,,,
+,,,,,,,,,,,,,airport-dlg-008,,,,4,AI,不超过五千美元，不用申报。箱子里有水果或者肉吗？,,Không quá năm nghìn đô la thì không cần khai báo. Trong vali có hoa quả hay thịt không?,,,,
+,,,,,,,,,,,,,airport-dlg-008,,,,5,Người học,没有，只有衣服和一些咖啡。,,"Không, chỉ có quần áo và một ít cà phê.",,,,
+,,,,,,,,,,,,,airport-dlg-008,,,,6,AI,好的，您可以走绿色通道。,,"Được rồi, anh/chị có thể đi lối màu xanh.",,,,
+,Hội thoại,Sân bay,,,,,,,,,,,airport-dlg-009,Đổi tiền ở sân bay,Hành khách,Nhân viên quầy đổi tiền,1,Người học,你好，我想把美元换成人民币。,,"Chào anh, tôi muốn đổi đô la Mỹ sang Nhân dân tệ.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,airport-dlg-009,,,,2,AI,好的，您要换多少？,,"Vâng, anh/chị muốn đổi bao nhiêu?",,,,
+,,,,,,,,,,,,,airport-dlg-009,,,,3,Người học,三百美元。今天的汇率是多少？,,Ba trăm đô. Tỷ giá hôm nay là bao nhiêu?,,,,
+,,,,,,,,,,,,,airport-dlg-009,,,,4,AI,一美元换七块一。请给我您的护照。,,"Một đô đổi được 7,1 tệ. Xin đưa tôi hộ chiếu của anh/chị.",,,,
+,,,,,,,,,,,,,airport-dlg-009,,,,5,Người học,给你。要手续费吗？,,Đây. Có mất phí không?,,,,
+,,,,,,,,,,,,,airport-dlg-009,,,,6,AI,每次收五十块手续费。这是您的钱，请点一下。,,"Mỗi lần thu phí 50 tệ. Đây là tiền của anh/chị, xin đếm lại.",,,,
+,Hội thoại,Sân bay,,,,,,,,,,,airport-dlg-010,Mua sim điện thoại ở sân bay,Hành khách,Nhân viên bán hàng,1,Người học,你好，我想买一张电话卡。,,"Chào chị, tôi muốn mua một cái sim điện thoại.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,airport-dlg-010,,,,2,AI,您要用几天？,,Anh/chị dùng mấy ngày?,,,,
+,,,,,,,,,,,,,airport-dlg-010,,,,3,Người học,十天左右，要能上网的。,,"Khoảng mười ngày, cần loại vào được mạng.",,,,
+,,,,,,,,,,,,,airport-dlg-010,,,,4,AI,这张卡一百块，可以用十五天，上网很快。,,"Sim này 100 tệ, dùng được 15 ngày, vào mạng rất nhanh.",,,,
+,,,,,,,,,,,,,airport-dlg-010,,,,5,Người học,好，买这张。需要护照吗？,,"Được, mua sim này. Có cần hộ chiếu không?",,,,
+,,,,,,,,,,,,,airport-dlg-010,,,,6,AI,需要，买电话卡要实名登记。,,"Cần, mua sim phải đăng ký tên thật.",,,,
+,Hội thoại,Sân bay,,,,,,,,,,,airport-dlg-011,Hỏi cách đi từ sân bay vào thành phố,Hành khách,Nhân viên quầy thông tin,1,Người học,请问，去市中心坐什么车最方便？,,"Xin hỏi, vào trung tâm thành phố đi xe gì tiện nhất?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,airport-dlg-011,,,,2,AI,您可以坐机场大巴，也可以坐地铁。,,"Anh/chị có thể đi xe buýt sân bay, cũng có thể đi tàu điện ngầm.",,,,
+,,,,,,,,,,,,,airport-dlg-011,,,,3,Người học,机场大巴多少钱一张票？,,Xe buýt sân bay bao nhiêu tiền một vé?,,,,
+,,,,,,,,,,,,,airport-dlg-011,,,,4,AI,二十块，半个小时一班。,,"20 tệ, nửa tiếng có một chuyến.",,,,
+,,,,,,,,,,,,,airport-dlg-011,,,,5,Người học,在哪里上车？,,Lên xe ở đâu?,,,,
+,,,,,,,,,,,,,airport-dlg-011,,,,6,AI,出了大门往右走，就能看到车站。,,Ra khỏi cửa chính đi về bên phải là thấy bến xe.,,,,
+,Hội thoại,Sân bay,,,,,,,,,,,airport-dlg-012,Xin nước và chăn trên máy bay,Hành khách,Tiếp viên hàng không,1,Người học,你好，可以给我一杯水吗？,,"Chào chị, có thể cho tôi một cốc nước không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,airport-dlg-012,,,,2,AI,当然可以。您要热水还是冷水？,,Tất nhiên được. Anh/chị muốn nước nóng hay nước lạnh?,,,,
+,,,,,,,,,,,,,airport-dlg-012,,,,3,Người học,温水，谢谢。还有，可以再给我一条毯子吗？,,"Nước ấm, cảm ơn. Còn nữa, có thể cho tôi thêm một cái chăn không?",,,,
+,,,,,,,,,,,,,airport-dlg-012,,,,4,AI,好的，请稍等，我马上拿来。,,"Vâng, xin đợi một chút, tôi mang đến ngay.",,,,
+,Hội thoại,Sân bay,,,,,,,,,,,airport-dlg-013,Tìm chỗ và xin đổi chỗ ngồi trên máy bay,Hành khách,Tiếp viên hàng không,1,Người học,不好意思，这是我的座位吗？,,"Xin lỗi, đây có phải chỗ của tôi không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,airport-dlg-013,,,,2,AI,我看一下您的登机牌。您的座位在后面一排。,,Để tôi xem thẻ lên máy bay của anh/chị. Chỗ của anh/chị ở hàng phía sau.,,,,
+,,,,,,,,,,,,,airport-dlg-013,,,,3,Người học,谢谢。我能和我朋友坐在一起吗？,,Cảm ơn. Tôi có thể ngồi cùng bạn tôi không?,,,,
+,,,,,,,,,,,,,airport-dlg-013,,,,4,AI,飞机起飞以后，如果有空座位，我帮您换。,,"Sau khi máy bay cất cánh, nếu có chỗ trống, tôi sẽ giúp anh/chị đổi.",,,,
+,,,,,,,,,,,,,airport-dlg-013,,,,5,Người học,太好了，麻烦你了。,,"Tốt quá, làm phiền chị rồi.",,,,
+,,,,,,,,,,,,,airport-dlg-013,,,,6,AI,不客气，请先坐下，系好安全带。,,"Không có gì, xin anh/chị ngồi xuống trước và thắt dây an toàn.",,,,
+,Hội thoại,Sân bay,,,,,,,,,,,airport-dlg-014,Nối chuyến bay,Hành khách,Nhân viên quầy nối chuyến,1,Người học,你好，我要转机去成都，需要再取行李吗？,,"Chào anh, tôi nối chuyến đi Thành Đô, có cần lấy lại hành lý không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,airport-dlg-014,,,,2,AI,您的行李已经直接托运到成都了，不用取。,,"Hành lý của anh/chị đã được ký gửi thẳng tới Thành Đô rồi, không cần lấy.",,,,
+,,,,,,,,,,,,,airport-dlg-014,,,,3,Người học,那我要去哪里办手续？,,Vậy tôi phải đi đâu làm thủ tục?,,,,
+,,,,,,,,,,,,,airport-dlg-014,,,,4,AI,请跟着“转机”的牌子走，再过一次安检。,,Xin đi theo biển chỉ dẫn nối chuyến và qua kiểm tra an ninh thêm một lần.,,,,
+,,,,,,,,,,,,,airport-dlg-014,,,,5,Người học,时间够吗？我的下一班飞机一个小时以后起飞。,,Thời gian có đủ không? Chuyến bay tiếp theo của tôi cất cánh sau một tiếng nữa.,,,,
+,,,,,,,,,,,,,airport-dlg-014,,,,6,AI,够，不过请您快一点。,,"Đủ, nhưng xin anh/chị nhanh lên một chút.",,,,
+,Hội thoại,Sân bay,,,,,,,,,,,airport-dlg-015,"Lỡ chuyến bay, xin đổi sang chuyến khác",Hành khách,Nhân viên hãng hàng không,1,Người học,对不起，我错过了我的航班，怎么办？,,"Xin lỗi, tôi bị lỡ chuyến bay, phải làm sao?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,airport-dlg-015,,,,2,AI,别着急。请给我看一下您的机票。,,Đừng lo. Xin cho tôi xem vé máy bay của anh/chị.,,,,
+,,,,,,,,,,,,,airport-dlg-015,,,,3,Người học,这是我的机票。今天还有去广州的飞机吗？,,Đây là vé của tôi. Hôm nay còn chuyến bay đi Quảng Châu không?,,,,
+,,,,,,,,,,,,,airport-dlg-015,,,,4,AI,晚上八点还有一班，不过要付改签费。,,"Tám giờ tối còn một chuyến, nhưng phải trả phí đổi vé.",,,,
+,,,,,,,,,,,,,airport-dlg-015,,,,5,Người học,没关系，请帮我改到这一班。,,"Không sao, xin giúp tôi đổi sang chuyến đó.",,,,
+,,,,,,,,,,,,,airport-dlg-015,,,,6,AI,好的，这是您的新登机牌。,,"Vâng, đây là thẻ lên máy bay mới của anh/chị.",,,,
+,Hội thoại,Sân bay,,,,,,,,,,,airport-dlg-016,Tìm chỗ sạc điện thoại,Hành khách,Nhân viên sân bay,1,Người học,请问，哪里可以给手机充电？,,"Xin hỏi, chỗ nào có thể sạc điện thoại?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,airport-dlg-016,,,,2,AI,每个登机口旁边都有充电的地方。,,Bên cạnh mỗi cửa lên máy bay đều có chỗ sạc.,,,,
+,,,,,,,,,,,,,airport-dlg-016,,,,3,Người học,要自己带充电线吗？,,Có phải tự mang dây sạc không?,,,,
+,,,,,,,,,,,,,airport-dlg-016,,,,4,AI,要的，这里只有插座。机场商店也卖充电线。,,"Có, ở đây chỉ có ổ cắm. Cửa hàng trong sân bay cũng bán dây sạc.",,,,
+,Hội thoại,Sân bay,,,,,,,,,,,airport-dlg-017,Mua đồ ở cửa hàng miễn thuế,Hành khách,Nhân viên bán hàng,1,Người học,你好，这瓶香水多少钱？,,"Chào chị, chai nước hoa này bao nhiêu tiền?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,airport-dlg-017,,,,2,AI,五百八十块。请出示您的登机牌。,,580 tệ. Xin xuất trình thẻ lên máy bay.,,,,
+,,,,,,,,,,,,,airport-dlg-017,,,,3,Người học,为什么要看登机牌？,,Sao phải xem thẻ lên máy bay?,,,,
+,,,,,,,,,,,,,airport-dlg-017,,,,4,AI,在免税店买东西都要看登机牌。,,Mua đồ ở cửa hàng miễn thuế đều phải xem thẻ lên máy bay.,,,,
+,,,,,,,,,,,,,airport-dlg-017,,,,5,Người học,明白了。可以刷卡吗？,,Hiểu rồi. Có thể quẹt thẻ không?,,,,
+,,,,,,,,,,,,,airport-dlg-017,,,,6,AI,可以，也可以用手机支付。,,"Được, cũng có thể thanh toán bằng điện thoại.",,,,
+,Hội thoại,Sân bay,,,,,,,,,,,airport-dlg-018,Cửa lên máy bay bị đổi,Hành khách,Nhân viên cửa lên máy bay,1,Người học,请问，去上海的航班是在这个登机口吗？,,"Xin hỏi, chuyến bay đi Thượng Hải có phải ở cửa này không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,airport-dlg-018,,,,2,AI,不是，登机口改了，现在是二十八号。,,"Không phải, cửa lên máy bay đã đổi, bây giờ là số 28.",,,,
+,,,,,,,,,,,,,airport-dlg-018,,,,3,Người học,二十八号离这儿远吗？,,Cửa số 28 có xa đây không?,,,,
+,,,,,,,,,,,,,airport-dlg-018,,,,4,AI,有点儿远，走路大概十五分钟。,,"Hơi xa, đi bộ khoảng 15 phút.",,,,
+,,,,,,,,,,,,,airport-dlg-018,,,,5,Người học,还有多长时间登机？,,Còn bao lâu nữa thì lên máy bay?,,,,
+,,,,,,,,,,,,,airport-dlg-018,,,,6,AI,还有二十分钟，您现在过去吧。,,"Còn 20 phút, anh/chị đi qua đó ngay bây giờ đi.",,,,
+,Hội thoại,Sân bay,,,,,,,,,,,airport-dlg-019,Gọi taxi ở quầy taxi sân bay,Hành khách,Nhân viên quầy taxi,1,Người học,你好，我想坐出租车去这个酒店。,,"Chào anh, tôi muốn đi taxi đến khách sạn này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,airport-dlg-019,,,,2,AI,好的，请在这里排队。到酒店大概要一个小时。,,"Vâng, xin xếp hàng ở đây. Đến khách sạn mất khoảng một tiếng.",,,,
+,,,,,,,,,,,,,airport-dlg-019,,,,3,Người học,大概要多少钱？,,Khoảng bao nhiêu tiền?,,,,
+,,,,,,,,,,,,,airport-dlg-019,,,,4,AI,一百五十块左右，按表收费。,,"Khoảng 150 tệ, tính tiền theo đồng hồ.",,,,
+,,,,,,,,,,,,,airport-dlg-019,,,,5,Người học,可以用微信付钱吗？,,Có thể trả tiền bằng WeChat không?,,,,
+,,,,,,,,,,,,,airport-dlg-019,,,,6,AI,可以，司机都可以收微信。,,"Được, tài xế đều nhận WeChat.",,,,
+,Hội thoại,Sân bay,,,,,,,,,,,airport-dlg-020,Làm thủ tục hoàn thuế,Hành khách,Nhân viên quầy hoàn thuế,1,Người học,你好，我在商店买了东西，想办理退税。,,"Chào chị, tôi mua đồ ở cửa hàng, muốn làm thủ tục hoàn thuế.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+,,,,,,,,,,,,,airport-dlg-020,,,,2,AI,请给我您的护照、退税单和商品。,,"Xin đưa tôi hộ chiếu, phiếu hoàn thuế và hàng hóa.",,,,
+,,,,,,,,,,,,,airport-dlg-020,,,,3,Người học,都在这里。退税的钱什么时候能拿到？,,Đều ở đây. Khi nào nhận được tiền hoàn thuế?,,,,
+,,,,,,,,,,,,,airport-dlg-020,,,,4,AI,您可以现在拿现金，也可以退到银行卡里。,,"Anh/chị có thể nhận tiền mặt ngay bây giờ, cũng có thể hoàn vào thẻ ngân hàng.",,,,
+,,,,,,,,,,,,,airport-dlg-020,,,,5,Người học,我要现金，谢谢。,,"Tôi lấy tiền mặt, cảm ơn.",,,,
+,,,,,,,,,,,,,airport-dlg-020,,,,6,AI,好的，请在这里签字。,,"Vâng, xin ký tên ở đây.",,,,
+airport-gen-001,Sinh câu,Sân bay,,Tạo một câu để hỏi chuyến bay có bị trễ không.,,,,,,,,,,,,,,,请问，这个航班延误了吗？,"Qǐngwèn, zhège hángbān yánwù le ma?","Xin hỏi, chuyến bay này có bị trễ không?",,HanMate project original (team-authored),,project-original-for-thesis
+airport-gen-002,Sinh câu,Sân bay,,Đặt một câu báo rằng tôi bị mất hành lý và nhờ giúp đỡ.,,,,,,,,,,,,,,,我的行李丢了，请帮帮我。,"Wǒ de xíngli diū le, qǐng bāngbang wǒ.","Hành lý của tôi bị mất rồi, xin hãy giúp tôi.",,HanMate project original (team-authored),,project-original-for-thesis
+airport-gen-003,Sinh câu,Sân bay,,Đặt câu nhờ nhân viên giúp đặt vali lên băng chuyền.,,,,,,,,,,,,,,,你能帮我把箱子放上去吗？,,Anh có thể giúp tôi đặt vali lên không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gen-004,Sinh câu,Sân bay,,"Trên máy bay thấy không khỏe, đặt câu xin thuốc.",,,,,,,,,,,,,,,我有点儿不舒服，有药吗？,,"Tôi hơi khó chịu, có thuốc không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gen-005,Sinh câu,Sân bay,,Đặt câu xin được qua kiểm tra an ninh trước vì máy bay sắp cất cánh.,,,,,,,,,,,,,,,我的飞机快起飞了，可以让我先过安检吗？,,"Máy bay của tôi sắp cất cánh rồi, có thể cho tôi qua kiểm tra an ninh trước không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gen-006,Sinh câu,Sân bay,,Đặt câu hẹn bạn: tôi đợi bạn ở cửa ra số 2.,,,,,,,,,,,,,,,我在二号出口等你。,,Tôi đợi bạn ở cửa ra số 2.,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gen-007,Sinh câu,Sân bay,,Tạo câu hỏi chỗ lấy xe đẩy hành lý.,,,,,,,,,,,,,,,请问，哪里有行李车？,,"Xin hỏi, chỗ nào có xe đẩy hành lý?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gen-008,Sinh câu,Sân bay,,Đặt câu nói tôi ăn chay và hỏi trên máy bay có đồ chay không.,,,,,,,,,,,,,,,我吃素，飞机上有素食吗？,,"Tôi ăn chay, trên máy bay có đồ ăn chay không?",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gen-009,Sinh câu,Sân bay,,Đặt câu nhờ nhân viên viết số cửa lên máy bay ra giấy.,,,,,,,,,,,,,,,你可以把登机口号码写下来吗？,,Anh có thể viết số cửa lên máy bay ra giúp tôi không?,,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-gen-010,Sinh câu,Sân bay,,Đặt câu nói tôi đã đặt vé trên mạng và muốn in thẻ lên máy bay.,,,,,,,,,,,,,,,我在网上订了机票，想打印登机牌。,,"Tôi đã đặt vé trên mạng, muốn in thẻ lên máy bay.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-miss-eval-001,Thiếu căn cứ,Sân bay,Chỉ kiểm thử,Chuyến bay VN123 ngày mai từ Nội Bài có bị hoãn không?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,"Duìbuqǐ, wǒ hái méiyǒu zhè fāngmiàn de xìnxī.","Xin lỗi, tôi chưa có thông tin này.",,HanMate project original (team-authored),,project-original-for-thesis
+airport-miss-eval-002,Thiếu căn cứ,Sân bay,Chỉ kiểm thử,Hôm nay sân bay Tân Sơn Nhất có bao nhiêu chuyến bay đi Thượng Hải?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-miss-eval-003,Thiếu căn cứ,Sân bay,Chỉ kiểm thử,Vé máy bay Hà Nội đi Bắc Kinh tuần sau giá bao nhiêu?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-miss-eval-004,Thiếu căn cứ,Sân bay,Chỉ kiểm thử,Chuyến bay CA742 hôm nay lên máy bay ở cửa số mấy?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-miss-eval-005,Thiếu căn cứ,Sân bay,Chỉ kiểm thử,Hãng China Southern cho ký gửi tối đa bao nhiêu cân trên chặng Hà Nội – Quảng Châu?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-miss-train-001,Thiếu căn cứ,Sân bay,Huấn luyện,Phí đổi vé máy bay của hãng X hôm nay là bao nhiêu?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,"Duìbuqǐ, wǒ hái méiyǒu zhè fāngmiàn de xìnxī.","Xin lỗi, tôi chưa có thông tin này.",,HanMate project original (team-authored),,project-original-for-thesis
+airport-miss-train-002,Thiếu căn cứ,Sân bay,Huấn luyện,Ngày mai chuyến bay sớm nhất từ Đà Nẵng đi Thâm Quyến mấy giờ cất cánh?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
+airport-miss-train-003,Thiếu căn cứ,Sân bay,Huấn luyện,Hành lý thất lạc của tôi bây giờ đang ở đâu?,,,,,,,,,,,,,,,对不起，我还没有这方面的信息。,,"Xin lỗi, tôi chưa có thông tin này.",,"HanMate project original (AI-drafted, cần soát)",,project-original-for-thesis
